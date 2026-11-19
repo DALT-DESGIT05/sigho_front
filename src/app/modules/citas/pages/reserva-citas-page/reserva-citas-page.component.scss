@@ -3,6 +3,19 @@
   display: block;
 }
 
+// PASO 6: los CardGeneral son bloques independientes.
+// La especificidad adicional conserva padding: 0 también en móvil.
+.reserva-citas__contenido.reserva-citas__contenido--paso6 {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
 // ==========================================
 // ESTRUCTURA GENERAL
 // ==========================================
@@ -193,19 +206,6 @@
   gap: 1rem;
 }
 
-// Contenedor de la fotografía
-:host ::ng-deep .reserva-citas__afiliado .card-persona__photo {
-  flex: 0 0 88px;
-  width: 88px;
-  height: 88px;
-  border-radius: 12px;
-}
-
-// Ícono predeterminado cuando no hay fotografía
-:host ::ng-deep .reserva-citas__afiliado .card-persona__photo > .fa-user {
-  font-size: 2.5rem;
-}
-
 // Nombre del afiliado
 :host ::ng-deep .reserva-citas__afiliado .card-persona__name {
   font-size: .875rem;
@@ -223,6 +223,7 @@
   flex: 0 0 90px;
   width: 90px;
   height: 90px;
+  border-radius: 12px;
 }
 
 // Agrandar el ícono actual
@@ -231,15 +232,6 @@
 }
 .reserva-citas {
 
-  &__afiliado-seleccionado {
-    margin-top: .7rem;
-    padding: .65rem .8rem;
-    border: 1px solid #d5e5f7;
-    border-radius: 7px;
-    background: #f4f9ff;
-    color: #35639a;
-    font-size: .75rem;
-  }
 
   &__modalidades {
     display: flex;
@@ -282,45 +274,8 @@
   }
 }
 
-// ==========================================
-// RESUMEN DE SELECCIONES ANTERIORES
-// ==========================================
 
-.reserva-citas__resumen-seleccion {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: .65rem;
 
-  width: 100%;
-  min-height: 47px;
-
-  margin-top: .65rem;
-  margin-bottom: .5rem;
-  padding: .7rem .65rem;
-
-  background-color: #f4f9ff;
-  border: 1px solid #d5e5f7;
-  border-radius: 7px;
-
-  color: #35639a;
-  font-size: .7rem;
-  font-weight: 400;
-  line-height: 1.4;
-
-  i {
-    color: #91a9c5;
-    font-size: .75rem;
-  }
-}
-
-@media (max-width: 575.98px) {
-  .reserva-citas__resumen-seleccion {
-    gap: .4rem;
-    padding: .65rem;
-    font-size: .65rem;
-  }
-}
 
 .reserva-citas__buscador-especialidad {
   margin-top: 12px;
@@ -417,4 +372,262 @@
 :host ::ng-deep .reserva-citas__medicos-lista .card-persona__document {
   font-size: .8rem;
   margin-top: .5rem;
+}
+// ==========================================
+// PASO 6 - ENCABEZADO DEL RESUMEN
+// ==========================================
+
+:host ::ng-deep .app-card-general__header.reserva-citas__resumen-header {
+  background: var(--palette-primary-fap-50) !important;
+  color: var(--palette-primary-fap-text) !important;
+  border-bottom: 1px solid var(--palette-primary-fap-100);
+  padding: .55rem 1rem;
+}
+
+// Títulos
+.reserva-citas__resumen-titulos {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+
+  small {
+    color: var(--palette-gray-500);
+    font-size: .65rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+  }
+
+  strong {
+    color: var(--palette-primary-fap);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+}
+
+// Indicador de datos completos
+.reserva-citas__resumen-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .4rem .7rem;
+  border-radius: 999px;
+  background: var(--palette-success-100,);
+  color: var(--palette-success-text);
+  font-size: .72rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  i {
+    font-size: .8rem;
+  }
+}
+
+// ==========================================
+// PERSONALIZACIÓN LOCAL DE CARD GENERAL
+// ==========================================
+
+
+:host ::ng-deep .reserva-citas__resumen-header::before {
+  display: none;
+}
+
+
+// ==========================================
+// PASO 6 - DISTRIBUCIÓN DEL RESUMEN
+// ==========================================
+
+.reserva-citas__resumen-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr 2fr 2fr 3fr;
+  gap: .6rem;
+  width: 100%;
+
+  > app-card-resumen-item {
+    display: block;
+    min-width: 0;
+  }
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 1199.98px) {
+  .reserva-citas__resumen-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+@media (max-width: 575.98px) {
+  .reserva-citas__resumen-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reserva-citas__resumen-estado {
+    font-size: .7rem;
+  }
+
+  .reserva-citas__resumen-titulos strong {
+    font-size: .9rem;
+  }
+}
+.reserva-citas__resumen-encabezado {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.reserva-citas__resumen-icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--palette-primary-fap-100);
+  color: var(--palette-primary-fap);
+  font-size: .95rem;
+}
+// ==========================================
+// PASO 6 - TARJETAS COMPACTAS DEL RESUMEN
+// ==========================================
+
+@media (min-width: 768px) {
+  :host ::ng-deep .reserva-citas__resumen-grid .resumen-item {
+    min-height: 62px;
+    padding: .55rem .65rem !important;
+    gap: .55rem !important;
+  }
+
+  // Contenedor del icono
+  :host ::ng-deep .reserva-citas__resumen-grid .resumen-item__visual {
+    width: 36px;
+    height: 36px;
+  }
+
+  // Tamaño del icono
+  :host ::ng-deep .reserva-citas__resumen-grid .resumen-item__visual i {
+    font-size: 1rem !important;
+  }
+
+  // Título
+  :host ::ng-deep .reserva-citas__resumen-grid .resumen-item__titulo {
+    font-size: .6rem !important;
+    margin-bottom: .2rem !important;
+  }
+
+  // Valor
+  :host ::ng-deep .reserva-citas__resumen-grid .resumen-item__valor {
+    font-size: .72rem !important;
+    line-height: 1.3;
+  }
+}
+
+// Separación entre tarjetas
+
+
+// Espacio interior del CardGeneral
+:host ::ng-deep .reserva-citas__resumen-body {
+  padding: .75rem 1rem;
+}
+
+// ==========================================
+// PASO 6 - ENCABEZADO FECHA Y HORARIO
+// ==========================================
+
+.reserva-citas__encabezado-fecha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.reserva-citas__encabezado-fecha-info {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+}
+
+.reserva-citas__numero-paso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+
+  background: var(--palette-primary-fap);
+  color: var(--palette-white);
+
+  font-size: 1.1rem;
+  font-weight: 700;
+
+  box-shadow: 0 4px 9px rgba(0, 65, 125, .18);
+}
+
+.reserva-citas__encabezado-fecha-textos {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+
+  span {
+    color: var(--palette-gray-500);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--palette-primary-fap);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+}
+
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 767.98px) {
+  .reserva-citas__encabezado-fecha {
+    align-items: flex-start;
+  }
+}
+
+.reserva-citas__contenido
+.reserva-citas__encabezado-fecha-textos h3 {
+  margin: 0;
+  color: var(--palette-primary-fap);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+// PASO 6 - CARD DEL ENCABEZADO
+
+:host ::ng-deep .reserva-citas__encabezado-card-body {
+  padding: 1rem 1.25rem;
+}
+// ==========================================
+// PASO 6 - BORDES REDONDEADOS
+// ==========================================
+
+:host ::ng-deep
+.reserva-citas__contenido--paso6 .app-card-general {
+  border-radius: 12px;
+  overflow: hidden;
+}
+// ==========================================
+// PASO 6 - CALENDARIO DE DISPONIBILIDAD
+// ==========================================
+
+:host ::ng-deep .reserva-citas__calendario-body {
+  padding: 1rem;
 }

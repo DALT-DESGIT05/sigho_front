@@ -24,11 +24,13 @@
   </app-tabs>
 
 
-  <section class="reserva-citas__contenido">
+  <section class="reserva-citas__contenido" [class.reserva-citas__contenido--paso6]="pasoActual() === 6">
 
-    <span class="reserva-citas__paso">
-      PASO {{ pasoActual() }}
-    </span>
+    @if (pasoActual() !== 6) {
+  <span class="reserva-citas__paso">
+    PASO {{ pasoActual() }}
+  </span>
+}
 
     @switch (pasoActual()) {
       @case (1) {
@@ -301,8 +303,126 @@
       }
 
       @case (6) {
-        <app-label texto="Selecciona la fecha y horario"></app-label>
+
+        <app-card-general
+          [showHeader]="false"
+          bodyClass="reserva-citas__encabezado-card-body">
+
+          <div class="reserva-citas__encabezado-fecha">
+
+            <div class="reserva-citas__encabezado-fecha-info">
+              <div class="reserva-citas__numero-paso">6</div>
+
+              <div class="reserva-citas__encabezado-fecha-textos">
+                <span>PASO FINAL</span>
+                <h3>Elige fecha y horario</h3>
+              </div>
+            </div>
+
+            <div class="reserva-citas__alert-indicacion">
+              <app-alert
+                texto="SELECCIONA UNA FECHA DISPONIBLE EN EL CALENDARIO."
+                color="primary"
+                size="xs"
+                icon="fa-solid fa-calendar-check"
+                rounded="lg">
+              </app-alert>
+            </div>
+
+          </div>
+
+        </app-card-general>
+
+        <app-card-general
+          [showHeader]="true"
+          headerClass="reserva-citas__resumen-header"
+          bodyClass="reserva-citas__resumen-body">
+
+          <div card-header class="reserva-citas__resumen-encabezado">
+
+            <div class="reserva-citas__resumen-icono">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+
+            <div class="reserva-citas__resumen-titulos">
+              <small>RESUMEN DE LA RESERVA</small>
+              <strong>Detalle de la cita</strong>
+            </div>
+
+          </div>
+
+          <div card-header-actions class="reserva-citas__resumen-estado">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Datos completos</span>
+          </div>
+
+          <div class="reserva-citas__resumen-grid">
+
+            @if (afiliadoSeleccionado(); as afiliado) {
+              <app-card-resumen-item
+                titulo="AFILIADO"
+                [compactoEnMovil]="true"
+                [valor]="afiliado.nombreCompleto"
+                icono="fa-solid fa-user">
+              </app-card-resumen-item>
+            }
+
+            <app-card-resumen-item
+              titulo="TIPO DE ATENCIÓN"
+              [compactoEnMovil]="true"
+              [valor]="tipoAtencionSeleccionado() === 'PRESENCIAL'
+                ? 'CONSULTA PRESENCIAL'
+                : 'CONSULTA VIRTUAL'"
+              icono="fa-solid fa-notes-medical">
+            </app-card-resumen-item>
+
+            @if (ipressSeleccionada(); as sede) {
+              <app-card-resumen-item
+                titulo="IPRESS"
+                [compactoEnMovil]="true"
+                [valor]="sede.nombre"
+                icono="fa-regular fa-hospital">
+              </app-card-resumen-item>
+            }
+
+            @if (especialidadSeleccionada(); as especialidad) {
+              <app-card-resumen-item
+                titulo="ESPECIALIDAD"
+                [compactoEnMovil]="true"
+                [valor]="especialidad.nombre"
+                icono="fa-solid fa-stethoscope">
+              </app-card-resumen-item>
+            }
+
+            @if (medicoSeleccionado(); as medico) {
+              <app-card-resumen-item
+                titulo="MÉDICO"
+                [compactoEnMovil]="true"
+                [valor]="medico.nombreCompleto"
+                icono="fa-solid fa-user-doctor">
+              </app-card-resumen-item>
+            }
+
+
+          </div>
+
+
+        </app-card-general>
+
+          <!-- ===================================== -->
+          <!-- PASO 6 - CALENDARIO DE DISPONIBILIDAD -->
+          <!-- ===================================== -->
+
+          <app-card-general
+            [showHeader]="false"
+            bodyClass="reserva-citas__calendario-body">
+
+            <app-calendario [eventos]="eventosDisponibilidad" [opciones]="{ initialDate: '2026-11-01' }" />
+
+          </app-card-general>
+
       }
+
       @case (7) {
         <app-label texto="Confirmación e impresión"></app-label>
       }

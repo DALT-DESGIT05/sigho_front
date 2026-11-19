@@ -9,9 +9,15 @@ import { CardComponent } from '../../../../components/card/card.component';
 import { CardIpressComponent } from '../../../../components/card-ipress/card-ipress.component';
 import { BreadcrumbComponent,BreadcrumbItem } from '../../../../components/breadcrumb/breadcrumb.component';
 import { InputFilterComponent } from '../../../../components/input-filter/input-filter.component';
+import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
+import { CardResumenItemComponent } from '../../../../components/card-resumen-item/card-resumen-item.component';
+import { CalendarioComponent } from '../../../../components/calendario/calendario.component';
+import { EventInput } from '@fullcalendar/core';
 
 @Component({
-  imports: [ImagenPipe, TabsComponent, AlertComponent,LabelComponent,CardPersonaComponent,CardComponent,CardIpressComponent,BreadcrumbComponent,InputFilterComponent],
+  imports:[ImagenPipe, TabsComponent, AlertComponent,LabelComponent,CardPersonaComponent,CardComponent,CardIpressComponent,BreadcrumbComponent,InputFilterComponent,
+            CardGeneralComponent,CardResumenItemComponent,CalendarioComponent
+          ],
   selector: 'app-reserva-citas-page',
   styleUrl: './reserva-citas-page.component.scss',
   templateUrl: './reserva-citas-page.component.html',
@@ -35,6 +41,93 @@ export class ReservaCitasPageComponent {
       fotoUrl: null,
     },
   ]);
+
+  // datos falsos
+  readonly eventosDisponibilidad: EventInput[] = [
+    {
+      title: 'Mañana',
+      start: '2026-11-20',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--disponible'],
+      extendedProps: {
+        turno: 'MANANA',
+        disponible: true
+      }
+    },
+    {
+      title: 'Tarde',
+      start: '2026-11-20',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--agotado'],
+      extendedProps: {
+        turno: 'TARDE',
+        disponible: false
+      }
+    },
+    {
+      title: 'Mañana',
+      start: '2026-11-20',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--disponible'],
+      extendedProps: {
+        turno: 'MANANA',
+        disponible: true
+      }
+    },
+    {
+      title: 'Noche',
+      start: '2026-11-20',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--agotado'],
+      extendedProps: {
+        turno: 'NOCHE',
+        disponible: false
+      }
+    },
+    {
+      title: 'Mañana',
+      start: '2026-11-23',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--disponible'],
+      extendedProps: {
+        turno: 'MANANA',
+        disponible: true
+      }
+    },
+    {
+      title: 'Tarde',
+      start: '2026-11-24',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--agotado'],
+      extendedProps: {
+        turno: 'TARDE',
+        disponible: false
+      }
+    },
+    {
+      title: 'Mañana',
+      start: '2026-11-25',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--disponible'],
+      extendedProps: {
+        turno: 'MANANA',
+        disponible: true
+      }
+    },
+    {
+      title: 'Tarde',
+      start: '2026-11-25',
+      allDay: true,
+      classNames: ['reserva-turno', 'reserva-turno--disponible'],
+      extendedProps: {
+        turno: 'TARDE',
+        disponible: true
+      }
+    }
+  ];
+
+
+
 
   readonly ipress = signal([
     {
@@ -195,10 +288,7 @@ export class ReservaCitasPageComponent {
       items.push({label: `ESPECIALIDAD: ${especialidad.nombre}`
       });
     }
-    if (paso >= 6 && especialidad) {
-      items.push({label: `ESPECIALIDAD: ${especialidad.nombre}`
-      });
-    }
+
 
     return items;
   });
@@ -246,5 +336,7 @@ export class ReservaCitasPageComponent {
     this.especialidadSeleccionada.set(especialidad);
     this.avanzarPaso();
   }
+
+
 
 }

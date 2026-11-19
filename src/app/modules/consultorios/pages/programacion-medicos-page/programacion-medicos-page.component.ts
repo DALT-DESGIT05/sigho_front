@@ -101,7 +101,7 @@ export class ProgramacionMedicosPage implements OnInit {
 
     this.cargandoMedicos.set(true);
 
-    this.personalService.find_medico_by_especialidad( codigo_especialidad)
+    this.personalService.find_medico_by_especialidad(codigo_especialidad, true)
     .subscribe({
       next: ({ data }) => {
         if (solicitud_actual !== this.solicitudMedicos) return;
@@ -159,7 +159,13 @@ export class ProgramacionMedicosPage implements OnInit {
     const consultas = []; let anio = anioInicio;let mes = mesInicio;
 
     while (anio < anioFin || (anio === anioFin && mes <= mesFin)) {
-      consultas.push(this.programacionMedicosService.list_prog_medico_by_mes({persona: medico, mes, anio}));mes++;
+      consultas.push(
+        this.programacionMedicosService.list_prog_medico_by_mes(
+          { persona: medico, mes, anio },
+          true
+        )
+      );
+      mes++;
 
       if (mes > 12) { mes = 1; anio++;}
     }

@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, output, signal, viewChild } from '@angular/core';
+import { Component, inject, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ModalComponent } from '../../../../../components/modal/modal.component';
@@ -37,7 +37,7 @@ export interface DatosModalProgramacion {
   templateUrl: './modal-programacion.component.html',
   styleUrl: './modal-programacion.component.scss'
 })
-export class ModalProgramacionComponent implements OnInit {
+export class ModalProgramacionComponent {
 
   private readonly fb = inject(FormBuilder);
   private readonly turnoService = inject(TurnoService);
@@ -89,11 +89,6 @@ export class ModalProgramacionComponent implements OnInit {
     );
   }
 
-  ngOnInit(): void {
-    this.cargarTurnos();
-    this.cargarActividadesMedicas();
-  }
-
   abrir(datos: DatosModalProgramacion): void {
     ++this.solicitudIntervalo;
     this.intervaloAtencion.set(null);
@@ -109,6 +104,8 @@ export class ModalProgramacionComponent implements OnInit {
       cupos: 0 });
 
     this.modalProgramacion()?.open();
+    this.cargarTurnos();
+    this.cargarActividadesMedicas();
   }
 
   cerrarModalProgramacion(): void {
@@ -126,7 +123,7 @@ export class ModalProgramacionComponent implements OnInit {
   cargarTurnos(): void {
     this.cargandoTurnos.set(true);
 
-    this.turnoService.list_turnos().subscribe({
+    this.turnoService.list_turnos(true).subscribe({
       next: ({ data }) => {
         this.dataTurnos.set(data);
 
@@ -300,7 +297,7 @@ export class ModalProgramacionComponent implements OnInit {
 
   cargarActividadesMedicas(): void {
     this.cargandoActividadesMedicas.set(true);
-    this.actividadMedicaService.list_actmed_by_ipress().subscribe({
+    this.actividadMedicaService.list_actmed_by_ipress(true).subscribe({
       next: ({ data }) => {
         this.actividadesMedicas.set(
           data.map(actividad => ({value: actividad.codigo_actividad_medica_ipress,label: actividad.nombre_actividad_medica}))

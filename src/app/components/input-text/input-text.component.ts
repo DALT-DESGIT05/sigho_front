@@ -58,6 +58,9 @@ export class InputTextComponent implements ControlValueAccessor {
   readonly keyup = output<KeyboardEvent>();
   readonly enter = output<KeyboardEvent>();
   readonly touch = output<void>();
+  readonly min = input<string | number | null | undefined>(null);
+  readonly max = input<string | number | null | undefined>(null);
+
 
   readonly inputValue = signal('');
   readonly isDisabled = signal(false);

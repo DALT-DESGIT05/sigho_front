@@ -53,6 +53,7 @@ export class ProgramacionMedicosPage implements OnInit {
   readonly fechaMinimaTermino = signal('');
   readonly fechaMaximaTermino = signal('');
 
+
   readonly filtrosForm = this.fb.group({
     especialidad: [null as number | null, Validators.required],
     medico: [{ value: null as number | null, disabled: true },Validators.required],

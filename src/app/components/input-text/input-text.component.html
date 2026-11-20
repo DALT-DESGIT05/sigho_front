@@ -26,6 +26,8 @@
     (focus)="handleFocus($event)"
     (blur)="handleBlur($event)"
     (keydown)="handleKeydown($event)"
+    [attr.min]="min()"
+    [attr.max]="max()"
     (keyup)="handleKeyup($event)">
   @if (useFloatingLabel()) { <label class="app-input-text__floating-label" [for]="id()">{{ visibleLabel() }}</label> }
   </div>

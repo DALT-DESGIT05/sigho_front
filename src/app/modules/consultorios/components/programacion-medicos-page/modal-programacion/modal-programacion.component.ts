@@ -61,6 +61,8 @@ export class ModalProgramacionComponent {
   readonly intervaloAtencion = signal<number | null>(null);
   readonly cargandoIntervalo = signal(false);
   private solicitudIntervalo = 0;
+  readonly horaMinimaTurno = signal('');
+  readonly horaMaximaTurno = signal('');
 
 
 
@@ -114,6 +116,8 @@ export class ModalProgramacionComponent {
     this.intervaloAtencion.set(null);
     this.cargandoIntervalo.set(false);
     this.datosProgramacion.set(datos);
+    this.horaMinimaTurno.set('');
+    this.horaMaximaTurno.set('');
 
     // Fecha actual en formato YYYY-MM-DD
     const hoy = new Date();
@@ -134,6 +138,7 @@ export class ModalProgramacionComponent {
     this.modalProgramacion()?.open();
     this.cargarTurnos();
     this.cargarActividadesMedicas();
+
   }
 
   cerrarModalProgramacion(): void {
@@ -201,32 +206,40 @@ export class ModalProgramacionComponent {
   }
 
   private actualizarHorarioPorTurno(codigo_turno: number | null): void {
-    const turno = this.dataTurnos().find(
-      item => item.codigo_turno === codigo_turno
-    );
-
-    this.registroForm.patchValue({
-      hora_inicio: turno?.hora_inicio?.slice(0, 5) ?? '',
-      hora_termino: turno?.hora_fin?.slice(0, 5) ?? ''
-    });
+    const turno = this.dataTurnos().find(item => item.codigo_turno === codigo_turno);
+    const horaInicio = turno?.hora_inicio?.slice(0, 5) ?? '';
+    const horaTermino = turno?.hora_fin?.slice(0, 5) ?? '';
+    this.horaMinimaTurno.set(horaInicio);
+    this.horaMaximaTurno.set(horaTermino);
+    this.registroForm.patchValue({ hora_inicio: horaInicio, hora_termino: horaTermino});
   }
 
   private calcularCupos(): void {
-  const { hora_inicio, hora_termino } =this.registroForm.getRawValue();
-  const duracion = this.intervaloAtencion() ?? 0;
+    const { hora_inicio, hora_termino } = this.registroForm.getRawValue();
+    const duracion = this.intervaloAtencion() ?? 0;
+    const horaMinima = this.horaMinimaTurno();
+    const horaMaxima = this.horaMaximaTurno();
 
-    if (!duracion || !hora_inicio || !hora_termino) {
-      this.registroForm.controls.cupos.setValue(0, {emitEvent: false});
+    // Validar que exista un intervalo y horarios
+    if (!duracion || !hora_inicio || !hora_termino || !horaMinima ||!horaMaxima) {
+      this.registroForm.controls.cupos.setValue(0, { emitEvent: false });
       return;
     }
 
-    const convertirMinutos = (hora: string): number => { const [horas, minutos] = hora.split(':').map(Number); return horas * 60 + minutos;};
-    const minutosDisponibles =convertirMinutos(hora_termino) - convertirMinutos(hora_inicio);
-    const cupos = minutosDisponibles > 0? Math.floor(minutosDisponibles / duracion) : 0;
+    // Validar que las horas estén dentro del turno
+    if (hora_inicio < horaMinima ||hora_termino > horaMaxima ||hora_inicio >= hora_termino) {
+      this.registroForm.controls.cupos.setValue(0, { emitEvent: false });
+      return;
+    }
 
-    this.registroForm.controls.cupos.setValue(cupos, {
-      emitEvent: false
-    });
+    const convertirMinutos = (hora: string): number => {
+      const [horas, minutos] = hora.split(':').map(Number);
+      return horas * 60 + minutos;
+    };
+
+    const minutosDisponibles =convertirMinutos(hora_termino) - convertirMinutos(hora_inicio);
+    const cupos = Math.floor(minutosDisponibles / duracion);
+    this.registroForm.controls.cupos.setValue(cupos, {emitEvent: false});
   }
 
   puedeGuardarProgramacion(): boolean {
@@ -237,14 +250,18 @@ export class ModalProgramacionComponent {
     if (datos.fecha_inicio > datos.fecha_termino) return false;
     if (!datos.hora_inicio || !datos.hora_termino) return false;
     if (datos.hora_inicio >= datos.hora_termino) return false;
-    if (this.cargandoIntervalo() || (this.intervaloAtencion() ?? 0) <= 0) {return false; }
-    if (datos.fecha_inicio < this.fechaMinimaInicio()) return false;
-    if (datos.fecha_termino < datos.fecha_inicio) return false;
-    if (datos.fecha_termino > this.fechaMaximaTermino()) return false;
+
+    // Validar límites del turno seleccionado
+    const horaMinima = this.horaMinimaTurno();
+    const horaMaxima = this.horaMaximaTurno();
+
+    if (!horaMinima || !horaMaxima) return false;
+    if (datos.hora_inicio < horaMinima) return false;
+    if (datos.hora_termino > horaMaxima) return false;
+    if (this.cargandoIntervalo() || (this.intervaloAtencion() ?? 0) <= 0) {return false;}
 
     return (datos.cupos ?? 0) > 0;
   }
-
 
   async guardarProgramacion(): Promise<void> {
 

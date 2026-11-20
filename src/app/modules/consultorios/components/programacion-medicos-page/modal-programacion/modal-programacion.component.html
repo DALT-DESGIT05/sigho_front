@@ -105,6 +105,8 @@
               <app-input-text
                 label="Hora Inicio"
                 type="time"
+                [min]="horaMinimaTurno()"
+                [max]="horaMaximaTurno()"
                 formControlName="hora_inicio">
               </app-input-text>
             </div>
@@ -113,6 +115,8 @@
               <app-input-text
                 label="Hora Término"
                 type="time"
+                [min]="horaMinimaTurno()"
+                [max]="horaMaximaTurno()"
                 formControlName="hora_termino">
               </app-input-text>
             </div>

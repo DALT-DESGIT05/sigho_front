@@ -49,7 +49,9 @@ export class AcompananteBusquedaService {
       .filter(Boolean)
       .join(' ');
 
-    const label = documento ? `${nombreCompleto} - ${documento}` : nombreCompleto;
+    const parentescoDetalle = persona.parentesco ? ` [${persona.parentesco.toUpperCase()}]` : '';
+    const labelBase = documento ? `${nombreCompleto} - ${documento}` : nombreCompleto;
+    const label = `${labelBase}${parentescoDetalle}`;
 
     return {
       id: `PERSONA-${persona.persona_id}`,

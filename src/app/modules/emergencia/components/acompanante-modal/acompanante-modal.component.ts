@@ -243,17 +243,26 @@ export class AcompananteModalComponent {
 
   private buscar_opcion(opciones: SelectOption[], valor: string): number | null {
     const normalizado = valor.trim().toUpperCase();
-    const opcion = opciones.find(
-      (item) =>
-        item.label.trim().toUpperCase() === normalizado ||
-        String((item as SelectOption & { codigo?: string }).codigo ?? '').toUpperCase() ===
-          normalizado,
-    );
+    const opcion = opciones.find((item) => {
+      const label = item.label.trim().toUpperCase();
+      const codigo = String((item as SelectOption & { codigo?: string }).codigo ?? '').toUpperCase();
+      return (
+        label === normalizado ||
+        codigo === normalizado ||
+        (label.length >= 4 && normalizado.startsWith(label.slice(0, 4)))
+      );
+    });
 
     return typeof opcion?.value === 'number' ? opcion.value : null;
   }
 
   private cargar_persona(persona: AcompananteBusqueda): void {
+    const parentescoId =
+      persona.parentesco_id ??
+      (persona.parentesco
+        ? this.buscar_opcion(this.parentescoOptions(), persona.parentesco)
+        : null);
+
     this.acompanante_model.update((value) => ({
       ...value,
       tipoDocumentoId: persona.tipo_documento_id,
@@ -263,7 +272,7 @@ export class AcompananteModalComponent {
       apellidoPaterno: persona.apellido_paterno,
       apellidoMaterno: persona.apellido_materno ?? '',
       nombres: persona.nombres,
-      parentescoId: persona.parentesco_id ?? value.parentescoId,
+      parentescoId: parentescoId ?? value.parentescoId,
       celular: persona.celular ?? '',
       correoElectronico: persona.correo_electronico ?? '',
     }));

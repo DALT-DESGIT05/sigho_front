@@ -50,6 +50,8 @@ export class ProgramacionMedicosPage implements OnInit {
   readonly cargandoMedicos = signal(false);
   private solicitudMedicos = 0;
   readonly totalMinutosMes = signal(0);
+  readonly fechaMinimaTermino = signal('');
+  readonly fechaMaximaTermino = signal('');
 
   readonly filtrosForm = this.fb.group({
     especialidad: [null as number | null, Validators.required],
@@ -61,6 +63,25 @@ export class ProgramacionMedicosPage implements OnInit {
   constructor() {
     this.filtrosForm.controls.especialidad.valueChanges.subscribe(codigo_especialidad => this.cambiarEspecialidad(codigo_especialidad) );
     this.filtrosForm.valueChanges.subscribe(() => {this.consultaRealizada.set(false);this.programaciones.set([]);this.totalMinutosMes.set(0);});
+    this.filtrosForm.controls.fecha_inicio.valueChanges.subscribe(fechaInicio => {
+      const controlFechaTermino = this.filtrosForm.controls.fecha_termino;
+
+      if (!fechaInicio) {
+        this.fechaMinimaTermino.set('');
+        this.fechaMaximaTermino.set('');
+        controlFechaTermino.setValue('');
+        return;
+      }
+
+      const [anio, mes] = fechaInicio.split('-').map(Number);
+      const ultimoDia = new Date(anio, mes, 0).getDate();
+      const fechaTermino = `${anio}-${String(mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
+
+      this.fechaMinimaTermino.set(fechaInicio);
+      this.fechaMaximaTermino.set(fechaTermino);
+
+      controlFechaTermino.setValue(fechaTermino);
+    });
   }
 
   ngOnInit(): void {

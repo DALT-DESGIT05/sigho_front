@@ -55,6 +55,9 @@ export class ModalProgramacionComponent {
   private readonly programacionMedicosService =inject(ProgramacionMedicosService);
   readonly guardandoProgramacion = signal(false);
   readonly programacionRegistrada = output<void>();
+  readonly fechaMinimaInicio = signal('');
+  readonly fechaMinimaTermino = signal('');
+  readonly fechaMaximaTermino = signal('');
   readonly intervaloAtencion = signal<number | null>(null);
   readonly cargandoIntervalo = signal(false);
   private solicitudIntervalo = 0;
@@ -87,6 +90,23 @@ export class ModalProgramacionComponent {
     this.registroForm.controls.actividad_medica.valueChanges.subscribe(
       codigo_actividad => this.cambiarActividadMedica(codigo_actividad)
     );
+    this.registroForm.controls.fecha_inicio.valueChanges.subscribe(fechaInicio => {
+      const controlFechaTermino = this.registroForm.controls.fecha_termino;
+
+      if (!fechaInicio) {
+        this.fechaMinimaTermino.set('');
+        this.fechaMaximaTermino.set('');
+        controlFechaTermino.setValue('');
+        return;
+      }
+
+      const [anio, mes] = fechaInicio.split('-').map(Number);
+      const ultimoDia = new Date(anio, mes, 0).getDate();
+      const fechaTermino = `${anio}-${String(mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
+      this.fechaMinimaTermino.set(fechaInicio);
+      this.fechaMaximaTermino.set(fechaTermino);
+      controlFechaTermino.setValue(fechaTermino);
+    });
   }
 
   abrir(datos: DatosModalProgramacion): void {
@@ -94,14 +114,22 @@ export class ModalProgramacionComponent {
     this.intervaloAtencion.set(null);
     this.cargandoIntervalo.set(false);
     this.datosProgramacion.set(datos);
-    this.registroForm.reset({
-      fecha_inicio: datos.fecha_inicio,
-      fecha_termino: datos.fecha_termino,
-      actividad_medica: null,
-      turno: null,
-      hora_inicio: '',
-      hora_termino: '',
-      cupos: 0 });
+
+    // Fecha actual en formato YYYY-MM-DD
+    const hoy = new Date();
+    const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+    this.fechaMinimaInicio.set(fechaHoy);
+
+    // No permitir fechas anteriores a hoy
+    const fechaInicio =datos.fecha_inicio >= fechaHoy ? datos.fecha_inicio : fechaHoy;
+    const [anio, mes] = fechaInicio.split('-').map(Number);
+    const ultimoDia = new Date(anio, mes, 0).getDate();
+    const fechaTermino = `${anio}-${String(mes).padStart(2, '0')}-${String(ultimoDia).padStart(2, '0')}`;
+
+    this.fechaMinimaTermino.set(fechaInicio);
+    this.fechaMaximaTermino.set(fechaTermino);
+    this.registroForm.reset({ fecha_inicio: fechaInicio,fecha_termino: fechaTermino, actividad_medica: null, turno: null, hora_inicio: '', hora_termino: '',cupos: 0}, { emitEvent: false });
 
     this.modalProgramacion()?.open();
     this.cargarTurnos();
@@ -210,6 +238,9 @@ export class ModalProgramacionComponent {
     if (!datos.hora_inicio || !datos.hora_termino) return false;
     if (datos.hora_inicio >= datos.hora_termino) return false;
     if (this.cargandoIntervalo() || (this.intervaloAtencion() ?? 0) <= 0) {return false; }
+    if (datos.fecha_inicio < this.fechaMinimaInicio()) return false;
+    if (datos.fecha_termino < datos.fecha_inicio) return false;
+    if (datos.fecha_termino > this.fechaMaximaTermino()) return false;
 
     return (datos.cupos ?? 0) > 0;
   }

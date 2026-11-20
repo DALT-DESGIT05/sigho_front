@@ -36,26 +36,29 @@
           </div>
         </div>
 
-        <!-- FECHA INICIO -->
-        <div class="col-12 col-md-6">
-          <app-input-date
-            label="Fecha Inicio"
-            [required]="true"
-            type="date"
-            [fechaCompacta]="true"
-            formControlName="fecha_inicio"
-          />
-        </div>
+        <div class="row g-3">
+          <!-- FECHA INICIO -->
+          <div class="col-6">
+            <app-input-date
+              label="Fecha Inicio"
+              type="date"
+              [min]="fechaMinimaInicio()"
+              formControlName="fecha_inicio"
+              [required]="true"
+            />
+          </div>
 
-        <!-- FECHA TÉRMINO -->
-        <div class="col-12 col-md-6">
-          <app-input-date
-            label="Fecha Término"
-            [required]="true"
-            type="date"
-            [fechaCompacta]="true"
-            formControlName="fecha_termino"
-          />
+          <!-- FECHA TÉRMINO -->
+          <div class="col-6">
+            <app-input-date
+              label="Fecha Término"
+              type="date"
+              [min]="fechaMinimaTermino()"
+              [max]="fechaMaximaTermino()"
+              formControlName="fecha_termino"
+              [required]="true"
+            />
+          </div>
         </div>
 
         <!-- ACTIVIDAD MÉDICA -->

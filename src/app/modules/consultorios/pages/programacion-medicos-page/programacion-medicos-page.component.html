@@ -46,6 +46,8 @@
           label="FECHA TÉRMINO"
           type="date"
           [fechaCompacta]="true"
+          [min]="fechaMinimaTermino()"
+          [max]="fechaMaximaTermino()"
           formControlName="fecha_termino"
         />
       </div>

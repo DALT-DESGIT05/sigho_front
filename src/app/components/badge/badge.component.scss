@@ -16,9 +16,14 @@
 .app-badge--lg { font-size: var(--app-size-lg-font-size, 1rem); min-width: 8rem; }
 
 .primary {
-  color:var(--palette-primary-text) !important;
-  background-color: var(--palette-primary-100);
-  border: 1px solid var(--palette-primary-200);
+    color:var(--palette-primary-text) !important;
+    background-color: var(--palette-primary-100);
+    border: 1px solid var(--palette-primary-200);
+}
+.primary-fap {
+    color:var(--palette-primary-fap-text) !important;
+    background-color: var(--palette-primary-fap-100);
+    border: 1px solid var(--palette-primary-fap-200);
 }
 
 .danger {

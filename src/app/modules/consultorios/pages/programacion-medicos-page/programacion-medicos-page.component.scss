@@ -17,3 +17,27 @@
   max-height: 60vh;
   overflow: auto;
 }
+.programacion-medicos {
+  &__horas {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    max-width: 420px;
+
+    padding: 8px 14px;
+    background: var(--palette-primary-fap-50);
+    border: 1px solid var(--palette-primary-fap-150);
+    border-radius: 6px;
+  }
+}
+:host ::ng-deep app-badge .app-badge {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+:host ::ng-deep .programacion-medicos__badge-horas .app-badge {
+  min-height: 36px;
+  padding: 8px 12px;
+  width: fit-content;
+}

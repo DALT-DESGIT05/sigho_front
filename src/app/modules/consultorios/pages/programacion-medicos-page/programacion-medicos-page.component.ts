@@ -15,14 +15,15 @@ import { forkJoin, firstValueFrom } from 'rxjs';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { catchError, map, throwError } from 'rxjs';
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
-
+import { BadgeComponent } from '../../../../components/badge/badge.component';
 
 
 @Component({
   selector: 'app-programacion-medicos-page',
   standalone: true,
   imports:[
-            ReactiveFormsModule,CardGeneralComponent, SelectComponent,InputDateComponent,ButtonComponent, TableComponent, ModalProgramacionComponent,AlertDialogComponent
+            ReactiveFormsModule,CardGeneralComponent, SelectComponent,InputDateComponent,ButtonComponent, TableComponent, ModalProgramacionComponent,AlertDialogComponent,
+            BadgeComponent
 
           ],
   templateUrl: './programacion-medicos-page.component.html',
@@ -48,6 +49,7 @@ export class ProgramacionMedicosPage implements OnInit {
   readonly medicos = signal<SelectOption[]>([]);
   readonly cargandoMedicos = signal(false);
   private solicitudMedicos = 0;
+  readonly totalMinutosMes = signal(0);
 
   readonly filtrosForm = this.fb.group({
     especialidad: [null as number | null, Validators.required],
@@ -58,7 +60,7 @@ export class ProgramacionMedicosPage implements OnInit {
 
   constructor() {
     this.filtrosForm.controls.especialidad.valueChanges.subscribe(codigo_especialidad => this.cambiarEspecialidad(codigo_especialidad) );
-    this.filtrosForm.valueChanges.subscribe(() => {this.consultaRealizada.set(false);this.programaciones.set([]);});
+    this.filtrosForm.valueChanges.subscribe(() => {this.consultaRealizada.set(false);this.programaciones.set([]);this.totalMinutosMes.set(0);});
   }
 
   ngOnInit(): void {
@@ -106,8 +108,7 @@ export class ProgramacionMedicosPage implements OnInit {
       next: ({ data }) => {
         if (solicitud_actual !== this.solicitudMedicos) return;
 
-        this.medicos.set(
-          data.map(medico => ({
+        this.medicos.set(data.map(medico => ({
             value: medico.codigo_persona,
             label: [medico.prefijo,medico.nombres, medico.apellido_paterno, medico.apellido_materno].filter(Boolean).join(' ')
           }))
@@ -161,11 +162,7 @@ export class ProgramacionMedicosPage implements OnInit {
     while (anio < anioFin || (anio === anioFin && mes <= mesFin)) {
       consultas.push(
         this.programacionMedicosService.list_prog_medico_by_mes(
-          { persona: medico, mes, anio },
-          true
-        )
-      );
-      mes++;
+          { persona: medico, mes, anio },true)); mes++;
 
       if (mes > 12) { mes = 1; anio++;}
     }
@@ -178,17 +175,19 @@ export class ProgramacionMedicosPage implements OnInit {
       next: (respuestas) => {
         if (solicitudActual !== this.solicitudProgramaciones) return;
 
-        const registros = respuestas
-          .flatMap(respuesta => respuesta.data)
-          .filter(item =>
-            item.fecha >= fechaInicio &&
-            item.fecha <= fechaFin
-          );
+        const todosLosRegistros = respuestas.flatMap(respuesta => respuesta.data );
 
-        this.programaciones.set(
-          registros.map(item => this.adaptarProgramacion(item))
-        );
+        // Consolidado del mes correspondiente a la fecha inicial
+        const minutosMes = todosLosRegistros
+          .filter(item => item.fecha.startsWith(`${anioInicio}-${String(mesInicio).padStart(2, '0')}`))
+          .reduce( (total, item) =>total + Number(item.cant_cupos) * Number(item.intervalo),0);
 
+        this.totalMinutosMes.set(minutosMes);
+
+        // La tabla sigue respetando el rango de fechas
+        const registros = todosLosRegistros.filter(item => item.fecha >= fechaInicio && item.fecha <= fechaFin);
+
+        this.programaciones.set( registros.map(item => this.adaptarProgramacion(item)));
         this.consultaRealizada.set(true);
         this.cargandoProgramaciones.set(false);
       },
@@ -391,5 +390,28 @@ export class ProgramacionMedicosPage implements OnInit {
     const [anio, mes, dia] = fecha.split('-');
 
     return `${dia}/${mes}/${anio}`;
+  }
+
+  totalHorasMes(): string {
+    const minutos = this.totalMinutosMes();
+    const horas = Math.floor(minutos / 60);
+    const minutosRestantes = minutos % 60;
+
+    return `${horas} h ${minutosRestantes} min`;
+  }
+  mesConsulta(): string {
+    const fechaInicio = this.filtrosForm.get('fecha_inicio')?.value;
+
+    if (!fechaInicio) return '';
+
+    const [anio, mes] = fechaInicio.split('-');
+
+    const meses = [
+      'ENERO', 'FEBRERO', 'MARZO', 'ABRIL',
+      'MAYO', 'JUNIO', 'JULIO', 'AGOSTO',
+      'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+    ];
+
+    return `${meses[Number(mes) - 1]} ${anio}`;
   }
 }

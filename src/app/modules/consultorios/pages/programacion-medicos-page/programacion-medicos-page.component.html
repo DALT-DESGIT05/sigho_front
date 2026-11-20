@@ -50,13 +50,27 @@
         />
       </div>
 
-      <!-- BOTÓN CONSULTAR -->
-      <div class="d-flex justify-content-end mt-2">
-        <app-button
-          accion="search"
-          type="submit"
-        />
-      </div>
+      <!-- HORAS PROGRAMADAS Y BOTÓN CONSULTAR -->
+        <div class="col-12 d-flex align-items-center justify-content-between mt-2">
+
+          <div>
+            @if (consultaRealizada()) {
+              <app-badge
+                class="programacion-medicos__badge-horas"
+                [texto]="'HORAS PROGRAMADAS DE ' + mesConsulta() + ': ' + totalHorasMes()"
+                clases="primary-fap"
+                icon="fa-regular fa-clock"
+                size="md"
+              />
+            }
+          </div>
+
+          <app-button
+            accion="search"
+            type="submit"
+          />
+
+        </div>
 
     </div>
   </form>

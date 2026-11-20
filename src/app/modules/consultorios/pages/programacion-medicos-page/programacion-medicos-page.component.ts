@@ -108,7 +108,14 @@ export class ProgramacionMedicosPage implements OnInit {
       next: ({ data }) => {
         if (solicitud_actual !== this.solicitudMedicos) return;
 
-        this.medicos.set(data.map(medico => ({
+        const medicos_ordenados = [...data].sort((primero, segundo) => {
+          const nombre_primero = [primero.nombres, primero.apellido_paterno, primero.apellido_materno].filter(Boolean).join(' ').trim();
+          const nombre_segundo = [segundo.nombres, segundo.apellido_paterno, segundo.apellido_materno].filter(Boolean).join(' ').trim();
+
+          return nombre_primero.localeCompare(nombre_segundo, 'es', { sensitivity: 'base' });
+        });
+
+        this.medicos.set(medicos_ordenados.map(medico => ({
             value: medico.codigo_persona,
             label: [medico.prefijo,medico.nombres, medico.apellido_paterno, medico.apellido_materno].filter(Boolean).join(' ')
           }))
@@ -142,6 +149,7 @@ export class ProgramacionMedicosPage implements OnInit {
 
     if (
       filtros.medico == null ||
+      filtros.especialidad == null ||
       !filtros.fecha_inicio ||
       !filtros.fecha_termino ||
       filtros.fecha_inicio > filtros.fecha_termino
@@ -162,7 +170,16 @@ export class ProgramacionMedicosPage implements OnInit {
     while (anio < anioFin || (anio === anioFin && mes <= mesFin)) {
       consultas.push(
         this.programacionMedicosService.list_prog_medico_by_mes(
-          { persona: medico, mes, anio },true)); mes++;
+          {
+            persona: medico,
+            especialidad: filtros.especialidad,
+            mes,
+            anio
+          },
+          true
+        )
+      );
+      mes++;
 
       if (mes > 12) { mes = 1; anio++;}
     }

@@ -1,6 +1,7 @@
 
 @if (shouldRender()) {
   <span
+    [class.app-badge--texto-valor]="variante() === 'texto-valor'"
     class="badge app-badge"
     [class]="clases()"
     [class.app-badge--xs]="size() === 'xs'"
@@ -18,6 +19,12 @@
     }
 
     {{ texto() }}
+
+    @if (variante() === 'texto-valor' && valor()) {
+      <span class="app-badge__valor">
+        {{ valor() }}
+      </span>
+    }
 
   </span>
 }

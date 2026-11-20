@@ -69,3 +69,12 @@
 }
 .app-badge--md { font-size: var(--app-size-md-font-size, .875rem); min-width: 7rem; }
 
+.app-badge--texto-valor {
+  gap: 4px;
+  white-space: nowrap;
+
+  .app-badge__valor {
+    color: #000;
+    font-weight: 700;
+  }
+}

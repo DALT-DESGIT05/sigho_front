@@ -283,7 +283,7 @@ export class ModalProgramacionComponent {
         titulo: esErrorFecha ? 'Fecha de programación no permitida': 'Error al registrar',
         mensaje: esErrorFecha
           ? 'No se pueden registrar programaciones en fechas anteriores al día de hoy. Seleccione una fecha válida para continuar.'
-          : 'No se pudo registrar la programación médica. Verifique los datos e inténtelo nuevamente.',
+          : 'El médico ya tiene una programación registrada en la fecha y horario seleccionados.',
 
         texto_confirmar: 'Aceptar',
         cerrar_fuera: false,

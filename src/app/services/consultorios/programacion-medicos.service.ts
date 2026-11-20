@@ -37,6 +37,7 @@ export class ProgramacionMedicosService {
 
     const params = new HttpParams()
       .set('persona', filtros.persona)
+      .set('especialidad', filtros.especialidad)
       .set('mes', filtros.mes)
       .set('anio', filtros.anio);
 

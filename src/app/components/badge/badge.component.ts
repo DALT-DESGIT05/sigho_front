@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { ComponentSize } from '../../interfaces/util.interface';
 
+
 @Component({
   selector: 'app-badge',
   standalone: true,
@@ -13,6 +14,8 @@ export class BadgeComponent {
   readonly title = input('');
   readonly size = input<ComponentSize>('md');
   readonly icon = input<string>('');
+  readonly variante = input<'normal' | 'texto-valor'>('normal');
+  readonly valor = input<string>('');
   readonly shouldRender = computed(() => {
     const texto = String(this.texto() ?? '').trim();
     const clases = String(this.clases() ?? '').trim();

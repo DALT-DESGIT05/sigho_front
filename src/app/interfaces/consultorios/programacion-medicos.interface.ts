@@ -13,6 +13,7 @@ export interface StoreProgramacionMedico {
 // Filtros para consultar programaciones por mes
 export interface FiltrosProgramacionMedicoMes {
   persona: number;
+  especialidad: number;
   mes: number;
   anio: number;
 }

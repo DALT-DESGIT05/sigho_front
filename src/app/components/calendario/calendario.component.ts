@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarOptions, EventClickArg, EventInput } from '@fullcalendar/core';
+import { CalendarOptions, EventClickArg, EventInput,EventContentArg, } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import esLocale from '@fullcalendar/core/locales/es';
+
 
 @Component({
   selector: 'app-calendario',
@@ -32,9 +33,27 @@ export class CalendarioComponent {
     dayMaxEventRows: false,
     weekends: true,
     eventDisplay: 'block',
-    displayEventTime: true,
-    ...this.opciones(),
+    displayEventTime: false,...this.opciones(),
     events: this.eventos(),
+    eventContent: (arg) => this.mostrar_contenido_evento(arg),
     eventClick: (seleccion) => this.evento_seleccionado.emit(seleccion)
   }));
+
+  protected mostrar_contenido_evento(arg: EventContentArg) {
+    const titulo = arg.event.title;
+    const turno = titulo.trim().split(/\s+/)[0].toLowerCase();
+    const abreviaturas: Record<string, string> = { 'mañana': 'M', 'tarde': 'T','noche': 'N'};
+    const contenedor = document.createElement('span');
+    contenedor.className = 'calendario-evento__titulo';
+    contenedor.title = titulo;
+    const completo = document.createElement('span');
+    completo.className = 'calendario-evento__completo';
+    completo.textContent = titulo;
+    const abreviado = document.createElement('span');
+    abreviado.className = 'calendario-evento__abreviado';
+    abreviado.textContent = abreviaturas[turno] ?? titulo;
+    contenedor.append(completo, abreviado);
+
+    return { domNodes: [contenedor] };
+  }
 }

@@ -1,5 +1,5 @@
 import { ImagenPipe } from '../../../../pipes/imagen.pipe';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, viewChild } from '@angular/core';
 import { TabItem, TabsComponent } from '../../../../components/tabs/tabs.component';
 import { AlertComponent } from '../../../../components/alert/alert.component';
 import { LabelComponent } from '../../../../components/label/label.component';
@@ -12,17 +12,37 @@ import { InputFilterComponent } from '../../../../components/input-filter/input-
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { CardResumenItemComponent } from '../../../../components/card-resumen-item/card-resumen-item.component';
 import { CalendarioComponent } from '../../../../components/calendario/calendario.component';
-import { EventInput } from '@fullcalendar/core';
+import { EventClickArg, EventInput } from '@fullcalendar/core';
+import { ModalHorariosReservaComponent } from '../../components/reserva-citas-page/modal-horarios-reserva-citas/modal-horarios-reserva.component';
+import { ModalComponent } from '../../../../components/modal/modal.component';
+import { Horario_grid_item } from '../../../../interfaces/citas/horario-grid.interface';
 
 @Component({
   imports:[ImagenPipe, TabsComponent, AlertComponent,LabelComponent,CardPersonaComponent,CardComponent,CardIpressComponent,BreadcrumbComponent,InputFilterComponent,
-            CardGeneralComponent,CardResumenItemComponent,CalendarioComponent
+            CardGeneralComponent,CardResumenItemComponent,CalendarioComponent,ModalHorariosReservaComponent
           ],
   selector: 'app-reserva-citas-page',
   styleUrl: './reserva-citas-page.component.scss',
   templateUrl: './reserva-citas-page.component.html',
 })
 export class ReservaCitasPageComponent {
+
+  readonly horariosProgramacion = signal<Horario_grid_item[]>([]);
+
+  private readonly horariosPrueba: Horario_grid_item[] =
+  Array.from({ length: 30 }, (_, index) => {
+    const minutosTotales = 8 * 60 + index * 15;
+
+    const horas = Math.floor(minutosTotales / 60);
+    const minutos = minutosTotales % 60;
+
+    const hora = `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`;
+
+    return {
+      hora,
+      disponible: index % 3 !== 0
+    };
+  });
 
 
 
@@ -186,7 +206,8 @@ export class ReservaCitasPageComponent {
   readonly afiliadoSeleccionado = signal<AfiliadoReserva | null>(null);
   readonly busquedaEspecialidad = signal('');
   readonly especialidadSeleccionada = signal<{codigo: string; nombre: string;imagen: string; } | null>(null);
-
+  readonly modalHorarios = viewChild(ModalHorariosReservaComponent);
+  readonly programacionSeleccionada = signal<{fecha: string; turno: string; disponible: boolean;} | null>(null);
 
   readonly pasoHabilitado = signal(1);
 
@@ -335,6 +356,21 @@ export class ReservaCitasPageComponent {
   seleccionarEspecialidad(especialidad: {codigo: string;nombre: string;imagen: string; }): void {
     this.especialidadSeleccionada.set(especialidad);
     this.avanzarPaso();
+  }
+
+
+  seleccionarEventoCalendario(arg: EventClickArg): void {
+    const evento = arg.event;
+    const fecha = evento.startStr.substring(0, 10);
+    const turno = String(evento.extendedProps['turno'] ?? evento.title);
+    const disponible = evento.extendedProps['disponible'] === true;
+
+    this.programacionSeleccionada.set({ fecha, turno,disponible});
+
+    // Datos ficticios según el estado de la programación
+    const horarios = this.horariosPrueba.map(horario => ({  ...horario, disponible: disponible && horario.disponible }));
+    this.horariosProgramacion.set(horarios);
+    this.modalHorarios()?.abrir();
   }
 
 

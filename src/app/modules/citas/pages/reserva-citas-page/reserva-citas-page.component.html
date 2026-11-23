@@ -415,11 +415,21 @@
 
           <app-card-general
             [showHeader]="false"
-            bodyClass="reserva-citas__calendario-body">
+            bodyClass="reserva-citas__calendario-body
+            ">
 
-            <app-calendario [eventos]="eventosDisponibilidad" [opciones]="{ initialDate: '2026-11-01' }" />
+            <app-calendario
+              [eventos]="eventosDisponibilidad"
+              [opciones]="{ initialDate: '2026-11-01' }"
+              (evento_seleccionado)="seleccionarEventoCalendario($event)"/>
 
-          </app-card-general>
+            </app-card-general>
+            <!-- MODAL DE HORARIOS -->
+              <app-modal-horarios-reserva
+                [fecha]="programacionSeleccionada()?.fecha ?? ''"
+                [turno]="programacionSeleccionada()?.turno ?? ''"
+                [horarios]="horariosProgramacion()"
+              />
 
       }
 

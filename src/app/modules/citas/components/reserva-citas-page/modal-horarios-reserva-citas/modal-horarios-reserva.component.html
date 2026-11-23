@@ -1,0 +1,59 @@
+<app-modal
+  titulo="Horarios de Atención"
+  icon="fa-solid fa-clock"
+  size="md"
+  [centered]="true"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  [ignoreBackdropClick]="true"
+  (closed)="al_cerrar_modal()">
+
+  <div class="horarios-reserva">
+
+    <!-- Información de la programación -->
+    <div class="horarios-reserva__informacion">
+      <p class="mb-1 fw-semibold">
+        {{ fecha() }} - {{ turno() === 'MANANA' ? 'MAÑANA' : turno() }}
+      </p>
+
+      <p class="mb-0">
+        Horario de atención:
+        {{ hora_inicio() }} - {{ hora_fin() }}
+      </p>
+    </div>
+
+    <!-- Contador de horarios disponibles -->
+    <div class="horarios-reserva__cabecera">
+      <span class="fw-semibold">
+        Selecciona un horario
+      </span>
+
+      <span class="horarios-reserva__contador" [class.horarios-reserva__contador--agotados]="cantidad_disponibles() === 0">
+        @if (cantidad_disponibles() > 0) {
+          {{ cantidad_disponibles() }} disponibles
+        } @else {
+          {{ horarios().length > 0 ? 'Agotados' : 'Sin horarios' }}
+        }
+      </span>
+    </div>
+
+    <!-- Cuadrícula de horarios -->
+    <app-horario-grid
+      [horarios]="horarios()"
+      [disabled]="procesando()"
+      [hora_cargando]="hora_cargando()"
+      (horario_seleccionado)="seleccionar_horario($event)"
+    />
+
+    @if (horarios().length === 0) {
+      <p class="text-center mt-3 mb-0">
+        No existen horarios para esta programación.
+      </p>
+    }
+  </div>
+
+  <div modal-footer>
+    <app-button modal-footer-close action="close" size="sm" [disabled]="procesando()" (clicked)="cerrar()" />
+  </div>
+</app-modal>

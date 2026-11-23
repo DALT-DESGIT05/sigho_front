@@ -28,6 +28,22 @@
     <div class="alert-dialog__texto">
       <h2 class="alert-dialog__titulo fw-semibold mb-2" [id]="id + '-titulo'">{{ configuracion().titulo }}</h2>
       <p class="alert-dialog__mensaje mb-0" [id]="id + '-mensaje'">{{ configuracion().mensaje }}</p>
+
+      @if (configuracion().detalles?.length) {
+        <div class="alert-dialog__detalles">
+          @for (detalle of configuracion().detalles; track $index) {
+            <div class="alert-dialog__detalle">
+              <span class="alert-dialog__detalle-etiqueta">
+                {{ detalle.etiqueta }}
+              </span>
+
+              <span class="alert-dialog__detalle-valor">
+                {{ detalle.valor }}
+              </span>
+            </div>
+          }
+        </div>
+      }
     </div>
   </div>
 

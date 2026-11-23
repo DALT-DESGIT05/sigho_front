@@ -29,12 +29,12 @@ export class ModalComponent {
   readonly icon = input('');
   readonly size = input<ModalSize>('md');
   readonly centered = input(true);
-  readonly scrollable = input(false);
+  readonly scrollable = input(true);
   readonly keyboard = input(true);
   readonly ignoreBackdropClick = input(false);
   readonly showCloseButton = input(true);
-  readonly showFooter = input(false);
-  readonly footer_estandar = input(false, { alias: 'footerEstandar' });
+  readonly showFooter = input(true);
+  readonly footer_estandar = input(true, { alias: 'footerEstandar' });
 
   readonly fitContent = input(false);
 
@@ -47,8 +47,7 @@ export class ModalComponent {
 
   private readonly destroy_ref = inject(DestroyRef);
   private readonly modalService = inject(BsModalService);
-  private readonly modalTemplate = viewChild<TemplateRef<unknown>>('modalTemplate');
-  modalRef?: BsModalRef;
+  private readonly modalTemplate = viewChild<TemplateRef<unknown>>('modalTemplate'); modalRef?: BsModalRef;
   readonly headerDestacado = input(false);
 
   readonly resolvedTitle = computed(() => this.titulo() || this.title());

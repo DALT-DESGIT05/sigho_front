@@ -105,10 +105,13 @@
   }
 
   :host ::ng-deep .reserva-turno .fc-event-title {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    text-align: center;
   }
-
   :host ::ng-deep .fc-toolbar-title {
     font-size: .95rem;
   }
@@ -123,7 +126,7 @@
   }
 }
 // ==========================================
-// PASO 6 - DISPONIBILIDAD DE CITAS
+// CALENDARIO - ESTILOS DE DISPONIBILIDAD
 // ==========================================
 
 :host ::ng-deep {
@@ -138,26 +141,70 @@
     box-shadow: none;
   }
 
-  // Turno con citas disponibles
+  // Turno disponible
   .reserva-turno--disponible {
     background: var(--palette-success-100);
     color: var(--palette-success-text);
     cursor: pointer;
   }
 
-  // Turno con todas las citas ocupadas
+  // Turno agotado
   .reserva-turno--agotado {
     background: var(--palette-danger-100);
     color: var(--palette-danger-text);
     cursor: not-allowed;
   }
 
+  .fc-daygrid-event.reserva-turno .fc-event-main,
   .fc-daygrid-event.reserva-turno .fc-event-title {
     color: inherit;
     font-weight: inherit;
   }
 
-  .fc-daygrid-event.reserva-turno .fc-event-main {
-    color: inherit;
+  // Texto completo: visible por defecto
+  .calendario-evento__completo {
+    display: inline;
+  }
+
+  // Abreviatura: oculta por defecto
+  .calendario-evento__abreviado {
+    display: none;
+  }
+}
+
+// ==========================================
+// RESPONSIVE - CALENDARIO
+// ==========================================
+
+@media (max-width: 767.98px) {
+
+  :host ::ng-deep {
+
+    .fc-daygrid-event.reserva-turno {
+      margin: 2px 1px;
+      padding: .25rem .1rem;
+      font-size: .65rem;
+      text-align: center;
+    }
+
+    .calendario-evento__titulo {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      text-align: center;
+    }
+
+    // Ocultar nombre completo
+    .calendario-evento__completo {
+      display: none;
+    }
+
+    // Mostrar solamente M, T o N
+    .calendario-evento__abreviado {
+      display: block;
+      font-size: .7rem;
+      font-weight: 700;
+      text-align: center;
+    }
   }
 }

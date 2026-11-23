@@ -15,6 +15,21 @@ describe('ModalComponent', () => {
   it('creates the component', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
+
+  it('enables scrolling and the standard footer by default and allows disabling them', () => {
+    const modal = fixture.componentInstance;
+    expect(modal.modalDialogClasses()).toContain('modal-dialog-scrollable');
+    expect(modal.showFooter()).toBe(true);
+    expect(modal.footer_estandar()).toBe(true);
+
+    fixture.componentRef.setInput('scrollable', false);
+    fixture.componentRef.setInput('showFooter', false);
+    fixture.componentRef.setInput('footerEstandar', false);
+
+    expect(modal.modalDialogClasses()).not.toContain('modal-dialog-scrollable');
+    expect(modal.showFooter()).toBe(false);
+    expect(modal.footer_estandar()).toBe(false);
+  });
 });
 
 @Component({

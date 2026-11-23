@@ -1,0 +1,72 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.horarios-reserva {
+  padding: 0.25rem 0;
+}
+
+.horarios-reserva__informacion {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background-color: var(--palette-primary-fap-50);
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: 0.5rem;
+
+  p:first-child {
+    color: var(--palette-primary-fap);
+    font-size: 0.85rem;
+  }
+
+  p:last-child {
+    color: var(--palette-gray-500);
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .horarios-reserva__informacion {
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+
+    p:first-child {
+      font-size: 0.85rem;
+    }
+
+    p:last-child {
+      font-size: 0.75rem;
+    }
+  }
+}
+.horarios-reserva__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  color: var(--palette-primary-fap);
+}
+
+.horarios-reserva__contador {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--palette-success-100);
+  color: var(--palette-success-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--agotados {
+    background: var(--palette-danger-100);
+    color: var(--palette-danger-text);
+  }
+}
+
+.horarios-reserva__acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--palette-gray-200);
+}

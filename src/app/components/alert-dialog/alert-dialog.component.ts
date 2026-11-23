@@ -1,18 +1,6 @@
 import { ImagenPipe } from '../../pipes/imagen.pipe';
 import { DOCUMENT } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  OnDestroy,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-  viewChild
-} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, computed,inject, input, output,signal,viewChild} from '@angular/core';
 import { ButtonVariant, PaletteColor } from '../../interfaces/util.interface';
 import { ButtonComponent } from '../button/button.component';
 
@@ -35,6 +23,11 @@ export interface AlertDialogOptions {
   cerrar_fuera?: boolean;
   cerrar_escape?: boolean;
   ancho?: string;
+  detalles?: AlertDialogDetalle[];
+}
+export interface AlertDialogDetalle {
+  etiqueta: string;
+  valor: string;
 }
 
 const PRESENTACION: Record<AlertDialogTipo, { encabezado: string; icono: string; color: PaletteColor }> = {

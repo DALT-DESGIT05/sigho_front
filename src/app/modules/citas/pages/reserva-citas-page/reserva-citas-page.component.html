@@ -26,10 +26,11 @@
 
   <section class="reserva-citas__contenido" [class.reserva-citas__contenido--paso6]="pasoActual() === 6">
 
-    @if (pasoActual() !== 6) {
-  <span class="reserva-citas__paso">
-    PASO {{ pasoActual() }}
-  </span>
+      @if (pasoActual() !== 6 && pasoActual() !== 7) {
+      <span class="reserva-citas__paso">
+        PASO {{ pasoActual() }}
+      </span>
+
 }
 
     @switch (pasoActual()) {
@@ -429,14 +430,20 @@
                 [fecha]="programacionSeleccionada()?.fecha ?? ''"
                 [turno]="programacionSeleccionada()?.turno ?? ''"
                 [horarios]="horariosProgramacion()"
-              />
+                (horario_seleccionado)="confirmarHorarioReserva($event)"/>
+
 
       }
 
-      @case (7) {
-        <app-label texto="Confirmación e impresión"></app-label>
-      }
+        @case (7) {
+          <app-comprobante-citas
+            [archivo]="comprobantePdf()"
+            (cerrar)="cerrarReserva()"
+            (nuevaReserva)="iniciarNuevaReserva()"
+          />
+        }
     }
+     <app-alert-dialog />
 
   </section>
 

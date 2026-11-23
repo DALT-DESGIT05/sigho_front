@@ -24,10 +24,17 @@ export interface AlertDialogOptions {
   cerrar_escape?: boolean;
   ancho?: string;
   detalles?: AlertDialogDetalle[];
+  variante?: 'estandar' | 'reserva-cita' | 'reserva-exitosa';
+  informacion?: AlertDialogInformacion;
 }
 export interface AlertDialogDetalle {
   etiqueta: string;
   valor: string;
+}
+export interface AlertDialogInformacion {
+  titulo: string;
+  mensaje: string;
+  nota?: string;
 }
 
 const PRESENTACION: Record<AlertDialogTipo, { encabezado: string; icono: string; color: PaletteColor }> = {
@@ -98,6 +105,7 @@ export class AlertDialogComponent implements OnDestroy {
       ...opciones,
       tipo,
       diseno,
+      variante: opciones.variante ?? 'estandar',
       encabezado: opciones.encabezado || presentacion.encabezado,
       icono: opciones.icono || presentacion.icono,
       texto_confirmar: opciones.texto_confirmar || (tipo === 'confirm' ? 'Confirmar' : 'Aceptar'),

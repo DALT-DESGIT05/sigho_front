@@ -1,6 +1,15 @@
+
 <dialog
   #dialogo
-  [class]="'alert-dialog alert-dialog--' + configuracion().tipo + ' alert-dialog--' + configuracion().diseno + (en_salida() ? ' alert-dialog--saliendo' : '')"
+  [class]="
+    'alert-dialog alert-dialog--' +
+    configuracion().tipo +
+    ' alert-dialog--' +
+    configuracion().diseno +
+    ' alert-dialog--' +
+    configuracion().variante +
+    (en_salida() ? ' alert-dialog--saliendo' : '')
+  "
   [style.width]="configuracion().ancho"
   role="alertdialog"
   aria-modal="true"
@@ -9,30 +18,156 @@
   (cancel)="on_escape($event)"
   (close)="on_cierre_nativo()"
   (click)="on_fondo($event)">
-  @if (configuracion().diseno === 'horizontal') {
-    <header class="alert-dialog__encabezado text-center fw-medium">{{ configuracion().encabezado }}</header>
-  }
 
-  <div class="alert-dialog__cuerpo d-flex no-block align-items-center gap-2 p-3 pt-4" [class.flex-column]="configuracion().diseno === 'centrado'">
+  <!-- ========================================= -->
+  <!-- ENCABEZADO: CONFIRMACIÓN DE RESERVA -->
+  <!-- ========================================= -->
+
+  @if (configuracion().variante === 'reserva-cita') {
+    <header class="alert-dialog__reserva-header">
+      <i
+        class="fa-regular fa-calendar-check"
+        aria-hidden="true">
+      </i>
+
+      <span>Confirmación de Reserva</span>
+    </header>
+  }
+  <!-- ENCABEZADO: RESERVA EXITOSA -->
+    @if (configuracion().variante === 'reserva-exitosa') {
+      <header class="alert-dialog__exito-header">
+        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+        <span>Reserva de Cita</span>
+      </header>
+    }
+
+  <!-- ========================================= -->
+  <!-- ENCABEZADO ORIGINAL -->
+  <!-- ========================================= -->
+
+  @if (
+      configuracion().diseno === 'horizontal' &&
+      configuracion().variante === 'estandar'
+    ) {
+      <header class="alert-dialog__encabezado text-center fw-medium">
+        {{ configuracion().encabezado }}
+      </header>
+    }
+
+  <!-- ========================================= -->
+  <!-- CUERPO DEL DIÁLOGO -->
+  <!-- ========================================= -->
+
+  <div
+    class="alert-dialog__cuerpo d-flex no-block align-items-center gap-2 p-3 pt-4"
+    [class.flex-column]="configuracion().diseno === 'centrado' ||configuracion().variante === 'reserva-cita' ||configuracion().variante === 'reserva-exitosa'">
+
+    <!-- IMAGEN O ICONO -->
+
     <div
       class="alert-dialog__visual d-flex no-block align-items-center justify-content-center flex-shrink-0"
       [class.rounded-3]="configuracion().diseno === 'horizontal'"
       [class.rounded-circle]="configuracion().diseno === 'centrado'"
       aria-hidden="true">
+
       @if (configuracion().imagen && !imagen_fallida()) {
-        <img class="w-100 h-100 object-fit-contain" [src]="configuracion().imagen | imagen" alt="" (error)="on_error_imagen()" />
+        <img
+          class="w-100 h-100 object-fit-contain"
+          [src]="configuracion().imagen | imagen"
+          alt=""
+          (error)="on_error_imagen()" />
       } @else {
         <i [class]="configuracion().icono"></i>
       }
-    </div>
-    <div class="alert-dialog__texto">
-      <h2 class="alert-dialog__titulo fw-semibold mb-2" [id]="id + '-titulo'">{{ configuracion().titulo }}</h2>
-      <p class="alert-dialog__mensaje mb-0" [id]="id + '-mensaje'">{{ configuracion().mensaje }}</p>
 
-      @if (configuracion().detalles?.length) {
+    </div>
+
+    <!-- TÍTULO Y MENSAJE -->
+
+    <div class="alert-dialog__texto">
+
+      <h2
+        class="alert-dialog__titulo fw-semibold mb-2"
+        [id]="id + '-titulo'">
+        {{ configuracion().titulo }}
+      </h2>
+
+      <p
+        class="alert-dialog__mensaje mb-0"
+        [id]="id + '-mensaje'">
+        {{ configuracion().mensaje }}
+      </p>
+
+      <!-- ========================================= -->
+      <!-- INFORMACIÓN IMPORTANTE: RESERVA EXITOSA -->
+      <!-- ========================================= -->
+
+      @if (
+        configuracion().variante === 'reserva-exitosa' &&
+        configuracion().informacion
+      ) {
+        <section class="alert-dialog__exito-informacion">
+
+          <h3 class="alert-dialog__exito-informacion-titulo">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            {{ configuracion().informacion?.titulo }}
+          </h3>
+
+          <p class="alert-dialog__exito-informacion-mensaje">
+            {{ configuracion().informacion?.mensaje }}
+          </p>
+
+          @if (configuracion().informacion?.nota) {
+            <p class="alert-dialog__exito-informacion-nota">
+              {{ configuracion().informacion?.nota }}
+            </p>
+          }
+
+        </section>
+      }
+
+      <!-- ========================================= -->
+      <!-- DETALLES: CONFIRMACIÓN DE RESERVA -->
+      <!-- ========================================= -->
+
+      @if (
+        configuracion().variante === 'reserva-cita' &&
+        configuracion().detalles?.length
+      ) {
+        <div class="alert-dialog__reserva-detalles">
+
+          @for (detalle of configuracion().detalles ?? []; track $index) {
+            <div
+              class="alert-dialog__reserva-fila"
+              [class.alert-dialog__reserva-fila--hora]="detalle.etiqueta === 'HORA'">
+
+              <span class="alert-dialog__reserva-etiqueta">
+                {{ detalle.etiqueta }}
+              </span>
+
+              <span class="alert-dialog__reserva-valor">
+                {{ detalle.valor }}
+              </span>
+
+            </div>
+          }
+
+        </div>
+      }
+
+      <!-- ========================================= -->
+      <!-- DETALLES ORIGINALES PARA OTRAS ALERTAS -->
+      <!-- ========================================= -->
+
+      @if (
+        configuracion().variante !== 'reserva-cita' &&
+        configuracion().detalles?.length
+      ) {
         <div class="alert-dialog__detalles">
-          @for (detalle of configuracion().detalles; track $index) {
+
+          @for (detalle of configuracion().detalles ?? []; track $index) {
             <div class="alert-dialog__detalle">
+
               <span class="alert-dialog__detalle-etiqueta">
                 {{ detalle.etiqueta }}
               </span>
@@ -40,36 +175,62 @@
               <span class="alert-dialog__detalle-valor">
                 {{ detalle.valor }}
               </span>
+
             </div>
           }
+
         </div>
       }
+
     </div>
   </div>
 
-  <div class="alert-dialog__acciones d-flex no-block flex-wrap justify-content-center gap-2 px-3 pb-3">
+  <!-- ========================================= -->
+  <!-- BOTONES DE ACCIÓN -->
+  <!-- ========================================= -->
+
+  <div
+    class="alert-dialog__acciones d-flex no-block flex-wrap justify-content-center gap-2 px-3 pb-3">
+
     <app-button
       data-confirmar
       [texto]="configuracion().texto_confirmar"
       [color]="configuracion().color_confirmar"
       [variant]="configuracion().variante_confirmar"
       size="md"
-      [clases]="configuracion().diseno === 'centrado' ? 'px-4 py-2 rounded-pill' : 'px-4'"
+      [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'
+        ? 'px-4 py-2 rounded-pill'
+        : 'px-4'"
       [disabled]="en_salida()"
       (clicked)="confirmar()" />
+
     @if (configuracion().mostrar_cancelar) {
       <app-button
         data-cancelar
         [texto]="configuracion().texto_cancelar"
-        color="primary"
+        [color]="configuracion().variante === 'reserva-cita' ? 'danger' : 'primary'"
         [variant]="configuracion().variante_cancelar"
         size="md"
-        [clases]="configuracion().diseno === 'centrado' ? 'px-4 py-2 rounded-pill' : 'px-4'"
+        [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'
+          ? 'px-4 py-2 rounded-pill'
+          : 'px-4'"
         [disabled]="en_salida()"
         (clicked)="cancelar()" />
     }
+
   </div>
-  @if (configuracion().diseno === 'centrado') {
-    <footer class="alert-dialog__firma text-center px-3 pb-3">{{ configuracion().encabezado }}</footer>
+
+  <!-- ========================================= -->
+  <!-- FIRMA ORIGINAL -->
+  <!-- ========================================= -->
+
+  @if (
+    configuracion().diseno === 'centrado' &&
+    configuracion().variante === 'estandar'
+  ) {
+    <footer class="alert-dialog__firma text-center px-3 pb-3">
+      {{ configuracion().encabezado }}
+    </footer>
   }
+
 </dialog>

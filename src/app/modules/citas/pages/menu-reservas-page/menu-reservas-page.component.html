@@ -19,24 +19,36 @@
 
 
     <div class="col-12 col-md-6 col-xl-3 menu-reservas__reserva">
-      <app-card-general [showHeader]="false" [showFooter]="false" [elevacion]="true">
-        <div class="menu-reservas__card menu-reservas__card--reserva">
-          <div class="menu-reservas__icon">
-            <img
-              [src]="'agendar_cita' | imagen"
-              alt="Reserva de Citas"
-              class="menu-reservas__icon-img"
-            />
+
+      <a
+        routerLink="/citas/reserva_citas"
+        class="menu-reservas__card-link"
+        aria-label="Ingresar a Reserva de Citas"
+      >
+        <app-card-general
+          [showHeader]="false"
+          [showFooter]="false"
+          [elevacion]="true"
+        >
+          <div class="menu-reservas__card menu-reservas__card--reserva">
+
+            <div class="menu-reservas__icon">
+              <img
+                [src]="'agendar_cita' | imagen"
+                alt="Reserva de Citas"
+                class="menu-reservas__icon-img"
+              />
+            </div>
+
+            <h5>Reserva de Citas</h5>
+
+            <p>Agenda una nueva atención según especialidad y disponibilidad.</p>
+            <span class="menu-reservas__link">Ingresar <i class="fa-solid fa-arrow-right"></i> </span>
+
           </div>
+        </app-card-general>
+      </a>
 
-          <h5>Reserva de Citas</h5>
-          <p>Agenda una nueva atención según especialidad y disponibilidad.</p>
-
-          <a routerLink="/citas/reserva_citas" class="menu-reservas__link">
-            Ingresar <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
-      </app-card-general>
     </div>
 
 

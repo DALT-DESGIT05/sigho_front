@@ -22,6 +22,7 @@ import * as XLSX from 'xlsx';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
 import { ModalSize } from '../../interfaces/util.interface';
+import { NgTemplateOutlet } from '@angular/common';
 
 export interface DocumentoVisor {
   archivo: Blob;
@@ -35,7 +36,7 @@ type TipoDocumento = 'pdf' | 'excel' | 'word' | 'powerpoint' | 'imagen' | 'desco
   standalone: true,
   imports: [
     ButtonComponent,
-    ModalComponent,
+    ModalComponent,NgTemplateOutlet
   ],
   templateUrl: './document-viewer.component.html',
   styleUrl: './document-viewer.component.scss',
@@ -45,7 +46,7 @@ export class DocumentViewerComponent {
   private static readonly WORD_DOCUMENT_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   private readonly sanitizer = inject(DomSanitizer);
   private readonly destroy_ref = inject(DestroyRef);
-  private readonly modal = viewChild.required(ModalComponent);
+  private readonly modal = viewChild(ModalComponent);
   private readonly powerpoint_container = viewChild<ElementRef<HTMLDivElement>>('powerpoint_container');
 
   readonly documento = input<DocumentoVisor | null>(null);
@@ -74,6 +75,8 @@ export class DocumentViewerComponent {
   readonly es_word = computed(() => this.tipo_documento() === 'word');
   readonly es_powerpoint = computed(() => this.tipo_documento() === 'powerpoint');
   readonly es_imagen = computed(() => this.tipo_documento() === 'imagen');
+  readonly modo = input<'modal' | 'integrado'>('modal');
+  readonly altura = input('700px');
   readonly puede_imprimir = computed(() => (
     this.permitir_impresion() && (this.es_pdf() || this.es_imagen())
   ));
@@ -116,7 +119,9 @@ export class DocumentViewerComponent {
     this.tipo_documento.set(this.obtener_tipo_documento(documento));
     this.cargando.set(true);
     this.mensaje_error.set('');
-    this.modal().open();
+    if (this.modo() === 'modal') {
+      this.modal()?.open();
+    }
 
     try {
       await this.cargar_documento(documento.archivo);
@@ -132,7 +137,7 @@ export class DocumentViewerComponent {
   }
 
   cerrar(): void {
-    this.modal().close();
+    this.modal()?.close();
   }
 
   al_cerrar_modal(): void {

@@ -186,3 +186,511 @@
     animation: none;
   }
 }
+
+
+/* =========================================
+   VARIANTE: CONFIRMACIÓN DE RESERVA DE CITAS
+========================================= */
+
+.alert-dialog.alert-dialog--reserva-cita {
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: 1rem;
+  background: var(--palette-white);
+  overflow-x: hidden;
+}
+
+/* ENCABEZADO INSTITUCIONAL */
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  padding: 1rem 1.25rem;
+  background: var(--palette-primary-fap);
+  color: var(--palette-white);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+
+  i {
+    font-size: 1.15rem;
+  }
+}
+
+/* CONTENIDO */
+
+.alert-dialog--reserva-cita .alert-dialog__cuerpo {
+  padding: 1.25rem 1.5rem !important;
+  gap: .75rem !important;
+}
+
+/* ILUSTRACIÓN DEL MÉDICO */
+
+.alert-dialog--reserva-cita .alert-dialog__visual {
+  width: 7rem;
+  height: 7rem;
+  margin: 0 auto .25rem;
+  padding: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+/* TÍTULO Y MENSAJE */
+
+.alert-dialog--reserva-cita .alert-dialog__texto {
+  width: 100%;
+  text-align: center;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__titulo {
+  margin-bottom: .4rem !important;
+  color: var(--palette-primary-fap);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__mensaje {
+  color: var(--palette-gray-600);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+/* TARJETA DE DATOS DE LA CITA */
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-detalles {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.25rem;
+  padding: .35rem 1rem;
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: .75rem;
+  background: var(--palette-primary-fap-50);
+  text-align: left;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-fila {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .7rem .25rem;
+  border-bottom: 1px solid var(--palette-primary-fap-100);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-etiqueta {
+  flex: 0 0 38%;
+  color: var(--palette-gray-600);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-valor {
+  flex: 1;
+  min-width: 0;
+  color: var(--palette-primary-fap);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* HORA SELECCIONADA */
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-fila--hora {
+  align-items: center;
+}
+
+.alert-dialog--reserva-cita
+.alert-dialog__reserva-fila--hora
+.alert-dialog__reserva-valor {
+  flex: 0 1 auto;
+  padding: .35rem .75rem;
+  border-radius: .5rem;
+  background: var(--palette-success-100);
+  color: var(--palette-success-text);
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+/* BOTONES */
+
+.alert-dialog--reserva-cita .alert-dialog__acciones {
+  padding: .25rem 1.5rem 1.5rem !important;
+  gap: .75rem !important;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 575.98px) {
+  .alert-dialog.alert-dialog--reserva-cita {
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: .75rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__reserva-header {
+    padding: .85rem 1rem;
+    font-size: .9rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__cuerpo {
+    padding: 1rem !important;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__visual {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__titulo {
+    font-size: 1rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__mensaje {
+    font-size: .78rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__reserva-detalles {
+    margin-top: 1rem;
+    padding: .25rem .65rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__reserva-fila {
+    gap: .5rem;
+    padding: .6rem .15rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__reserva-etiqueta {
+    flex-basis: 35%;
+    font-size: .65rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__reserva-valor {
+    font-size: .72rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__acciones {
+    padding: .25rem 1rem 1rem !important;
+  }
+}
+
+/* =========================================
+   AJUSTES COMPACTOS - RESERVA DE CITAS
+========================================= */
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-header {
+  padding: .7rem 1rem;
+  font-size: .9rem;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__cuerpo {
+  padding: .75rem 1.25rem !important;
+  gap: .35rem !important;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__visual {
+  width: 5rem;
+  height: 5rem;
+  margin-bottom: 0;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__titulo {
+  font-size: 1rem;
+  margin-bottom: .2rem !important;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__mensaje {
+  font-size: .78rem;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-detalles {
+  margin-top: .75rem;
+  padding: .2rem .8rem;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-fila {
+  padding: .45rem .2rem;
+  gap: .75rem;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-etiqueta {
+  font-size: .68rem;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__reserva-valor {
+  font-size: .75rem;
+}
+
+.alert-dialog--reserva-cita
+.alert-dialog__reserva-fila--hora
+.alert-dialog__reserva-valor {
+  padding: .25rem .6rem;
+  font-size: .85rem;
+}
+
+.alert-dialog--reserva-cita .alert-dialog__acciones {
+  padding: .25rem 1rem 1rem !important;
+  gap: .6rem !important;
+}
+
+@media (max-width: 575.98px) {
+  .alert-dialog--reserva-cita .alert-dialog__cuerpo {
+    padding: .75rem !important;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__visual {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__reserva-fila {
+    padding: .4rem .1rem;
+  }
+}
+
+/* =========================================
+   EFECTO MÉDICO - ZOOM Y DESTELLO
+========================================= */
+
+.alert-dialog--reserva-cita .alert-dialog__visual {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Animación de entrada */
+.alert-dialog--reserva-cita[open] .alert-dialog__visual {
+  animation: medico-zoom 700ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+/* Destello que cruza la imagen */
+.alert-dialog--reserva-cita .alert-dialog__visual::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: 1;
+  pointer-events: none;
+
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    rgba(255, 255, 255, .65) 50%,
+    transparent 65%
+  );
+
+  transform: translateX(-150%);
+}
+
+.alert-dialog--reserva-cita[open] .alert-dialog__visual::after {
+  animation: medico-destello 1s ease-in-out 450ms both;
+}
+
+@keyframes medico-zoom {
+  0% {
+    opacity: 0;
+    transform: scale(.65);
+    filter: blur(5px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: blur(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes medico-destello {
+  from {
+    transform: translateX(-150%);
+  }
+
+  to {
+    transform: translateX(150%);
+  }
+}
+
+/* Sin animación al cerrar */
+.alert-dialog--reserva-cita.alert-dialog--saliendo .alert-dialog__visual,
+.alert-dialog--reserva-cita.alert-dialog--saliendo .alert-dialog__visual::after {
+  animation: none;
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+  .alert-dialog--reserva-cita[open] .alert-dialog__visual,
+  .alert-dialog--reserva-cita[open] .alert-dialog__visual::after {
+    animation: none;
+  }
+
+  .alert-dialog--reserva-cita .alert-dialog__visual::after {
+    display: none;
+  }
+}
+/* =========================================
+   VARIANTE: RESERVA EXITOSA - COMPACTA
+========================================= */
+
+.alert-dialog.alert-dialog--reserva-exitosa {
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: 1rem;
+  background: var(--palette-white);
+  overflow-x: hidden;
+
+  /* ENCABEZADO AZUL FAP */
+
+  .alert-dialog__exito-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: 9px 16px;
+    background: var(--palette-primary-fap);
+    color: var(--palette-white);
+    font-size: 13px;
+    font-weight: 700;
+
+    i {
+      font-size: 16px;
+    }
+  }
+
+  /* CUERPO */
+
+  .alert-dialog__cuerpo {
+    padding: 14px 18px 8px !important;
+    gap: 7px !important;
+  }
+
+  /* ICONO O IMAGEN DE ÉXITO */
+
+  .alert-dialog__visual {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--palette-success-50);
+    color: var(--palette-success);
+    overflow: hidden;
+
+    i {
+      font-size: 29px;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  /* TÍTULO Y MENSAJE */
+
+  .alert-dialog__texto {
+    width: 100%;
+    text-align: center;
+  }
+
+  .alert-dialog__titulo {
+    margin-bottom: 4px !important;
+    color: var(--palette-primary-fap);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .alert-dialog__mensaje {
+    color: var(--palette-gray-600);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* INFORMACIÓN IMPORTANTE */
+
+  .alert-dialog__exito-informacion {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border: 1px solid #f0d88c;
+    border-radius: 9px;
+    background: #fff9e8;
+    text-align: left;
+  }
+
+  .alert-dialog__exito-informacion-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 7px;
+    color: #946200;
+    font-size: 12px;
+    font-weight: 700;
+
+    i {
+      font-size: 14px;
+    }
+  }
+
+  .alert-dialog__exito-informacion-mensaje {
+    margin: 0;
+    color: #755a20;
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+
+  .alert-dialog__exito-informacion-nota {
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid #f0d88c;
+    color: #755a20;
+    font-size: 11.5px;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+
+  /* BOTÓN ENTENDIDO */
+
+  .alert-dialog__acciones {
+    padding: 0 18px 14px !important;
+  }
+
+  /* RESPONSIVE */
+
+  @media (max-width: 480px) {
+    .alert-dialog__cuerpo {
+      padding: 12px 14px 8px !important;
+    }
+
+    .alert-dialog__titulo {
+      font-size: 16px;
+    }
+
+    .alert-dialog__exito-informacion {
+      padding: 10px;
+    }
+  }
+}

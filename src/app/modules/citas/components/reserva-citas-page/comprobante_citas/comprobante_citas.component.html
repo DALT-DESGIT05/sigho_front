@@ -1,0 +1,25 @@
+<section class="comprobante-citas">
+
+  <app-document-viewer
+    modo="integrado"
+    altura="700px"
+    [documento]="documento()"
+  />
+
+  <footer class="comprobante-citas__footer">
+  <app-button
+    text="Cerrar"
+    icon="fa-solid fa-xmark"
+    color="danger"
+    (clicked)="cerrarComprobante()"
+  />
+
+  <app-button
+    text="Nueva reserva"
+    icon="fa-solid fa-plus"
+    color="primary"
+    (clicked)="iniciarNuevaReserva()"
+  />
+</footer>
+
+</section>

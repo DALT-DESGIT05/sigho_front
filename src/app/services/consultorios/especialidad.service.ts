@@ -3,21 +3,38 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environments';
-import { Especialidad, EspecialidadIntervalo } from '../../interfaces/consultorios/especialidad.interface';
+import { Especialidad, EspecialidadInternet, EspecialidadIntervalo } from '../../interfaces/consultorios/especialidad.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 
 @Injectable({
   providedIn: 'root'
 })
-export class EspecialidadService {
-  private readonly baseUrl: string = environment.baseUrl;
-  private readonly httpClient = inject(HttpClient);
+  export class EspecialidadService {
+    private readonly baseUrl: string = environment.baseUrl;
+    private readonly httpClient = inject(HttpClient);
 
-  list_especialidad_by_enfermera(mostrar_loading = false) {
-   const url = this.baseUrl + 'v1/consultorio/especialidad/list_especialidad_by_enfermera';
+    list_especialidad_by_enfermera(mostrar_loading = false) {
+    const url = this.baseUrl + 'v1/consultorio/especialidad/list_especialidad_by_enfermera';
 
-    return this.httpClient.get<ResponseInteface<Array<Especialidad>>>(url, {
+      return this.httpClient.get<ResponseInteface<Array<Especialidad>>>(url, {
+        context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+      }).pipe(
+        map(({ message, data }) => ({ message, data })),
+        catchError((error) => {
+          const data_error = { data: error.error, status: error.status };
+          return throwError(() => data_error);
+        })
+      );
+    }
+
+
+  find_interval(actividad_medica_ipress: number, especialidad: number,mostrar_loading = false) {
+    const url = this.baseUrl + 'v1/consultorio/especialidad/find_interval';
+    const params = new HttpParams().set('actividad_medica_ipress', actividad_medica_ipress) .set('especialidad', especialidad);
+
+    return this.httpClient.get<ResponseInteface<EspecialidadIntervalo>>(url, {
+      params,
       context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
     }).pipe(
       map(({ message, data }) => ({ message, data })),
@@ -27,23 +44,28 @@ export class EspecialidadService {
       })
     );
   }
+  /** Lista las especialidades disponibles para la reserva de citas por internet. */
+  list_especialidad_for_internet(
+    persona: number,
+    actividad_medica_ipress: number,
+    mostrar_loading = false
+  ) {
+    const url = this.baseUrl + 'v1/consultorio/especialidad/list_especialidad_for_internet';
 
+    const params = new HttpParams()
+      .set('persona', persona)
+      .set('actividad_medica_ipress', actividad_medica_ipress);
 
-find_interval(actividad_medica_ipress: number, especialidad: number,mostrar_loading = false) {
-  const url = this.baseUrl + 'v1/consultorio/especialidad/find_interval';
-  const params = new HttpParams().set('actividad_medica_ipress', actividad_medica_ipress) .set('especialidad', especialidad);
-
-  return this.httpClient.get<ResponseInteface<EspecialidadIntervalo>>(url, {
-    params,
-    context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
-  }).pipe(
-    map(({ message, data }) => ({ message, data })),
-    catchError((error) => {
-      const data_error = { data: error.error, status: error.status };
-      return throwError(() => data_error);
-    })
-  );
-}
-
+    return this.httpClient.get<ResponseInteface<Array<EspecialidadInternet>>>(url, {
+      params,
+      context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = { data: error.error, status: error.status };
+        return throwError(() => data_error);
+      })
+    );
+  }
 
 }

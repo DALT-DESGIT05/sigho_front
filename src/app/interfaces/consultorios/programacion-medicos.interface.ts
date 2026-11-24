@@ -46,3 +46,21 @@ export interface ProgramacionMedico {
   adicionales: number | string;
   disponibles: number | string;
 }
+
+/** Atención registrada dentro de una programación médica. */
+export interface AtencionProgramacionMedico {
+  hora_cita: string | null;
+}
+
+/** Programaciones médicas publicadas para la reserva de citas. */
+export interface ProgramacionMedicoInternet {
+  codigo_programacion_medico: number;
+  fecha: string;
+  cant_cupos: number;
+  cant_reservado: number;
+  hora_inicio: string;
+  hora_fin: string | null;
+  intervalo: number;
+  turno_descripcion: string;
+  atenciones: AtencionProgramacionMedico[];
+}

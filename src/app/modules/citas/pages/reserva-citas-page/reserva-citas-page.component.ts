@@ -1,5 +1,5 @@
 import { ImagenPipe } from '../../../../pipes/imagen.pipe';
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { TabItem, TabsComponent } from '../../../../components/tabs/tabs.component';
 import { AlertComponent } from '../../../../components/alert/alert.component';
 import { LabelComponent } from '../../../../components/label/label.component';
@@ -19,6 +19,15 @@ import { Horario_grid_item } from '../../../../interfaces/citas/horario-grid.int
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
 import { ComprobanteCitasComponent } from '../../components/reserva-citas-page/comprobante_citas/comprobante_citas.component';
 import { Router } from '@angular/router';
+import { PacienteService } from '../../../../services/pacientes/paciente.service';
+import { PacienteCita } from '../../../../interfaces/pacientes/pacientes_cita.interface';
+import { IpressReserva } from '../../../../interfaces/citas/ipres_reserva.interface';
+import { EspecialidadService } from '../../../../services/consultorios/especialidad.service';
+import { EspecialidadInternet } from '../../../../interfaces/consultorios/especialidad.interface';
+import { PersonalService } from '../../../../services/consultorios/personal.service';
+import { MedicoInternet } from '../../../../interfaces/consultorios/medico.interface';
+import { ProgramacionMedicosService } from '../../../../services/consultorios/programacion-medicos.service';
+import { ProgramacionMedicoInternet } from '../../../../interfaces/consultorios/programacion-medicos.interface';
 
 @Component({
   imports:[ImagenPipe, TabsComponent, AlertComponent,LabelComponent,CardPersonaComponent,CardComponent,CardIpressComponent,BreadcrumbComponent,InputFilterComponent,
@@ -28,179 +37,149 @@ import { Router } from '@angular/router';
   styleUrl: './reserva-citas-page.component.scss',
   templateUrl: './reserva-citas-page.component.html',
 })
-export class ReservaCitasPageComponent {
+export class ReservaCitasPageComponent implements OnInit {
 
   readonly horariosProgramacion = signal<Horario_grid_item[]>([]);
   readonly alertDialog = viewChild(AlertDialogComponent);
   readonly comprobantePdf = signal<Blob | null>(null);
   private readonly router = inject(Router);
+  private readonly paciente_service = inject(PacienteService);
+  private readonly especialidad_service = inject(EspecialidadService);
+  private readonly personal_service = inject(PersonalService);
+  private readonly programacion_medicos_service = inject(ProgramacionMedicosService);
+  readonly programacionesMedico = signal<ProgramacionMedicoInternet[]>([]);
+  readonly afiliados = signal<AfiliadoReserva[]>([]);
 
-  private readonly horariosPrueba: Horario_grid_item[] =
-  Array.from({ length: 30 }, (_, index) => {
-    const minutosTotales = 8 * 60 + index * 15;
-    const horas = Math.floor(minutosTotales / 60);
-    const minutos = minutosTotales % 60;
-    const hora = `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`;
 
-    return { hora, disponible: index % 3 !== 0};
+
+
+  ngOnInit(): void {
+    this.listarAfiliados();
+  }
+
+  listarAfiliados(): void {
+    this.paciente_service.my_family(true).subscribe({
+      next: ({ data }) => {
+
+        // Ordenar el grupo familiar según su parentesco.
+        const afiliadosOrdenados = [...data].sort(
+          (a, b) =>
+            this.obtenerOrdenParentesco(a.parentesco_codigo) -
+            this.obtenerOrdenParentesco(b.parentesco_codigo)
+        );
+
+        // Adaptar los datos al modelo de presentación.
+        const afiliados = afiliadosOrdenados.map(
+          (paciente: PacienteCita) => ({ codigo: String(paciente.codigo_persona),
+
+            // Apellidos en mayúsculas y nombres capitalizados.
+            nombreCompleto: [
+              paciente.apellido_paterno.trim().toLocaleUpperCase('es'),
+              paciente.apellido_materno.trim().toLocaleUpperCase('es'),
+              this.formatearNombres(paciente.nombres)
+            ].filter(Boolean).join(' '),
+
+            dni: paciente.numero_documento,
+            fotoUrl: null
+          })
+        );
+
+        // Actualizar el listado de afiliados.
+        this.afiliados.set(afiliados);
+      },
+
+      error: (error) => {
+        this.afiliados.set([]);
+        console.error('Error al obtener el grupo familiar:', error);
+      }
+    });
+  }
+
+  /** * Formatea los nombres  */
+  private formatearNombres(nombres: string): string {
+    return nombres
+      .trim()
+      .toLocaleLowerCase('es')
+      .replace(/(^|\s)\p{L}/gu, letra =>
+        letra.toLocaleUpperCase('es')
+      );
+  }
+
+  /** * Define la prioridad de presentación del grupo familiar.* El titular siempre tendrá la primera posición. */
+  private obtenerOrdenParentesco(codigo: string): number {
+    const orden = [
+      'A',       // Titular
+      'D',       // Cónyuge
+      'ZO',      // Concubino
+
+      // Hijos del 1 al 19
+      'E', 'F', 'G', 'H', 'I', 'J', 'K',
+      'L', 'M', 'N', 'O', 'P', 'Q', 'R',
+      'S', 'T', 'U', 'V', 'W',
+
+      // Hijos del 20 al 28
+      'I1', 'I2', 'I3', 'I4', 'I5',
+      'I6', 'I7', 'I8', 'I9',
+
+      'B',       // Padre
+      'C',       // Madre
+    ];
+
+    const posicion = orden.indexOf(codigo.trim().toUpperCase());
+
+    // Los demás parentescos se mostrarán al final.
+    return posicion === -1 ? orden.length : posicion;
+  }
+
+
+  /** Genera los eventos del calendario a partir de las programaciones reales. */
+  readonly eventosDisponibilidad = computed<EventInput[]>(() => {
+    return this.programacionesMedico().map(programacion => {
+
+      const disponible = programacion.cant_cupos > programacion.cant_reservado;
+      const turno = programacion.turno_descripcion.trim().split(/\s+/)[0];
+      const titulo = turno.charAt(0).toUpperCase() + turno.slice(1).toLowerCase();
+
+      return {
+        id: String(programacion.codigo_programacion_medico),title: titulo,start: programacion.fecha, allDay: true,
+        classNames: ['reserva-turno',
+          disponible
+            ? 'reserva-turno--disponible'
+            : 'reserva-turno--agotado'
+        ],
+
+        extendedProps: {
+          codigo_programacion_medico: programacion.codigo_programacion_medico,
+          turno: turno.toUpperCase(),
+          disponible
+        }
+      };
+    });
   });
 
 
 
-  readonly afiliados = signal<AfiliadoReserva[]>([
-
-    {
-      codigo: 'AF001',
-      nombreCompleto: 'AFILIADO DE PRUEBA UNO',
-      dni: '00000001',
-      fotoUrl: null,
-    },
-    {
-      codigo: 'AF002',
-      nombreCompleto: 'AFILIADO DE PRUEBA DOS',
-      dni: '00000002',
-      fotoUrl: null,
-    },
+  /** Datos temporales de IPRESS verificados en Oracle. * Pendiente de integración con el endpoint correspondiente.   */
+  private readonly ipressDisponibles = signal<IpressReserva[]>([
+    {codigo: 721, nombre: 'HOSPITAL CENTRAL FAP',imagen: 'hospital_central_fap', codigo_actividad_medica: 1, codigo_actividad_medica_ipress: 1},
+    {codigo: 721,nombre: 'HOSPITAL CENTRAL FAP', imagen: 'hospital_central_fap', codigo_actividad_medica: 16,codigo_actividad_medica_ipress: 16}
   ]);
 
-  // datos falsos
-  readonly eventosDisponibilidad: EventInput[] = [
-    {
-      title: 'Mañana',
-      start: '2026-11-20',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--disponible'],
-      extendedProps: {
-        turno: 'MANANA',
-        disponible: true
-      }
-    },
-    {
-      title: 'Tarde',
-      start: '2026-11-20',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--agotado'],
-      extendedProps: {
-        turno: 'TARDE',
-        disponible: false
-      }
-    },
-    {
-      title: 'Mañana',
-      start: '2026-11-20',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--disponible'],
-      extendedProps: {
-        turno: 'MANANA',
-        disponible: true
-      }
-    },
-    {
-      title: 'Noche',
-      start: '2026-11-20',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--agotado'],
-      extendedProps: {
-        turno: 'NOCHE',
-        disponible: false
-      }
-    },
-    {
-      title: 'Mañana',
-      start: '2026-11-23',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--disponible'],
-      extendedProps: {
-        turno: 'MANANA',
-        disponible: true
-      }
-    },
-    {
-      title: 'Tarde',
-      start: '2026-11-24',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--agotado'],
-      extendedProps: {
-        turno: 'TARDE',
-        disponible: false
-      }
-    },
-    {
-      title: 'Mañana',
-      start: '2026-11-25',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--disponible'],
-      extendedProps: {
-        turno: 'MANANA',
-        disponible: true
-      }
-    },
-    {
-      title: 'Tarde',
-      start: '2026-11-25',
-      allDay: true,
-      classNames: ['reserva-turno', 'reserva-turno--disponible'],
-      extendedProps: {
-        turno: 'TARDE',
-        disponible: true
-      }
-    }
-  ];
+  /** Filtra las IPRESS según el tipo de atención seleccionado. */
+  readonly ipress = computed<IpressReserva[]>(() => {
+    const codigo = this.codigoActividadMedica();
+
+    return this.ipressDisponibles().filter(
+      sede => sede.codigo_actividad_medica === codigo
+    );
+  });
 
 
 
+  /** Médicos disponibles devueltos por el backend. */
+  readonly medicos = signal<{ codigo: string; nombreCompleto: string; cmp: string; especialidad: string; fotoUrl: string | null; }[]>([]);
 
-  readonly ipress = signal([
-    {
-      codigo: 'LP',
-      nombre: 'HOSPITAL LAS PALMAS',
-      imagen: 'hospital_las_palmas',
-    },
-    {
-      codigo: 'HC',
-      nombre: 'HOSPITAL CENTRAL FAP',
-      imagen: 'hospital_central_fap',
-    },
-    {
-      codigo: 'SG',
-      nombre: 'SAN GABINO',
-      imagen: 'san_gabino',
-    },
-  ]);
-
-
-
-  readonly medicos = signal([
-    {
-      codigo: 'MED001',
-      nombreCompleto: 'MÉDICO DE PRUEBA UNO',
-      cmp: '00001',
-      especialidad: 'TRAUMATOLOGÍA GENERAL',
-      fotoUrl: null as string | null
-    },
-    {
-      codigo: 'MED002',
-      nombreCompleto: 'MÉDICO DE PRUEBA DOS',
-      cmp: '00002',
-      especialidad: 'TRAUMATOLOGÍA GENERAL',
-      fotoUrl: null as string | null
-    },
-    {
-      codigo: 'MED003',
-      nombreCompleto: 'MÉDICO DE PRUEBA TRES',
-      cmp: '00003',
-      especialidad: 'TRAUMATOLOGÍA INFATIL',
-      fotoUrl: null as string | null
-    },
-    {
-      codigo: 'MED004',
-      nombreCompleto: 'MÉDICO DE PRUEBA CUATRO',
-      cmp: '00004',
-      especialidad: 'TRAUMATOLOGÍA GENERAL',
-      fotoUrl: null as string | null
-    }
-  ]);
-  readonly ipressSeleccionada = signal<{codigo: string; nombre: string;imagen: string;} | null>(null);
+  readonly ipressSeleccionada = signal<IpressReserva | null>(null);
   readonly medicoSeleccionado = signal<{ codigo: string; nombreCompleto: string; cmp: string; fotoUrl: string | null } | null>(null);
 
   readonly pasoActual = signal(1);
@@ -208,21 +187,99 @@ export class ReservaCitasPageComponent {
   readonly busquedaEspecialidad = signal('');
   readonly especialidadSeleccionada = signal<{codigo: string; nombre: string;imagen: string; } | null>(null);
   readonly modalHorarios = viewChild(ModalHorariosReservaComponent);
-  readonly programacionSeleccionada = signal<{fecha: string; turno: string; disponible: boolean;} | null>(null);
+  readonly programacionSeleccionada = signal<{ codigo_programacion_medico: number;fecha: string; turno: string; hora_inicio: string;hora_fin: string | null; disponible: boolean;} | null>(null);
 
   readonly pasoHabilitado = signal(1);
 
-  seleccionarMedico(medico: {codigo: string; nombreCompleto: string;cmp: string; fotoUrl: string | null;especialidad: string | null;}): void {
+  /** Selecciona el médico y consulta sus programaciones disponibles. */
+  seleccionarMedico(medico: { codigo: string; nombreCompleto: string; cmp: string; fotoUrl: string | null;especialidad: string | null; }): void {
     this.medicoSeleccionado.set(medico);
+
+    // Limpiar las selecciones dependientes del médico.
+    this.programacionSeleccionada.set(null);
+    this.horariosProgramacion.set([]);
+    this.comprobantePdf.set(null);
+    this.pasoHabilitado.set(5);
+
+    this.listarProgramacionesMedico();
     this.avanzarPaso();
   }
 
-  seleccionarIpress(sede: {codigo: string;nombre: string;imagen: string;}): void {
+  /** Lista los médicos según la IPRESS y especialidad seleccionada. */
+  listarMedicos(): void {
+    const ipress = this.ipressSeleccionada();
+    const especialidad = this.especialidadSeleccionada();
+
+    this.medicos.set([]);
+
+    if (!ipress || !especialidad) {
+      return;
+    }
+
+    this.personal_service.list_medicos_by_especialidad_for_internet( ipress.codigo_actividad_medica_ipress,Number(especialidad.codigo), true
+    ).subscribe({
+      next: ({ data }) => {
+
+        const medicos = data.map((medico: MedicoInternet) => ({
+
+          codigo: String(medico.codigo_persona),
+          nombreCompleto: [
+            medico.apellido_paterno.trim().toLocaleUpperCase('es'),
+            medico.apellido_materno.trim().toLocaleUpperCase('es'),
+            this.formatearNombres(medico.nombres)
+          ].filter(Boolean).join(' '),cmp: '', especialidad: especialidad.nombre,fotoUrl: null
+
+        }));
+
+        this.medicos.set(medicos);
+      },
+
+      error: (error) => {
+        this.medicos.set([]);
+        console.error('Error al obtener los médicos:', error);
+      }
+    });
+  }
+
+  /** Consulta las programaciones del médico seleccionado. */
+  listarProgramacionesMedico(): void {
+    const medico = this.medicoSeleccionado();
+
+    this.programacionesMedico.set([]);
+
+    if (!medico) {
+      return;
+    }
+
+    this.programacion_medicos_service.list_prog_by_medico( Number(medico.codigo),true
+    ).subscribe({
+      next: ({ data }) => {
+        this.programacionesMedico.set(data);
+
+        console.log('Programaciones del médico:', data);
+      },
+
+      error: (error) => {
+        this.programacionesMedico.set([]);
+        console.error('Error al obtener las programaciones:', error);
+      }
+    });
+  }
+
+  /** Selecciona la IPRESS y continúa al siguiente paso. */  /** Selecciona la IPRESS y consulta las especialidades disponibles. */
+  seleccionarIpress(sede: IpressReserva): void {
     this.ipressSeleccionada.set(sede);
+
+    // Limpiar las selecciones dependientes de la IPRESS.
+    this.especialidadSeleccionada.set(null);
+    this.medicoSeleccionado.set(null);
+    this.programacionSeleccionada.set(null);
+    this.horariosProgramacion.set([]);
+    this.pasoHabilitado.set(3);
+
+    this.listarEspecialidades();
     this.avanzarPaso();
   }
-
-
 
 
   readonly pasos = computed<TabItem[]>(() => {
@@ -280,6 +337,21 @@ export class ReservaCitasPageComponent {
   readonly tipoAtencionSeleccionado =
   signal<'PRESENCIAL' | 'VIRTUAL' | null>(null);
 
+  /** Obtiene el código de actividad médica según el tipo de atención. */
+  readonly codigoActividadMedica = computed<number | null>(() => {
+    switch (this.tipoAtencionSeleccionado()) {
+      case 'PRESENCIAL':
+        return 1;
+
+      case 'VIRTUAL':
+        return 16;
+
+      default:
+        return null;
+    }
+  });
+
+  /** Selecciona el tipo de atención y continúa al siguiente paso. */
   seleccionarTipoAtencion(tipo: 'PRESENCIAL' | 'VIRTUAL'): void {
     this.tipoAtencionSeleccionado.set(tipo);
     this.avanzarPaso();
@@ -316,31 +388,80 @@ export class ReservaCitasPageComponent {
     return items;
   });
 
-  readonly especialidades = signal([
-    { codigo: '002', nombre: 'CARDIOLOGÍA', imagen: 'cardiologia' },
-    { codigo: '003', nombre: 'CIRUGÍA GENERAL', imagen: 'cirugia_general' },
-    { codigo: '004', nombre: 'CIRUGÍA PLÁSTICA', imagen: 'cirugia_plastica' },
-    { codigo: '005', nombre: 'UROLOGÍA', imagen: 'urologia' },
-    { codigo: '006', nombre: 'OTORRINOLARINGOLOGÍA', imagen: 'otorrinolaringologia' },
-    { codigo: '008', nombre: 'OFTALMOLOGÍA', imagen: 'oftalmologia' },
-    { codigo: '009', nombre: 'GASTROENTEROLOGÍA', imagen: 'gastroenterologia' },
-    { codigo: '011', nombre: 'MEDICINA INTERNA', imagen: 'medicina_interna' },
-    { codigo: '012', nombre: 'PSICOLOGÍA', imagen: 'psicologia' },
-    { codigo: '013', nombre: 'PSIQUIATRÍA', imagen: 'psiquiatria' },
-    { codigo: '014', nombre: 'NEUMOLOGÍA', imagen: 'neumologia' },
-    { codigo: '015', nombre: 'NEUROLOGÍA', imagen: 'neurologia' },
-    { codigo: '016', nombre: 'CIRUGÍA TÓRAX Y CARDIOVASCULAR', imagen: 'cirugia_torax_y_cardiovascular' },
-    { codigo: '017', nombre: 'DERMATOLOGÍA', imagen: 'dermatologia' },
-    { codigo: '018', nombre: 'MEDICINA FÍSICA Y REHABILITACIÓN', imagen: 'medicina_fisica_y_rehabilitacion' },
-    { codigo: '020', nombre: 'REUMATOLOGÍA', imagen: 'reumatologia' },
-    { codigo: '021', nombre: 'TRAUMATOLOGÍA', imagen: 'traumatologia' },
-    { codigo: '022', nombre: 'NEFROLOGÍA', imagen: 'nefrologia' },
-    { codigo: '024', nombre: 'ENDOCRINOLOGÍA', imagen: 'endocrinologia' },
-    { codigo: '046', nombre: 'ONCOLOGÍA', imagen: 'oncologia' },
-    { codigo: '048', nombre: 'HEMATOLOGÍA', imagen: 'hematologia' },
-    { codigo: '079', nombre: 'LABORATORIO', imagen: 'laboratorio' },
-    { codigo: '083', nombre: 'INFECTOLOGÍA', imagen: 'infectologia' }
-  ]);
+  /** Catálogo de imágenes asociado a los códigos reales de especialidades. */
+  private readonly catalogoImagenesEspecialidades = [
+    { codigo: '4', nombre: 'CARDIOLOGÍA', imagen: 'cardiologia' },
+    { codigo: '5', nombre: 'CIRUGÍA GENERAL', imagen: 'cirugia_general' },
+    { codigo: '6', nombre: 'CIRUGÍA PLÁSTICA', imagen: 'cirugia_plastica' },
+    { codigo: '7', nombre: 'UROLOGÍA', imagen: 'urologia' },
+    { codigo: '8', nombre: 'OTORRINOLARINGOLOGÍA - CIRUGÍA DE CABEZA Y CUELLO', imagen: 'otorrinolaringologia' },
+    { codigo: '10', nombre: 'OFTALMOLOGÍA', imagen: 'oftalmologia' },
+    { codigo: '11', nombre: 'GASTROENTEROLOGÍA', imagen: 'gastroenterologia' },
+    { codigo: '13', nombre: 'MEDICINA INTERNA', imagen: 'medicina_interna' },
+    { codigo: '14', nombre: 'PSICOLOGÍA', imagen: 'psicologia' },
+    { codigo: '15', nombre: 'PSIQUIATRÍA', imagen: 'psiquiatria' },
+    { codigo: '16', nombre: 'NEUMOLOGÍA', imagen: 'neumologia' },
+    { codigo: '17', nombre: 'NEUROLOGÍA', imagen: 'neurologia' },
+    { codigo: '18', nombre: 'CIRUGÍA TÓRAX Y CARDIOVASCULAR', imagen: 'cirugia_torax_y_cardiovascular' },
+    { codigo: '19', nombre: 'DERMATOLOGÍA', imagen: 'dermatologia' },
+    { codigo: '20', nombre: 'MEDICINA FÍSICA Y REHABILITACIÓN', imagen: 'medicina_fisica_y_rehabilitacion' },
+    { codigo: '22', nombre: 'REUMATOLOGÍA', imagen: 'reumatologia' },
+    { codigo: '23', nombre: 'TRAUMATOLOGÍA', imagen: 'traumatologia' },
+    { codigo: '24', nombre: 'NEFROLOGÍA', imagen: 'nefrologia' },
+    { codigo: '26', nombre: 'ENDOCRINOLOGÍA', imagen: 'endocrinologia' },
+    { codigo: '46', nombre: 'ONCOLOGÍA', imagen: 'oncologia' },
+    { codigo: '48', nombre: 'HEMATOLOGÍA', imagen: 'hematologia' },
+    { codigo: '63', nombre: 'LABORATORIO', imagen: 'laboratorio' },
+    { codigo: '67', nombre: 'INFECTOLOGÍA', imagen: 'infectologia' }
+  ];
+
+  /** Especialidades disponibles devueltas por el backend. */
+  readonly especialidades = signal<{codigo: string;nombre: string; imagen: string;}[]>([]);
+
+  /** Lista las especialidades según el afiliado y la IPRESS seleccionada. */
+  listarEspecialidades(): void {const afiliado = this.afiliadoSeleccionado();const ipress = this.ipressSeleccionada();
+
+
+    // Limpiar las especialidades de la selección anterior.
+    this.especialidades.set([]);
+    this.busquedaEspecialidad.set('');
+
+    if (!afiliado || !ipress) {
+      return;
+    }
+
+    this.especialidad_service.list_especialidad_for_internet(
+      Number(afiliado.codigo),
+      ipress.codigo_actividad_medica_ipress,
+      true
+    ).subscribe({
+      next: ({ data }) => {
+
+        const especialidades = data.map(
+          (especialidad: EspecialidadInternet) => {
+
+            // Buscar la imagen correspondiente a la especialidad.
+            const referencia = this.catalogoImagenesEspecialidades.find(
+              item => Number(item.codigo) === especialidad.codigo_especialidad
+            );
+
+            return {
+              codigo: String(especialidad.codigo_especialidad),
+              nombre: especialidad.nombre_especialidad,
+              imagen: referencia?.imagen ?? ''
+            };
+          }
+        );
+
+        this.especialidades.set(especialidades);
+      },
+
+      error: (error) => {
+        this.especialidades.set([]);
+        console.error('Error al obtener las especialidades:', error);
+      }
+    });
+  }
 
 
   readonly especialidadesFiltradas = computed(() => {
@@ -355,22 +476,94 @@ export class ReservaCitasPageComponent {
 
 
 
-  seleccionarEspecialidad(especialidad: {codigo: string;nombre: string;imagen: string; }): void {
+  /** Selecciona la especialidad y consulta los médicos disponibles. */
+  seleccionarEspecialidad(especialidad: {codigo: string; nombre: string;imagen: string; }): void {
     this.especialidadSeleccionada.set(especialidad);
+
+    // Limpiar las selecciones dependientes de la especialidad.
+    this.medicoSeleccionado.set(null);
+    this.programacionSeleccionada.set(null);
+    this.horariosProgramacion.set([]);
+    this.comprobantePdf.set(null);
+    this.pasoHabilitado.set(4);
+
+    this.listarMedicos();
     this.avanzarPaso();
   }
 
+  /** Genera los horarios según la programación médica seleccionada. */
+  private generarHorarios(programacion: ProgramacionMedicoInternet): Horario_grid_item[] {
 
+    const horarios: Horario_grid_item[] = [];
+    const inicio = this.horaAMinutos(programacion.hora_inicio);
+    const fin = programacion.hora_fin ? this.horaAMinutos(programacion.hora_fin): null;
+    const intervalo = programacion.intervalo;
+
+    if ( !Number.isFinite(inicio) ||fin === null ||!Number.isFinite(fin) || fin <= inicio || !Number.isInteger(intervalo) ||intervalo <= 0 || programacion.cant_cupos <= 0
+    ) {
+      return horarios;
+    }
+
+    // Obtener las horas de las citas registradas.
+    const horasOcupadas = new Set( programacion.atenciones.map(atencion => atencion.hora_cita) );
+    const turnoAgotado =programacion.cant_reservado >= programacion.cant_cupos;
+
+    // Generar los horarios respetando los cupos y límites del turno.
+    for (let i = 0; i < programacion.cant_cupos; i++) {
+
+      const minutos = inicio + (i * intervalo);
+
+      if (minutos + intervalo > fin) {
+        break;
+      }
+
+      const hora = this.minutosAHora(minutos);
+
+      horarios.push({
+        hora,
+        disponible: !turnoAgotado && !horasOcupadas.has(hora)});
+    }
+
+    return horarios;
+  }
+
+  /** Convierte una hora HH:mm a minutos. */
+  private horaAMinutos(hora: string): number {
+    const [horas, minutos] = hora.split(':').map(Number);
+
+    return (horas * 60) + minutos;
+  }
+
+  /** Convierte minutos a una hora con formato HH:mm. */
+  private minutosAHora(minutos: number): string {
+    const horas = Math.floor(minutos / 60);
+    const minutosRestantes = minutos % 60;
+
+    return `${String(horas).padStart(2, '0')}:${String(minutosRestantes).padStart(2, '0')}`;
+  }
+
+
+  /** Selecciona una programación y muestra sus horarios reales. */
   seleccionarEventoCalendario(arg: EventClickArg): void {
-    const evento = arg.event;
-    const fecha = evento.startStr.substring(0, 10);
-    const turno = String(evento.extendedProps['turno'] ?? evento.title);
-    const disponible = evento.extendedProps['disponible'] === true;
 
-    this.programacionSeleccionada.set({ fecha, turno,disponible});
+    const codigo = Number(arg.event.id);
+    const programacion = this.programacionesMedico().find(item => item.codigo_programacion_medico === codigo );
 
-    // Datos ficticios según el estado de la programación
-    const horarios = this.horariosPrueba.map(horario => ({  ...horario, disponible: disponible && horario.disponible }));
+    if (!programacion) {
+      return;
+    }
+
+    const horarios = this.generarHorarios(programacion);
+
+    this.programacionSeleccionada.set({
+      codigo_programacion_medico: programacion.codigo_programacion_medico,
+      fecha: programacion.fecha,
+      turno: arg.event.extendedProps['turno'],
+      hora_inicio: programacion.hora_inicio,
+      hora_fin: programacion.hora_fin,
+      disponible: horarios.some(horario => horario.disponible)
+    });
+
     this.horariosProgramacion.set(horarios);
     this.modalHorarios()?.abrir();
   }

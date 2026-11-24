@@ -286,7 +286,7 @@
             <app-card-persona
               variante="medico"
               [nombre]="medico.nombreCompleto"
-              [documento]="'CMP: ' + medico.cmp"
+              [documento]="medico.cmp ? 'CMP: ' + medico.cmp : ''"
               [detalle]="medico.especialidad.trim() || '-'"
               [imagen]="medico.fotoUrl ?? ''"
               textoBoton="Seleccionar"
@@ -420,8 +420,7 @@
             ">
 
             <app-calendario
-              [eventos]="eventosDisponibilidad"
-              [opciones]="{ initialDate: '2026-11-01' }"
+              [eventos]="eventosDisponibilidad()"
               (evento_seleccionado)="seleccionarEventoCalendario($event)"/>
 
             </app-card-general>
@@ -429,9 +428,10 @@
               <app-modal-horarios-reserva
                 [fecha]="programacionSeleccionada()?.fecha ?? ''"
                 [turno]="programacionSeleccionada()?.turno ?? ''"
+                [hora_inicio]="programacionSeleccionada()?.hora_inicio ?? ''"
+                [hora_fin]="programacionSeleccionada()?.hora_fin ?? ''"
                 [horarios]="horariosProgramacion()"
                 (horario_seleccionado)="confirmarHorarioReserva($event)"/>
-
 
       }
 

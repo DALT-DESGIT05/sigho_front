@@ -6,3 +6,7 @@ export interface Especialidad {
 export interface EspecialidadIntervalo {
   intervalo: number;
 }
+/** Especialidades disponibles para la reserva de citas por internet. */
+export interface EspecialidadInternet extends Especialidad {
+  codigo_actividad_medica: number;
+}

@@ -87,12 +87,12 @@
     box-shadow 200ms ease;
 
   &:hover {
-    top: -5px;
+  top: -5px;
 
-    // Azul muy tenue de nuestra paleta
-    background-color: var(--palette-primary-50, #f4f9ff);
+    // Fondo azul tenue de la paleta institucional FAP.
+    background-color: var(--palette-primary-fap-50, #f4f9ff);
 
-    border-color: var(--palette-primary-200, #c9def5);
+    border-color: var(--palette-primary-fap-200, #c9def5);
 
     box-shadow: 0 12px 24px rgba(16, 24, 40, 0.14);
   }

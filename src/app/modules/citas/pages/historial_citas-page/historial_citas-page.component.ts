@@ -110,17 +110,24 @@ export class HistorialCitasPage {
     { key: 'medico', label: 'MÉDICO' },
     { key: 'actividad_medica', label: 'ACTIVIDAD' },
     { key: 'hora', label: 'HORA', align: 'center' as const },
-    { key: 'situacion',
+    {
+      key: 'situacion',
       label: 'SITUACIÓN',
       align: 'center' as const,
-      badge: {clases: (value: unknown) => this.colorSituacion(String(value)), size: 'sm' as const  } },
+      badge: {
+        clases: (value: unknown) => this.colorSituacion(String(value)),
+        size: 'sm' as const,
+        width: '120px'
+      }
+    },
     {
       key: 'pago',
       label: 'PAGO',
       align: 'center' as const,
       badge: {
         clases: (value: unknown) => this.colorPago(String(value)),
-        size: 'sm' as const
+        size: 'sm' as const,
+        width: '120px'
       }
     }
   ];

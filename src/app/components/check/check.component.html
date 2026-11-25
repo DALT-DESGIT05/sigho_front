@@ -2,6 +2,8 @@
   class="form-check app-check"
   [class]="'form-check app-check app-check--' + color() + ' app-check--' + size()"
   [class.app-check--label-left]="label_position() === 'left'"
+  [class.app-check--bold]="bold()"
+  [class.app-check--hover]="hover()"
   [style.font-size]="font_size_value()">
   @if (visibleLabel() && label_position() === 'left') {
     <label class="form-check-label" [for]="id()" [style.font-size]="font_size_value()">{{ visibleLabel() }}</label>

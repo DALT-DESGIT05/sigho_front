@@ -22,6 +22,8 @@ export class CheckComponent implements ControlValueAccessor {
   readonly size = input<ComponentSize>('md');
   readonly label_position = input<'left' | 'right'>('right');
   readonly font_size = input<string | number | null>(null);
+  readonly bold = input(false);
+  readonly hover = input(false);
   readonly required = input(false);
   readonly ariaLabel = input('');
   readonly disabled = input(false, { transform: (value: boolean | string) => value === '' || value === true || value === 'true' });

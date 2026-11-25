@@ -76,6 +76,7 @@ export interface TableBadgeColumn<T> {
   icon?: TableCellValueResolver<T, string>;
   title?: TableCellValueResolver<T, string>;
   size?: ComponentSize;
+  width?: string;
 }
 /** Renderiza un app-status-circle dentro de cualquier celda de la tabla. */
 export interface TableStatusCircleColumn<T> {
@@ -129,6 +130,9 @@ export interface TableBooleanColumn<T> {
   disabled?: TableCellValueResolver<T, boolean>;
   color?: PaletteColor;
   size?: ComponentSize;
+  font_size?: string | number;
+  bold?: boolean;
+  hover?: boolean;
 }
 
 export interface TableRadioColumn<T> extends Omit<TableBooleanColumn<T>, 'value'> {

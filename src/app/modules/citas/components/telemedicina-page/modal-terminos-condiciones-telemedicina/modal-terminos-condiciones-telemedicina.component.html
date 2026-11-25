@@ -1,0 +1,219 @@
+<app-modal
+  titulo="TÉRMINOS Y CONDICIONES"
+  size="xl"
+  [centered]="true"
+  [scrollable]="true"
+  [ignoreBackdropClick]="true"
+  [showCloseButton]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  (closed)="onCerrado()"
+>
+
+
+  <div class="terminos-telemedicina">
+
+    <!-- ENCABEZADO DEL CONSENTIMIENTO -->
+    <div class="terminos-telemedicina__encabezado">
+
+      <div class="terminos-telemedicina__imagen">
+        <img
+          [src]="'telemedicina' | imagen"
+          alt="Telemedicina"
+        />
+      </div>
+
+      <div class="terminos-telemedicina__titulo">
+        <h3>CONSENTIMIENTO INFORMADO</h3>
+        <app-label texto ="Para teleconsultas"></app-label>
+
+        <small>
+          Ley General de Salud N.º 26842 ·
+          Ley de Protección de Datos N.º 29733
+        </small>
+      </div>
+
+    </div>
+
+    <!-- CONTENIDO DEL CONSENTIMIENTO -->
+    <div class="terminos-telemedicina__contenido">
+
+      <p>
+        La Teleconsulta en el Hospital Central FAP es una
+        modalidad de atención médica a distancia brindada
+        por un médico especialista a través del uso de las
+        Tecnologías de la Información y la Comunicación
+        (TIC), tales como llamadas telefónicas, videollamadas
+        o plataformas digitales autorizadas.
+        Este servicio tiene como finalidad ofrecer orientación
+        médica, diagnóstico y seguimiento de tratamientos de
+        manera remota, optimizando el tiempo del paciente y
+        evitando desplazamientos innecesarios.
+      </p>
+
+      <!-- BENEFICIOS Y VENTAJAS -->
+      <section class="terminos-telemedicina__seccion">
+
+        <h5>BENEFICIOS Y VENTAJAS</h5>
+
+        <ul>
+          <li>
+            <strong>Accesibilidad:</strong>
+            Permite la atención de personal y derechohabientes
+            ubicados en diferentes regiones geográficas.
+            Facilita el acceso a la salud para personas con
+            movilidad reducida o dificultades de traslado.
+            Reduce significativamente los tiempos de espera
+            para la asignación y atención de citas.
+          </li>
+
+          <li>
+            <strong>Seguridad Sanitaria:</strong>
+            Disminuye el riesgo de exposición y contagio de
+            enfermedades infectocontagiosas asociadas al
+            entorno hospitalario.
+          </li>
+
+          <li>
+            <strong>Continuidad de la atención:</strong>
+            Facilita el monitoreo constante de enfermedades
+            crónicas y permite el acompañamiento familiar
+            durante la consulta.
+          </li>
+
+          <li>
+            <strong>Gestión Integral y Digital:</strong>
+            Permite al médico tratante, según lo amerite el
+            caso, la emisión de recetas virtuales, así como
+            la solicitud de exámenes de laboratorio, estudios
+            de imágenes y la derivación a interconsultas con
+            otras especialidades.
+          </li>
+        </ul>
+
+      </section>
+
+      <!-- RIESGOS, LIMITACIONES Y COMPLICACIONES -->
+      <section class="terminos-telemedicina__seccion">
+
+        <h5>RIESGOS, LIMITACIONES Y COMPLICACIONES</h5>
+
+        <ul>
+          <li>
+            <strong>Limitación del Examen Físico:</strong>
+            Al no existir un contacto directo, el médico no puede
+            realizar una evaluación física completa (palpación,
+            auscultación directa, toma presencial de signos vitales),
+            lo que podría limitar la precisión del diagnóstico inicial
+            y requerir una posterior derivación a una consulta presencial.
+          </li>
+
+          <li>
+            <strong>Dependencia Tecnológica:</strong>
+            El correcto desarrollo de la Teleconsulta está condicionado
+            a la disponibilidad de una conexión a internet estable y al
+            uso de dispositivos tecnológicos adecuados por ambas partes.
+          </li>
+
+          <li>
+            <strong>Riesgo en la Transmisión de Datos:</strong>
+            A pesar de contar con medidas de seguridad, el uso de redes
+            digitales conlleva un riesgo inherente de vulnerabilidad
+            en la transmisión de datos e información médica sensible.
+          </li>
+        </ul>
+
+      </section>
+
+      <!-- DECLARACIÓN Y COMPROMISO DEL PACIENTE -->
+      <section class="terminos-telemedicina__seccion">
+
+        <h5>DECLARACIÓN Y COMPROMISO DEL PACIENTE</h5>
+
+        <ul>
+          <li>
+            Declaro que he sido debidamente informado(a) sobre el
+            procedimiento de la Teleconsulta, comprendiendo a cabalidad
+            sus ventajas, beneficios, así como sus riesgos y limitaciones.
+          </li>
+
+          <li>
+            Comprendo y acepto que, como parte de la atención médica
+            y si el caso lo amerita, el profesional de salud podrá
+            prescribir medicamentos mediante receta virtual.
+            Asimismo, deberé apersonarme de manera presencial al
+            módulo de farmacia para la dispensación correspondiente.
+          </li>
+
+          <li>
+            La receta médica tendrá una vigencia de
+            <strong>siete (7) días habiles.</strong>
+          </li>
+
+          <li>
+            De igual manera, podrán solicitarse exámenes de laboratorio
+            y estudios de imágenes, los cuales estarán disponibles
+            para su visualización en la plataforma institucional:
+
+            <a
+              href="https://sisal.fap.mil.pe"
+              target="_blank"
+              rel="noopener noreferrer"
+            >sisal.fap.mil.pe</a>.
+          </li>
+
+          <li>
+            Me comprometo a brindar información verídica, exacta y
+            completa sobre mis antecedentes médicos y estado de
+            salud actual al personal sanitario.
+          </li>
+
+          <li>
+            <strong>
+              Protección de Datos Personales (Ley N.º 29733):
+            </strong>
+            Entiendo que mis datos personales y de salud serán tratados
+            de forma estrictamente confidencial y segura. En ese sentido,
+            otorgo mi consentimiento libre, previo, expreso e informado
+            al Hospital Central FAP para el tratamiento de mis datos
+            personales y biomédicos con el único fin de garantizar
+            mi atención médica.
+          </li>
+
+          <li>
+            Si tiene alguna duda o consulta adicional sobre el servicio
+            de Teleconsulta, puede comunicarse a las líneas de atención
+            autorizadas del Hospital Central FAP:
+
+            <strong>Celular: 987 456 321 / 789 654 123</strong>
+          </li>
+        </ul>
+
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER ESTÁNDAR DEL MODAL -->
+  <div modal-footer>
+
+    <div modal-footer-close>
+      <app-button
+        text="Cerrar"
+        icon="fa-solid fa-xmark"
+        color="danger"
+        (clicked)="cerrar()"
+      />
+    </div>
+
+    <app-button
+      text="Acepto"
+      icon="fa-solid fa-circle-check"
+      color="primary"
+      (clicked)="aceptar()"
+    />
+
+  </div>
+
+</app-modal>

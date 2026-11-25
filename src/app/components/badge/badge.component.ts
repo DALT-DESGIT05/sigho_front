@@ -16,6 +16,7 @@ export class BadgeComponent {
   readonly icon = input<string>('');
   readonly variante = input<'normal' | 'texto-valor'>('normal');
   readonly valor = input<string>('');
+  readonly width = input<string | null>(null);
   readonly shouldRender = computed(() => {
     const texto = String(this.texto() ?? '').trim();
     const clases = String(this.clases() ?? '').trim();

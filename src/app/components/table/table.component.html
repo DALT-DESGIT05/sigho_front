@@ -89,7 +89,8 @@
                     [clases]="badgeClasses(column, row)"
                     [icon]="badgeIcon(column, row)"
                     [title]="badgeTitle(column, row)"
-                    [size]="column.badge.size || 'md'">
+                    [size]="column.badge.size || 'md'"
+                    [width]="column.badge.width ?? null">
                   </app-badge>
                 } @else if (column.statusCircle) {
                   <app-status-circle
@@ -132,6 +133,9 @@
                     [disabled]="controlDisabled(column.check, column, row)"
                     [color]="column.check.color || 'primary'"
                     [size]="column.check.size || 'md'"
+                    [font_size]="column.check.font_size ?? null"
+                    [bold]="column.check.bold ?? false"
+                    [hover]="column.check.hover ?? false"
                     (checkedChange)="emitControlChange('check', column, row, $event)">
                   </app-check>
                 } @else if (column.checkToggle) {

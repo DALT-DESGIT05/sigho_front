@@ -19,5 +19,10 @@ export const citasRoutes: Routes = [
   {
   path: 'historial_citas',
     loadComponent: () =>import('./pages/historial_citas-page/historial_citas-page.component').then(m => m.HistorialCitasPage),
+  },
+
+  {
+  path: 'telemedicina',
+    loadComponent: () =>import('./pages/telemedicina-page/telemedicina-page.component').then(m => m.TelemedicinaPage),
   }
 ];

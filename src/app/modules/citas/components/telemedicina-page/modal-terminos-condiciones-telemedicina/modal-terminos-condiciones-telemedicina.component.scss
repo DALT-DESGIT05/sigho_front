@@ -1,0 +1,170 @@
+:host {
+  display: contents;
+}
+
+.terminos-telemedicina {
+
+  &__encabezado {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  &__imagen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 90px;
+    height: 90px;
+
+    background: var(--palette-primary-fap-50, #edf4fb);
+    border-radius: 1rem;
+
+    img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+    }
+  }
+
+  &__titulo {
+    min-width: 0;
+
+    h3 {
+      margin: 0 0 .25rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--palette-primary-fap-600);
+    }
+
+    h5 {
+      margin: 0 0 .35rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--palette-gray-text);
+    }
+
+    small {
+      font-size: .8rem;
+      color: var(--palette-gray-text);
+    }
+  }
+
+  &__contenido {
+    max-height: min(380px, 45vh);
+    overflow-y: auto;
+
+    padding: 1.25rem;
+
+    background: var(--palette-gray-100);
+    border: 1px solid var(--palette-gray-200);
+    border-radius: .75rem;
+
+    font-size: .875rem;
+    line-height: 1.75;
+    color: var(--palette-gray-text);
+
+    scrollbar-width: thin;
+    scrollbar-color: #a6b8ca transparent;
+
+    p {
+      margin: 0;
+      text-align: justify;
+    }
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  &__seccion {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--palette-gray-200);
+
+    h5 {
+      margin-bottom: .85rem;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--palette-primary-fap-600);
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      position: relative;
+      padding-left: 1.5rem;
+      margin-bottom: .75rem;
+
+      &::before {
+        content: '\f058';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+
+        position: absolute;
+        left: 0;
+        top: 0;
+
+        color: var(--palette-primary-fap-600);
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 576px) {
+  .terminos-telemedicina {
+
+    &__encabezado {
+      gap: .75rem;
+    }
+
+    &__imagen {
+      width: 65px;
+      height: 65px;
+
+      img {
+        width: 45px;
+        height: 45px;
+      }
+    }
+
+    &__titulo {
+      h3 {
+        font-size: 1.15rem;
+      }
+
+      h5 {
+        font-size: .875rem;
+      }
+    }
+
+    &__contenido {
+      padding: .85rem;
+      font-size: .8rem;
+    }
+  }
+}
+.terminos-telemedicina__contenido {
+  a {
+    color: var(--palette-primary-fap-600);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color .2s ease;
+
+    &:hover {
+      color: var(--palette-primary-fap-700);
+      text-decoration: underline;
+    }
+  }
+}

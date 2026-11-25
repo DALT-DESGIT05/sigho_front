@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.telemedicina {
+
+  &__tabla {
+    width: 100%;
+    min-width: 0;
+  }
+}

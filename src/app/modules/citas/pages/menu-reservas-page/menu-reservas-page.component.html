@@ -97,24 +97,34 @@
 
 
     <div class="col-12 col-md-6 col-xl-3 menu-reservas__teleconsulta">
-      <app-card-general [showHeader]="false" [showFooter]="false" [elevacion]="true">
-        <div class="menu-reservas__card menu-reservas__card--teleconsulta">
-          <div class="menu-reservas__icon">
-            <img
-              [src]="'telemedicina' | imagen"
-              alt="Telemedicina"
-              class="menu-reservas__icon-img"
-            />
+
+      <a routerLink="/citas/telemedicina"   class="menu-reservas__card-link"   aria-label="Ingresar a Telemedicina">
+        <app-card-general
+          [showHeader]="false"
+          [showFooter]="false"
+          [elevacion]="true"
+        >
+          <div class="menu-reservas__card menu-reservas__card--teleconsulta">
+
+            <div class="menu-reservas__icon">
+              <img
+                [src]="'telemedicina' | imagen"
+                alt="Telemedicina"
+                class="menu-reservas__icon-img"
+              />
+            </div>
+
+            <h5>Telemedicina</h5>
+            <p>Accede a tus atenciones médicas mediante videollamada.</p>
+
+            <span class="menu-reservas__link">
+              Ingresar <i class="fa-solid fa-arrow-right"></i>
+            </span>
+
           </div>
+        </app-card-general>
+      </a>
 
-          <h5>Teleconsulta</h5>
-          <p>Accede a tus atenciones médicas mediante videollamada.</p>
-
-          <a routerLink="/citas/citas_virtuales" class="menu-reservas__link">
-            Ingresar <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
-      </app-card-general>
     </div>
 
   </div>

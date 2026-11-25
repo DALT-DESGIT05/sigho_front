@@ -38,3 +38,29 @@
   }
 }
 
+// Personalización opcional del texto
+.app-check--bold {
+  .form-check-label {
+    font-weight: 600;
+  }
+}
+
+// Efecto hover opcional
+.app-check--hover {
+  &:not(:has(.form-check-input:disabled)) {
+    .form-check-label {
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .form-check-input {
+      cursor: pointer;
+    }
+
+    &:hover .form-check-label {
+      color: var(--palette-primary);
+      text-decoration: underline;
+    }
+  }
+}
+

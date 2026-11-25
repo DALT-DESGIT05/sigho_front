@@ -1,0 +1,25 @@
+<app-card-general titulo="Mis citas virtuales" bodyClass="p-2">
+
+  <div class="telemedicina__tabla">
+
+    <app-table
+      [columns]="columnasCitas"
+      [rows]="citas()"
+      [actions]="accionesCitas"
+      actionsLabel="ACCIONES"
+      scrollHeight="auto"
+      size="sm"
+      emptyMessage="No se encontraron citas virtuales."
+      (action)="onAccionCita($event)"
+      (controlChange)="onControlChange($event)"
+    />
+
+  </div>
+
+</app-card-general>
+
+<app-modal-terminos-condiciones-telemedicina
+  (aceptado)="aceptarTerminos()"
+  (cerrado)="cerrarTerminos()"
+/>
+<app-modal-detalle-cita-telemedicina />

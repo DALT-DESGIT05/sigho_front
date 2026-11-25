@@ -1,0 +1,165 @@
+<app-modal
+  titulo="Detalle de Cita Virtual"
+  size="md"
+  [centered]="true"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  [ignoreBackdropClick]="true"
+  (closed)="onCerrado()"
+>
+
+  @if (cita(); as datos) {
+    <div class="detalle-cita">
+
+      <!-- ENCABEZADO -->
+      <div class="detalle-cita__encabezado">
+        <div class="detalle-cita__imagen">
+          <img
+            [src]="'telemedicina' | imagen"
+            alt="Telemedicina"
+          />
+        </div>
+
+        <div class="detalle-cita__titulo">
+          <h3>CONSULTA MÉDICA VIRTUAL</h3>
+        </div>
+      </div>
+
+      <!-- DATOS DE LA CITA -->
+      <div class="detalle-cita__informacion">
+
+        <!-- PACIENTE -->
+        <div class="detalle-cita__item">
+          <div class="detalle-cita__icono">
+            <i class="fa-solid fa-user"></i>
+          </div>
+
+          <div class="detalle-cita__contenido">
+            <app-label
+              texto="PACIENTE"
+              color="secondary"
+              size="sm"
+            />
+            <strong>{{ datos.paciente }}</strong>
+          </div>
+        </div>
+
+        <!-- ESPECIALIDAD -->
+        <div class="detalle-cita__item">
+          <div class="detalle-cita__icono">
+            <i class="fa-solid fa-stethoscope"></i>
+          </div>
+
+          <div class="detalle-cita__contenido">
+            <app-label
+              texto="ESPECIALIDAD"
+              color="secondary"
+              size="sm"
+            />
+            <strong>{{ datos.especialidad }}</strong>
+          </div>
+        </div>
+
+        <!-- MÉDICO -->
+        <div class="detalle-cita__item">
+          <div class="detalle-cita__icono">
+            <i class="fa-solid fa-user-doctor"></i>
+          </div>
+
+          <div class="detalle-cita__contenido">
+            <app-label
+              texto="MÉDICO"
+              color="secondary"
+              size="sm"
+            />
+            <strong>{{ datos.medico }}</strong>
+          </div>
+        </div>
+
+        <!-- FECHA Y HORA -->
+        <div class="detalle-cita__programacion">
+
+          <div class="detalle-cita__item">
+            <div class="detalle-cita__icono">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+
+            <div class="detalle-cita__contenido">
+              <app-label
+                texto="FECHA DE CITA"
+                color="secondary"
+                size="sm"
+              />
+              <strong>{{ datos.fecha }}</strong>
+            </div>
+          </div>
+
+          <div class="detalle-cita__item">
+            <div class="detalle-cita__icono">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+
+            <div class="detalle-cita__contenido">
+              <app-label
+                texto="HORA DE CITA"
+                color="secondary"
+                size="sm"
+              />
+              <strong>{{ datos.hora }}</strong>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GOOGLE MEET -->
+      <div class="detalle-cita__meet">
+
+        <div class="detalle-cita__meet-imagen">
+          <img
+            [src]="'google-meet' | imagen"
+            alt="Google Meet"
+          />
+        </div>
+
+        <div class="detalle-cita__meet-texto">
+          <strong>Google Meet</strong>
+          <span>Acceso a la consulta virtual</span>
+        </div>
+
+        <app-icon-link
+          texto="Unirse"
+          icon="fa-solid fa-video"
+          color="success"
+          size="lg"
+          animation="scale"
+          clases="app-icon-link--filled"
+          [href]="datos.link_meet || '#'"
+          [disabled]="!datos.link_meet"
+          target="_blank"
+          title="Unirse a la consulta virtual"
+        >
+          <i
+            iconStart
+            class="fa-solid fa-arrow-up-right-from-square"
+          ></i>
+        </app-icon-link>
+
+      </div>
+
+    </div>
+  }
+
+  <!-- FOOTER ESTÁNDAR -->
+  <div modal-footer>
+    <div modal-footer-close>
+      <app-button
+        text="Cerrar"
+        icon="fa-solid fa-xmark"
+        color="danger"
+        (clicked)="cerrar()"
+      />
+    </div>
+  </div>
+</app-modal>

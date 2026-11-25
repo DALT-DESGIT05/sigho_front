@@ -1,0 +1,44 @@
+<app-card-general
+  titulo="Historial de Citas"
+  bodyClass="p-2">
+
+  <!-- Filtros -->
+  <div class="historial-citas__filtros">
+
+    <app-select
+      label="Consultorio"
+      size="sm"
+      placeholder="-- SELECCIONAR --"
+      [options]="consultorios()"
+      [showEmptyOption]="true"
+      emptyOptionLabel="-- SELECCIONAR --"
+    />
+
+    <app-select
+      label="Actividad"
+      size="sm"
+      placeholder="-- SELECCIONAR --"
+      [options]="actividades()"
+      [showEmptyOption]="true"
+      emptyOptionLabel="-- SELECCIONAR --"
+    />
+
+  </div>
+
+  <!-- Tabla de historial -->
+  <div class="historial-citas__tabla">
+
+    <app-table
+      [columns]="columnasCitas"
+      [rows]="citas()"
+      [actions]="accionesCitas"
+      actionsLabel="ACCIONES"
+      scrollHeight="auto"
+      size="sm"
+      emptyMessage="No se encontraron citas."
+      (action)="onAccionCita($event)"
+    />
+
+  </div>
+
+</app-card-general>

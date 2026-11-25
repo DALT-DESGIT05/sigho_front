@@ -1,0 +1,20 @@
+<app-card-general
+  titulo="Anulación de Citas"
+  bodyClass="p-2">
+
+  <div class="anulacion-citas__tabla">
+
+    <app-table
+      [columns]="columnasCitas"
+      [rows]="citas()"
+      [actions]="accionesCitas"
+      scrollHeight="auto"
+      size="sm"
+      emptyMessage="No se encontraron citas disponibles para anular."
+      (action)="onAccionCita($event)">
+    </app-table>
+
+  </div>
+
+</app-card-general>
+<app-alert-dialog #alertaAnulacion></app-alert-dialog>

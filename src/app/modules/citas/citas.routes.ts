@@ -9,5 +9,15 @@ export const citasRoutes: Routes = [
   {
   path: 'reserva_citas',
     loadComponent: () =>import('./pages/reserva-citas-page/reserva-citas-page.component').then(m => m.ReservaCitasPageComponent),
+  },
+
+  {
+  path: 'anulacion_citas',
+    loadComponent: () =>import('./pages/anulacion_citas-page/anulacion_citas-page.component').then(m => m.AnulacionCitasPage),
+  },
+
+  {
+  path: 'historial_citas',
+    loadComponent: () =>import('./pages/historial_citas-page/historial_citas-page.component').then(m => m.HistorialCitasPage),
   }
 ];

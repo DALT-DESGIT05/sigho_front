@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+.historial-citas {
+
+  &__filtros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 350px));
+    gap: 24px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+
+  &__tabla {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .historial-citas__filtros {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 8px;
+  }
+}

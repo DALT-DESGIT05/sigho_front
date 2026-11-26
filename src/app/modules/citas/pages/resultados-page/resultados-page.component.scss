@@ -1,0 +1,157 @@
+:host {
+  display: block;
+}
+
+.resultados-page {
+  width: 100%;
+  min-width: 0;
+
+  // ==========================================
+  // PESTAÑAS COMPACTAS
+  // ==========================================
+
+  &__tabs {
+    margin-bottom: 1rem;
+
+    ::ng-deep {
+      .app-stepper__list {
+        display: flex;
+        min-width: 0;
+        gap: .75rem;
+      }
+
+      .app-stepper__item {
+        flex: 0 0 145px;
+      }
+
+      .app-stepper__button {
+        min-height: 36px;
+        padding: 6px 12px;
+      }
+    }
+  }
+
+  // ==========================================
+  // CONTENIDO
+  // ==========================================
+
+  &__contenido {
+    width: 100%;
+    min-width: 0;
+  }
+
+  // ==========================================
+  // TARJETAS DE AFILIADOS
+  // ==========================================
+
+  &__afiliados {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+
+  &__afiliado {
+    flex: 0 1 410px;
+    width: 100%;
+    max-width: 410px;
+    min-width: 0;
+
+    ::ng-deep {
+      .card-persona__photo {
+        flex: 0 0 90px;
+        width: 90px;
+        height: 90px;
+        border-radius: .75rem;
+      }
+    }
+  }
+
+  // ==========================================
+  // AFILIADO SELECCIONADO
+  // ==========================================
+
+  &__seleccionado {
+    margin-bottom: .75rem;
+  }
+
+  &__vacio {
+    text-align: center;
+    color: var(--palette-gray-500);
+    padding: 1.5rem;
+  }
+}
+// ==========================================
+// FILTROS DE ÓRDENES AUXILIARES
+// ==========================================
+
+.resultados-page__filtros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .75rem;
+  width: 100%;
+
+  app-input-date,
+  app-select {
+    min-width: 0;
+  }
+}
+
+.resultados-page__boton-consultar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 1199.98px) {
+  .resultados-page__filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .resultados-page__filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .resultados-page__filtros {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ==========================================
+// LISTADO DE ÓRDENES AUXILIARES
+// ==========================================
+
+.resultados-page__tabla {
+  width: 100%;
+  min-width: 0;
+}
+
+// SEPARACIÓN ENTRE TARJETAS
+
+.resultados-page__contenido {
+  > app-card-general + app-card-general {
+    display: block;
+    margin-top: .85rem;
+  }
+}
+
+// VALIDACIÓN DE FECHAS
+
+.resultados-page__error-fechas {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .5rem;
+  color: var(--palette-danger-text);
+  font-size: .8rem;
+}

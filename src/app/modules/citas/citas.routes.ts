@@ -24,5 +24,15 @@ export const citasRoutes: Routes = [
   {
   path: 'telemedicina',
     loadComponent: () =>import('./pages/telemedicina-page/telemedicina-page.component').then(m => m.TelemedicinaPage),
+  },
+
+  {
+  path: 'recetas-citas',
+    loadComponent: () =>import('./pages/recetas-citas-page/recetas-citas-page.component').then(m => m.RecetasCitasPage),
+  },
+
+  {
+  path: 'resultados',
+    loadComponent: () =>import('./pages/resultados-page/resultados-page.component').then(m => m.ResultadosPage),
   }
 ];

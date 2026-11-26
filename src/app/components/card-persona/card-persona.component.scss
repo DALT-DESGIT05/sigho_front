@@ -61,6 +61,11 @@
   width: 100%;
 }
 
+.card-persona__photo > .fa-user {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
 .card-persona__content {
   flex: 1 1 auto;
   min-width: 0;

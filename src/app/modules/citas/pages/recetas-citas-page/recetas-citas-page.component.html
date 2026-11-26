@@ -1,0 +1,139 @@
+<section class="recetas-citas">
+
+  <app-tabs
+    class="recetas-citas__tabs"
+    [tabs]="tabs()"
+    [activeTabId]="tabActivo()"
+    [completedTabIds]="tabsCompletados()"
+    variant="stepper-line"
+    (tabSelected)="seleccionarTab($event)"
+  />
+
+  <div class="recetas-citas__contenido">
+
+    <!-- PESTAÑA AFILIADO -->
+    @if (tabActivo() === 'afiliado') {
+
+      <div class="recetas-citas__afiliados">
+        @for (afiliado of afiliadosAutorizados(); track afiliado.id) {
+
+          <div class="recetas-citas__afiliado">
+            <app-card-persona
+              variante="afiliado"
+              [nombre]="afiliado.nombre"
+              [documento]="afiliado.documento"
+              [detalle]="afiliado.parentesco"
+              textoBoton="Seleccionar"
+              iconoBoton="fa-solid fa-check"
+              [botonAnchoCompleto]="false"
+              (seleccionar)="seleccionarAfiliado(afiliado.id)"
+            />
+          </div>
+
+        } @empty {
+          <p class="recetas-citas__sin-afiliados">
+            No hay afiliados disponibles para mostrar.
+          </p>
+        }
+      </div>
+
+    }
+
+    <!-- PESTAÑA RECETAS -->
+      @if (tabActivo() === 'recetas') {
+
+        @if (afiliadoSeleccionado(); as afiliado) {
+
+          <div class="recetas-citas__seleccionado">
+            <app-label
+              [texto]="'AFILIADO: ' + afiliado.nombre"
+              color="primary"
+              size="md"
+            />
+          </div>
+
+          <app-card-general
+            titulo="Indicaciones Médicas"
+            bodyClass="p-3"
+          >
+
+            <!-- FILTROS -->
+            <div class="recetas-citas__filtros">
+
+              <app-auto-complete
+                label="Médico"
+                placeholder="Escribe los apellidos del médico"
+                size="sm"
+                [dataSource]="buscarMedicos"
+                labelKey="nombre"
+                valueKey="id"
+                [minLength]="2"
+                [debounceTime]="500"
+                [clearable]="true"
+                [formControl]="filtroMedico"
+              />
+
+              <app-select
+                label="Consultorio"
+                placeholder="-- Seleccione --"
+                size="sm"
+                [options]="consultorios"
+                [showEmptyOption]="true"
+                emptyOptionLabel="-- Seleccione --"
+                [formControl]="filtroConsultorio"
+              />
+
+              <app-select
+                label="Actividad"
+                placeholder="-- Seleccione --"
+                size="sm"
+                [options]="actividades"
+                [showEmptyOption]="true"
+                emptyOptionLabel="-- Seleccione --"
+                [formControl]="filtroActividad"
+              />
+
+            </div>
+
+            <!-- TABLA DE RECETAS -->
+            <div class="recetas-citas__tabla">
+              <ng-template #indicacionesTemplate let-row>
+                <button
+                  type="button"
+                  class="recetas-citas__imagen-accion"
+                  title="Ver indicaciones médicas"
+                  aria-label="Ver indicaciones médicas"
+                  [disabled]="!row.indicaciones"
+                  (click)="verIndicaciones(row)"
+                >
+                  <img
+                    [src]="'indicaciones' | imagen"
+                    alt="Indicaciones médicas"
+                  />
+                </button>
+              </ng-template>
+
+              <app-table
+                [columns]="columnasRecetas"
+                [rows]="recetasFiltradas()"
+                [cellTemplates]="{ indicaciones: indicacionesTemplate }"
+                size="sm"
+                scrollHeight="auto"
+                emptyMessage="No se encontraron recetas médicas."
+                (iconLinkClick)="onIconLinkClick($event)"
+              />
+
+
+            </div>
+
+          </app-card-general>
+
+        }
+
+      }
+
+  </div>
+
+</section>
+
+<app-modal-indicaciones-recetas-page />

@@ -1,0 +1,176 @@
+<section class="resultados-page">
+
+  <!-- PESTAÑAS -->
+  <div class="resultados-page__tabs">
+
+    <app-tabs
+      variant="stepper-line"
+      [tabs]="tabs()"
+      [activeTabId]="tabActivo()"
+      [completedTabIds]="tabsCompletados()"
+      (tabSelected)="seleccionarTab($event)"
+    />
+
+  </div>
+
+  <div class="resultados-page__contenido">
+
+    <!-- PESTAÑA AFILIADO -->
+    @if (tabActivo() === 'afiliado') {
+
+      <div class="resultados-page__afiliados">
+
+        @for (afiliado of afiliadosAutorizados(); track afiliado.id) {
+
+          <div class="resultados-page__afiliado">
+
+            <app-card-persona
+              [nombre]="afiliado.nombre"
+              [documento]="afiliado.dni"
+              [detalle]="afiliado.parentesco"
+              [imagen]="afiliado.fotoUrl"
+              textoBoton="Seleccionar"
+              iconoBoton="fa-solid fa-check"
+              [botonAnchoCompleto]="false"
+              (seleccionar)="seleccionarAfiliado(afiliado.id)"
+            />
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+    <!-- PESTAÑA RESULTADOS -->
+    @if (tabActivo() === 'resultados') {
+
+      @if (afiliadoSeleccionado(); as afiliado) {
+
+        <div class="resultados-page__seleccionado">
+
+          <app-label
+            [texto]="'AFILIADO: ' + afiliado.nombre"
+            color="primary"
+            size="md"
+          />
+
+        </div>
+
+        <!-- FILTROS DE ÓRDENES AUXILIARES -->
+
+        <app-card-general
+          titulo="Órdenes Auxiliares"
+        >
+          <form
+            class="resultados-page__filtros"
+            (ngSubmit)="consultar()"
+          >
+          @if (errorFechas()) {
+            <div class="resultados-page__error-fechas">
+              <i class="fa-solid fa-circle-exclamation"></i>
+              {{ errorFechas() }}
+            </div>
+          }
+
+            <app-input-date
+              label="Fecha Desde"
+              type="date"
+              size="xs"
+              [fechaCompacta]="true"
+              [max]="filtroFechaHasta.value"
+              [formControl]="filtroFechaDesde"
+            />
+
+            <app-input-date
+              label="Fecha Hasta"
+              type="date"
+              size="xs"
+              [fechaCompacta]="true"
+              [min]="filtroFechaDesde.value"
+              [formControl]="filtroFechaHasta"
+            />
+
+            <app-select
+              label="Procedencia"
+              placeholder="Todas"
+              size="xs"
+              [options]="procedencias"
+              [showEmptyOption]="true"
+              emptyOptionLabel="Todas"
+              [formControl]="filtroProcedencia"
+            />
+
+            <app-select
+              label="Tipo"
+              placeholder="Todos"
+              size="xs"
+              [options]="tipos()"
+              [showEmptyOption]="true"
+              emptyOptionLabel="Todos"
+              [formControl]="filtroTipo"
+            />
+
+            <app-select
+              label="Estado"
+              placeholder="Todos"
+              size="xs"
+              [options]="estados"
+              [showEmptyOption]="true"
+              emptyOptionLabel="Todos"
+              [formControl]="filtroEstado"
+            />
+
+            <div class="resultados-page__boton-consultar">
+
+              <app-button
+                text="Consultar"
+                icon="fa-solid fa-magnifying-glass"
+                color="primary"
+                size="xs"
+                (clicked)="consultar()"
+              />
+
+            </div>
+
+          </form>
+
+        </app-card-general>
+
+        <!-- LISTADO DE ÓRDENES AUXILIARES -->
+
+          <app-card-general
+            titulo="Listado"
+            bodyClass="p-2"
+          >
+            <div class="resultados-page__tabla">
+
+              <app-table
+                [columns]="columnasOrdenes"
+                [rows]="ordenesFiltradas()"
+                [actions]="accionesOrdenes"
+                actionsLabel="ACCIONES"
+                size="sm"
+                scrollHeight="auto"
+                emptyMessage="No se encontraron órdenes auxiliares."
+                (action)="onAccionOrden($event)"
+              />
+
+            </div>
+
+          </app-card-general>
+
+      } @else {
+
+        <p class="resultados-page__vacio">
+          No hay afiliados disponibles para mostrar.
+        </p>
+
+      }
+
+    }
+
+  </div>
+
+</section>

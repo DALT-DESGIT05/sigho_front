@@ -1,0 +1,168 @@
+<app-modal
+  titulo="Indicaciones Médicas"
+  size="xl"
+  [centered]="true"
+  [scrollable]="true"
+  [showCloseButton]="true"
+  [ignoreBackdropClick]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  (closed)="onCerrado()"
+>
+
+  <div class="indicaciones-medicas">
+
+    <div class="indicaciones-medicas__tabla-contenedor">
+
+      <table class="indicaciones-medicas__tabla">
+
+        <thead>
+          <tr>
+            <th class="indicaciones-medicas__numero">N.º</th>
+            <th class="indicaciones-medicas__medicamento">
+              MEDICAMENTO
+            </th>
+            <th class="indicaciones-medicas__duracion">
+              DURACIÓN
+            </th>
+            <th class="indicaciones-medicas__forma">
+              FORMA
+            </th>
+            <th class="indicaciones-medicas__cantidad">
+              CANTIDAD
+            </th>
+          </tr>
+        </thead>
+
+        @for (item of medicamentos(); track item.id; let i = $index) {
+
+          <tbody class="indicaciones-medicas__grupo">
+
+            <!-- FILA PRINCIPAL DEL MEDICAMENTO -->
+            <tr class="indicaciones-medicas__principal">
+
+              <td class="text-center">
+                {{ i + 1 }}
+              </td>
+
+              <td class="indicaciones-medicas__nombre">
+                {{ item.medicamento }}
+              </td>
+
+              <td class="text-center">
+                {{ item.duracion }}
+              </td>
+
+              <td class="text-center">
+                {{ item.forma }}
+              </td>
+
+              <td class="indicaciones-medicas__valor-cantidad">
+                {{ item.cantidad }}
+              </td>
+
+            </tr>
+
+            <!-- DETALLE DEL MEDICAMENTO -->
+            <tr>
+              <td colspan="5">
+
+                <div class="indicaciones-medicas__detalle">
+
+                  <!-- VÍA DE ADMINISTRACIÓN -->
+                  <div class="indicaciones-medicas__item">
+
+                    <div class="indicaciones-medicas__icono">
+                      <i class="fa-solid fa-pills"></i>
+                    </div>
+
+                    <div class="indicaciones-medicas__informacion">
+
+                      <app-label
+                        texto="VÍA DE ADMINISTRACIÓN Y FRECUENCIA"
+                        color="primary"
+                        size="sm"
+                      />
+
+                      <span>
+                        {{ item.via_administracion }}
+                        -
+                        {{ item.frecuencia }}
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                  <!-- INDICACIONES MÉDICAS -->
+                  <div class="indicaciones-medicas__item">
+
+                    <div class="indicaciones-medicas__icono">
+                      <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+
+                    <div class="indicaciones-medicas__informacion">
+
+                      <app-label
+                        texto="INDICACIONES"
+                        color="primary"
+                        size="sm"
+                      />
+
+                      <span>
+                        {{ item.indicaciones || 'Sin indicaciones adicionales.' }}
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </td>
+            </tr>
+
+          </tbody>
+
+        } @empty {
+
+          <tbody>
+            <tr>
+              <td colspan="5">
+
+                <div class="indicaciones-medicas__vacio">
+                  <i class="fa-solid fa-file-medical"></i>
+                  <span>
+                    No se encontraron indicaciones médicas.
+                  </span>
+                </div>
+
+              </td>
+            </tr>
+          </tbody>
+
+        }
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL -->
+  <div modal-footer>
+
+    <div modal-footer-close>
+
+      <app-button
+        texto="Cerrar"
+        icon="fa-solid fa-xmark"
+        color="danger"
+        (clicked)="cerrar()"
+      />
+
+    </div>
+
+  </div>
+
+</app-modal>

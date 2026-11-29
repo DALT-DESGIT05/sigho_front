@@ -7,10 +7,13 @@
         label="Tipo de alérgeno"
         size="sm"
         [required]="true"
+        [disabled]="!habilitado()"
         [apiItems]="contexto().tipos"
         valueField="tipo_id"
         labelField="nombre"
-        [selectedValue]="formulario().tipo_id"
+        [selectedValue]="alergia_model().tipo_id"
+        [invalid]="!!error_campo('tipo_id')"
+        [error]="error_campo('tipo_id')"
         (selectedValueChange)="actualizarSeleccion('tipo_id', $event)"
       />
 
@@ -18,11 +21,13 @@
         label="Sustancia"
         size="sm"
         [required]="true"
-        [disabled]="formulario().tipo_id === null"
+        [disabled]="!habilitado() || alergia_model().tipo_id === null"
         [apiItems]="sustanciasFiltradas()"
         valueField="sustancia_id"
         labelField="nombre"
-        [selectedValue]="formulario().sustancia_id"
+        [selectedValue]="alergia_model().sustancia_id"
+        [invalid]="!!error_campo('sustancia_id')"
+        [error]="error_campo('sustancia_id')"
         (selectedValueChange)="actualizarSeleccion('sustancia_id', $event)"
       />
 
@@ -30,66 +35,95 @@
         label="Gravedad"
         size="sm"
         [required]="true"
+        [disabled]="!habilitado()"
         [apiItems]="contexto().gravedades"
         valueField="gravedad_id"
         labelField="nombre"
-        [selectedValue]="formulario().gravedad_id"
+        [selectedValue]="alergia_model().gravedad_id"
+        [invalid]="!!error_campo('gravedad_id')"
+        [error]="error_campo('gravedad_id')"
         (selectedValueChange)="actualizarSeleccion('gravedad_id', $event)"
       />
 
       <app-select
         label="Vía de exposición"
         size="sm"
-        [disabled]="contexto().vias.length === 0"
+        [disabled]="!habilitado() || contexto().vias.length === 0"
         [apiItems]="contexto().vias"
         valueField="via_administracion_id"
         labelField="nombre"
-        [selectedValue]="formulario().via_administracion_id"
+        [selectedValue]="alergia_model().via_administracion_id"
         (selectedValueChange)="actualizarSeleccion('via_administracion_id', $event)"
       />
 
-      <app-input-group
+      <app-input-text
         label="Reacción producida"
         size="sm"
         [required]="true"
+        [disabled]="!habilitado()"
         [maxlength]="200"
-        [value]="formulario().reaccion"
-        (input)="actualizarTexto('reaccion', $event)"
+        [value]="alergia_model().reaccion"
+        [invalid]="!!error_campo('reaccion')"
+        [error]="error_campo('reaccion')"
+        (valueChange)="actualizarTexto('reaccion', $event)"
       />
 
-      <app-input-group
+      <app-input-text
         label="Edad al momento de la reacción"
         type="number"
         size="sm"
-        [min]="0"
-        [value]="formulario().edad_reaccion"
-        (input)="actualizarTexto('edad_reaccion', $event)"
+        [allowNegative]="false"
+        [disabled]="!habilitado()"
+        [value]="alergia_model().edad_reaccion"
+        [invalid]="!!error_campo('edad_reaccion')"
+        [error]="error_campo('edad_reaccion')"
+        (valueChange)="actualizarTexto('edad_reaccion', $event)"
       />
 
-      <app-input-group
+      <app-input-date
         label="Fecha de última reacción"
-        type="date"
         size="sm"
-        [value]="formulario().fecha_ultima_reaccion"
-        (input)="actualizarTexto('fecha_ultima_reaccion', $event)"
+        [disabled]="!habilitado()"
+        [max]="fecha_maxima_hoy"
+        [value]="alergia_model().fecha_ultima_reaccion"
+        [invalid]="!!error_campo('fecha_ultima_reaccion')"
+        [error]="error_campo('fecha_ultima_reaccion')"
+        (valueChange)="actualizarTexto('fecha_ultima_reaccion', $event)"
       />
 
-      <app-input-group
-        label="Descripción adicional"
-        size="sm"
-        [maxlength]="500"
-        [value]="formulario().descripcion_adicional"
-        (input)="actualizarTexto('descripcion_adicional', $event)"
-      />
+      <div class="allergy-form__full">
+        <app-text-area
+          label="Descripción adicional"
+          size="sm"
+          [rows]="2"
+          [disabled]="!habilitado()"
+          [maxlength]="500"
+          [value]="alergia_model().descripcion_adicional"
+          [invalid]="!!error_campo('descripcion_adicional')"
+          [error]="error_campo('descripcion_adicional')"
+          (valueChange)="actualizarTexto('descripcion_adicional', $event)"
+        />
+      </div>
     </div>
 
     <div class="allergy-form__actions">
+      @if (alergia_editando() !== null) {
+        <app-button
+          texto="Cancelar"
+          action="cancel"
+          variant="outline"
+          color="secondary"
+          size="sm"
+          [disabled]="guardando()"
+          (clicked)="cancelar_edicion()"
+        />
+      }
       <app-button
         [texto]="alergia_editando() === null ? 'Registrar alergia' : 'Actualizar'"
         action="save"
         color="primary"
         size="sm"
-        [disabled]="!habilitado() || !formularioValido() || guardando()"
+        [disabled]="!habilitado() || guardando()"
         [loading]="guardando()"
         (clicked)="guardar()"
       />

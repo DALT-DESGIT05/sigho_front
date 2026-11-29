@@ -1,17 +1,36 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
 import { ButtonComponent } from '../../../../../components/button/button.component';
-import { InputGroupComponent } from '../../../../../components/input-group/input-group.component';
+import { InputDateComponent } from '../../../../../components/input-date/input-date.component';
+import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
 import { SelectComponent, SelectValue } from '../../../../../components/select/select.component';
 import { TableComponent } from '../../../../../components/table/table.component';
+import { TextAreaComponent } from '../../../../../components/text-area/text-area.component';
+import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../../config/constants';
 import {
   AlergiaContexto,
   AlergiaPaciente,
   RegistrarAlergiaRequest,
-} from '../../../../../interfaces/emergencia/triaje.interface';
-import { TableActionEvent, TableColumn, TableRowAction } from '../../../../../interfaces/util.interface';
+} from '../../../../../interfaces/emergencia/alergia.interface';
+import {
+  TableActionEvent,
+  TableColumn,
+  TableRowAction,
+} from '../../../../../interfaces/util.interface';
 import { AlergiaService } from '../../../../../services/emergencia/alergia.service';
 import { UtilService } from '../../../../../services/util.service';
+
+export interface AlergiaFormValue {
+  tipo_id: number | null;
+  sustancia_id: number | null;
+  gravedad_id: number | null;
+  via_administracion_id: number | null;
+  reaccion: string;
+  edad_reaccion: string;
+  fecha_ultima_reaccion: string;
+  descripcion_adicional: string;
+}
 
 const CONTEXTO_INICIAL: AlergiaContexto = {
   alergias: [],
@@ -21,21 +40,77 @@ const CONTEXTO_INICIAL: AlergiaContexto = {
   vias: [],
 };
 
-const FORMULARIO_INICIAL = {
-  tipo_id: null as number | null,
-  sustancia_id: null as number | null,
-  gravedad_id: null as number | null,
-  via_administracion_id: null as number | null,
+const FORMULARIO_INICIAL: AlergiaFormValue = {
+  tipo_id: null,
+  sustancia_id: null,
+  gravedad_id: null,
+  via_administracion_id: null,
   reaccion: '',
   edad_reaccion: '',
   fecha_ultima_reaccion: '',
   descripcion_adicional: '',
 };
 
+const EDAD_MAXIMA_REACCION = 150;
+const LONGITUD_MAXIMA_REACCION = 200;
+const LONGITUD_MAXIMA_DESCRIPCION = 500;
+
+function obtener_fecha_local_iso(): string {
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
+function construir_payload_alergia(
+  atencion_id: number,
+  valores: AlergiaFormValue,
+  alergia_id: number | null,
+): RegistrarAlergiaRequest {
+  const edad_limpia = valores.edad_reaccion.trim();
+  const payload: RegistrarAlergiaRequest = {
+    atencion_id,
+    sustancia_id: valores.sustancia_id!,
+    gravedad_id: valores.gravedad_id!,
+    via_administracion_id: valores.via_administracion_id,
+    reaccion: valores.reaccion.trim() || null,
+    edad_reaccion: edad_limpia === '' ? null : Number(edad_limpia),
+    fecha_ultima_reaccion: valores.fecha_ultima_reaccion.trim() || null,
+    descripcion_adicional: valores.descripcion_adicional.trim() || null,
+  };
+
+  if (alergia_id !== null) {
+    payload.alergia_id = alergia_id;
+  }
+
+  return payload;
+}
+
+function mapear_alergia_a_formulario(alergia: AlergiaPaciente): AlergiaFormValue {
+  return {
+    tipo_id: alergia.tipo_id,
+    sustancia_id: alergia.sustancia_id,
+    gravedad_id: alergia.gravedad_id,
+    via_administracion_id: alergia.via_administracion_id,
+    reaccion: alergia.reaccion ?? '',
+    edad_reaccion: alergia.edad_reaccion?.toString() ?? '',
+    fecha_ultima_reaccion: alergia.fecha_ultima_reaccion ?? '',
+    descripcion_adicional: alergia.descripcion_adicional ?? '',
+  };
+}
+
 @Component({
   selector: 'app-antecedentes-alergias',
   standalone: true,
-  imports: [ButtonComponent, InputGroupComponent, SelectComponent, TableComponent],
+  imports: [
+    ButtonComponent,
+    InputDateComponent,
+    InputTextComponent,
+    SelectComponent,
+    TableComponent,
+    TextAreaComponent,
+  ],
   templateUrl: './antecedentes-alergias.component.html',
   styleUrl: './antecedentes-alergias.component.scss',
 })
@@ -47,15 +122,54 @@ export class AntecedentesAlergiasComponent implements OnInit {
   private readonly alergiaService = inject(AlergiaService);
   private readonly utilService = inject(UtilService);
 
+  readonly fecha_maxima_hoy = obtener_fecha_local_iso();
   readonly contexto = signal<AlergiaContexto>(CONTEXTO_INICIAL);
-  readonly formulario = signal({ ...FORMULARIO_INICIAL });
+  readonly alergia_model = signal<AlergiaFormValue>({ ...FORMULARIO_INICIAL });
+  readonly alergia_form = form(this.alergia_model, (schema) => {
+    required(schema.tipo_id, { message: 'Seleccione un tipo de alérgeno.' });
+    required(schema.sustancia_id, { message: 'Seleccione una sustancia.' });
+    required(schema.gravedad_id, { message: 'Seleccione la gravedad.' });
+    required(schema.reaccion, { message: 'Ingrese la reacción producida.' });
+    maxLength(schema.reaccion, LONGITUD_MAXIMA_REACCION, {
+      message: `Máximo ${LONGITUD_MAXIMA_REACCION} caracteres.`,
+    });
+    maxLength(schema.descripcion_adicional, LONGITUD_MAXIMA_DESCRIPCION, {
+      message: `Máximo ${LONGITUD_MAXIMA_DESCRIPCION} caracteres.`,
+    });
+    validate(schema.edad_reaccion, ({ value }) => {
+      const texto = String(value() ?? '').trim();
+      if (texto === '') {
+        return null;
+      }
+      const numero = Number(texto);
+      if (!Number.isInteger(numero) || numero < 0 || numero > EDAD_MAXIMA_REACCION) {
+        return {
+          kind: 'rango_edad',
+          message: `La edad debe estar entre 0 y ${EDAD_MAXIMA_REACCION} años.`,
+        };
+      }
+      return null;
+    });
+    validate(schema.fecha_ultima_reaccion, ({ value }) => {
+      const fecha = String(value() ?? '').trim();
+      if (fecha !== '' && fecha > this.fecha_maxima_hoy) {
+        return {
+          kind: 'fecha_futura',
+          message: 'La fecha no puede ser mayor a hoy.',
+        };
+      }
+      return null;
+    });
+  });
+
   readonly cargando = signal(false);
   readonly guardando = signal(false);
+  readonly mostrar_errores = signal(false);
   readonly alergia_editando = signal<number | null>(null);
 
   readonly alergias = computed(() => this.contexto().alergias);
   readonly sustanciasFiltradas = computed(() => {
-    const tipoId = this.formulario().tipo_id;
+    const tipoId = this.alergia_model().tipo_id;
     const alergiaEditando = this.alergia_editando();
     const registradas = new Set(
       this.alergias()
@@ -66,12 +180,8 @@ export class AntecedentesAlergiasComponent implements OnInit {
       (sustancia) => sustancia.tipo_id === tipoId && !registradas.has(sustancia.sustancia_id),
     );
   });
-  readonly formularioValido = computed(
-    () =>
-      this.formulario().sustancia_id !== null &&
-      this.formulario().gravedad_id !== null &&
-      Boolean(this.formulario().reaccion?.trim()),
-  );
+
+  readonly formularioValido = computed(() => this.alergia_form().valid());
 
   readonly columnas: TableColumn<AlergiaPaciente>[] = [
     { key: 'tipo_nombre', label: 'Tipo' },
@@ -117,7 +227,9 @@ export class AntecedentesAlergiasComponent implements OnInit {
   }
 
   cargar(): void {
-    if (this.cargando()) return;
+    if (this.cargando()) {
+      return;
+    }
     this.cargando.set(true);
     this.alergiaService
       .obtener_alergias(this.atencionId())
@@ -134,59 +246,82 @@ export class AntecedentesAlergiasComponent implements OnInit {
     valor: SelectValue,
   ): void {
     const numero = valor === null || valor === '' ? null : Number(valor);
-    this.formulario.update((actual) => ({
+    this.alergia_model.update((actual) => ({
       ...actual,
-      [campo]: numero,
+      [campo]: Number.isNaN(numero) ? null : numero,
       ...(campo === 'tipo_id' ? { sustancia_id: null } : {}),
     }));
   }
 
   actualizarTexto(
     campo: 'reaccion' | 'edad_reaccion' | 'fecha_ultima_reaccion' | 'descripcion_adicional',
-    evento: Event,
+    valor: string | number | Date | null | undefined,
   ): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.formulario.update((actual) => ({ ...actual, [campo]: valor }));
+    const texto =
+      valor instanceof Date
+        ? `${valor.getFullYear()}-${String(valor.getMonth() + 1).padStart(2, '0')}-${String(valor.getDate()).padStart(2, '0')}`
+        : valor == null
+          ? ''
+          : String(valor);
+    this.alergia_model.update((actual) => ({ ...actual, [campo]: texto }));
   }
 
-  guardar(): void {
-    if (!this.formularioValido() || this.guardando()) return;
+  error_campo(campo: keyof AlergiaFormValue): string {
+    const control = this.alergia_form[campo]();
+    if (!control.invalid()) {
+      return '';
+    }
+    if (!control.touched() && !this.mostrar_errores()) {
+      return '';
+    }
+    return control.errors()[0]?.message ?? 'Campo inválido.';
+  }
 
-    const formulario = this.formulario();
-    const request: RegistrarAlergiaRequest = {
-      atencion_id: this.atencionId(),
-      sustancia_id: formulario.sustancia_id!,
-      gravedad_id: formulario.gravedad_id!,
-      via_administracion_id: formulario.via_administracion_id,
-      reaccion: formulario.reaccion.trim() || null,
-      edad_reaccion: formulario.edad_reaccion === '' ? null : Number(formulario.edad_reaccion),
-      fecha_ultima_reaccion: formulario.fecha_ultima_reaccion || null,
-      descripcion_adicional: formulario.descripcion_adicional.trim() || null,
-    };
+  cancelar_edicion(): void {
+    this.alergia_editando.set(null);
+    this.alergia_model.set({ ...FORMULARIO_INICIAL });
+    this.alergia_form().reset();
+    this.mostrar_errores.set(false);
+  }
+
+  async guardar(): Promise<void> {
+    this.mostrar_errores.set(true);
+    if (!this.habilitado() || !this.formularioValido() || this.guardando()) {
+      return;
+    }
 
     const alergiaId = this.alergia_editando();
-    if (alergiaId !== null) request.alergia_id = alergiaId;
+    const confirmado = await this.utilService.confirmar_accion({
+      title: TITLE_MODAL,
+      text: MESSAGE_CONFIRMATION_DEFAULT,
+    });
+    if (!confirmado) {
+      return;
+    }
+
+    const request = construir_payload_alergia(this.atencionId(), this.alergia_model(), alergiaId);
 
     this.guardando.set(true);
-    const operacion = alergiaId === null
-      ? this.alergiaService.guardar_alergia(request)
-      : this.alergiaService.actualizar_alergia({ ...request, alergia_id: alergiaId });
+    const operacion =
+      alergiaId === null
+        ? this.alergiaService.guardar_alergia(request)
+        : this.alergiaService.actualizar_alergia({ ...request, alergia_id: alergiaId });
 
-    operacion
-      .pipe(finalize(() => this.guardando.set(false)))
-      .subscribe({
-        next: ({ data, message }) => {
-          this.establecerContexto(data);
-          this.formulario.set({ ...FORMULARIO_INICIAL });
-          this.alergia_editando.set(null);
-          this.utilService.mostrar_alerta(
-            message ?? (alergiaId === null ? 'Alergia registrada correctamente.' : 'Alergia actualizada correctamente.'),
-            'success',
-          );
-        },
-        error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(error.message ?? 'No se pudo registrar la alergia.'),
-      });
+    operacion.pipe(finalize(() => this.guardando.set(false))).subscribe({
+      next: ({ data, message }) => {
+        this.establecerContexto(data);
+        this.cancelar_edicion();
+        this.utilService.mostrar_alerta(
+          message ??
+            (alergiaId === null
+              ? 'Alergia registrada correctamente.'
+              : 'Alergia actualizada correctamente.'),
+          'success',
+        );
+      },
+      error: (error: { message?: string }) =>
+        this.utilService.mostrar_error(error.message ?? 'No se pudo registrar la alergia.'),
+    });
   }
 
   manejar_accion(evento: TableActionEvent<AlergiaPaciente>): void {
@@ -195,44 +330,48 @@ export class AntecedentesAlergiasComponent implements OnInit {
       return;
     }
 
-    if (evento.action === 'eliminar') this.eliminar(evento.row);
+    if (evento.action === 'eliminar') {
+      void this.eliminar(evento.row);
+    }
   }
 
   editar(alergia: AlergiaPaciente): void {
     this.alergia_editando.set(alergia.alergia_id);
-    this.formulario.set({
-      tipo_id: alergia.tipo_id,
-      sustancia_id: alergia.sustancia_id,
-      gravedad_id: alergia.gravedad_id,
-      via_administracion_id: alergia.via_administracion_id,
-      reaccion: alergia.reaccion ?? '',
-      edad_reaccion: alergia.edad_reaccion?.toString() ?? '',
-      fecha_ultima_reaccion: alergia.fecha_ultima_reaccion ?? '',
-      descripcion_adicional: alergia.descripcion_adicional ?? '',
-    });
+    this.alergia_model.set(mapear_alergia_a_formulario(alergia));
+    this.mostrar_errores.set(false);
   }
 
   async eliminar(alergia: AlergiaPaciente): Promise<void> {
-    if (this.guardando()) return;
+    if (!this.habilitado() || this.guardando()) {
+      return;
+    }
 
     const confirmado = await this.utilService.confirmar_eliminacion({
       title: '¿Eliminar alergia?',
       text: `¿Está seguro de eliminar la alergia a ${alergia.sustancia_nombre}?`,
     });
-    if (!confirmado) return;
+    if (!confirmado) {
+      return;
+    }
 
     this.guardando.set(true);
-      this.alergiaService
-        .eliminar_alergia(this.atencionId(), alergia.alergia_id)
-        .pipe(finalize(() => this.guardando.set(false)))
-        .subscribe({
-          next: ({ data, message }) => {
-            this.establecerContexto(data);
-            this.utilService.mostrar_alerta(message ?? 'Alergia eliminada correctamente.', 'success');
-          },
-          error: (error: { message?: string }) =>
-            this.utilService.mostrar_error(error.message ?? 'No se pudo eliminar la alergia.'),
-        });
+    this.alergiaService
+      .eliminar_alergia(this.atencionId(), alergia.alergia_id)
+      .pipe(finalize(() => this.guardando.set(false)))
+      .subscribe({
+        next: ({ data, message }) => {
+          this.establecerContexto(data);
+          if (this.alergia_editando() === alergia.alergia_id) {
+            this.cancelar_edicion();
+          }
+          this.utilService.mostrar_alerta(
+            message ?? 'Alergia eliminada correctamente.',
+            'success',
+          );
+        },
+        error: (error: { message?: string }) =>
+          this.utilService.mostrar_error(error.message ?? 'No se pudo eliminar la alergia.'),
+      });
   }
 
   private establecerContexto(contexto: AlergiaContexto): void {

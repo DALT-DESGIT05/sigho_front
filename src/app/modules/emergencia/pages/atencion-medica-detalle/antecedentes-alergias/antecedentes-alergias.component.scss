@@ -34,8 +34,13 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+.allergy-form__full {
+  grid-column: 1 / -1;
+}
+
 .allergy-form__actions {
   display: flex;
+  gap: 0.5rem;
   justify-content: flex-end;
 }
 

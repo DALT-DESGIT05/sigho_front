@@ -129,6 +129,42 @@ describe('AtencionMedicaComponent', () => {
     expect(formatear_area_especialidad(null)).toBe('-');
     expect(formatear_area_especialidad('')).toBe('-');
   });
+
+  it('renders SIAT state badges using the centralized color mapping', () => {
+    fixture.componentInstance.atenciones.set([
+      crear_atencion({
+        atencion_id: 10,
+        codigo_episodio: 'EME-00000010',
+        estado_codigo: 'SIAT_01',
+        estado_nombre: 'Pendiente de atención',
+      }),
+      crear_atencion({
+        atencion_id: 11,
+        codigo_episodio: 'EME-00000011',
+        estado_codigo: 'SIAT_04',
+        estado_nombre: 'En reevaluación',
+      }),
+      crear_atencion({
+        atencion_id: 12,
+        codigo_episodio: 'EME-00000012',
+        estado_codigo: 'SIAT_05',
+        estado_nombre: 'En espera de resultados',
+      }),
+    ]);
+    fixture.componentInstance['cdr'].markForCheck();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-badge .amber')?.textContent?.trim()).toBe(
+      'Pendiente de atención',
+    );
+    expect(element.querySelector('app-badge .orange')?.textContent?.trim()).toBe(
+      'En reevaluación',
+    );
+    expect(element.querySelector('app-badge .purple')?.textContent?.trim()).toBe(
+      'En espera de resultados',
+    );
+  });
 });
 
 function crear_atencion(

@@ -233,6 +233,14 @@
   --palette-emerald: #10b981;
   --palette-cyan: #06b6d4;
   --palette-orange: #f97316;
+  --palette-orange-text: #c2410c;
+  --palette-orange-50: color-mix(in srgb, var(--palette-orange) 8%, white);
+  --palette-orange-100: color-mix(in srgb, var(--palette-orange) 16%, white);
+  --palette-orange-150: color-mix(in srgb, var(--palette-orange) 24%, white);
+  --palette-orange-200: color-mix(in srgb, var(--palette-orange) 32%, white);
+  --palette-orange-300: color-mix(in srgb, var(--palette-orange) 50%, white);
+  --palette-orange-700: color-mix(in srgb, var(--palette-orange) 70%, black);
+  --palette-orange-800: color-mix(in srgb, var(--palette-orange) 55%, black);
   --palette-pink: #ec4899;
   --palette-rose: #f43f5e;
 

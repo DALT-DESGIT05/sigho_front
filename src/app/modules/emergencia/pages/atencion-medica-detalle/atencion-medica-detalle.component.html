@@ -14,6 +14,8 @@
    <app-emergency-patient-card
      [paciente]="detalle.paciente"
      [alergias]="alergias()"
+     [estadoCodigo]="detalle.estado_codigo"
+     [estadoNombre]="detalle.estado_nombre"
      (editarAlergias)="abrir_antecedentes_alergias()"
    />
   @if (atencion_cerrada()) {
@@ -35,6 +37,8 @@
       [habilitado]="!!detalle.fecha_hora_llamada_med"
       (guardado)="on_hoja_lesiones_guardada()"
     />
+    <app-referencia-modal />
+    <app-contrareferencia-modal />
   }
   <app-signos-vitales-historial
     id="seccion-signos-vitales"
@@ -77,9 +81,7 @@
       [cargando_laboratorio]="cargandoLaboratorio()"
       [guardando_laboratorio]="guardandoLaboratorio()"
       [historial_laboratorio]="historial_laboratorio()"
-      [resultados_laboratorio]="resultados_laboratorio()"
       [cargando_historial_laboratorio]="cargandoHistorialLaboratorio()"
-      [cargando_resultados_laboratorio]="cargandoResultadosLaboratorio()"
       [ordenes_proced_enf]="ordenes_proced_enf()"
       [catalogo_proced_enf]="catalogo_proced_enf()"
       [cargando_proced_enf]="cargandoProcedEnf()"
@@ -100,13 +102,13 @@
       (tipoRegionalActualizado)="actualizar_tipo_regional($event)"
       (buscarDiagnostico)="buscar_diagnosticos($event)"
       (guardarDiagnostico)="guardar_diagnostico($event)"
+      (actualizarDiagnostico)="actualizar_diagnostico($event)"
       (eliminarDiagnostico)="eliminar_diagnostico($event)"
       (buscarServicioImagen)="buscar_servicios_imagen($event)"
       (guardarApoyoImagen)="guardar_apoyo_imagen($event)"
       (guardarLaboratorio)="guardar_laboratorio($event)"
       (eliminarLaboratorio)="eliminar_laboratorio($event)"
       (cargarHistorialLaboratorio)="cargar_historial_laboratorio()"
-      (cargarResultadosLaboratorio)="cargar_resultados_laboratorio()"
       (guardarProcedEnf)="guardar_procedimiento_enfermeria($event)"
       (eliminarProcedEnf)="eliminar_procedimiento_enfermeria($event)"
       (guardarHospitalizacion)="guardar_hospitalizacion($event)"
@@ -246,3 +248,8 @@
     />
   </div>
 </app-modal>
+
+<app-document-viewer
+  [documento]="documentoVisor.documento()"
+  (closed)="documentoVisor.cerrar()"
+/>

@@ -22,6 +22,7 @@ import {
 import { CatalogoEmergenciaService } from '../../../../services/emergencia/catalogo-emergencia.service';
 import { TriajeService } from '../../../../services/emergencia/triaje.service';
 import { UtilService } from '../../../../services/util.service';
+import { resolver_badge_estado_atencion } from '../../utils/estado-atencion.util';
 import { formatear_nombre_paciente } from '../../utils/nombre-paciente.util';
 
 export function formatear_area_especialidad(area: string | null | undefined): string {
@@ -94,9 +95,20 @@ export class AtencionMedicaComponent {
       align: 'center',
       badge: {
         texto: (_value, row) =>
-          row.estado_nombre || (row.fecha_hora_llamada_med ? 'En atención' : 'Triaje completado'),
-          clases: (_value, row) =>
-            row.estado_codigo === 'SIAT_02' || row.fecha_hora_llamada_med ? 'success' : 'primary',
+          resolver_badge_estado_atencion(row.estado_codigo, row.estado_nombre, {
+            estado_seguimiento: row.estado_seguimiento,
+            fecha_hora_llamada_med: row.fecha_hora_llamada_med,
+          }).texto,
+        clases: (_value, row) =>
+          resolver_badge_estado_atencion(row.estado_codigo, row.estado_nombre, {
+            estado_seguimiento: row.estado_seguimiento,
+            fecha_hora_llamada_med: row.fecha_hora_llamada_med,
+          }).clases,
+        title: (_value, row) =>
+          resolver_badge_estado_atencion(row.estado_codigo, row.estado_nombre, {
+            estado_seguimiento: row.estado_seguimiento,
+            fecha_hora_llamada_med: row.fecha_hora_llamada_med,
+          }).title,
         size: 'sm',
       },
     },

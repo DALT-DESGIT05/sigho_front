@@ -24,6 +24,7 @@ import {
 import { CatalogoEmergenciaService } from '../../../../services/emergencia/catalogo-emergencia.service';
 import { TriajeService } from '../../../../services/emergencia/triaje.service';
 import { UtilService } from '../../../../services/util.service';
+import { resolver_badge_estado_atencion } from '../../utils/estado-atencion.util';
 import { formatear_nombre_paciente as formatear_nombre } from '../../utils/nombre-paciente.util';
 import { formatear_nombre_medico } from '../../utils/nombre-medico.util';
 import { etiqueta_sexo } from '../../utils/sexo.util';
@@ -129,19 +130,24 @@ export class PacientesTriajeComponent {
       label: 'Estado',
       align: 'center',
       badge: {
-        texto: (value) => String(value ?? '-'),
-        clases: (_value, row) => {
-          if (row.estado_codigo === 'TRI' || row.estado_seguimiento === 'TRIADO') {
-            return 'success';
-          }
-          if (row.estado_codigo === 'ETRI') {
-            return 'warning';
-          }
-          if (row.estado_codigo === 'REEV') {
-            return 'danger';
-          }
-          return 'secondary';
-        },
+        texto: (value, row) =>
+          resolver_badge_estado_atencion(
+            row.estado_codigo,
+            value == null ? row.estado_nombre : String(value),
+            { estado_seguimiento: row.estado_seguimiento },
+          ).texto,
+        clases: (value, row) =>
+          resolver_badge_estado_atencion(
+            row.estado_codigo,
+            value == null ? row.estado_nombre : String(value),
+            { estado_seguimiento: row.estado_seguimiento },
+          ).clases,
+        title: (value, row) =>
+          resolver_badge_estado_atencion(
+            row.estado_codigo,
+            value == null ? row.estado_nombre : String(value),
+            { estado_seguimiento: row.estado_seguimiento },
+          ).title,
         size: 'sm',
       },
     },

@@ -85,6 +85,9 @@ describe('PacientesTriajeComponent', () => {
   ];
 
   beforeEach(async () => {
+    vi.useFakeTimers();
+    Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+
     await TestBed.configureTestingModule({
       imports: [PacientesTriajeComponent],
       providers: [
@@ -99,6 +102,7 @@ describe('PacientesTriajeComponent', () => {
     component = fixture.componentInstance;
     httpTesting = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    vi.advanceTimersByTime(0);
 
     httpTesting
       .expectOne((request) => request.url === `${environment.baseUrl}v1/catalogos`)
@@ -125,7 +129,10 @@ describe('PacientesTriajeComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => httpTesting.verify());
+  afterEach(() => {
+    vi.useRealTimers();
+    httpTesting.verify();
+  });
 
   it('renders real emergency tracking results', () => {
     const element = fixture.nativeElement as HTMLElement;
@@ -151,9 +158,9 @@ describe('PacientesTriajeComponent', () => {
     expect(element.textContent).not.toContain('Vencido');
     expect(element.textContent).toContain('Fecha y Hora');
     expect(element.textContent).toContain('Motivo de Ingreso');
-    expect(element.textContent).toContain('Médico responsable');
-    expect(element.textContent).toContain('RAMÍREZ SOTO LUIS');
-    expect(element.textContent).toContain('Sin médico asignado');
+    expect(element.textContent).toContain('Médico');
+    expect(element.textContent).toContain('Dr. SOTO LUIS, Ramírez');
+    expect(element.textContent).toContain('Por Asignar');
     expect(element.textContent).toContain('Estado');
     expect(element.querySelector('app-table')?.textContent).toContain('PÉREZ GARCÍA JUAN CARLOS');
     expect(element.querySelector('app-table table')?.classList.contains('app-table--sm')).toBe(
@@ -162,13 +169,13 @@ describe('PacientesTriajeComponent', () => {
     expect(element.querySelectorAll('app-table tbody tr')).toHaveLength(2);
     expect(component.personalOptions()).toEqual([
       { value: '', label: 'Todos' },
-      { value: 'RAMÍREZ SOTO LUIS', label: 'RAMÍREZ SOTO LUIS' },
+      { value: 'RAMÍREZ SOTO LUIS', label: 'Dr. SOTO LUIS, Ramírez' },
     ]);
   });
 
   it('displays the patient name without sex in the patient list', () => {
     expect(component.formatear_dato_paciente(seguimientos[0].paciente)).toBe(
-       'PÉREZ GARCÍA Juan Carlos',
+      'PÉREZ GARCÍA JUAN CARLOS',
     );
     expect(component.formatear_dato_paciente(seguimientos[1].paciente)).toBe('NN NN');
   });
@@ -255,7 +262,7 @@ describe('PacientesTriajeComponent', () => {
     const element = fixture.nativeElement as HTMLElement;
     const priority_badge = element.querySelector('app-table tbody tr app-badge');
 
-    expect(element.querySelectorAll('app-badge')).toHaveLength(6);
+    expect(element.querySelectorAll('app-badge')).toHaveLength(4);
     expect(element.querySelector('app-badge .danger')).toBeTruthy();
     expect(priority_badge?.textContent?.trim()).toBe('I');
     expect(priority_badge?.textContent).not.toContain('Resucitación');

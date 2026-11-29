@@ -6,9 +6,19 @@
       </span>
     }
   </div>
-  @if (paciente().es_nn) {
-    <div card-header-actions>
-      <span class="badge bg-secondary">Paciente NN</span>
+  @if (paciente().es_nn || badge_estado_atencion()) {
+    <div card-header-actions class="d-flex align-items-center gap-2">
+      @if (badge_estado_atencion(); as estadoBadge) {
+        <app-badge
+          [texto]="estadoBadge.texto"
+          [clases]="estadoBadge.clases"
+          [title]="estadoBadge.title"
+          size="sm"
+        />
+      }
+      @if (paciente().es_nn) {
+        <span class="badge bg-secondary">Paciente NN</span>
+      }
     </div>
   }
 

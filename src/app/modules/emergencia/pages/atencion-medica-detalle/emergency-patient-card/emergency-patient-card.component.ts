@@ -5,6 +5,7 @@ import {
   DetalleAtencionPaciente,
 } from '../../../../../interfaces/emergencia/triaje.interface';
 import { PaletteColor } from '../../../../../interfaces/util.interface';
+import { BadgeComponent } from '../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { CardGeneralComponent } from '../../../../../components/card-general/card-general.component';
 import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
@@ -13,12 +14,14 @@ import { PatientIdentityComponent } from '../../../../../components/patient-iden
 import { SummaryCardComponent } from '../../../../../components/summary-card/summary-card.component';
 import { SummaryCardGroupComponent } from '../../../../../components/summary-card-group/summary-card-group.component';
 import { PacienteService } from '../../../../../services/pacientes/paciente.service';
+import { resolver_badge_estado_atencion } from '../../../utils/estado-atencion.util';
 
 @Component({
   selector: 'app-emergency-patient-card',
   standalone: true,
   imports: [
     FormField,
+    BadgeComponent,
     ButtonComponent,
     CardGeneralComponent,
     InputTextComponent,
@@ -33,7 +36,17 @@ import { PacienteService } from '../../../../../services/pacientes/paciente.serv
 export class EmergencyPatientCardComponent {
   readonly paciente = input.required<DetalleAtencionPaciente>();
   readonly alergias = input<AlergiaPaciente[]>([]);
+  readonly estadoCodigo = input<string | null>(null);
+  readonly estadoNombre = input<string | null>(null);
   readonly editarAlergias = output<void>();
+  readonly badge_estado_atencion = computed(() => {
+    const codigo = this.estadoCodigo();
+    const nombre = this.estadoNombre();
+    if (!codigo && !nombre) {
+      return null;
+    }
+    return resolver_badge_estado_atencion(codigo, nombre);
+  });
   private readonly paciente_service = inject(PacienteService);
 
   private readonly celular_override = signal<string | null>(null);

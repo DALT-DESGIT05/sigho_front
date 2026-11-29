@@ -28,6 +28,18 @@ import {
   TableCellContext,
   TableColumn,
 } from '../../../../../interfaces/util.interface';
+import {
+  calculate_imc,
+  diastolic_status,
+  estado_desde_maestro,
+  heart_rate_status,
+  imc_descripcion,
+  imc_status,
+  respiratory_rate_status,
+  saturation_status,
+  systolic_status,
+  temperature_status,
+} from '../../../utils/rango-signo-vital.util';
 import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
 import { UtilService } from '../../../../../services/util.service';
 
@@ -406,16 +418,16 @@ export class SignosVitalesHistorialComponent {
   }
 
   imc(): string {
-    const valor = this.utilService.calculate_imc(this.peso, this.talla);
+    const valor = calculate_imc(this.peso, this.talla);
     return valor > 0 ? valor.toFixed(2) : '';
   }
 
   imcStatus(): PaletteColor {
-    return this.utilService.imc_status(this.imc());
+    return imc_status(this.imc());
   }
 
   imcDescripcion(): string {
-    const descripcion = this.utilService.imc_descripcion(this.imc());
+    const descripcion = imc_descripcion(this.imc());
 
     return descripcion === 'Peso normal' ? 'Normal' : descripcion || 'Sin clasificación';
   }
@@ -533,7 +545,7 @@ export class SignosVitalesHistorialComponent {
 
   imcColorFila(fila: ControlVitalHistorial): PaletteColor {
     const valor = this.imcFila(fila);
-    return valor === '-' ? 'secondary' : this.utilService.imc_status(valor);
+    return valor === '-' ? 'secondary' : imc_status(valor);
   }
 
   imcFila(fila: ControlVitalHistorial): string {
@@ -545,7 +557,7 @@ export class SignosVitalesHistorialComponent {
     const talla = this.valor(fila.detalles, 'TALLA');
     if (!peso || !talla) return '-';
 
-    const valor = this.utilService.calculate_imc(peso, talla);
+    const valor = calculate_imc(peso, talla);
     return valor > 0 ? valor.toFixed(2) : '-';
   }
 
@@ -558,7 +570,7 @@ export class SignosVitalesHistorialComponent {
     } as Record<typeof campo, string>;
     const rawValue = valorPorCampo[campo];
     const edad = this.edad() ?? 30;
-    const maestro = this.utilService.estado_desde_maestro(
+    const maestro = estado_desde_maestro(
       campo,
       rawValue,
       edad,
@@ -568,13 +580,13 @@ export class SignosVitalesHistorialComponent {
 
     switch (campo) {
       case 'TEMP':
-        return this.utilService.temperature_status(rawValue);
+        return temperature_status(rawValue);
       case 'SATO2':
-        return this.utilService.saturation_status(rawValue);
+        return saturation_status(rawValue);
       case 'FC':
-        return this.utilService.heart_rate_status(rawValue);
+        return heart_rate_status(rawValue);
       case 'FR':
-        return this.utilService.respiratory_rate_status(rawValue);
+        return respiratory_rate_status(rawValue);
     }
   }
 
@@ -636,17 +648,17 @@ export class SignosVitalesHistorialComponent {
   estadoPresion(): PaletteColor {
     const edad = this.edad() ?? 30;
     return (
-      this.utilService.estado_desde_maestro(
+      estado_desde_maestro(
         'PA',
         this.paSistolica,
         edad,
         this.parametrosClinicos(),
-      ) ?? this.utilService.systolic_status(this.paSistolica)
+      ) ?? systolic_status(this.paSistolica)
     );
   }
 
   estadoPresionDiastolica(): PaletteColor {
-    return this.utilService.diastolic_status(this.paDiastolica);
+    return diastolic_status(this.paDiastolica);
   }
 
   actualizar_campo(campo: CampoSignoVital, valor: string | number | null | undefined): void {

@@ -5,7 +5,6 @@ import { environment } from '../../../environments/environments';
 import {
   HistorialLaboratorioContexto,
   LaboratorioContexto,
-  ResultadosLaboratorioContexto,
 } from '../../interfaces/laboratorio/laboratorio.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
@@ -38,21 +37,6 @@ export class LaboratorioService {
     return this.httpClient
       .get<ResponseInteface<HistorialLaboratorioContexto>>(
         `${this.baseUrl}v1/laboratorio/atenciones/laboratorio/historial`,
-        {
-          params: { atencion_id },
-          context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
-        },
-      )
-      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
-  }
-
-  obtener_resultados_laboratorio(
-    atencion_id: number,
-    mostrar_loading = false,
-  ): Observable<ResponseInteface<ResultadosLaboratorioContexto>> {
-    return this.httpClient
-      .get<ResponseInteface<ResultadosLaboratorioContexto>>(
-        `${this.baseUrl}v1/laboratorio/atenciones/laboratorio/resultados`,
         {
           params: { atencion_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

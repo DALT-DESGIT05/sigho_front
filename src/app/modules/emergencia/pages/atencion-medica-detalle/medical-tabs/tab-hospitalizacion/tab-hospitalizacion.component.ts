@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
+import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
 import {
   SelectComponent,
@@ -47,6 +48,7 @@ export interface GuardarHospitalizacionPayload {
 export class TabHospitalizacionComponent {
   private readonly hospitalizacionService = inject(HospitalizacionService);
   private readonly utilService = inject(UtilService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
   private readonly orden_impresion_hospitalizacion = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_hospitalizacion',
   );
@@ -197,9 +199,8 @@ export class TabHospitalizacionComponent {
     }
 
     this.hospitalizacionService.descargar_reporte_pdf(atencionId, true).subscribe({
-      next: (pdf: Blob) => {
-        const url = window.URL.createObjectURL(pdf);
-        window.open(url, '_blank');
+      next: (archivo: Blob) => {
+        this.documentoVisor.abrir(archivo, `orden_hospitalizacion_${atencionId}.pdf`);
       },
       error: () => {
         this.utilService.mostrar_error('No se pudo generar la orden de hospitalización.');

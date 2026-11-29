@@ -59,28 +59,3 @@ export interface OrdenHistorialLaboratorio {
 export interface HistorialLaboratorioContexto {
   ordenes: OrdenHistorialLaboratorio[];
 }
-
-export interface ExamenResultadoLaboratorio {
-  codigo_examen: string;
-  area_nombre: string;
-  examen: string;
-  sub_examen: string;
-  resultado: string;
-  unidades: string;
-  referencia: string;
-  fecha_resultado: string | null;
-}
-
-export interface OrdenResultadoLaboratorio {
-  nro_registro: string;
-  nro_orden: string;
-  procedencia: string;
-  situacion: string;
-  medico: string;
-  fecha_resultado: string | null;
-  examenes: ExamenResultadoLaboratorio[];
-}
-
-export interface ResultadosLaboratorioContexto {
-  ordenes: OrdenResultadoLaboratorio[];
-}

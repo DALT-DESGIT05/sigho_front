@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
+import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import {
   SelectComponent,
@@ -61,6 +62,7 @@ export interface GuardarInterconsultaPayload {
 export class TabInterconsultaComponent {
   private readonly interconsultaService = inject(InterconsultaService);
   private readonly utilService = inject(UtilService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
 
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly ordenes_interconsulta = input<readonly OrdenInterconsulta[]>([]);
@@ -374,9 +376,8 @@ export class TabInterconsultaComponent {
     }
 
     this.interconsultaService.descargar_reporte_pdf(atencionId, interconsulta_id, true).subscribe({
-      next: (pdf: Blob) => {
-        const url = window.URL.createObjectURL(pdf);
-        window.open(url, '_blank');
+      next: (archivo: Blob) => {
+        this.documentoVisor.abrir(archivo, `orden_interconsulta_${atencionId}.pdf`);
       },
       error: () => {
         this.utilService.mostrar_error('No se pudo generar la orden de interconsulta.');

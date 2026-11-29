@@ -15,6 +15,7 @@ import { Observable, map } from 'rxjs';
 import { AutoCompleteComponent } from '../../../../../../components/auto-complete/auto-complete.component';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
+import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { CheckComponent } from '../../../../../../components/check/check.component';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
 import { LabelComponent } from '../../../../../../components/label/label.component';
@@ -70,6 +71,7 @@ export interface GuardarApoyoImagenPayload {
 export class TabApoyoImagenComponent {
   private readonly imagenService = inject(ImagenService);
   private readonly utilService = inject(UtilService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
 
   readonly modal = viewChild<ModalComponent>('modal');
   readonly orden_impresion_apoyo = viewChild<ElementRef<HTMLElement>>('orden_impresion_apoyo');
@@ -299,9 +301,8 @@ export class TabApoyoImagenComponent {
     }
 
     this.imagenService.descargar_reporte_pdf(atencionId, imagen_id, true).subscribe({
-      next: (pdf: Blob) => {
-        const url = window.URL.createObjectURL(pdf);
-        window.open(url, '_blank');
+      next: (archivo: Blob) => {
+        this.documentoVisor.abrir(archivo, `orden_imagenes_${atencionId}.pdf`);
       },
       error: () => {
         this.utilService.mostrar_error('No se pudo generar la orden de imágenes.');

@@ -1,0 +1,157 @@
+<div class="tab-pane-content procedimientos-pane">
+  <section class="clinical-section-card">
+    <div class="clinical-list-header">
+      <div class="clinical-title-actions">
+        <h3>Procedimientos Indicados</h3>
+        <app-button
+          action="create"
+          color="primary"
+          size="sm"
+          [soloIcono]="true"
+          title="Agregar procedimiento"
+          [disabled]="!habilitado()"
+          (clicked)="abrir_modal()"
+        />
+      </div>
+    </div>
+
+    <app-table
+      size="sm"
+      [scrollHeight]="null"
+      [columns]="columnas_procedimientos"
+      [cellTemplates]="plantillas_celda()"
+      [rows]="procedimientos()"
+      [loading]="cargando()"
+      emptyMessage="No se han registrado procedimientos."
+    />
+  </section>
+</div>
+
+<ng-template #estadoTpl let-fila>
+  <app-badge
+    size="xs"
+    [texto]="fila.estado_nombre || '-'"
+    [clases]="estado_badge_class(fila.estado_nombre)"
+  />
+</ng-template>
+
+<ng-template #accionesTpl let-fila>
+  <div class="d-flex justify-content-center gap-1">
+    <app-button
+      action="delete"
+      size="sm"
+      [soloIcono]="true"
+      title="Eliminar procedimiento"
+      [disabled]="!habilitado()"
+      (clicked)="eliminar_procedimiento(fila.id_det_ord_med)"
+    />
+  </div>
+</ng-template>
+
+<app-modal
+  #modal_procedimiento
+  title="Registrar Procedimiento"
+  icon="fa-solid fa-kit-medical"
+  size="lg"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+>
+  <div class="row g-2">
+    <div class="col-12 col-md-7">
+      <app-select
+        label="Procedimiento"
+        size="sm"
+        [required]="true"
+        [searchable]="true"
+        searchPlaceholder="Buscar procedimiento..."
+        [options]="catalogo_procedimientos"
+        [selectedValue]="procedimiento_model().id_rest_serv_espec"
+        [invalid]="
+          (mostrar_errores() || procedimiento_form.id_rest_serv_espec().touched()) &&
+          procedimiento_form.id_rest_serv_espec().invalid()
+        "
+        [error]="
+          error_campo(
+            procedimiento_form.id_rest_serv_espec().invalid(),
+            procedimiento_form.id_rest_serv_espec().touched(),
+            'Seleccione un procedimiento.'
+          )
+        "
+        placeholder="Seleccionar procedimiento..."
+        (selectedValueChange)="actualizar_select('id_rest_serv_espec', $event)"
+      />
+    </div>
+
+    <div class="col-12 col-md-3">
+      <app-select
+        label="Diagnóstico asociado"
+        size="sm"
+        [options]="opciones_diagnostico()"
+        [selectedValue]="procedimiento_model().id_diagnostico"
+        placeholder="Opcional..."
+        (selectedValueChange)="actualizar_select('id_diagnostico', $event)"
+      />
+    </div>
+
+    <div class="col-12 col-md-2">
+      <app-input-text
+        label="Cantidad"
+        type="number"
+        size="sm"
+        [required]="true"
+        [value]="procedimiento_model().cantidad"
+        [invalid]="
+          (mostrar_errores() || procedimiento_form.cantidad().touched()) &&
+          procedimiento_form.cantidad().invalid()
+        "
+        [error]="
+          error_campo(
+            procedimiento_form.cantidad().invalid(),
+            procedimiento_form.cantidad().touched(),
+            'Mínimo 1.'
+          )
+        "
+        (valueChange)="actualizar_cantidad($event)"
+      />
+    </div>
+
+    <div class="col-12">
+      <app-text-area
+        label="Indicaciones"
+        size="sm"
+        [rows]="2"
+        placeholder="Indicaciones clínicas para el procedimiento..."
+        [value]="procedimiento_model().des_indicaciones"
+        (valueChange)="actualizar_texto('des_indicaciones', $event)"
+      />
+    </div>
+
+    <div class="col-12">
+      <app-text-area
+        label="Observaciones"
+        size="sm"
+        [rows]="2"
+        placeholder="Observaciones adicionales..."
+        [value]="procedimiento_model().observaciones"
+        (valueChange)="actualizar_texto('observaciones', $event)"
+      />
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex align-items-center justify-content-end gap-2 w-100">
+    <app-button
+      modal-footer-close
+      action="close"
+      size="sm"
+      (clicked)="cerrar_modal()"
+    />
+    <app-button
+      action="save"
+      size="sm"
+      [disabled]="guardando()"
+      [loading]="guardando()"
+      (clicked)="guardar_procedimiento()"
+    />
+  </div>
+</app-modal>

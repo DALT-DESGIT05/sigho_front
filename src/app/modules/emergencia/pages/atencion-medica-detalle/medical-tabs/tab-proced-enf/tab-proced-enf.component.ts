@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { form, required } from '@angular/forms/signals';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import {
@@ -18,6 +19,8 @@ import {
   SelectValue,
 } from '../../../../../../components/select/select.component';
 import { TableComponent } from '../../../../../../components/table/table.component';
+import { TextAreaComponent } from '../../../../../../components/text-area/text-area.component';
+import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../../../config/constants';
 import { TableCellContext, TableColumn } from '../../../../../../interfaces/util.interface';
 import { UtilService } from '../../../../../../services/util.service';
 import {
@@ -32,10 +35,27 @@ export interface GuardarProcedEnfPayload {
   servicios: Array<{ codigo: string; indicaciones: string | null }>;
 }
 
+export type SubPestanaIndicaciones = 'indicaciones_med' | 'otras_indicaciones';
+
+interface OtraIndicacionFormValue {
+  descripcion: string;
+}
+
+const OTRA_INDICACION_INICIAL: OtraIndicacionFormValue = {
+  descripcion: '',
+};
+
 @Component({
   selector: 'app-tab-proced-enf',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, BadgeComponent, TableComponent, SelectComponent],
+  imports: [
+    CommonModule,
+    ButtonComponent,
+    BadgeComponent,
+    TableComponent,
+    SelectComponent,
+    TextAreaComponent,
+  ],
   templateUrl: './tab-proced-enf.component.html',
   styleUrl: '../medical-tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,6 +77,19 @@ export class TabProcedEnfComponent {
     viewChild<TemplateRef<TableCellContext<OrdenProcedEnf>>>('estadoTpl');
   private readonly accionesTpl =
     viewChild<TemplateRef<TableCellContext<OrdenProcedEnf>>>('accionesTpl');
+
+  readonly sub_pestana_indicacion = signal<SubPestanaIndicaciones>('indicaciones_med');
+  readonly categorias_indicacion = [
+    { id: 'indicaciones_med', nombre: 'Indicaciones Med.', icono: 'fa-solid fa-user-nurse' },
+    { id: 'otras_indicaciones', nombre: 'Otras Indicaciones', icono: 'fa-solid fa-notes-medical' },
+  ] as const;
+
+  readonly guardando_otra = signal(false);
+  readonly mostrar_errores_otra = signal(false);
+  readonly otra_indicacion_model = signal<OtraIndicacionFormValue>({ ...OTRA_INDICACION_INICIAL });
+  readonly otra_indicacion_form = form(this.otra_indicacion_model, (schema) => {
+    required(schema.descripcion);
+  });
 
   readonly plantillasCelda = computed<
     Record<string, TemplateRef<TableCellContext<OrdenProcedEnf>>>
@@ -343,5 +376,48 @@ export class TabProcedEnfComponent {
       })),
     });
     this.cerrar_modal_proced_enf();
+  }
+
+  seleccionar_categoria_indicacion(id: SubPestanaIndicaciones): void {
+    this.sub_pestana_indicacion.set(id);
+  }
+
+  actualizar_descripcion_otra(valor: string | number | null | undefined): void {
+    this.otra_indicacion_model.update(() => ({ descripcion: String(valor ?? '') }));
+  }
+
+  error_campo_otra(invalido: boolean, touched: boolean, mensaje: string): string {
+    if (!(this.mostrar_errores_otra() || touched) || !invalido) {
+      return '';
+    }
+
+    return mensaje;
+  }
+
+  async guardar_otra_indicacion(): Promise<void> {
+    if (this.guardando_otra()) {
+      return;
+    }
+
+    this.mostrar_errores_otra.set(true);
+    if (this.otra_indicacion_form().invalid()) {
+      return;
+    }
+
+    const confirmado = await this.utilService.confirmar_accion({
+      title: TITLE_MODAL,
+      text: MESSAGE_CONFIRMATION_DEFAULT,
+      icon: 'question',
+      confirmButtonText: 'Sí, guardar',
+      cancelButtonText: 'No',
+    });
+    if (!confirmado) {
+      return;
+    }
+
+    this.guardando_otra.set(true);
+    this.otra_indicacion_model.update((m) => ({ descripcion: m.descripcion.trim() }));
+    this.guardando_otra.set(false);
+    this.utilService.mostrar_alerta('Otras indicaciones guardadas correctamente.');
   }
 }

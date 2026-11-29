@@ -82,6 +82,15 @@ export class TabDiagnosticosComponent {
 
   eliminar = output<number>();
   guardarDiagnosticos = output<DiagnosticoItemPayload[]>();
+  actualizarDiagnostico = output<{
+    diagnostico_id: number;
+    cie10_id: number;
+    tipo_id: number;
+    clasificacion_id: number;
+    observacion: string;
+  }>();
+
+  readonly diagnostico_editando = signal<Diagnostico | null>(null);
 
   readonly tiposDiagnosticoOptions = computed<SelectOption[]>(() => {
     return this.tipos_diagnostico().map((tipo) => ({
@@ -236,15 +245,52 @@ export class TabDiagnosticosComponent {
   }
 
   abrir_modal(): void {
+    this.diagnostico_editando.set(null);
     this.diagnosticos_temporales.set([]);
     this.limpiar_formulario();
     this.modal()?.open();
   }
 
   cerrar_modal(): void {
+    this.diagnostico_editando.set(null);
     this.diagnosticos_temporales.set([]);
     this.limpiar_formulario();
     this.modal()?.close();
+  }
+
+  iniciar_edicion(diagnostico: Diagnostico): void {
+    this.diagnostico_editando.set(diagnostico);
+    this.diagnosticos_temporales.set([]);
+    this.diagnostico_seleccionado.set({
+      cie10_id: diagnostico.cie10_id,
+      codigo: diagnostico.codigo,
+      descripcion: diagnostico.descripcion,
+    });
+    this.tipo_diagnostico_id.set(diagnostico.tipo_id);
+    this.clasificacion_diagnostico_id.set(diagnostico.clasificacion_id);
+    this.observacion_diagnostico.set(diagnostico.observacion ?? '');
+    this.modal()?.open();
+  }
+
+  guardar_edicion(): void {
+    const editando = this.diagnostico_editando();
+    const seleccionado = this.diagnostico_seleccionado();
+    const tipoId = this.tipo_diagnostico_id();
+    const clasificacionId = this.clasificacion_diagnostico_id();
+
+    if (!editando || !seleccionado || tipoId === null || clasificacionId === null) {
+      return;
+    }
+
+    this.actualizarDiagnostico.emit({
+      diagnostico_id: editando.diagnostico_id,
+      cie10_id: seleccionado.cie10_id,
+      tipo_id: tipoId,
+      clasificacion_id: clasificacionId,
+      observacion: this.observacion_diagnostico().trim(),
+    });
+
+    this.cerrar_modal();
   }
 
   limpiar_formulario(): void {

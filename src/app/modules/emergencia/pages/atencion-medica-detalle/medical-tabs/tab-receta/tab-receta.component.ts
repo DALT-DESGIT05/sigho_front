@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { finalize } from 'rxjs';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
+import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import {
   SelectComponent,
   SelectOption,
@@ -47,6 +48,7 @@ import { HistorialRecetasModalComponent } from '../historial-recetas-modal/histo
 export class TabRecetaComponent {
   private readonly utilService = inject(UtilService);
   private readonly recetaService = inject(MedicamentoService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
 
   readonly formularioReceta = viewChild<FormularioRecetaMedicamentoComponent>('formularioReceta');
   readonly modalHistorialRecetas =
@@ -353,13 +355,8 @@ export class TabRecetaComponent {
       .imprimir_receta(this.detalle().atencion_id, Number(cod), fecha)
       .pipe(finalize(() => this.imprimiendo_receta.set(false)))
       .subscribe({
-        next: (blob: Blob) => {
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.download = `Receta_${this.detalle().atencion_id}.pdf`;
-          a.href = url;
-          a.click();
-          window.URL.revokeObjectURL(url);
+        next: (archivo: Blob) => {
+          this.documentoVisor.abrir(archivo, `receta_${this.detalle().atencion_id}.pdf`);
         },
         error: () => {
           this.utilService.mostrar_error('No se pudo descargar el PDF de la receta.');

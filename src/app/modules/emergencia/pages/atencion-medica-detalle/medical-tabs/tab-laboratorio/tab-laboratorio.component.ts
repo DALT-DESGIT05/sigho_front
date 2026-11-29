@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 
 import { ButtonComponent } from '../../../../../../components/button/button.component';
+import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import {
   SelectComponent,
@@ -30,7 +31,6 @@ import {
 import {
   OrdenHistorialLaboratorio,
   OrdenLaboratorio,
-  OrdenResultadoLaboratorio,
   ServicioLaboratorio,
 } from '../../../../../../interfaces/laboratorio/laboratorio.interface';
 import { LaboratorioService } from '../../../../../../services/laboratorio/laboratorio.service';
@@ -53,6 +53,7 @@ export interface GuardarLaboratorioPayload {
 export class TabLaboratorioComponent {
   private readonly laboratorioService = inject(LaboratorioService);
   private readonly utilService = inject(UtilService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
   private readonly orden_impresion = viewChild<ElementRef<HTMLElement>>('orden_impresion');
 
   readonly detalle = input.required<DetalleAtencionResponse>();
@@ -63,14 +64,11 @@ export class TabLaboratorioComponent {
   readonly cargando_laboratorio = input(false);
   readonly guardando_laboratorio = input(false);
   readonly historial_laboratorio = input<readonly OrdenHistorialLaboratorio[]>([]);
-  readonly resultados_laboratorio = input<readonly OrdenResultadoLaboratorio[]>([]);
   readonly cargando_historial_laboratorio = input(false);
-  readonly cargando_resultados_laboratorio = input(false);
 
   readonly guardarLaboratorio = output<GuardarLaboratorioPayload>();
   readonly eliminarLaboratorio = output<number>();
   readonly cargarHistorialLaboratorio = output<void>();
-  readonly cargarResultadosLaboratorio = output<void>();
 
   private readonly estadoTpl =
     viewChild<TemplateRef<TableCellContext<OrdenLaboratorio>>>('estadoTpl');
@@ -123,7 +121,7 @@ export class TabLaboratorioComponent {
   readonly laboratorio_modal_abierto = signal(false);
   readonly laboratorio_area_activa = signal<string | null>(null);
   readonly laboratorio_filtro = signal('');
-  readonly laboratorio_vista = signal<'solicitudes' | 'historial' | 'resultados'>('solicitudes');
+  readonly laboratorio_vista = signal<'solicitudes' | 'historial'>('solicitudes');
   readonly prioridad_laboratorio_id = signal<number | null>(null);
   readonly diagnostico_laboratorio_id = signal<number | null>(null);
   readonly servicios_laboratorio_seleccionados = signal<Set<string>>(new Set());
@@ -272,11 +270,10 @@ export class TabLaboratorioComponent {
     return columna === 0 ? indice : this.columnas_laboratorio()[0].length + indice;
   }
 
-  seleccionar_vista_laboratorio(vista: 'solicitudes' | 'historial' | 'resultados'): void {
+  seleccionar_vista_laboratorio(vista: 'solicitudes' | 'historial'): void {
     this.laboratorio_vista.set(vista);
 
     if (vista === 'historial') this.cargarHistorialLaboratorio.emit();
-    if (vista === 'resultados') this.cargarResultadosLaboratorio.emit();
   }
 
   readonly prioridadesOptions = computed<SelectOption[]>(() => {
@@ -329,9 +326,8 @@ export class TabLaboratorioComponent {
     }
 
     this.laboratorioService.descargar_reporte_pdf(atencionId, true).subscribe({
-      next: (pdf: Blob) => {
-        const url = window.URL.createObjectURL(pdf);
-        window.open(url, '_blank');
+      next: (archivo: Blob) => {
+        this.documentoVisor.abrir(archivo, `orden_laboratorio_${atencionId}.pdf`);
       },
       error: (error: { message?: string }) => {
         this.utilService.mostrar_error(

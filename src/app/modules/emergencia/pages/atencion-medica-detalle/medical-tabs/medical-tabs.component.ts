@@ -23,6 +23,7 @@ import {
   TabDiagnosticosComponent,
   DiagnosticoItemPayload,
 } from './tab-diagnosticos/tab-diagnosticos.component';
+import { TabProcedimientosComponent } from './tab-procedimientos/tab-procedimientos.component';
 import {
   TabApoyoImagenComponent,
   GuardarApoyoImagenPayload,
@@ -59,7 +60,6 @@ import {
 import {
   OrdenHistorialLaboratorio,
   OrdenLaboratorio,
-  OrdenResultadoLaboratorio,
   ServicioLaboratorio,
 } from '../../../../../interfaces/laboratorio/laboratorio.interface';
 import {
@@ -87,6 +87,7 @@ import { UtilService } from '../../../../../services/util.service';
   imports: [
     CommonModule,
     TabDiagnosticosComponent,
+    TabProcedimientosComponent,
     TabApoyoImagenComponent,
     TabLaboratorioComponent,
     TabProcedEnfComponent,
@@ -135,9 +136,7 @@ export class MedicalTabsComponent {
   readonly cargando_laboratorio = input(false);
   readonly guardando_laboratorio = input(false);
   readonly historial_laboratorio = input<readonly OrdenHistorialLaboratorio[]>([]);
-  readonly resultados_laboratorio = input<readonly OrdenResultadoLaboratorio[]>([]);
   readonly cargando_historial_laboratorio = input(false);
-  readonly cargando_resultados_laboratorio = input(false);
   readonly ordenes_proced_enf = input<readonly OrdenProcedEnf[]>([]);
   readonly catalogo_proced_enf = input<readonly ServicioProcedEnf[]>([]);
   readonly cargando_proced_enf = input(false);
@@ -165,6 +164,13 @@ export class MedicalTabsComponent {
   readonly tipoRegionalActualizado = output<1 | 2>();
   readonly buscarDiagnostico = output<string>();
   readonly guardarDiagnostico = output<DiagnosticoItemPayload[]>();
+  readonly actualizarDiagnostico = output<{
+    diagnostico_id: number;
+    cie10_id: number;
+    tipo_id: number;
+    clasificacion_id: number;
+    observacion: string;
+  }>();
   readonly eliminarDiagnostico = output<number>();
   readonly buscarServicioImagen = output<string>();
   readonly guardarApoyoImagen = output<GuardarApoyoImagenPayload>();
@@ -172,7 +178,6 @@ export class MedicalTabsComponent {
   readonly guardarLaboratorio = output<GuardarLaboratorioPayload>();
   readonly eliminarLaboratorio = output<number>();
   readonly cargarHistorialLaboratorio = output<void>();
-  readonly cargarResultadosLaboratorio = output<void>();
   readonly guardarProcedEnf = output<{
     prioridad_id: number;
     servicios: Array<{ codigo: string; indicaciones?: string | null }>;
@@ -368,6 +373,17 @@ export class MedicalTabsComponent {
     ['hospitalizacion', 'Hospitalización'],
     ['receta', 'Receta Medica'],
   ] as const;
+
+  readonly sub_pestana_diagnostico = signal<'diagnosticos' | 'procedimientos'>('diagnosticos');
+
+  readonly categorias_diagnostico_procedimiento = [
+    { id: 'diagnosticos', nombre: 'Diagnósticos', icono: 'fa-solid fa-stethoscope' },
+    { id: 'procedimientos', nombre: 'Procedimientos', icono: 'fa-solid fa-kit-medical' },
+  ] as const;
+
+  seleccionar_sub_pestana_diagnostico(id: 'diagnosticos' | 'procedimientos'): void {
+    this.sub_pestana_diagnostico.set(id);
+  }
 
   seleccionar_pestana(id: string): void {
     this.pestana_activa.set(id);

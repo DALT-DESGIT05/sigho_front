@@ -46,16 +46,42 @@
         />
       }
       @case ('diagnosticos') {
-        <app-tab-diagnosticos
-          [diagnosticos]="diagnosticos()"
-          [tipos_diagnostico]="tipos_diagnostico()"
-          [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
-          [habilitado]="!!detalle().fecha_hora_llamada_med"
-          [cargando]="cargando_diagnosticos()"
-          [guardando]="guardando_diagnostico()"
-          (eliminar)="eliminarDiagnostico.emit($event)"
-          (guardarDiagnosticos)="guardarDiagnostico.emit($event)"
-        />
+        <div class="tab-pane-content">
+          <div class="apoyo-imagen-categorias row g-2 mb-3">
+            @for (categoria of categorias_diagnostico_procedimiento; track categoria.id) {
+              <div class="col-12 col-sm-6">
+                <button
+                  type="button"
+                  class="apoyo-imagen-cat-btn"
+                  [class.is-selected]="sub_pestana_diagnostico() === categoria.id"
+                  (click)="seleccionar_sub_pestana_diagnostico(categoria.id)"
+                >
+                  <span class="apoyo-imagen-cat-label">{{ categoria.nombre }}</span>
+                  <i [class]="categoria.icono" aria-hidden="true"></i>
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (sub_pestana_diagnostico() === 'diagnosticos') {
+            <app-tab-diagnosticos
+              [diagnosticos]="diagnosticos()"
+              [tipos_diagnostico]="tipos_diagnostico()"
+              [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
+              [habilitado]="!!detalle().fecha_hora_llamada_med"
+              [cargando]="cargando_diagnosticos()"
+              [guardando]="guardando_diagnostico()"
+              (eliminar)="eliminarDiagnostico.emit($event)"
+              (guardarDiagnosticos)="guardarDiagnostico.emit($event)"
+              (actualizarDiagnostico)="actualizarDiagnostico.emit($event)"
+            />
+          } @else {
+            <app-tab-procedimientos
+              [diagnosticos]="diagnosticos()"
+              [habilitado]="!!detalle().fecha_hora_llamada_med"
+            />
+          }
+        </div>
       }
       @case ('apoyo') {
         <app-tab-apoyo-imagen
@@ -81,13 +107,10 @@
           [cargando_laboratorio]="cargando_laboratorio()"
           [guardando_laboratorio]="guardando_laboratorio()"
           [historial_laboratorio]="historial_laboratorio()"
-          [resultados_laboratorio]="resultados_laboratorio()"
           [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
-          [cargando_resultados_laboratorio]="cargando_resultados_laboratorio()"
           (guardarLaboratorio)="guardarLaboratorio.emit($event)"
           (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
           (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
-          (cargarResultadosLaboratorio)="cargarResultadosLaboratorio.emit()"
         />
       }
       @case ('proced_enf') {

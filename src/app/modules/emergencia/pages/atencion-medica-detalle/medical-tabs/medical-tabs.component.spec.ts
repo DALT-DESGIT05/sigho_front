@@ -5,6 +5,7 @@ import {
   EvaluacionMedicaData,
   ExamenRegional,
 } from '../../../../../interfaces/emergencia/triaje.interface';
+import { DocumentoVisorService } from '../../../../../services/documento-visor.service';
 import { UtilService } from '../../../../../services/util.service';
 import { MedicalTabsComponent } from './medical-tabs.component';
 
@@ -21,6 +22,7 @@ describe('MedicalTabsComponent', () => {
     codigo_episodio: 'EME-00000101',
     fecha_hora_ingreso: '2026-11-04 09:00:00',
     fecha_hora_llamada_med: '2026-11-04 09:05:00',
+    fecha_hora_egr: null,
     estado_codigo: 'REG',
     estado_nombre: 'Registrada',
     estado_seguimiento: 'TRIADO',
@@ -79,7 +81,7 @@ describe('MedicalTabsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MedicalTabsComponent],
-      providers: [{ provide: UtilService, useValue: util_service }],
+      providers: [{ provide: UtilService, useValue: util_service }, DocumentoVisorService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MedicalTabsComponent);

@@ -6,6 +6,8 @@ import { ButtonComponent } from '../../../../components/button/button.component'
 import { MenuFlotanteComponent } from '../../../../components/menu-flotante/menu-flotante.component';
 import { MenuFlotanteOption } from '../../../../components/menu-flotante/menu-flotante-option.interface';
 import { ModalComponent } from '../../../../components/modal/modal.component';
+import { DocumentViewerComponent } from '../../../../components/document-viewer/document-viewer.component';
+import { DocumentoVisorService } from '../../../../services/documento-visor.service';
 import {
   SelectComponent,
   SelectOption,
@@ -17,6 +19,8 @@ import { EmergencyPatientCardComponent } from './emergency-patient-card/emergenc
 import { SignosVitalesHistorialComponent } from './signos-vitales-historial/signos-vitales-historial.component';
 import { AntecedentesComponent } from './antecedentes/antecedentes.component';
 import { HojaLesionesModalComponent } from './hoja-lesiones-modal/hoja-lesiones-modal.component';
+import { ReferenciaModalComponent } from '../../components/atencion-medica-detalle/referencia-modal/referencia-modal.component';
+import { ContrareferenciaModalComponent } from '../../components/atencion-medica-detalle/contrareferencia-modal/contrareferencia-modal.component';
 import {
   DetalleAtencionResponse,
   EvaluacionMedicaData,
@@ -34,9 +38,7 @@ import {
   LaboratorioContexto,
   OrdenLaboratorio,
   OrdenHistorialLaboratorio,
-  OrdenResultadoLaboratorio,
   HistorialLaboratorioContexto,
-  ResultadosLaboratorioContexto,
   OrdenProcedEnf,
   ProcedEnfContexto,
   OrdenHospitalizacion,
@@ -81,7 +83,11 @@ import { UtilService } from '../../../../services/util.service';
     SignosVitalesHistorialComponent,
     AntecedentesComponent,
     HojaLesionesModalComponent,
+    ReferenciaModalComponent,
+    ContrareferenciaModalComponent,
+    DocumentViewerComponent,
   ],
+  providers: [DocumentoVisorService],
   templateUrl: './atencion-medica-detalle.component.html',
   styleUrl: './atencion-medica-detalle.component.scss',
 })
@@ -103,8 +109,11 @@ export class AtencionMedicaDetalleComponent {
   private readonly altaPacienteService = inject(AltaPacienteService);
   private readonly lesionService = inject(LesionService);
   private readonly utilService = inject(UtilService);
+  protected readonly documentoVisor = inject(DocumentoVisorService);
   private readonly antecedentes = viewChild<AntecedentesComponent>('antecedentes');
   private readonly hojaLesionesModal = viewChild(HojaLesionesModalComponent);
+  private readonly referenciaModal = viewChild(ReferenciaModalComponent);
+  private readonly contrareferenciaModal = viewChild(ContrareferenciaModalComponent);
   private readonly modalDestino = viewChild<ModalComponent>('modalDestino');
   private readonly modalAlta = viewChild<ModalComponent>('modalAlta');
 
@@ -126,7 +135,6 @@ export class AtencionMedicaDetalleComponent {
   readonly ordenes_laboratorio = signal<OrdenLaboratorio[]>([]);
   readonly catalogo_laboratorio = signal<LaboratorioContexto['catalogo']>([]);
   readonly historial_laboratorio = signal<OrdenHistorialLaboratorio[]>([]);
-  readonly resultados_laboratorio = signal<OrdenResultadoLaboratorio[]>([]);
   readonly ordenes_proced_enf = signal<OrdenProcedEnf[]>([]);
   readonly catalogo_proced_enf = signal<ProcedEnfContexto['catalogo']>([]);
   readonly ordenes_hospitalizacion = signal<OrdenHospitalizacion[]>([]);
@@ -171,7 +179,6 @@ export class AtencionMedicaDetalleComponent {
   readonly cargandoLaboratorio = signal(false);
   readonly guardandoLaboratorio = signal(false);
   readonly cargandoHistorialLaboratorio = signal(false);
-  readonly cargandoResultadosLaboratorio = signal(false);
   readonly cargandoProcedEnf = signal(false);
   readonly guardandoProcedEnf = signal(false);
   readonly cargandoHospitalizacion = signal(false);
@@ -288,6 +295,8 @@ export class AtencionMedicaDetalleComponent {
         tooltip: 'Ver o imprimir el certificado de descanso médico registrado',
       },
       { id: 'medicamentos', label: 'Medicamentos dispensados', icon: 'fa-solid fa-pills' },
+      { id: 'referencia', label: 'Referencia', icon: 'fa-solid fa-hospital-user' },
+      { id: 'contrareferencia', label: 'Contrareferencia', icon: 'fa-solid fa-file-medical' },
     );
 
     if (!this.atencion_cerrada()) {
@@ -311,7 +320,6 @@ export class AtencionMedicaDetalleComponent {
   private apoyos_diagnosticos_solicitados = false;
   private laboratorio_solicitado = false;
   private historial_laboratorio_solicitado = false;
-  private resultados_laboratorio_solicitado = false;
   private proced_enf_solicitado = false;
   private hospitalizacion_solicitada = false;
   private interconsultas_solicitadas = false;
@@ -383,6 +391,16 @@ export class AtencionMedicaDetalleComponent {
 
     if (accion === 'hoja_lesiones') {
       this.abrir_hoja_lesiones();
+      return;
+    }
+
+    if (accion === 'referencia') {
+      this.referenciaModal()?.abrir(this.atencionId);
+      return;
+    }
+
+    if (accion === 'contrareferencia') {
+      this.contrareferenciaModal()?.abrir(1);
       return;
     }
 
@@ -542,9 +560,8 @@ export class AtencionMedicaDetalleComponent {
 
   imprimir_hoja_atencion(): void {
     this.evaluacionService.descargar_hoja_atencion(this.atencionId, true).subscribe({
-      next: (blob: Blob) => {
-        const url = window.URL.createObjectURL(blob);
-        window.open(url, '_blank');
+      next: (archivo: Blob) => {
+        this.documentoVisor.abrir(archivo, `hoja_atencion_${this.atencionId}.pdf`);
       },
       error: (error: { message?: string }) => {
         this.utilService.mostrar_error(
@@ -888,25 +905,6 @@ export class AtencionMedicaDetalleComponent {
           this.historial_laboratorio_solicitado = false;
           this.utilService.mostrar_error(
             error.message ?? 'No se pudo consultar el historial de laboratorio.',
-          );
-        },
-      });
-  }
-
-  cargar_resultados_laboratorio(): void {
-    if (this.resultados_laboratorio_solicitado) return;
-
-    this.resultados_laboratorio_solicitado = true;
-    this.cargandoResultadosLaboratorio.set(true);
-    this.laboratorioService
-      .obtener_resultados_laboratorio(this.atencionId)
-      .pipe(finalize(() => this.cargandoResultadosLaboratorio.set(false)))
-      .subscribe({
-        next: ({ data }) => this.resultados_laboratorio.set(data.ordenes),
-        error: (error: { message?: string }) => {
-          this.resultados_laboratorio_solicitado = false;
-          this.utilService.mostrar_error(
-            error.message ?? 'No se pudieron consultar los resultados de laboratorio.',
           );
         },
       });
@@ -1432,6 +1430,41 @@ export class AtencionMedicaDetalleComponent {
     window.setTimeout(() => this.guardandoDiagnostico.set(false), restante);
   }
 
+  actualizar_diagnostico(payload: {
+    diagnostico_id: number;
+    cie10_id: number;
+    tipo_id: number;
+    clasificacion_id: number;
+    observacion: string;
+  }): void {
+    if (this.guardandoDiagnostico()) return;
+
+    this.guardandoDiagnostico.set(true);
+
+    this.diagnosticoService
+      .actualizar_diagnostico(
+        this.atencionId,
+        payload.diagnostico_id,
+        payload.cie10_id,
+        payload.tipo_id,
+        payload.clasificacion_id,
+        payload.observacion,
+        true,
+      )
+      .pipe(finalize(() => this.guardandoDiagnostico.set(false)))
+      .subscribe({
+        next: ({ data }) => {
+          this.diagnosticos.set(data.diagnosticos);
+          this.tipos_diagnostico.set(data.tipos);
+          this.clasificaciones_diagnostico.set(data.clasificaciones ?? []);
+          this.utilService.mostrar_alerta('Diagnóstico actualizado correctamente.');
+        },
+        error: (error: { message?: string }) => {
+          this.utilService.mostrar_error(error.message ?? 'Error al actualizar el diagnóstico.');
+        },
+      });
+  }
+
   async eliminar_diagnostico(diagnostico_id: number): Promise<void> {
     if (this.guardandoDiagnostico()) return;
 
@@ -1521,9 +1554,8 @@ export class AtencionMedicaDetalleComponent {
     if (!atencionId) return;
 
     this.descansoMedicoService.descargar_pdf_descanso(atencionId, descansoId, true).subscribe({
-      next: (blob: Blob) => {
-        const url = window.URL.createObjectURL(blob);
-        window.open(url, '_blank');
+      next: (archivo: Blob) => {
+        this.documentoVisor.abrir(archivo, `descanso_medico_${atencionId}.pdf`);
       },
       error: (error: { message?: string }) => {
         this.utilService.mostrar_error(

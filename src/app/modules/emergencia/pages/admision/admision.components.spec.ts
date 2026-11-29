@@ -10,7 +10,7 @@ import { ModalComponent } from '../../../../components/modal/modal.component';
 import { MESSAGE_CONFIRMATION_DEFAULT } from '../../../../config/constants';
 import { PacienteBusqueda } from '../../../../interfaces/pacientes/paciente.interface';
 import { UtilService } from '../../../../services/util.service';
-import { AcompananteModalComponent } from '../../components/acompanante-modal/acompanante-modal.component';
+import { AcompananteModalComponent } from '../../components/admision/acompanante-modal/acompanante-modal.component';
 import { AdmisionComponents } from './admision.components';
 
 describe('AdmisionComponents', () => {

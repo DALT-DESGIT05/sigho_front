@@ -4,26 +4,26 @@ import { finalize } from 'rxjs';
 import {
   AutoCompleteComponent,
   AutoCompleteDataSource,
-} from '../../../../components/auto-complete/auto-complete.component';
-import { ButtonComponent } from '../../../../components/button/button.component';
-import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
-import { CheckComponent } from '../../../../components/check/check.component';
-import { InputGroupComponent } from '../../../../components/input-group/input-group.component';
-import { InputTextComponent } from '../../../../components/input-text/input-text.component';
-import { ModalComponent } from '../../../../components/modal/modal.component';
-import { SelectComponent, SelectOption } from '../../../../components/select/select.component';
+} from '../../../../../components/auto-complete/auto-complete.component';
+import { ButtonComponent } from '../../../../../components/button/button.component';
+import { CardGeneralComponent } from '../../../../../components/card-general/card-general.component';
+import { CheckComponent } from '../../../../../components/check/check.component';
+import { InputGroupComponent } from '../../../../../components/input-group/input-group.component';
+import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
+import { ModalComponent } from '../../../../../components/modal/modal.component';
+import { SelectComponent, SelectOption } from '../../../../../components/select/select.component';
 import {
   AcompananteBusqueda,
   AcompananteFormValue,
   RegistrarAcompananteRequest,
   RegistrarAcompananteResponse,
-} from '../../../../interfaces/admision/acompanante.interface';
+} from '../../../../../interfaces/admision/acompanante.interface';
 import {
   AcompananteBusquedaService,
   AcompananteOpcion,
-} from '../../../../services/admision/acompanante-busqueda.service';
-import { AcompananteService } from '../../../../services/admision/acompanante.service';
-import { UtilService } from '../../../../services/util.service';
+} from '../../../../../services/admision/acompanante-busqueda.service';
+import { AcompananteService } from '../../../../../services/admision/acompanante.service';
+import { UtilService } from '../../../../../services/util.service';
 
 const ACOMPANANTE_INICIAL: AcompananteFormValue = {
   fap: true,

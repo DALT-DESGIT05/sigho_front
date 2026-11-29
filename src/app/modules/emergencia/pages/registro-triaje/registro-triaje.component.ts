@@ -28,6 +28,7 @@ import {
 } from '../../../../components/select/select.component';
 import {
   CatalogoEmergenciaCodigoOption,
+  CatalogoEmergenciaDestinoOption,
   CatalogoParametroClinico,
 } from '../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import {
@@ -37,6 +38,11 @@ import {
   RegistroTriajeFormValue,
   TriajeTicket,
 } from '../../../../interfaces/emergencia/triaje.interface';
+import {
+  estado_desde_maestro as resolver_estado_desde_maestro,
+  imc_descripcion,
+  imc_status,
+} from '../../utils/rango-signo-vital.util';
 import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../config/constants';
 import { PaletteColor } from '../../../../interfaces/util.interface';
 import { CatalogoEmergenciaService } from '../../../../services/emergencia/catalogo-emergencia.service';
@@ -150,11 +156,15 @@ export class RegistroTriajeComponent implements OnInit {
   readonly codigosParametrosDisponibles = computed(
     () => new Set(this.parametrosClinicos().map((p) => p.codigo)),
   );
-  readonly areasEmergenciaOptions = signal<SelectOption[]>([]);
-  readonly destinosConsultorioOptions = signal<SelectOption[]>([]);
+  readonly destinosConsultorioOptions = signal<CatalogoEmergenciaDestinoOption[]>([]);
+  readonly destinosDelArea = computed(() => {
+    const areaId = this.triaje_model().destinoAreaId;
+    return this.destinosConsultorioOptions().filter((destino) => destino.area_id === areaId);
+  });
+  readonly areaTieneDestinos = computed(() => this.destinosDelArea().length > 0);
   readonly destinosConsultorioOptionsVisibles = computed(() => {
     const paciente = this.detalle_atencion()?.paciente;
-    const opciones = this.destinosConsultorioOptions();
+    const opciones = this.destinosDelArea();
     if (!paciente || opciones.length === 0) {
       return opciones;
     }
@@ -184,55 +194,16 @@ export class RegistroTriajeComponent implements OnInit {
     });
   });
   readonly areas = signal<CatalogoEmergenciaCodigoOption[]>([]);
-  readonly traumaShockArea = computed(() =>
-    this.areas().find(
-      (a) =>
-        a.codigo === CODIGOS_AREA_EMERGENCIA.TRAUMA_SHOCK ||
-        this.es_area_trauma_shock(a),
-    ),
-  );
-  readonly traumaShockId = computed(() =>
-    this.traumaShockArea() ? Number(this.traumaShockArea()!.value) : null,
-  );
-  readonly consultorioEmergenciaArea = computed(() =>
-    this.areas().find(
-      (a) =>
-        a.codigo === CODIGOS_AREA_EMERGENCIA.CONSULTORIO_EMERGENCIA ||
-        this.normalize_option(a.codigo ?? '') === CODIGOS_AREA_EMERGENCIA.CONSULTORIO_EMERGENCIA,
-    ),
-  );
-  readonly consultorioEmergenciaId = computed(() =>
-    this.consultorioEmergenciaArea() ? Number(this.consultorioEmergenciaArea()!.value) : null,
-  );
-  readonly esAreaConsultorioEmergencia = computed(() => {
-    const areaId = this.triaje_model().destinoAreaId;
-    const area = this.areas().find((item) => item.value === areaId);
-    return (
-      this.normalize_option(area?.codigo ?? '') ===
-      CODIGOS_AREA_EMERGENCIA.CONSULTORIO_EMERGENCIA
-    );
-  });
-  readonly areasEmergenciaOptionsVisibles = computed(() => {
-    const esNn = this.esPacienteNn();
-    const esPrioridadI = this.triaje_model().prioridad === CODIGOS_PRIORIDAD.I;
-
-    if (esNn || esPrioridadI) {
-      return this.areasEmergenciaOptions().filter((area) => this.es_area_trauma_shock(area));
-    }
-
-    return this.areasEmergenciaOptions().filter((area) => !this.es_area_trauma_shock(area));
-  });
-  readonly destinoOptionsVisibles = this.areasEmergenciaOptionsVisibles;
-  readonly destinoOptions = this.areasEmergenciaOptions;
+  readonly traumaShockId = computed(() => this.area_id_por_codigo(CODIGOS_AREA_EMERGENCIA.TRAUMA_SHOCK));
+  readonly consultorioEmergenciaId = computed(() => this.area_id_por_codigo(CODIGOS_AREA_EMERGENCIA.CONSULTORIO_EMERGENCIA));
   readonly derivarOptions = signal<SelectOption[]>([]);
-  readonly derivacionHabilitada = computed(() => this.esAreaConsultorioEmergencia());
   readonly mostrarMedicoTurno = computed(() => {
     const model = this.triaje_model();
     if (!model.destinoAreaId || this.esPacienteNn()) {
       return false;
     }
 
-    return !this.esAreaConsultorioEmergencia() || model.destinoEspecialidadId !== null;
+    return !this.areaTieneDestinos() || model.destinoEspecialidadId !== null;
   });
   readonly medicosProgramados = signal<PersonalProgramadoEmergencia[]>([]);
   readonly medicosProgramadosOptions = signal<SelectOption[]>([]);
@@ -298,17 +269,24 @@ export class RegistroTriajeComponent implements OnInit {
 
   private cargar_medicos_programados(): void {
     const actual = this.triaje_model();
-    const esConEmer = this.esAreaConsultorioEmergencia();
+    const esConEmer = this.areaTieneDestinos();
 
     let especialidadId: number | null = null;
+    let consultarMedicos = false;
 
     if (esConEmer) {
-      especialidadId = actual.destinoEspecialidadId;
+      if (actual.destinoEspecialidadId) {
+        const destino = this.destinosConsultorioOptions().find(
+          (item) => item.value === actual.destinoEspecialidadId,
+        );
+        especialidadId = destino?.especialidad_id ?? actual.destinoEspecialidadId;
+        consultarMedicos = especialidadId !== null;
+      }
     } else if (actual.destinoAreaId) {
-      especialidadId = 64;
+      consultarMedicos = true;
     }
 
-    if (!especialidadId) {
+    if (!consultarMedicos) {
       this.medicosProgramadosOptions.set([]);
       this.medicosProgramados.set([]);
       this.ultimaEspecialidadConsultadaMedicos = null;
@@ -318,11 +296,12 @@ export class RegistroTriajeComponent implements OnInit {
       return;
     }
 
-    if (this.ultimaEspecialidadConsultadaMedicos === especialidadId) {
+    const claveConsulta = especialidadId ?? -1;
+    if (this.ultimaEspecialidadConsultadaMedicos === claveConsulta) {
       return;
     }
 
-    this.ultimaEspecialidadConsultadaMedicos = especialidadId;
+    this.ultimaEspecialidadConsultadaMedicos = claveConsulta;
     this.cargandoMedicos.set(true);
 
     this.triajeService
@@ -368,7 +347,7 @@ export class RegistroTriajeComponent implements OnInit {
     maxLength(schema.motivoConsulta, 500);
     required(schema.destinoAreaId);
     required(schema.destinoEspecialidadId, {
-      when: () => this.esAreaConsultorioEmergencia() && !this.esPacienteNn(),
+      when: () => this.areaTieneDestinos() && !this.esPacienteNn(),
     });
   });
 
@@ -484,9 +463,8 @@ export class RegistroTriajeComponent implements OnInit {
         this.aplicar_condicion_llegada_por_defecto(data.condiciones_llegada);
         this.motivoIngresoOptions.set(data.motivos_ingreso);
         this.aplicar_motivo_ingreso_por_defecto(data.motivos_ingreso);
-        const areas = data.areas_emergencia ?? data.areas ?? [];
-        this.areas.set(areas);
-        this.areasEmergenciaOptions.set(areas);
+        this.areas.set(data.areas_emergencia);
+        this.aplicar_area_por_defecto(data.areas_emergencia);
         this.destinosConsultorioOptions.set(data.destinos_consultorio ?? []);
         this.prioridades.set(
           data.niveles_triaje.map((nivel) => ({
@@ -565,17 +543,9 @@ export class RegistroTriajeComponent implements OnInit {
 
     effect(() => {
       const actual = this.triaje_model();
-      const esConEmer = this.esAreaConsultorioEmergencia();
-      const destinoEspecialidadId = esConEmer ? actual.destinoEspecialidadId : null;
-
-      let destinoEspecialidadFinal = null;
-      if (destinoEspecialidadId !== null) {
-        const opciones = untracked(() => this.destinosConsultorioOptionsVisibles());
-        const destinoEspecialidadValido = opciones.some(
-          (opcion) => Number(opcion.value) === Number(destinoEspecialidadId),
-        );
-        destinoEspecialidadFinal = destinoEspecialidadValido ? destinoEspecialidadId : null;
-      }
+      const destinoEspecialidadFinal = this.areaTieneDestinos()
+        ? untracked(() => this.resolver_destino(actual.destinoEspecialidadId))
+        : null;
 
       if (actual.destinoEspecialidadId !== destinoEspecialidadFinal) {
         untracked(() => {
@@ -691,7 +661,7 @@ export class RegistroTriajeComponent implements OnInit {
     if (!actual.imc) {
       return '';
     }
-    return this.utilService.imc_descripcion(actual.imc);
+    return imc_descripcion(actual.imc);
   }
 
   update_priority(value: string): void {
@@ -749,7 +719,7 @@ export class RegistroTriajeComponent implements OnInit {
         );
       case 'imc':
         return this.triaje_model().imc
-          ? this.utilService.imc_status(this.triaje_model().imc)
+          ? imc_status(this.triaje_model().imc)
           : 'secondary';
       default:
         return 'secondary';
@@ -849,7 +819,7 @@ export class RegistroTriajeComponent implements OnInit {
     const { request, error } = TriajePayloadMapper.aRequest(this.triaje_model(), {
       atencionId: this.atencion_id_resuelta,
       esPacienteNn: this.esPacienteNn(),
-      esConsultorioEmergencia: this.esAreaConsultorioEmergencia(),
+      esConsultorioEmergencia: this.areaTieneDestinos(),
       destinoTraumaShockId: this.traumaShockId(),
       codigosParametrosDisponibles: this.codigosParametrosDisponibles(),
     });
@@ -929,13 +899,20 @@ export class RegistroTriajeComponent implements OnInit {
     });
   }
 
-  private es_area_trauma_shock(area: SelectOption): boolean {
-    const areaConCodigo = area as SelectOption & { codigo?: string };
-    const descripcion = this.normalize_option(`${areaConCodigo.codigo ?? ''} ${area.label}`);
+  /** Keeps the selected destination while it is still offered; preselects it when the area offers only one. */
+  private resolver_destino(seleccionado: number | null): number | null {
+    const opciones = this.destinosConsultorioOptionsVisibles();
+    if (seleccionado !== null && opciones.some((opcion) => Number(opcion.value) === Number(seleccionado))) {
+      return seleccionado;
+    }
 
-    return descripcion.includes('TRAUMA') && descripcion.includes('SHOCK');
+    return opciones.length === 1 ? Number(opciones[0].value) : null;
   }
 
+  private area_id_por_codigo(codigo: string): number | null {
+    const area = this.areas().find((item) => this.normalize_option(item.codigo) === codigo);
+    return area ? Number(area.value) : null;
+  }
 
   aplicar_condicion_llegada_por_defecto(condiciones: SelectOption[]): void {
     if (this.triaje_model().condicionLlegada !== null) return;
@@ -954,6 +931,12 @@ export class RegistroTriajeComponent implements OnInit {
     }
   }
 
+
+  aplicar_area_por_defecto(areas: CatalogoEmergenciaCodigoOption[]): void {
+    if (this.triaje_model().destinoAreaId !== null || areas.length !== 1) return;
+
+    this.update_model({ destinoAreaId: Number(areas[0].value) });
+  }
 
   aplicar_motivo_ingreso_por_defecto(motivos: SelectOption[]): void {
     if (this.triaje_model().motivoIngreso !== null) return;
@@ -1161,6 +1144,6 @@ export class RegistroTriajeComponent implements OnInit {
   private estado_desde_maestro(codigo: string, rawValue: string): PaletteColor | null {
     const edad = this.detalle_atencion()?.paciente?.edad ?? 30;
 
-    return this.utilService.estado_desde_maestro(codigo, rawValue, edad, this.parametrosClinicos());
+    return resolver_estado_desde_maestro(codigo, rawValue, edad, this.parametrosClinicos());
   }
 }

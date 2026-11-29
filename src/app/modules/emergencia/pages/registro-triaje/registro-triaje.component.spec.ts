@@ -15,14 +15,6 @@ describe('RegistroTriajeComponent', () => {
   const util_service = {
     mostrar_alerta: vi.fn(),
     mostrar_error: vi.fn(),
-    temperature_status: vi.fn(() => 'secondary'),
-    saturation_status: vi.fn(() => 'secondary'),
-    heart_rate_status: vi.fn(() => 'secondary'),
-    respiratory_rate_status: vi.fn(() => 'secondary'),
-    imc_status: vi.fn(() => 'secondary'),
-    systolic_status: vi.fn(() => 'secondary'),
-    diastolic_status: vi.fn(() => 'secondary'),
-    estado_desde_maestro: vi.fn(() => null),
     progress_bar_classes: vi.fn(() => ''),
     color_prioridad: vi.fn((color: string) => {
       const c = String(color ?? '').toUpperCase();
@@ -32,11 +24,6 @@ describe('RegistroTriajeComponent', () => {
       if (c === 'VERDE') return 'green';
       if (c === 'AZUL') return 'blue';
       return 'secondary';
-    }),
-    imc_descripcion: vi.fn((valor: unknown) => {
-      const n = Number(valor);
-      if (n >= 30 && n < 35) return 'Obesidad grado I';
-      return 'Peso normal';
     }),
   };
 
@@ -61,7 +48,8 @@ describe('RegistroTriajeComponent', () => {
 
     const detail_request = http_testing.expectOne(
       (request) =>
-        request.url === `${environment.baseUrl}v1/emergencia/atenciones/101/contexto-medico`,
+        request.url === `${environment.baseUrl}v1/emergencia/atenciones/contexto-medico` &&
+        request.params.get('atencion_id') === '101',
     );
     detail_request.flush({
       data: {
@@ -107,15 +95,15 @@ describe('RegistroTriajeComponent', () => {
         parentescos: [{ value: 20, codigo: 'PAD', label: 'Padre' }],
         condiciones_llegada: [{ value: 40, label: 'Ambulatorio' }],
         motivos_ingreso: [{ value: 50, label: 'Accidente' }],
-        areas: [
-          { value: 25, codigo: 'CON-EMER', label: 'Consultorio de Emergencia' },
-          { value: 21, codigo: 'TRMSH', label: 'Trauma shock' },
-        ],
         areas_emergencia: [
-          { value: 25, codigo: 'CON-EMER', label: 'Consultorio de Emergencia' },
-          { value: 21, codigo: 'TRMSH', label: 'Trauma shock' },
+          { value: 25, codigo: 'AREA-07', label: 'Consultorios Médicos' },
+          { value: 21, codigo: 'AREA-02', label: 'Trauma shock' },
         ],
-        destinos_consultorio: [{ value: 13, label: 'Medicina Interna' }],
+        destinos_consultorio: [
+          { value: 13, label: 'Medicina Interna', area_id: 25 },
+          { value: 14, label: 'Cirugía General', area_id: 25 },
+          { value: 15, label: 'Medicina de Emergencias y Desastres', area_id: 30 },
+        ],
         niveles_triaje: [
           {
             value: 'I',
@@ -192,6 +180,22 @@ describe('RegistroTriajeComponent', () => {
     expect(component.triaje_model().motivoIngreso).toBe(1);
   });
 
+  it('preselects the area only when the catalog offers a single one', () => {
+    const unaArea = [{ value: 16, codigo: 'AREA-46', label: 'EMERGENCIA' }];
+    const variasAreas = [...unaArea, { value: 17, codigo: 'AREA-47', label: 'UTI' }];
+
+    component.triaje_model.update((value) => ({ ...value, destinoAreaId: null }));
+    component.aplicar_area_por_defecto(variasAreas);
+    expect(component.triaje_model().destinoAreaId).toBeNull();
+
+    component.aplicar_area_por_defecto(unaArea);
+    expect(component.triaje_model().destinoAreaId).toBe(16);
+
+    component.triaje_model.update((value) => ({ ...value, destinoAreaId: 17 }));
+    component.aplicar_area_por_defecto(unaArea);
+    expect(component.triaje_model().destinoAreaId).toBe(17);
+  });
+
   it('forces priority I and Trauma Shock for an NN patient', () => {
     const detalle = component.detalle_atencion();
     expect(detalle).not.toBeNull();
@@ -206,16 +210,17 @@ describe('RegistroTriajeComponent', () => {
     expect(component.triaje_model().prioridad).toBe('I');
     expect(component.triaje_model().destinoAreaId).toBe(21);
     expect(component.prioridadesVisibles().map((prioridad) => prioridad.value)).toEqual(['I']);
-    expect(component.destinoOptionsVisibles()).toEqual([
-      { value: 21, codigo: 'TRMSH', label: 'Trauma shock' },
-    ]);
+    expect(component.areas()).toContainEqual({
+      value: 21,
+      codigo: 'AREA-02',
+      label: 'Trauma shock',
+    });
 
     component.update_priority('III');
     expect(component.triaje_model().prioridad).toBe('I');
   });
 
   afterEach(() => {
-    util_service.imc_status.mockReturnValue('secondary');
     const medicosReqs = http_testing.match((req) => req.url.includes('medicos-programados'));
     medicosReqs.forEach((req) =>
       req.flush({
@@ -289,17 +294,23 @@ describe('RegistroTriajeComponent', () => {
 
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.textContent).toContain('Temp. (°C)');
-    expect(element.textContent).toContain('PAS (mmHg)');
-    expect(element.textContent).toContain('PAD (mmHg)');
-    expect(element.textContent).toContain('Sat. O₂ (%)');
-    expect(element.textContent).toContain('FC (lpm)');
-    expect(element.textContent).toContain('FR (rpm)');
+    expect(element.textContent).toContain('Temp.');
+    expect(element.textContent).toContain('°C');
+    expect(element.textContent).toContain('PAS');
+    expect(element.textContent).toContain('mmHg');
+    expect(element.textContent).toContain('PAD');
+    expect(element.textContent).toContain('Sat. O₂');
+    expect(element.textContent).toContain('%');
+    expect(element.textContent).toContain('FC');
+    expect(element.textContent).toContain('lpm');
+    expect(element.textContent).toContain('FR');
+    expect(element.textContent).toContain('rpm');
     expect(element.querySelector('[title="Frecuencia cardíaca"]')).toBeTruthy();
   });
 
   it('submits triage against the existing attention without creating patient or attention', async () => {
     vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    vi.spyOn(component['dialogoAlerta'](), 'open').mockResolvedValue(true);
     const triaje_registrado = vi.fn();
     component.triaje_registrado.subscribe(triaje_registrado);
     component.triaje_model.update((value) => ({
@@ -443,7 +454,6 @@ describe('RegistroTriajeComponent', () => {
   });
 
   it('shows the calculated BMI classification beside the compact field', () => {
-    util_service.imc_status.mockReturnValue('danger');
     component.pasoActual.set(2);
     component.triaje_model.update((value) => ({ ...value, peso: '90', talla: '165' }));
     component.recalcular_imc_al_salir();
@@ -478,7 +488,7 @@ describe('RegistroTriajeComponent', () => {
     http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triajes`);
   });
 
-  it('conditionally requires destination specialty only when Area is CON-EMER', () => {
+  it('conditionally requires destination specialty only when the selected Area has destinations', () => {
     component.pasoActual.set(2);
     component.triaje_model.update((value) => ({
       ...value,
@@ -487,7 +497,7 @@ describe('RegistroTriajeComponent', () => {
     }));
     fixture.detectChanges();
 
-    expect(component.esAreaConsultorioEmergencia()).toBe(true);
+    expect(component.areaTieneDestinos()).toBe(true);
     expect(component.triajeForm.destinoEspecialidadId().valid()).toBe(false);
 
     component.triaje_model.update((value) => ({
@@ -496,8 +506,28 @@ describe('RegistroTriajeComponent', () => {
     }));
     fixture.detectChanges();
 
-    expect(component.esAreaConsultorioEmergencia()).toBe(false);
+    expect(component.areaTieneDestinos()).toBe(false);
     expect(component.triajeForm.destinoEspecialidadId().valid()).toBe(true);
+  });
+
+  it('preselects the destination only when the selected Area offers a single one', () => {
+    component.triaje_model.update((value) => ({
+      ...value,
+      destinoAreaId: 30,
+      destinoEspecialidadId: null,
+    }));
+    fixture.detectChanges();
+
+    expect(component.triaje_model().destinoEspecialidadId).toBe(15);
+
+    component.triaje_model.update((value) => ({
+      ...value,
+      destinoAreaId: 25,
+      destinoEspecialidadId: null,
+    }));
+    fixture.detectChanges();
+
+    expect(component.triaje_model().destinoEspecialidadId).toBeNull();
   });
 
   it('synchronizes EVA range slider and input box bidirectionally', () => {
@@ -562,9 +592,7 @@ describe('RegistroTriajeComponent', () => {
     }));
     fixture.detectChanges();
 
-    const req = http_testing.expectOne(
-      (r) => r.url.includes('medicos-programados') && r.params.get('especialidad_id') === '64',
-    );
+    const req = http_testing.expectOne((r) => r.url.includes('medicos-programados'));
     req.flush({
       data: [
         {
@@ -589,7 +617,10 @@ describe('RegistroTriajeComponent', () => {
     );
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('Dra. DRA. YURI CAROLA AIQUIPA SANTOS');
+    const medico_input = element.querySelector(
+      'app-input-text[label="Médico de Turno"] input',
+    ) as HTMLInputElement | null;
+    expect(medico_input?.value).toBe('Dra. AIQUIPA SANTOS, Yuri Carola');
 
     expect(element.querySelector('app-select[label="Médico de Turno"]')).toBeNull();
   });

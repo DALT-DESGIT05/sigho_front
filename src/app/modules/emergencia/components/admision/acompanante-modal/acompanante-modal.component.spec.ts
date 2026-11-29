@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, Observable, of } from 'rxjs';
 import { vi } from 'vitest';
-import { AfiliadoService } from '../../../../services/citas/afiliado.service';
-import { AcompananteService } from '../../../../services/admision/acompanante.service';
-import { UtilService } from '../../../../services/util.service';
+import { AcompananteBusqueda } from '../../../../../interfaces/admision/acompanante.interface';
+import { AfiliadoService } from '../../../../../services/citas/afiliado.service';
+import { AcompananteService } from '../../../../../services/admision/acompanante.service';
+import { UtilService } from '../../../../../services/util.service';
 import { AcompananteModalComponent } from './acompanante-modal.component';
 
 const listAfiliados = vi.fn(() =>
@@ -58,27 +59,30 @@ const registrarAcompanante = vi.fn(() =>
   }),
 );
 
-const buscarAcompanantes = vi.fn(() =>
-  of({
-    data: [
-      {
-        persona_id: 80,
-        registrado_como_acompanante: false,
-        tipo_documento_id: 1,
-        tipo_documento: 'DNI',
-        numero_documento: '87654321',
-        apellido_paterno: 'RAMÍREZ',
-        apellido_materno: 'DÍAZ',
-        nombres: 'LUISA',
-        sexo_codigo: 'F',
-        sexo: 'Femenino',
-        fecha_nacimiento: '1985-03-20',
-        celular: '988777666',
-        correo_electronico: 'luisa@example.com',
-        tipo_persona_fap: 0 as const,
-      },
-    ],
-  }),
+const buscarAcompanantes = vi.fn(
+  (): Observable<{ data: AcompananteBusqueda[] }> =>
+    of({
+      data: [
+        {
+          persona_id: 80,
+          registrado_como_acompanante: false,
+          tipo_documento_id: 1,
+          tipo_documento: 'DNI',
+          numero_documento: '87654321',
+          apellido_paterno: 'RAMÍREZ',
+          apellido_materno: 'DÍAZ',
+          nombres: 'LUISA',
+          sexo_codigo: 'F',
+          sexo: 'Femenino',
+          fecha_nacimiento: '1985-03-20',
+          celular: '988777666',
+          correo_electronico: 'luisa@example.com',
+          tipo_persona_fap: 0,
+          parentesco_id: null,
+          parentesco: null,
+        },
+      ],
+    }),
 );
 
 const utilService = {
@@ -183,7 +187,7 @@ describe('AcompananteModalComponent', () => {
     expect(listAfiliados).not.toHaveBeenCalled();
     expect(results[0]).toMatchObject({
       id: 'PERSONA-80',
-      label: '87654321 — RAMÍREZ DÍAZ LUISA',
+      label: 'RAMÍREZ DÍAZ Luisa - DNI 87654321',
     });
   });
 
@@ -207,31 +211,53 @@ describe('AcompananteModalComponent', () => {
     });
   });
 
-  it('falls back to SIFSA1 when no local FAP person matches', async () => {
-    buscarAcompanantes.mockReturnValueOnce(of({ data: [] }));
+  it('maps FAP affiliate kinship and populates companion form when selected', async () => {
+    buscarAcompanantes.mockReturnValueOnce(
+      of({
+        data: [
+          {
+            persona_id: 90,
+            registrado_como_acompanante: false,
+            tipo_documento_id: 1,
+            tipo_documento: 'DNI',
+            numero_documento: '12345678',
+            apellido_paterno: 'PÉREZ',
+            apellido_materno: 'SOTO',
+            nombres: 'ANA',
+            sexo_codigo: 'F',
+            sexo: 'FEMENINO',
+            fecha_nacimiento: '1992-05-10',
+            celular: '999111222',
+            correo_electronico: 'ana@example.com',
+            tipo_persona_fap: 1,
+            parentesco_id: 1,
+            parentesco: 'CONYUGE',
+          },
+        ],
+      }),
+    );
     component.cambiar_fap(true);
     const [afiliado] = await firstValueFrom(component.buscar_acompanantes('Ana'));
 
     expect(buscarAcompanantes).toHaveBeenCalledWith('Ana', 1, 10);
-    expect(listAfiliados).toHaveBeenCalledWith('Ana', 'Ana', 'Ana', 'Ana');
-    expect(afiliado).toMatchObject({ id: 'SIFSA1-AF-100', label: 'HC-100 — Pérez Soto Ana' });
+    expect(afiliado).toMatchObject({
+      id: 'PERSONA-90',
+      label: 'PÉREZ SOTO Ana - DNI 12345678 [CONYUGE]',
+    });
 
     component.seleccionar_acompanante(afiliado);
 
-    expect(fichaAfiliado).toHaveBeenCalledWith('AF-100');
-    expect(component.acompanante_model()).toEqual({
+    expect(component.acompanante_model()).toMatchObject({
       fap: true,
       extrafap: false,
       tipoDocumentoId: 1,
       numero: '12345678',
-      sexoCodigo: '',
-      fechaNacimiento: '',
-      apellidoPaterno: 'Pérez',
-      apellidoMaterno: 'Soto',
-      nombres: 'Ana',
+      sexoCodigo: 'F',
+      fechaNacimiento: '1992-05-10',
+      apellidoPaterno: 'PÉREZ',
+      apellidoMaterno: 'SOTO',
+      nombres: 'ANA',
       parentescoId: 1,
-      celular: '999888777',
-      correoElectronico: 'ana@example.com',
     });
   });
 

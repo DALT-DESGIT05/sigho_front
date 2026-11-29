@@ -38,7 +38,7 @@ import { CatalogoEmergenciaService } from '../../../../services/emergencia/catal
 import { PacienteService } from '../../../../services/pacientes/paciente.service';
 import { TriajeService } from '../../../../services/emergencia/triaje.service';
 import { UtilService } from '../../../../services/util.service';
-import { AcompananteModalComponent } from '../../components/acompanante-modal/acompanante-modal.component';
+import { AcompananteModalComponent } from '../../components/admision/acompanante-modal/acompanante-modal.component';
 
 interface AdmisionFormValue {
   paciente_fap: boolean;

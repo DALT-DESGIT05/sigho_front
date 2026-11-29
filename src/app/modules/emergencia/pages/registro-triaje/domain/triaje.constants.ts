@@ -1,8 +1,7 @@
 export const CODIGOS_AREA_EMERGENCIA = {
-  TRAUMA_SHOCK: 'TRMSH',
-  CONSULTORIO_EMERGENCIA: 'CON-EMER',
-  SALA_OBSERVACION: 'SALOB',
-  TOPICO: 'TOPC',
+  // Códigos de M_AREA_1.COD_AREA (estructura nueva). TEMPORAL: ver sigho_back/docs/triaje-nueva-estructura.md.
+  TRAUMA_SHOCK: 'AREA-02',
+  CONSULTORIO_EMERGENCIA: 'AREA-07',
 } as const;
 
 export type CodigoAreaEmergencia =

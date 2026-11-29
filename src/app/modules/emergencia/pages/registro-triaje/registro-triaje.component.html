@@ -368,7 +368,7 @@
             label="Área"
             [requerido]="true"
             placeholder="-- Seleccione --"
-            [options]="areasEmergenciaOptionsVisibles()"
+            [options]="areas()"
             [showEmptyOption]="true"
             emptyOptionLabel="-- Seleccione --"
             [selectedValue]="triaje_model().destinoAreaId"
@@ -382,7 +382,7 @@
             </div>
           }
         </div>
-        @if (esAreaConsultorioEmergencia() && !esPacienteNn()) {
+        @if (areaTieneDestinos() && !esPacienteNn()) {
           <div class="col-6 col-lg-2">
             <app-select
               size="sm"

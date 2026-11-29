@@ -152,9 +152,12 @@ export class TriajeService {
   }
 
   medicos_programados_triaje(
-    especialidad_id: number,
+    especialidad_id?: number | null,
   ): Observable<ResponseInteface<PersonalProgramadoEmergencia[]>> {
-    const params = new HttpParams().set('especialidad_id', especialidad_id);
+    const params =
+      especialidad_id !== null && especialidad_id !== undefined
+        ? new HttpParams().set('especialidad_id', especialidad_id)
+        : new HttpParams();
 
     return this.httpClient
       .get<ResponseInteface<PersonalProgramadoEmergencia[]>>(

@@ -1,8 +1,6 @@
 ﻿import { Injectable } from '@angular/core';
-import { AbstractControl, FormGroup } from '@angular/forms';
 import { PaletteColor } from '../interfaces/util.interface';
 import { Paginado } from '../interfaces/response.interface';
-import { CatalogoParametroClinico } from '../interfaces/emergencia/catalogo-emergencia.interface';
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
 import { MESSAGE_ERROR_DEFAULT, TITLE_MODAL } from '../config/constants';
 
@@ -33,49 +31,6 @@ export interface PaginadoMeta {
 export class UtilService {
 
   constructor() { }
-
-  abrir_ventana_pdf_cargando(titulo = 'Generando documento'): Window | null {
-    const ventana_pdf = window.open('', '_blank');
-
-    if (!ventana_pdf) {
-      return null;
-    }
-
-    ventana_pdf.document.title = titulo;
-    ventana_pdf.document.body.style.cssText = 'font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;color:#11356e;';
-
-    const contenido = ventana_pdf.document.createElement('main');
-    contenido.style.textAlign = 'center';
-
-    const icono = ventana_pdf.document.createElement('i');
-    icono.className = 'fa-solid fa-file-pdf';
-    icono.style.fontSize = '42px';
-
-    const mensaje = ventana_pdf.document.createElement('p');
-    mensaje.style.margin = '16px 0 0';
-    mensaje.textContent = `${titulo}, espere un momento…`;
-
-    contenido.append(icono, mensaje);
-    ventana_pdf.document.body.replaceChildren(contenido);
-
-    return ventana_pdf;
-  }
-
-  mostrar_pdf_en_ventana(ventana_pdf: Window | null, pdf: Blob): void {
-    const url_pdf = URL.createObjectURL(pdf);
-
-    if (ventana_pdf) {
-      ventana_pdf.location.href = url_pdf;
-    } else {
-      window.open(url_pdf, '_blank');
-    }
-
-    window.setTimeout(() => URL.revokeObjectURL(url_pdf), 60_000);
-  }
-
-  cerrar_ventana_pdf(ventana_pdf: Window | null): void {
-    ventana_pdf?.close();
-  }
 
   mostrar_alerta(mensaje: string, icono: 'success' | 'info' | 'warning' | 'error' = 'success', tiempo?: number): void {
     const autoTimer = tiempo ?? (icono === 'success' ? 1200 : 3500);
@@ -258,89 +213,6 @@ export class UtilService {
     event.preventDefault();
   }
 
-
-  applyApiValidationErrors(form: FormGroup, error: unknown, fields: string[]): boolean {
-    const response = error as {
-      code?: number;
-      statusCode?: number;
-      errors?: unknown;
-      data?: { errors?: unknown };
-    };
-    if (!this.isApiValidationError(response)) return false;
-
-    const errors = response.errors ?? response.data?.errors;
-    if (!errors || typeof errors !== 'object' || Array.isArray(errors)) return false;
-
-    let assigned = false;
-    fields.forEach(field => {
-      const message = this.firstApiError((errors as Record<string, unknown>)[field]);
-      const control = form.get(field);
-      if (!message || !control) return;
-
-      control.setErrors({ ...(control.errors ?? {}), backend: message });
-      control.markAsTouched();
-      assigned = true;
-    });
-    return assigned;
-  }
-
-  isApiValidationError(error: unknown): boolean {
-    const response = error as { code?: number; statusCode?: number };
-    return response?.code === 422 || response?.statusCode === 422;
-  }
-
-
-  clearApiValidationErrors(form: FormGroup, fields: string[]): void {
-    fields.forEach(field => {
-      const control = form.get(field);
-      if (!control) return;
-
-      const { backend, ...remainingErrors } = control.errors ?? {};
-      if (backend !== undefined) control.setErrors(Object.keys(remainingErrors).length ? remainingErrors : null);
-    });
-
-  }
-
-  apiValidationMessage(control: AbstractControl | null, fallback: string): string {
-    return typeof control?.errors?.['backend'] === 'string'
-      ? control.errors['backend']
-      : fallback;
-  }
-
-
-  validationMessage(control: AbstractControl | null): string | null {
-    if (!control?.errors) return null;
-
-    const errors = control.errors;
-    if (typeof errors['backend'] === 'string') return errors['backend'];
-    if (errors['required']) return 'Este campo es obligatorio.';
-    if (errors['min']) return `El valor mínimo es ${errors['min'].min}.`;
-    if (errors['max']) return `El valor máximo es ${errors['max'].max}.`;
-
-    for (const value of Object.values(errors)) {
-      if (typeof value === 'string') return value;
-      if (value && typeof value === 'object' && 'message' in value && typeof value.message === 'string') {
-        return value.message;
-      }
-    }
-
-    return null;
-  }
-
-
-  field_error(form: AbstractControl,field: string | readonly (string | number)[]): string | null {
-    const control = form.get(field);
-    if (!control?.invalid || !control.touched) return null;
-
-    return this.validationMessage(control)?? 'Error inesperado. Comuníquese con soporte.';
-  }
-
-  private firstApiError(value: unknown): string | null {
-    if (Array.isArray(value) && typeof value[0] === 'string') return value[0];
-    return typeof value === 'string' ? value : null;
-  }
-
-
   format_number(value: unknown, decimals = 2): string {
     const fractionDigits = Math.max(0, decimals);
     return new Intl.NumberFormat('es-PE', {
@@ -370,19 +242,6 @@ export class UtilService {
       minimumFractionDigits: fractionDigits,
       maximumFractionDigits: fractionDigits,
     }).format(this.clear_number(value));
-  }
-
-  pago_badge_class(pago: string): string {
-    switch (this.to_upper(pago)) {
-      case 'PENDIENTE':
-        return 'danger';
-      case 'PAGADO':
-        return 'success';
-      case 'COBERTURADO':
-        return 'warning';
-      default:
-        return 'secondary';
-    }
   }
 
   situacion_badge_class(situacion: string): string {
@@ -576,206 +435,6 @@ export class UtilService {
     }
   }
 
-  temperature_status(valor: any, edad?: number): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(2));
-
-    if (numero === 0) return 'secondary';
-
-    if (edad !== undefined && edad < 1 && numero >= 38.0) {
-      return 'danger';
-    }
-
-    if (numero < 35.0 || numero > 39.0) return 'danger';
-    if (numero >= 36.0 && numero <= 37.9) return 'success';
-
-    return 'warning';
-  }
-
-  heart_rate_status(valor: any, edad?: number): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(0));
-
-    if (numero === 0) return 'secondary';
-
-    if (edad !== undefined) {
-      if (edad < 1) {
-        if (numero < 90 || numero > 180) return 'danger';
-        if (numero >= 110 && numero <= 160) return 'success';
-        return 'warning';
-      }
-      if (edad >= 1 && edad <= 2) {
-        if (numero < 85 || numero > 165) return 'danger';
-        if (numero >= 100 && numero <= 150) return 'success';
-        return 'warning';
-      }
-      if (edad >= 3 && edad <= 5) {
-        if (numero < 80 || numero > 155) return 'danger';
-        if (numero >= 95 && numero <= 140) return 'success';
-        return 'warning';
-      }
-      if (edad >= 6 && edad <= 12) {
-        if (numero < 70 || numero > 135) return 'danger';
-        if (numero >= 80 && numero <= 120) return 'success';
-        return 'warning';
-      }
-      if (edad >= 13 && edad <= 17) {
-        if (numero < 50 || numero > 120) return 'danger';
-        if (numero >= 60 && numero <= 100) return 'success';
-        return 'warning';
-      }
-    }
-
-    if (numero <= 40 || numero >= 130) return 'danger';
-    if (numero >= 60 && numero <= 100) return 'success';
-
-    return 'warning';
-  }
-
-  respiratory_rate_status(valor: any, edad?: number): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(0));
-
-    if (numero === 0) return 'secondary';
-
-    if (edad !== undefined) {
-      if (edad < 1) {
-        if (numero < 25 || numero > 50) return 'danger';
-        if (numero >= 30 && numero <= 40) return 'success';
-        return 'warning';
-      }
-      if (edad >= 1 && edad <= 2) {
-        if (numero < 20 || numero > 45) return 'danger';
-        if (numero >= 25 && numero <= 35) return 'success';
-        return 'warning';
-      }
-      if (edad >= 3 && edad <= 5) {
-        if (numero < 20 || numero > 40) return 'danger';
-        if (numero >= 25 && numero <= 30) return 'success';
-        return 'warning';
-      }
-      if (edad >= 6 && edad <= 12) {
-        if (numero < 15 || numero > 35) return 'danger';
-        if (numero >= 20 && numero <= 25) return 'success';
-        return 'warning';
-      }
-      if (edad >= 13 && edad <= 17) {
-        if (numero < 12 || numero > 28) return 'danger';
-        if (numero >= 15 && numero <= 20) return 'success';
-        return 'warning';
-      }
-    }
-
-    if (numero <= 8 || numero >= 30) return 'danger';
-    if (numero >= 12 && numero <= 20) return 'success';
-
-    return 'warning';
-  }
-
-  systolic_status(valor: any, edad?: number): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(0));
-
-    if (numero === 0) return 'secondary';
-
-    if (edad !== undefined && edad < 18) {
-      const pasMinima = Math.max(60, 70 + 2 * Math.min(edad, 10));
-      if (numero < pasMinima || numero >= 140) return 'danger';
-      if (numero >= pasMinima + 10 && numero <= 120) return 'success';
-      return 'warning';
-    }
-
-    if (numero < 90 || numero >= 180) return 'danger';
-    if (numero >= 100 && numero <= 139) return 'success';
-
-    return 'warning';
-  }
-
-  diastolic_status(valor: any, edad?: number): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(0));
-
-    if (numero === 0) return 'secondary';
-
-    if (edad !== undefined && edad < 18) {
-      if (numero < 40 || numero >= 90) return 'danger';
-      if (numero >= 50 && numero <= 80) return 'success';
-      return 'warning';
-    }
-
-    if (numero < 50 || numero >= 120) return 'danger';
-    if (numero >= 60 && numero <= 89) return 'success';
-
-    return 'warning';
-  }
-
-  saturation_status(valor: any): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(0));
-
-    if (numero === 0) return 'secondary';
-    if (numero < 92) return 'danger';
-    if (numero >= 95) return 'success';
-
-    return 'warning';
-  }
-
-  abdominal_perimeter_status(valor: any, sexo: string): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(0));
-    const sexoNormalizado = this.to_upper(sexo);
-
-    if (numero === 0) {
-      return 'secondary';
-    }
-
-    if (sexoNormalizado === 'F' || sexoNormalizado === 'FEMENINO') {
-      if (numero >= 88) return 'danger';
-      if (numero < 80) return 'success';
-
-      return 'warning';
-    }
-
-    if (numero >= 102) return 'danger';
-    if (numero < 94) return 'success';
-
-    return 'warning';
-  }
-
-
-  imc_status(valor: any): PaletteColor {
-    const numero = Number(this.clear_number(valor).toFixed(2));
-
-    if (numero === 0) return 'secondary';
-    if (numero < 18.5 || numero >= 30) return 'danger';
-    if (numero >= 18.5 && numero <25) return 'success';
-
-    return 'warning';
-  }
-
-  imc_descripcion(valor: any): string {
-    const numero = Number(this.clear_number(valor).toFixed(2));
-
-    if (numero === 0) return '';
-    if (numero < 18.5) return 'Bajo peso';
-    if (numero < 25) return 'Peso normal';
-    if (numero < 30) return 'Sobrepeso';
-    if (numero < 35) return 'Obesidad grado I';
-    if (numero < 40) return 'Obesidad grado II';
-
-    return 'Obesidad grado III';
-  }
-
-
-  calculate_imc(peso: any, talla: any): number {
-    const pesoNumero = Number(this.clear_number(peso).toFixed(2));
-    const tallaNumero = Number(this.clear_number(talla).toFixed(2));
-
-    if (!pesoNumero || !tallaNumero) {return 0;}
-
-    const tallaEnMetros = tallaNumero / 100;
-
-    return Number((pesoNumero / (tallaEnMetros * tallaEnMetros)).toFixed(2));
-  }
-
-
-
-
-
-
   color_alerta(nombreColor: string): PaletteColor | null {
     const color = this.color_prioridad(nombreColor);
     if (color === 'red') return 'danger';
@@ -784,9 +443,6 @@ export class UtilService {
     if (color === 'blue') return 'primary';
     return null;
   }
-
-
-
 
   color_prioridad(nombreColor: string): string {
     const color = this.to_upper(nombreColor);
@@ -797,56 +453,6 @@ export class UtilService {
     if (color === 'AZUL') return 'blue';
     return 'gray';
   }
-
-
-
-
-
-
-
-
-  estado_desde_maestro(
-    codigo: string,
-    rawValue: string,
-    edad: number,
-    parametrosClinicos: readonly CatalogoParametroClinico[],
-  ): PaletteColor | null {
-    if (rawValue.trim() === '') return 'secondary';
-
-    const value = Number(rawValue);
-    if (!Number.isFinite(value)) return 'secondary';
-
-    const parametro = parametrosClinicos.find((item) => item.codigo === codigo);
-
-    const rangoNormal = parametro?.rangos_normales?.find(
-      (rango) =>
-        (rango.edad_minima === null || edad >= rango.edad_minima) &&
-        (rango.edad_maxima === null || edad <= rango.edad_maxima) &&
-        (rango.valor_minimo === null || value >= rango.valor_minimo) &&
-        (rango.valor_maximo === null || value <= rango.valor_maximo),
-    );
-    if (rangoNormal) {
-      return 'success';
-    }
-
-    const alerta = parametro?.niveles_alerta.find(
-      (item) =>
-        (item.valor_minimo === null || value >= item.valor_minimo) &&
-        (item.valor_maximo === null || value <= item.valor_maximo),
-    );
-    if (!alerta) return null;
-
-    const colorAlerta = this.color_alerta(alerta.color ?? '');
-    if (colorAlerta) return colorAlerta;
-
-    const severidad = this.to_upper(alerta.severidad ?? '');
-    if (severidad === 'ALTA') return 'danger';
-    if (severidad === 'MEDIA') return 'warning';
-    if (severidad === 'BAJA') return 'success';
-
-    return alerta.genera_alerta ? 'warning' : 'success';
-  }
-
 
   progress_bar_classes(color: PaletteColor): string {
     return `progress app-progress-bars app-progress-bars--${color} app-progress-bars--sm mt-1`;

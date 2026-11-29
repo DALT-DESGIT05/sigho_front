@@ -1,0 +1,194 @@
+// Colores tomados exclusivamente de la paleta global (src/styles.scss), con el azul FAP como base.
+
+:host {
+  display: block;
+}
+
+.filtros-container,
+.leyenda-turnos {
+  background-color: var(--palette-gray-50);
+  border: 1px solid var(--palette-gray-200);
+}
+
+.leyenda-turnos .badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+}
+
+.matriz-scroll-wrapper {
+  max-height: calc(100vh - 300px);
+  overflow: auto;
+  border: 1px solid var(--palette-gray-200);
+  border-radius: 6px;
+}
+
+.icono-personal {
+  color: var(--palette-primary-fap);
+}
+
+.matriz-table {
+  font-size: 0.75rem;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+
+    .header-dias th {
+      background-color: var(--palette-primary-fap);
+      color: #ffffff;
+      border: 1px solid var(--palette-primary-fap-700);
+      vertical-align: middle;
+      padding: 6px 3px;
+    }
+
+    .dia-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .dia-nom {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--palette-primary-fap-200);
+      text-transform: uppercase;
+    }
+
+    .fin-semana-th {
+      background-color: var(--palette-primary-fap-800) !important;
+
+      .dia-nom {
+        color: var(--palette-warning) !important;
+      }
+    }
+  }
+
+  .col-nombre {
+    min-width: 220px;
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .col-especialidad {
+    min-width: 140px;
+    max-width: 160px;
+  }
+
+  .col-horas {
+    min-width: 60px;
+    background-color: var(--palette-gray-50);
+    color: var(--palette-primary-fap-text);
+
+    &.horas-excedidas {
+      color: var(--palette-danger-text);
+    }
+  }
+
+  .col-dia {
+    min-width: 40px;
+    width: 40px;
+    padding: 4px 1px;
+  }
+
+  .col-sticky {
+    position: sticky;
+    background-color: #ffffff;
+
+    &.col-nombre {
+      left: 0;
+      z-index: 2;
+      border-right: 1px solid var(--palette-gray-200);
+    }
+
+    &.col-especialidad {
+      left: 220px;
+      z-index: 2;
+      border-right: 2px solid var(--palette-gray-400);
+    }
+  }
+
+  thead th.col-sticky {
+    z-index: 5;
+    background-color: var(--palette-primary-fap) !important;
+    color: #ffffff !important;
+  }
+
+  .fin-semana-td {
+    background-color: var(--palette-gray-50);
+  }
+
+  .celda-turno {
+    cursor: pointer;
+    padding: 5px 2px;
+    user-select: none;
+    transition: background-color 0.12s ease;
+    border-color: var(--palette-gray-200);
+
+    &:hover {
+      background-color: var(--palette-primary-fap-50) !important;
+    }
+  }
+
+  .celda-pasada {
+    cursor: not-allowed;
+    background-color: var(--palette-gray-100);
+    opacity: 0.7;
+
+    &:hover {
+      background-color: var(--palette-gray-100) !important;
+    }
+  }
+
+  .celda-guardando {
+    background-color: var(--palette-primary-fap-50);
+    cursor: wait;
+  }
+
+  .celda-vacia {
+    color: var(--palette-gray-400);
+    font-weight: 500;
+  }
+
+  .badge-celda {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 4px;
+    min-width: 30px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+}
+
+// Turnos de T_HORARIO_TURNO
+.badge-gd {
+  background-color: var(--palette-primary-fap) !important;
+  color: #ffffff !important;
+}
+
+.badge-gn {
+  background-color: var(--palette-primary-fap-900) !important;
+  color: #ffffff !important;
+}
+
+.badge-m {
+  background-color: var(--palette-success) !important;
+  color: #ffffff !important;
+}
+
+.badge-t {
+  background-color: var(--palette-orange) !important;
+  color: #ffffff !important;
+}
+
+.badge-otro {
+  background-color: var(--palette-secondary) !important;
+  color: #ffffff !important;
+}

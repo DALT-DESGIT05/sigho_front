@@ -26,4 +26,8 @@ export const emergenciaRoutes: Routes = [
     path: 'registro-triaje/:atencion_id',
     loadComponent: () => import('./pages/registro-triaje/registro-triaje.component').then((m) => m.RegistroTriajeComponent),
   },
+  {
+    path: 'rol-guardias',
+    loadComponent: () => import('./pages/rol-guardias/rol-guardias.component').then((m) => m.RolGuardiasComponent),
+  },
 ];

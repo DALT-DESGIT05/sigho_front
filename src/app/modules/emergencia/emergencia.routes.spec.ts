@@ -9,6 +9,7 @@ describe('emergenciaRoutes', () => {
       'atencion-medica',
       'admision',
       'registro-triaje/:atencion_id',
+      'rol-guardias',
     ]);
     expect(emergenciaRoutes.some((route) => route.path === 'registro-triaje')).toBe(false);
   });

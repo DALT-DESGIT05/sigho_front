@@ -1,0 +1,239 @@
+<app-card-general
+  titulo="Programación Mensual de Guardias de Emergencia"
+  [showHeader]="true"
+  [elevacion]="false">
+
+  <!-- Header Actions: Resumen de Indicadores -->
+  <div card-header-actions class="d-flex align-items-center gap-2">
+    <span class="badge text-bg-light border">
+      Personal: <strong>{{ totalPersonal() }}</strong>
+    </span>
+    <span class="badge text-bg-light border">
+      Guardias: <strong>{{ totalTurnosAsignados() }}</strong>
+    </span>
+    <span class="badge text-bg-light border">
+      Total Horas: <strong>{{ totalHorasMes() }}h</strong>
+    </span>
+  </div>
+
+  <!-- Barra de Filtros idéntica a los otros formularios -->
+  <section class="filtros-container mb-3 p-3 bg-light rounded border">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-sm-6 col-md-2">
+        <app-select
+          label="Mes"
+          [options]="opcionesMes()"
+          [selectedValue]="mesSeleccionado()"
+          (selectedValueChange)="onCambioMes($event)">
+        </app-select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-2">
+        <app-select
+          label="Año"
+          [options]="opcionesAnio()"
+          [selectedValue]="anioSeleccionado()"
+          (selectedValueChange)="onCambioAnio($event)">
+        </app-select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <app-select
+          label="Especialidad"
+          [options]="opcionesEspecialidad()"
+          [selectedValue]="especialidadSeleccionada()"
+          (selectedValueChange)="onCambioEspecialidad($event)">
+        </app-select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-3">
+        <app-select
+          label="Tipo de personal"
+          [options]="opcionesTipoPersonal()"
+          [selectedValue]="tipoPersonalSeleccionado()"
+          (selectedValueChange)="onCambioTipoPersonal($event)">
+        </app-select>
+      </div>
+
+      <div class="col-12 col-sm-6 col-md-2">
+        <app-button
+          accion="search"
+          text="Consultar"
+          clase="w-100"
+          [disabled]="cargando()"
+          (clicked)="cargarMatriz()">
+        </app-button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leyenda de Turnos de Guardia -->
+  <div class="leyenda-turnos d-flex align-items-center gap-2 flex-wrap mb-2 p-2 rounded border bg-light">
+    <span class="fw-semibold text-secondary me-1">Leyenda:</span>
+    @for (turno of turnosCatalogo(); track turno.id_horario_turno) {
+      <span [class]="'badge ' + obtenerClaseBadge(turno.codigo)" [title]="turno.descripcion">
+        {{ turno.codigo }} ({{ turno.horas }} h)
+      </span>
+    }
+  </div>
+
+  <!-- Contenedor de la Matriz Sábana -->
+  @if (cargando()) {
+    <div class="text-center py-4 text-muted">
+      <i class="fa-solid fa-spinner fa-spin fa-2x mb-2 text-primary"></i>
+      <p class="mb-0">Cargando programación mensual de guardias...</p>
+    </div>
+  } @else if (!matriz() || personalFiltrado().length === 0) {
+    <div class="alert alert-info text-center py-3 my-2 border">
+      <i class="fa-solid fa-circle-info me-1"></i>
+      No se encontró personal programable para el mes y especialidad seleccionados.
+    </div>
+  } @else {
+    <div class="matriz-scroll-wrapper table-responsive">
+      <table class="table table-bordered table-hover matriz-table align-middle text-center mb-0">
+        <thead>
+          <tr class="header-dias">
+            <th class="col-sticky col-nombre text-start">Personal de Guardia</th>
+            <th class="col-sticky col-especialidad text-start">Especialidad</th>
+            <th class="col-horas">Horas</th>
+            @for (dia of matriz()!.dias; track dia.dia) {
+              <th [class.fin-semana-th]="dia.es_fin_semana" class="col-dia">
+                <span class="dia-num d-block">{{ dia.dia }}</span>
+                <span class="dia-nom d-block">{{ dia.dia_semana }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (persona of personalFiltrado(); track persona.id_persona + '_' + persona.id_especialidad) {
+            <tr>
+              <!-- Columna Personal Fija -->
+              <td class="col-sticky col-nombre text-start text-nowrap" [title]="persona.tipo_personal ?? ''">
+                <i
+                  class="fa-solid me-1 icono-personal"
+                  [class.fa-user-doctor]="persona.tipo_personal_codigo === 'MED'"
+                  [class.fa-user-nurse]="persona.tipo_personal_codigo !== 'MED'"></i>
+                <span>{{ persona.nombre_completo }}</span>
+              </td>
+
+              <!-- Columna Especialidad Fija -->
+              <td class="col-sticky col-especialidad text-start text-nowrap">
+                <span class="badge bg-light text-dark border">{{ persona.especialidad }}</span>
+              </td>
+
+              <!-- Total Horas -->
+              <td
+                class="col-horas fw-bold"
+                [class.horas-excedidas]="persona.total_horas > persona.horas_objetivo"
+                [title]="'Objetivo del mes: ' + persona.horas_objetivo + 'h'">
+                {{ persona.total_horas }}h
+              </td>
+
+              <!-- Celdas de Turno por Día -->
+              @for (turno of persona.turnos; track turno.dia; let i = $index) {
+                <td
+                  class="celda-turno"
+                  [class.fin-semana-td]="matriz()!.dias[i]?.es_fin_semana"
+                  [class.celda-pasada]="esDiaPasado(matriz()!.dias[i])"
+                  [class.celda-guardando]="guardandoKey() === claveCelda(persona, turno.dia)"
+                  (click)="abrirEdicionCelda(persona, matriz()!.dias[i], turno)"
+                  [title]="turno.turno_desc ? (matriz()!.dias[i].fecha + ': ' + turno.turno_desc) : (esDiaPasado(matriz()!.dias[i]) ? 'Día pasado' : 'Clic para asignar guardia')">
+
+                  @if (guardandoKey() === claveCelda(persona, turno.dia)) {
+                    <i class="fa-solid fa-spinner fa-spin icono-personal"></i>
+                  } @else if (turno.turno_codigo) {
+                    <span [class]="'badge badge-celda ' + obtenerClaseBadge(turno.turno_codigo)">
+                      {{ turno.turno_codigo }}
+                    </span>
+                  } @else {
+                    <span class="celda-vacia">—</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-card-general>
+
+<!-- Modal de Programación (idéntico en estructura y limpieza a Consultorio) -->
+<app-modal
+  #modalEdicion
+  titulo="Asignar Programación"
+  icon="fa-solid fa-calendar-plus"
+  size="md"
+  [centered]="true"
+  [fitContent]="true"
+  [ignoreBackdropClick]="true"
+  [showFooter]="true"
+  [footerEstandar]="true">
+
+  @if (celdaEnEdicion(); as edicion) {
+    <div class="row g-3">
+      <!-- INFORMACIÓN DEL MÉDICO -->
+      <div class="col-12">
+        <div class="row g-2">
+          <div class="col-6">
+            <app-label texto="Especialidad"></app-label>
+            <div class="fw-medium text-dark">{{ edicion.persona.especialidad }}</div>
+          </div>
+          <div class="col-6">
+            <app-label [texto]="edicion.persona.tipo_personal ?? 'Personal'"></app-label>
+            <div class="fw-medium text-dark">{{ edicion.persona.nombre_completo }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FECHA Y TURNO ACTUAL -->
+      <div class="col-12">
+        <div class="row g-2">
+          <div class="col-6">
+            <app-label texto="Fecha"></app-label>
+            <div class="fw-medium text-dark">{{ edicion.dia.fecha }} ({{ edicion.dia.dia_semana }})</div>
+          </div>
+          <div class="col-6">
+            <app-label texto="Turno actual"></app-label>
+            <div>
+              @if (edicion.turno.turno_codigo) {
+                <span [class]="'badge ' + obtenerClaseBadge(edicion.turno.turno_codigo)">
+                  {{ edicion.turno.turno_codigo }}
+                </span>
+              } @else {
+                <span class="text-muted">Sin programación</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TURNO -->
+      <div class="col-12">
+        <app-select
+          label="Turno"
+          placeholder="-- Seleccione turno --"
+          [options]="opcionesTurnosSelect()"
+          [selectedValue]="turnoModalSeleccionado()"
+          (selectedValueChange)="onCambioTurnoModal($event)">
+        </app-select>
+      </div>
+    </div>
+  }
+
+  <div modal-footer class="d-flex justify-content-between w-100">
+    <app-button
+      modal-footer-close
+      accion="cancel"
+      [disabled]="guardando()"
+      (clicked)="cerrarEdicionCelda()">
+    </app-button>
+
+    <app-button
+      accion="save"
+      [disabled]="guardando()"
+      [loading]="guardando()"
+      (clicked)="guardarTurnoSeleccionado()">
+    </app-button>
+  </div>
+</app-modal>

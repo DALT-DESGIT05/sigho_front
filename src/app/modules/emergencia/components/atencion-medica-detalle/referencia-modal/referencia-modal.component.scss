@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+.referencia-body {
+  color: var(--palette-gray-text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.1rem 0;
+}
+
+.checks-inline-group,
+.radios-inline-group {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  min-height: 31px;
+}
+
+[class*='col'] {
+  position: relative;
+
+  &:has(app-select:focus-within),
+  &:has(.is-open) {
+    z-index: 40;
+  }
+}

@@ -11,6 +11,12 @@ export interface CatalogoEmergenciaCodigoOption extends CatalogoEmergenciaOption
   codigo: string;
 }
 
+/** Especialidad que se atiende en un área (`area_id` = ID_UPSS_AREA del área elegida). */
+export interface CatalogoEmergenciaDestinoOption extends CatalogoEmergenciaOption {
+  area_id: number;
+  especialidad_id?: number;
+}
+
 export interface CatalogoNivelTriajeOption {
   value: string;
   label: string;
@@ -31,8 +37,7 @@ export interface CatalogosEmergencia {
   modalidades_atencion: CatalogoEmergenciaCodigoOption[];
   tipos_atencion: CatalogoEmergenciaCodigoOption[];
   areas_emergencia: CatalogoEmergenciaCodigoOption[];
-  destinos_consultorio: CatalogoEmergenciaOption[];
-  areas?: CatalogoEmergenciaCodigoOption[];
+  destinos_consultorio: CatalogoEmergenciaDestinoOption[];
   niveles_triaje: CatalogoNivelTriajeOption[];
   estados_triaje?: CatalogoEmergenciaCodigoOption[];
 }

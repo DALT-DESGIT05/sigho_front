@@ -1,0 +1,339 @@
+<app-modal
+  #modal
+  title="HEM - EMERGENCIA: Contrareferencia"
+  icon="fa-solid fa-file-medical"
+  size="xl"
+  customClass="modal-hoja-lesiones"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+>
+  @if (cargando()) {
+    <app-loading-api message="Cargando información de contrareferencia..." />
+  }
+
+  <div class="contraref-body">
+    <!-- 1. Cabecera de Referencia Previa -->
+    @if (contexto(); as ctx) {
+      <app-card-general title="Datos de Referencia" headerClass="hoja-panel-header">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-md-4">
+            <app-input-text
+              label="Diagnóstico Referencia / IPRESS Origen"
+              size="sm"
+              [readonly]="true"
+              [value]="ctx.diagnostico_referencia + ' — ' + ctx.ipress_origen_nombre"
+            />
+          </div>
+          <div class="col-12 col-sm-6 col-md-3">
+            <app-input-text
+              label="Médico Referencia"
+              size="sm"
+              [readonly]="true"
+              [value]="ctx.medico_referencia + ' (' + ctx.especialidad_referencia + ')'"
+            />
+          </div>
+          <div class="col-12 col-sm-6 col-md-3">
+            <app-input-text
+              label="N° y Fecha de Referencia"
+              size="sm"
+              [readonly]="true"
+              [value]="ctx.nro_referencia + ' (' + ctx.fecha_referencia + ')'"
+            />
+          </div>
+          <div class="col-12 col-md-2">
+            <app-input-text
+              label="N° Contrareferencia"
+              size="sm"
+              [readonly]="true"
+              [value]="contraref_model().nro_contraref"
+            />
+          </div>
+        </div>
+      </app-card-general>
+
+      <!-- 2. Stepper de Trazabilidad -->
+      @if (pasos_stepper().length) {
+        <app-card-general [showHeader]="false">
+          <app-stepper
+            [steps]="pasos_stepper()"
+            [currentStep]="paso_actual()"
+            ariaLabel="Trazabilidad de Contrareferencia"
+          />
+        </app-card-general>
+      }
+
+      <!-- 3. Resultado de la Atención vs Información de Retorno -->
+      <div class="row g-2">
+        <div class="col-12 col-lg-7">
+          <app-card-general
+            title="Resultado de la Atención en IPRESS Receptora"
+            headerClass="hoja-panel-header"
+          >
+            <div class="row g-2">
+              <div class="col-6 col-md-3">
+                <app-input-text
+                  label="Fecha de Ingreso"
+                  type="date"
+                  size="sm"
+                  [value]="contraref_model().fecha_ingreso"
+                  (valueChange)="actualizar_texto('fecha_ingreso', $event)"
+                />
+              </div>
+              <div class="col-6 col-md-3">
+                <app-input-text
+                  label="Fecha de Egreso"
+                  type="date"
+                  size="sm"
+                  [required]="true"
+                  [value]="contraref_model().fecha_egreso"
+                  [invalid]="
+                    (mostrar_errores() || contraref_form.fecha_egreso().touched()) &&
+                    contraref_form.fecha_egreso().invalid()
+                  "
+                  [error]="
+                    error_campo(
+                      contraref_form.fecha_egreso().invalid(),
+                      contraref_form.fecha_egreso().touched(),
+                      'Ingrese la fecha de egreso.'
+                    )
+                  "
+                  (valueChange)="actualizar_texto('fecha_egreso', $event)"
+                />
+              </div>
+              <div class="col-12 col-md-3">
+                <app-select
+                  label="Servicio que Atendió"
+                  size="sm"
+                  [required]="true"
+                  [options]="opciones_especialidad()"
+                  [selectedValue]="contraref_model().id_especialidad"
+                  [invalid]="
+                    (mostrar_errores() || contraref_form.id_especialidad().touched()) &&
+                    contraref_form.id_especialidad().invalid()
+                  "
+                  [error]="
+                    error_campo(
+                      contraref_form.id_especialidad().invalid(),
+                      contraref_form.id_especialidad().touched(),
+                      'Seleccione el servicio.'
+                    )
+                  "
+                  placeholder="Seleccionar..."
+                  (selectedValueChange)="actualizar_select('id_especialidad', $event)"
+                />
+              </div>
+              <div class="col-12 col-md-3">
+                <app-input-text
+                  label="Médico Responsable"
+                  size="sm"
+                  placeholder="Nombre del médico..."
+                  [value]="contraref_model().medico_responsable_nombre"
+                  (valueChange)="actualizar_texto('medico_responsable_nombre', $event)"
+                />
+              </div>
+
+              <div class="col-12 col-md-5">
+                <app-text-area
+                  label="Diagnóstico de Egreso / Conclusión"
+                  size="sm"
+                  [rows]="3"
+                  placeholder="Diagnóstico final de egreso..."
+                  [value]="contraref_model().diagnostico_egreso_texto"
+                  (valueChange)="actualizar_texto('diagnostico_egreso_texto', $event)"
+                />
+              </div>
+              <div class="col-12 col-md-7">
+                <app-text-area
+                  label="Resumen de la Atención y Resultado"
+                  size="sm"
+                  [required]="true"
+                  [rows]="3"
+                  [maxlength]="200"
+                  placeholder="Evaluación clínica, procedimientos y estado al egreso..."
+                  [value]="contraref_model().resumen_contraref"
+                  [invalid]="
+                    (mostrar_errores() || contraref_form.resumen_contraref().touched()) &&
+                    contraref_form.resumen_contraref().invalid()
+                  "
+                  [error]="
+                    error_campo(
+                      contraref_form.resumen_contraref().invalid(),
+                      contraref_form.resumen_contraref().touched(),
+                      'Ingrese el resumen de la atención.'
+                    )
+                  "
+                  (valueChange)="actualizar_texto('resumen_contraref', $event)"
+                />
+              </div>
+            </div>
+          </app-card-general>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <app-card-general
+            title="Información de Retorno a IPRESS Origen"
+            headerClass="hoja-panel-header"
+          >
+            <div class="row g-2 align-items-end">
+              <div class="col-12 col-sm-5">
+                <div class="d-flex flex-column gap-1">
+                  <app-label texto="Nivel de Prioridad" size="sm" />
+                  <app-badge
+                    [texto]="ctx.prioridad"
+                    [clases]="clase_badge_prioridad()"
+                    size="sm"
+                  />
+                </div>
+              </div>
+              <div class="col-12 col-sm-7">
+                <app-select
+                  label="Servicio que Recibe (Sugerencia)"
+                  size="sm"
+                  [options]="opciones_area_recepcion()"
+                  [selectedValue]="contraref_model().id_area_recepcion"
+                  placeholder="Seleccionar servicio..."
+                  (selectedValueChange)="actualizar_select('id_area_recepcion', $event)"
+                />
+              </div>
+              <div class="col-12 mt-2">
+                <app-text-area
+                  label="Observación para IPRESS ORIGEN"
+                  size="sm"
+                  [rows]="4"
+                  [maxlength]="200"
+                  placeholder="Indicaciones generales para la IPRESS de origen..."
+                  [value]="contraref_model().observaciones"
+                  (valueChange)="actualizar_texto('observaciones', $event)"
+                />
+              </div>
+            </div>
+          </app-card-general>
+        </div>
+      </div>
+
+      <!-- 4. Documentos Adjuntos y Recomendaciones Plan de Seguimiento -->
+      <div class="row g-2">
+        <div class="col-12 col-lg-5">
+          <app-card-general title="Documentos Adjuntos" headerClass="hoja-panel-header">
+            <app-table
+              size="xs"
+              scrollHeight="150px"
+              emptyMessage="Sin documentos adjuntos"
+              [columns]="columnas_documentos"
+              [rows]="ctx.examenes_adjuntos"
+            />
+          </app-card-general>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <app-card-general
+            title="Recomendaciones Plan de Seguimiento"
+            headerClass="hoja-panel-header"
+          >
+            <div class="row g-2">
+              <div class="col-12 col-md-6">
+                <app-text-area
+                  label="Indicaciones de Retorno / Seguimiento"
+                  size="sm"
+                  [rows]="3"
+                  placeholder="Controles sugeridos, signos de alarma..."
+                  [value]="contraref_model().indicaciones_seguimiento"
+                  (valueChange)="actualizar_texto('indicaciones_seguimiento', $event)"
+                />
+              </div>
+              <div class="col-12 col-md-6">
+                <app-text-area
+                  label="Medicación al Alta / Continuación"
+                  size="sm"
+                  [rows]="3"
+                  placeholder="Fármacos, dosis y frecuencia..."
+                  [value]="contraref_model().medicacion_alta"
+                  (valueChange)="actualizar_texto('medicacion_alta', $event)"
+                />
+              </div>
+            </div>
+          </app-card-general>
+        </div>
+      </div>
+
+      <!-- 5. Destino de la Contrareferencia y Comunicaciones Adicionales -->
+      <div class="row g-2">
+        <div class="col-12 col-lg-5">
+          <app-card-general
+            title="Destino de la Contrareferencia"
+            headerClass="hoja-panel-header"
+          >
+            <div class="row g-2">
+              <div class="col-12 col-sm-6">
+                <app-select
+                  label="IPRESS que recibe"
+                  size="sm"
+                  [options]="opciones_ipress_destino()"
+                  [selectedValue]="contraref_model().id_ipress_recepcion"
+                  placeholder="Seleccionar IPRESS..."
+                  (selectedValueChange)="actualizar_select('id_ipress_recepcion', $event)"
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <app-input-text
+                  label="Profesional Responsable (origen)"
+                  size="sm"
+                  [value]="contraref_model().profesional_origen_nombre"
+                  (valueChange)="actualizar_texto('profesional_origen_nombre', $event)"
+                />
+              </div>
+            </div>
+          </app-card-general>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <app-card-general
+            title="Comunicaciones / Observaciones Adicionales"
+            headerClass="hoja-panel-header"
+          >
+            <app-text-area
+              [showLabel]="false"
+              size="sm"
+              [rows]="2"
+              placeholder="Notas adicionales para coordinación..."
+              [value]="contraref_model().observaciones_adicionales"
+              (valueChange)="actualizar_texto('observaciones_adicionales', $event)"
+            />
+          </app-card-general>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div modal-footer class="d-flex align-items-center justify-content-end gap-2 w-100">
+    <app-button
+      action="save"
+      texto="Grabar"
+      size="sm"
+      [disabled]="guardando()"
+      [loading]="guardando()"
+      (clicked)="guardar()"
+    />
+    <app-button
+      action="print"
+      texto="Hoja Contrareferencia"
+      size="sm"
+      (clicked)="imprimir_hoja()"
+    />
+    <app-button
+      modal-footer-close
+      action="close"
+      size="sm"
+      (clicked)="cerrar()"
+    />
+    <app-button
+      action="send"
+      texto="Enviar Contrareferencia"
+      size="sm"
+      [disabled]="enviando() || !contraref_id()"
+      [loading]="enviando()"
+      (clicked)="enviar()"
+    />
+  </div>
+</app-modal>

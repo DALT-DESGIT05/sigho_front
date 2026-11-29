@@ -46,14 +46,14 @@ const LOCAL_FEATURE_MENU: MenuItem[] = [
     ],
   },
   {
-    id_modulo: 'local-horarios',
-    label: 'Rol de horarios',
+    id_modulo: 'local-rol-guardias',
+    label: 'Rol de guardias',
     icon: 'fa fa-calendar-days',
     children: [
       {
-        id_formulario: 'local-rol-horarios',
-        label: 'Rol de horarios de emergencia',
-        link: '/emergencia/rol-horarios',
+        id_formulario: 'local-rol-guardias-matriz',
+        label: 'Programación de guardias',
+        link: '/emergencia/rol-guardias',
         icon: 'fa fa-calendar-check',
       },
     ],

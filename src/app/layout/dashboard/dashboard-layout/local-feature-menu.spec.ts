@@ -4,7 +4,7 @@ describe('mergeLocalFeatureMenu', () => {
   it('adds the temporary Emergency menus when the remote menu is empty', () => {
     const menu = mergeLocalFeatureMenu([]);
 
-    expect(menu.map((item) => item.label)).toEqual(['Admisión', 'Triaje', 'Atención médica', 'Rol de horarios']);
+    expect(menu.map((item) => item.label)).toEqual(['Admisión', 'Triaje', 'Atención médica', 'Rol de guardias']);
     const admision = menu.find((item) => item.label === 'Admisión');
     expect(admision?.children?.map((child) => child.label)).toEqual([
       'Nueva admisión',
@@ -12,7 +12,7 @@ describe('mergeLocalFeatureMenu', () => {
     ]);
     expect(menu.find((item) => item.label === 'Triaje')?.children?.[0].link).toBe('/emergencia/pacientes-triaje');
     expect(menu.find((item) => item.label === 'Atención médica')?.children?.[0].link).toBe('/emergencia/atencion-medica');
-    expect(menu.find((item) => item.label === 'Rol de horarios')?.children?.[0].link).toBe('/emergencia/rol-horarios');
+    expect(menu.find((item) => item.label === 'Rol de guardias')?.children?.[0].link).toBe('/emergencia/rol-guardias');
   });
 
   it('does not duplicate routes already supplied by the remote menu', () => {

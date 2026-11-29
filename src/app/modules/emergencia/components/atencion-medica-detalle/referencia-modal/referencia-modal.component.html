@@ -1,0 +1,397 @@
+<app-modal
+  #modal
+  title="HEM - EMERGENCIA: Referencias"
+  icon="fa-solid fa-hospital-user"
+  size="xl"
+  customClass="modal-hoja-lesiones"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+>
+  @if (cargando()) {
+    <app-loading-api message="Cargando información de referencia..." />
+  }
+
+  <div class="referencia-body">
+    <!-- 1. Datos del Paciente, IPRESS Origen, Médico y N° Referencia -->
+    @if (contexto(); as ctx) {
+      <app-card-general title="Datos de Paciente" headerClass="hoja-panel-header">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-lg-5">
+            <app-patient-identity
+              [identificador]="ctx.paciente.hc"
+              [nombre]="ctx.paciente.nombre_completo"
+              [historia]="ctx.paciente.hc"
+              [estadoAfiliacion]="ctx.paciente.afiliacion"
+              [condicionesEspeciales]="ctx.paciente.es_discapacitado ? 'Discapacitado' : null"
+            />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-2">
+            <app-input-text
+              label="IPRESS Origen"
+              size="sm"
+              [readonly]="true"
+              [value]="ctx.ipress_origen.nombre"
+            />
+          </div>
+          <div class="col-12 col-sm-6 col-lg-3">
+            <app-input-text
+              label="Médico Responsable"
+              size="sm"
+              [readonly]="true"
+              [value]="ctx.medico_responsable.nombre_completo + ' (CMP ' + ctx.medico_responsable.cmp + ')'"
+            />
+          </div>
+          <div class="col-12 col-lg-2">
+            <div class="d-flex flex-column gap-1">
+              <app-input-text
+                label="N° Referencia"
+                size="sm"
+                [readonly]="true"
+                [value]="referencia_model().nro_referencia"
+              />
+              <app-input-text
+                label="Fecha y Hora"
+                type="datetime-local"
+                size="sm"
+                [value]="referencia_model().fecha_referencia"
+                (valueChange)="actualizar_texto('fecha_referencia', $event)"
+              />
+            </div>
+          </div>
+        </div>
+      </app-card-general>
+    }
+
+    <!-- 2. IPRESS Origen / IPRESS Destino -->
+    <app-card-general title="IPRESS Destino (Receptora)" headerClass="hoja-panel-header">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-lg-4">
+          <app-label texto="Tipo IPRESS" size="sm" />
+          <div class="checks-inline-group">
+            @for (tipo of tipos_ipress_disponibles; track tipo.codigo) {
+              <app-check
+                [label]="tipo.label"
+                size="sm"
+                color="primary"
+                [checked]="tiene_tipo_ipress(tipo.codigo)"
+                (checkedChange)="toggle_tipo_ipress(tipo.codigo, $event)"
+              />
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <app-select
+            label="IPRESS Destino"
+            size="sm"
+            [required]="true"
+            [searchable]="true"
+            searchPlaceholder="Buscar IPRESS..."
+            [options]="opciones_ipress_destino()"
+            [selectedValue]="referencia_model().cod_ipress_destino"
+            [invalid]="
+              (mostrar_errores() || referencia_form.cod_ipress_destino().touched()) &&
+              referencia_form.cod_ipress_destino().invalid()
+            "
+            [error]="
+              error_campo(
+                referencia_form.cod_ipress_destino().invalid(),
+                referencia_form.cod_ipress_destino().touched(),
+                'Seleccione la IPRESS destino.'
+              )
+            "
+            placeholder="Seleccionar IPRESS..."
+            (selectedValueChange)="actualizar_select('cod_ipress_destino', $event)"
+          />
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <app-select
+            label="UPSS Destino"
+            size="sm"
+            [required]="true"
+            [searchable]="true"
+            searchPlaceholder="Buscar área o UPSS..."
+            [options]="opciones_areas_destino()"
+            [selectedValue]="referencia_model().id_area_destino"
+            [invalid]="
+              (mostrar_errores() || referencia_form.id_area_destino().touched()) &&
+              referencia_form.id_area_destino().invalid()
+            "
+            [error]="
+              error_campo(
+                referencia_form.id_area_destino().invalid(),
+                referencia_form.id_area_destino().touched(),
+                'Seleccione la UPSS destino.'
+              )
+            "
+            placeholder="Seleccionar UPSS..."
+            (selectedValueChange)="actualizar_select('id_area_destino', $event)"
+          />
+        </div>
+      </div>
+    </app-card-general>
+
+    <!-- 3. Motivo de Referencia y Resumen del Caso Clínico -->
+    <app-card-general title="Motivo de Referencia" headerClass="hoja-panel-header">
+      <div class="row g-2">
+        <div class="col-12 col-lg-6 d-flex flex-column gap-2">
+          <app-input-text
+            label="Diagnóstico (CIE-10)"
+            size="sm"
+            placeholder="Ej. I20.0 Angina inestable..."
+            [value]="referencia_model().cie10_label"
+            (valueChange)="actualizar_texto('cie10_label', $event)"
+          />
+
+          <app-input-text
+            label="Motivo de Referencia"
+            size="sm"
+            [required]="true"
+            [maxlength]="200"
+            placeholder="Describa el motivo principal de la referencia..."
+            [value]="referencia_model().motivo_referencia"
+            [invalid]="
+              (mostrar_errores() || referencia_form.motivo_referencia().touched()) &&
+              referencia_form.motivo_referencia().invalid()
+            "
+            [error]="
+              error_campo(
+                referencia_form.motivo_referencia().invalid(),
+                referencia_form.motivo_referencia().touched(),
+                'Ingrese el motivo de la referencia.'
+              )
+            "
+            (valueChange)="actualizar_texto('motivo_referencia', $event)"
+          />
+
+          @if (contexto(); as ctx) {
+            <div class="row g-2">
+              <div class="col-6 col-sm-3">
+                <app-input-text
+                  label="TA (mmHg)"
+                  size="sm"
+                  [readonly]="true"
+                  [value]="ctx.signos_vitales.ta"
+                />
+              </div>
+              <div class="col-6 col-sm-3">
+                <app-input-text
+                  label="FC (lpm)"
+                  size="sm"
+                  [readonly]="true"
+                  [value]="ctx.signos_vitales.fc"
+                />
+              </div>
+              <div class="col-6 col-sm-3">
+                <app-input-text
+                  label="FR (rpm)"
+                  size="sm"
+                  [readonly]="true"
+                  [value]="ctx.signos_vitales.fr"
+                />
+              </div>
+              <div class="col-6 col-sm-3">
+                <app-input-text
+                  label="Temp (°C)"
+                  size="sm"
+                  [readonly]="true"
+                  [value]="ctx.signos_vitales.temp"
+                />
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="col-12 col-lg-6 d-flex flex-column gap-2">
+          <app-text-area
+            label="Resumen del Caso Clínico"
+            size="sm"
+            [required]="true"
+            [rows]="4"
+            [maxlength]="1000"
+            placeholder="Detalle antecedentes, evolución clínica, hallazgos y tratamiento inicial..."
+            [value]="referencia_model().resumen_caso_clinico"
+            [invalid]="
+              (mostrar_errores() || referencia_form.resumen_caso_clinico().touched()) &&
+              referencia_form.resumen_caso_clinico().invalid()
+            "
+            [error]="
+              error_campo(
+                referencia_form.resumen_caso_clinico().invalid(),
+                referencia_form.resumen_caso_clinico().touched(),
+                'Ingrese el resumen del caso clínico.'
+              )
+            "
+            (valueChange)="actualizar_texto('resumen_caso_clinico', $event)"
+          />
+
+          <div class="d-flex flex-column gap-1">
+            <app-label texto="Prioridad" size="sm" [required]="true" />
+            <div class="radios-inline-group">
+              <app-radio
+                name="prioridad_referencia"
+                label="Alta (24h)"
+                size="sm"
+                color="danger"
+                [checked]="referencia_model().prioridad === 'ALTA'"
+                (checkedChange)="$event && seleccionar_prioridad('ALTA')"
+              />
+              <app-radio
+                name="prioridad_referencia"
+                label="Media (72h)"
+                size="sm"
+                color="warning"
+                [checked]="referencia_model().prioridad === 'MEDIA'"
+                (checkedChange)="$event && seleccionar_prioridad('MEDIA')"
+              />
+              <app-radio
+                name="prioridad_referencia"
+                label="Baja (7 días)"
+                size="sm"
+                color="success"
+                [checked]="referencia_model().prioridad === 'BAJA'"
+                (checkedChange)="$event && seleccionar_prioridad('BAJA')"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </app-card-general>
+
+    <!-- 4. Exámenes Realizados, Medio de Transporte y Contacto -->
+    <div class="row g-2">
+      <div class="col-12 col-lg-5">
+        <app-card-general title="Exámenes Realizados" headerClass="hoja-panel-header">
+          <div class="row g-2 mb-2 align-items-end">
+            <div class="col-4">
+              <app-input-text
+                label="Examen"
+                size="sm"
+                [maxlength]="10"
+                placeholder="Ej. ECG"
+                [value]="nuevo_examen_nombre()"
+                (valueChange)="nuevo_examen_nombre.set($any($event) ?? '')"
+              />
+            </div>
+            <div class="col-5">
+              <app-input-text
+                label="Resultado"
+                size="sm"
+                placeholder="Resultado..."
+                [value]="nuevo_examen_resultado()"
+                (valueChange)="nuevo_examen_resultado.set($any($event) ?? '')"
+              />
+            </div>
+            <div class="col-3">
+              <app-button
+                action="create"
+                texto="Agregar"
+                size="sm"
+                [block]="true"
+                (clicked)="agregar_examen()"
+              />
+            </div>
+          </div>
+
+          <app-table
+            size="xs"
+            scrollHeight="160px"
+            emptyMessage="Sin exámenes adjuntos"
+            [columns]="columnas_examenes"
+            [rows]="referencia_model().examenes"
+            [actions]="acciones_examenes"
+            (action)="manejar_accion_examen($event)"
+          />
+        </app-card-general>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-3">
+        <app-card-general title="Medio de Transporte" headerClass="hoja-panel-header">
+          <div class="d-flex flex-column gap-2">
+            <app-select
+              label="Tipo de Transporte"
+              size="sm"
+              [options]="opciones_transporte()"
+              [selectedValue]="referencia_model().id_tipo_tte"
+              placeholder="Seleccionar..."
+              (selectedValueChange)="actualizar_select('id_tipo_tte', $event)"
+            />
+            <app-input-text
+              label="Detalle / Unidad"
+              size="sm"
+              placeholder="Ej. Ambulancia CHF-3560"
+              [value]="referencia_model().detalle_transporte"
+              (valueChange)="actualizar_texto('detalle_transporte', $event)"
+            />
+          </div>
+        </app-card-general>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-4">
+        <app-card-general
+          title="Información de Contacto para Coordinación"
+          headerClass="hoja-panel-header"
+        >
+          <div class="d-flex flex-column gap-2">
+            <app-input-text
+              label="Nombre"
+              size="sm"
+              [maxlength]="200"
+              placeholder="Responsable de coordinación..."
+              [value]="referencia_model().nombre_contacto"
+              (valueChange)="actualizar_texto('nombre_contacto', $event)"
+            />
+            <app-input-text
+              label="Cargo"
+              size="sm"
+              placeholder="Ej. Jefe de Guardia / Enfermería..."
+              [value]="referencia_model().cargo_contacto"
+              (valueChange)="actualizar_texto('cargo_contacto', $event)"
+            />
+            <app-input-text
+              label="Teléfono"
+              size="sm"
+              [maxlength]="20"
+              placeholder="Ej. 999888777"
+              [value]="referencia_model().telefono_contacto"
+              (valueChange)="actualizar_texto('telefono_contacto', $event)"
+            />
+          </div>
+        </app-card-general>
+      </div>
+    </div>
+  </div>
+
+  <div modal-footer class="d-flex align-items-center justify-content-end gap-2 w-100">
+    <app-button
+      action="save"
+      texto="Grabar"
+      size="sm"
+      [disabled]="guardando()"
+      [loading]="guardando()"
+      (clicked)="guardar()"
+    />
+    <app-button
+      action="print"
+      texto="Hoja Referencia"
+      size="sm"
+      (clicked)="imprimir_hoja()"
+    />
+    <app-button
+      modal-footer-close
+      action="close"
+      size="sm"
+      (clicked)="cerrar()"
+    />
+    <app-button
+      action="send"
+      texto="Enviar Referencia"
+      size="sm"
+      [disabled]="enviando() || !referencia_id()"
+      [loading]="enviando()"
+      (clicked)="enviar()"
+    />
+  </div>
+</app-modal>

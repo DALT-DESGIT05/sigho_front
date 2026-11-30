@@ -1,0 +1,126 @@
+<app-modal
+  #modal
+  titulo="Asignación de consultorio"
+  [ignoreBackdropClick]="true"
+  size="sm"
+  [centered]="true"
+  customClass="modal-asignacion-consultorio"
+  [footerEstandar]="true">
+
+  @if (programacionSeleccionada(); as programacion) {
+
+    <!-- INFORMACIÓN DEL MÉDICO -->
+    <div class="resumen-programacion">
+
+      <div class="resumen-programacion__medico">
+
+        <div class="resumen-programacion__icono">
+          <i class="fa-solid fa-user-doctor"></i>
+        </div>
+
+        <div>
+          <div class="resumen-programacion__nombre">
+            {{ programacion.medico }}
+          </div>
+
+          <div class="resumen-programacion__especialidad">
+            {{ nombreConsultorio() }}
+          </div>
+        </div>
+
+      </div>
+
+      <div class="row g-2">
+
+        <!-- FECHA -->
+        <div class="col-6">
+          <div class="resumen-programacion__label">FECHA</div>
+          <div class="resumen-programacion__valor">
+            <i class="fa-regular fa-calendar"></i>
+            {{ programacion.fecha.split('-').reverse().join('/') }}
+          </div>
+        </div>
+
+        <!-- TURNO -->
+        <div class="col-6">
+          <div class="resumen-programacion__label">TURNO</div>
+          <div class="resumen-programacion__valor">
+            <i class="fa-solid fa-clock"></i>
+            {{ programacion.turno }}
+          </div>
+        </div>
+
+        <!-- HORA INICIO -->
+        <div class="col-6">
+          <div class="resumen-programacion__label">HORA INICIO</div>
+          <div class="resumen-programacion__valor">
+            <i class="fa-regular fa-clock"></i>
+            {{ programacion.hora_inicio }}
+          </div>
+        </div>
+
+        <!-- HORA TÉRMINO -->
+        <div class="col-6">
+          <div class="resumen-programacion__label">HORA TÉRMINO</div>
+          <div class="resumen-programacion__valor">
+            <i class="fa-regular fa-clock"></i>
+            {{ programacion.hora_termino }}
+          </div>
+        </div>
+
+        <!-- ACTIVIDAD MÉDICA -->
+        <div class="col-12">
+          <div class="resumen-programacion__label">
+            ACTIVIDAD MÉDICA
+          </div>
+          <div class="resumen-programacion__valor">
+            <i class="fa-solid fa-stethoscope"></i>
+            {{ programacion.actividad_medica }}
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- NÚMERO DE CONSULTORIO -->
+    <div class="mt-2">
+
+      <app-input-text
+        label="N.º CONSULTORIO"
+        placeholder="Ingrese número de consultorio"
+        type="text"
+        size="sm"
+        [required]="true"
+        [formControl]="numeroConsultorioControl"
+        [invalid]="numeroConsultorioControl.invalid"
+        [touched]="numeroConsultorioControl.touched"
+        [dirty]="numeroConsultorioControl.dirty">
+      </app-input-text>
+
+      <small class="text-muted">
+        Ingrese el número de consultorio asignado al médico.
+      </small>
+
+    </div>
+
+  }
+
+  <!-- BOTONES DEL MODAL -->
+  <div modal-footer>
+
+    <app-button
+      modal-footer-close
+      accion="close"
+      (clicked)="cerrar()">
+    </app-button>
+
+    <app-button
+      accion="update"
+      [disabled]="numeroConsultorioControl.invalid"
+      (clicked)="guardar()">
+    </app-button>
+
+  </div>
+
+</app-modal>

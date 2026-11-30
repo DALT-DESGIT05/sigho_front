@@ -24,16 +24,36 @@
   border-radius: 50%;
   color: var(--palette-primary-text);
   display: flex;
-  flex: 0 0 2.65rem;
-  height: 2.65rem;
+  flex: 0 0 4.25rem;
+  width: 4.25rem;
+  height: 4.25rem;
   justify-content: center;
+  overflow: hidden;
+
+  i {
+    font-size: 1.8rem;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .patient-summary__name {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem 0.65rem;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.35rem;
   min-width: 0;
+}
+
+.patient-summary__identity-data {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
 }
 
 .patient-summary__eyebrow {
@@ -47,8 +67,8 @@
 
 .patient-summary__name strong {
   color: var(--palette-primary-fap-text);
-  font-size: 1.08rem;
-  font-weight: 500;
+  font-size: 1.15rem;
+  font-weight: 600;
   text-transform: uppercase;
 }
 
@@ -110,27 +130,38 @@
   overflow-wrap: anywhere;
 }
 
+
+.patient-summary__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--palette-primary-text);
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  padding: 0.25rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--palette-primary-fap);
+    transform: scale(1.15);
+  }
+}
+
 .patient-summary__value-with-action {
   align-items: center;
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   justify-content: space-between;
-}
 
-.patient-summary__action {
-  background: transparent;
-  border: 0;
-  color: var(--palette-primary-text);
-  flex: 0 0 auto;
-  font-size: 0.82rem;
-  font-weight: 500;
-  padding: 0;
-}
-
-.patient-summary__action:hover,
-.patient-summary__action:focus-visible {
-  color: var(--palette-gray-800);
-  text-decoration: underline;
+  > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 .patient-summary__item--wide {
@@ -157,9 +188,81 @@
   }
 }
 
+
+
+/* =========================================
+   ETIQUETAS DEL AFILIADO
+========================================= */
+
+.patient-summary__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.patient-summary__badge--success {
+  background: var(--palette-success-100);
+  border-color: var(--palette-success-200);
+  color: var(--palette-success-text);
+}
+
+.patient-summary__badge--danger {
+  background: var(--palette-danger-100);
+  border-color: var(--palette-danger-200);
+  color: var(--palette-danger-text);
+}
+
+.patient-summary__badge--warning {
+  background: var(--palette-warning-100);
+  border-color: var(--palette-warning-200);
+  color: var(--palette-warning-text);
+}
+
+.patient-summary__badge--secondary {
+  background: var(--palette-gray-100);
+  border-color: var(--palette-gray-200);
+  color: var(--palette-gray-600);
+}
 @media (max-width: 575.98px) {
+
   .patient-summary {
     padding: 0.8rem;
+  }
+
+  .patient-summary__identity {
+    align-items: flex-start;
+  }
+
+  .patient-summary__avatar {
+    flex-basis: 3.25rem;
+    width: 3.25rem;
+    height: 3.25rem;
+
+    i {
+      font-size: 1.4rem;
+    }
+  }
+
+  .patient-summary__name strong {
+    font-size: 1rem;
+  }
+
+  .patient-summary__identity-data {
+    gap: 0.35rem;
+  }
+
+  .patient-summary__badge {
+    font-size: 0.7rem;
+    white-space: normal;
   }
 
   .patient-summary__grid {
@@ -168,12 +271,31 @@
 
   .patient-summary__item,
   .patient-summary__item--compact,
-  .patient-summary__item--wide {
-    grid-column: auto;
-  }
-
+  .patient-summary__item--wide,
   .patient-summary__item--responsible {
     grid-column: auto;
   }
 }
+.patient-summary__editable-text {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
 
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--palette-primary-fap-600);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

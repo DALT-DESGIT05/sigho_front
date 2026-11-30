@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+::ng-deep .modal-dialog.modal-asignacion-consultorio {
+  width: calc(100% - 24px);
+  max-width: 300px;
+  margin-inline: auto;
+}
+.resumen-programacion {
+  padding: 0.65rem;
+  border: 1px solid var(--palette-primary-fap-200);
+  background: var(--palette-primary-fap-50);
+  border-radius: 0.6rem;
+
+  &__medico {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--palette-primary-fap-200);
+  }
+
+  &__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--palette-primary-fap-100);
+    color: var(--palette-primary-fap);
+    font-size: 1rem;
+  }
+
+  &__nombre {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--palette-primary-fap);
+  }
+
+  &__especialidad {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--palette-primary-fap);
+  }
+
+  &__label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0.1rem;
+  }
+
+  &__valor {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--palette-primary-fap);
+  }
+}

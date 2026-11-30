@@ -19,11 +19,13 @@ export interface AlertDialogOptions {
   variante_confirmar?: ButtonVariant;
   variante_cancelar?: ButtonVariant;
   color_confirmar?: PaletteColor;
+  color_cancelar?: PaletteColor;
   mostrar_cancelar?: boolean;
   cerrar_fuera?: boolean;
   cerrar_escape?: boolean;
   ancho?: string;
   detalles?: AlertDialogDetalle[];
+  destacar_detalles?: boolean;
   variante?: 'estandar' | 'reserva-cita' | 'reserva-exitosa';
   informacion?: AlertDialogInformacion;
 }
@@ -101,11 +103,13 @@ export class AlertDialogComponent implements OnDestroy {
     const diseno = opciones.diseno ?? 'horizontal';
     const presentacion = PRESENTACION[tipo];
 
+
     return {
       ...opciones,
       tipo,
       diseno,
       variante: opciones.variante ?? 'estandar',
+      destacar_detalles: opciones.destacar_detalles ?? false,
       encabezado: opciones.encabezado || presentacion.encabezado,
       icono: opciones.icono || presentacion.icono,
       texto_confirmar: opciones.texto_confirmar || (tipo === 'confirm' ? 'Confirmar' : 'Aceptar'),
@@ -113,10 +117,12 @@ export class AlertDialogComponent implements OnDestroy {
       variante_confirmar: opciones.variante_confirmar ?? 'solid',
       variante_cancelar: opciones.variante_cancelar ?? 'outline',
       color_confirmar: opciones.color_confirmar ?? 'primary',
+      color_cancelar: opciones.color_cancelar ??(opciones.variante === 'reserva-cita' ? 'danger' : 'primary'),
       mostrar_cancelar: opciones.mostrar_cancelar ?? tipo === 'confirm',
       cerrar_fuera: opciones.cerrar_fuera ?? false,
       cerrar_escape: opciones.cerrar_escape ?? true,
       ancho: opciones.ancho ?? (diseno === 'centrado' ? '350px' : '460px')
+
     };
   });
   protected readonly en_salida = this.cerrando.asReadonly();

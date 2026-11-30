@@ -191,10 +191,10 @@
                         </span>
                       </span>
 
-                    } @else if (column.icon) {
+                    } @else if (columnIcon(column, row); as icono) {
                       <span class="d-inline-flex align-items-center gap-2">
                         <i
-                          [class]="column.icon"
+                          [class]="icono"
                           style="color: var(--palette-primary-fap);"
                           aria-hidden="true">
                         </i>

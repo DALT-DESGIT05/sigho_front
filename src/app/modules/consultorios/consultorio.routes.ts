@@ -16,9 +16,21 @@ export const consultorioRoutes: Routes = [
     path: 'adicional',
     loadComponent: () =>import('./pages/adicional-page/adicional-page.component').then(m => m.AdicionalPageComponent)
   },
-   {
+  {
     path: 'reprogramacion-citas',
     loadComponent: () =>import('./pages/reprogramacion-citas-page/reprogramacion-citas-page.component').then(m => m.ReprogramacionCitasPageComponent)
+  },
+  {
+    path: 'asignacion-consultorio',
+    loadComponent: () =>import('./pages/asignacion-consultorio-page/asignacion-consultorio-page.component').then(m => m.AsignacionConsultorioPageComponent)
+  },
+  {
+    path: 'interconsulta',
+    loadComponent: () =>import('./pages/interconsulta-page/interconsulta-page.component').then(m => m.InterconsultaPageComponent)
+  },
+  {
+    path: 'procedimientos',
+    loadComponent: () =>import('./pages/procedimientos-page/procedimientos-page.component').then(m => m.ProcedimientosPageComponent)
   },
 
 ]

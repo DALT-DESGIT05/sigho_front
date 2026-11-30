@@ -16,6 +16,9 @@ export interface PatientSummaryData {
   estado?: string | null;
   forma_pago?: string | null;
   historia?: string | number | null;
+  situacion?: string | null;
+  condicion_especial?: string | null;
+  foto?: string | null;
 }
 
 @Component({
@@ -35,6 +38,8 @@ export class PatientSummaryComponent {
   readonly allowEmailUpdate = input(false);
   readonly phoneUpdate = output<void>();
   readonly emailUpdate = output<void>();
+  readonly showSituation = input(true);
+  readonly showSpecialCondition = input(true);
 
   readonly patientName = computed(() => this.value(this.patient().paciente || this.patient().nombres));
   readonly bloodGroup = computed(() => this.value(this.patient().grupo_sanquineo || this.patient().grupo_sanguineo, 'No registrado'));
@@ -44,6 +49,51 @@ export class PatientSummaryComponent {
   });
   readonly responsibleName = computed(() => this.value(this.patient().nombre_titular || this.patient().titular, 'No registrado'));
   readonly phone = computed(() => this.value(this.patient().telefono || this.patient().celular, 'No registrado'));
+
+  readonly situationColor = computed(() => {
+    const situacion = this.patient().situacion?.trim().toUpperCase();
+
+    switch (situacion) {
+      case 'EN RETIRO':
+        return 'danger';
+
+      case 'EN ACTIVIDAD':
+        return 'success';
+
+      default:
+        return 'secondary';
+    }
+  });
+
+  readonly specialConditionColor = computed(() => {
+    const condicion = this.patient().condicion_especial?.trim().toUpperCase();
+
+    switch (condicion) {
+      case 'DISCAPACITADO':
+        return 'warning';
+
+      case 'DEFENSOR DE LA PATRIA':
+        return 'success';
+
+      default:
+        return 'secondary';
+    }
+  });
+
+  readonly statusColor = computed(() => {
+    const estado = this.patient().estado?.trim().toUpperCase();
+
+    switch (estado) {
+      case 'ACTIVO':
+        return 'success';
+
+      case 'INACTIVO':
+        return 'danger';
+
+      default:
+        return 'secondary';
+    }
+  });
 
   value(value: unknown, fallback = 'No registrado'): string {
     const normalized = String(value ?? '').trim();

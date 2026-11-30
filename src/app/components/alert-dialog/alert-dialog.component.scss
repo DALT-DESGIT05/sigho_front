@@ -693,4 +693,83 @@
       padding: 10px;
     }
   }
+
+}
+
+/* =========================================
+   DETALLES DESTACADOS - OPCIONAL
+========================================= */
+
+.alert-dialog__detalles--destacado {
+  display: flex;
+  flex-direction: column;
+  margin-top: .6rem;
+  padding: .4rem .15rem;
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: .75rem;
+  background: var(--palette-primary-fap-50);
+  text-align: left;
+
+  .alert-dialog__detalle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .6rem .15rem;
+    border-bottom: 1px solid var(--palette-primary-fap-100);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .alert-dialog__detalle-etiqueta {
+    flex: 0 0 35%;
+    font-size: .7rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--palette-gray-600);
+  }
+
+  .alert-dialog__detalle-valor {
+    flex: 1;
+    min-width: 0;
+    font-size: .78rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: right;
+    overflow-wrap: anywhere;
+    color: var(--palette-primary-fap);
+  }
+}
+
+/* =========================================
+   ALERTA CENTRADA CON DETALLES COMPACTOS
+========================================= */
+
+.alert-dialog--centrado.alert-dialog--estandar:has(.alert-dialog__detalles--destacado) {
+
+  .alert-dialog__cuerpo {
+    padding: 1rem 1rem .65rem !important;
+    gap: .35rem !important;
+  }
+
+  .alert-dialog__visual {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: .35rem;
+  }
+
+  .alert-dialog__titulo {
+    margin-bottom: .35rem !important;
+  }
+
+  .alert-dialog__acciones {
+    padding-bottom: .65rem !important;
+  }
+
+  .alert-dialog__firma {
+    padding-bottom: .75rem !important;
+  }
+
 }

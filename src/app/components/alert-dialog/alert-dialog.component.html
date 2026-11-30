@@ -163,7 +163,7 @@
         configuracion().variante !== 'reserva-cita' &&
         configuracion().detalles?.length
       ) {
-        <div class="alert-dialog__detalles">
+        <div class="alert-dialog__detalles" [class.alert-dialog__detalles--destacado]="configuracion().destacar_detalles">
 
           @for (detalle of configuracion().detalles ?? []; track $index) {
             <div class="alert-dialog__detalle">
@@ -208,7 +208,7 @@
       <app-button
         data-cancelar
         [texto]="configuracion().texto_cancelar"
-        [color]="configuracion().variante === 'reserva-cita' ? 'danger' : 'primary'"
+        [color]="configuracion().color_cancelar"
         [variant]="configuracion().variante_cancelar"
         size="md"
         [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'

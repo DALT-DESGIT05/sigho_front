@@ -50,7 +50,7 @@ export type ModalSize =
   | 'fullscreen-lg-down'
   | 'fullscreen-xl-down';
 
-export type TableColumnAlignment = 'start' | 'center' | 'end';
+export type TableColumnAlignment = 'start' | 'center' | 'end' | 'left' | 'right';
 export type TableSize = 'xs' | 'sm' | 'md' | 'lg';
 
 export interface TableHeaderCell {
@@ -161,7 +161,7 @@ export interface TableIconLinkColumn<T> {
 export interface TableColumn<T> {
   key: string;
   label?: string;
-  icon?: string;
+  icon?: string | ((value: unknown, row: T) => string);
   cssClass?: string;
   align?: TableColumnAlignment;
   headerCssClass?: string;

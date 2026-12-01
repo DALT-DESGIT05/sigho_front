@@ -28,6 +28,9 @@ export interface AlertDialogOptions {
   destacar_detalles?: boolean;
   variante?: 'estandar' | 'reserva-cita' | 'reserva-exitosa';
   informacion?: AlertDialogInformacion;
+  duracion?: number;
+  mostrar_confirmar?: boolean;
+  mostrar_progreso?: boolean;
 }
 export interface AlertDialogDetalle {
   etiqueta: string;
@@ -93,6 +96,7 @@ export class AlertDialogComponent implements OnDestroy {
   private promesa?: Promise<boolean>;
   private resolver?: (resultado: boolean) => void;
   private temporizador?: ReturnType<typeof setTimeout>;
+  private temporizador_automatico?: ReturnType<typeof setTimeout>;
   private foco_anterior?: HTMLElement;
   private destruido = false;
 
@@ -102,6 +106,7 @@ export class AlertDialogComponent implements OnDestroy {
     const tipo = opciones.tipo ?? 'info';
     const diseno = opciones.diseno ?? 'horizontal';
     const presentacion = PRESENTACION[tipo];
+    const duracion = Math.max(0, opciones.duracion ?? 0);
 
 
     return {
@@ -121,7 +126,9 @@ export class AlertDialogComponent implements OnDestroy {
       mostrar_cancelar: opciones.mostrar_cancelar ?? tipo === 'confirm',
       cerrar_fuera: opciones.cerrar_fuera ?? false,
       cerrar_escape: opciones.cerrar_escape ?? true,
-      ancho: opciones.ancho ?? (diseno === 'centrado' ? '350px' : '460px')
+      ancho: opciones.ancho ?? (diseno === 'centrado' ? '350px' : '460px'),
+      duracion,mostrar_confirmar:duracion > 0 ? opciones.mostrar_confirmar ?? true: true,
+      mostrar_progreso:duracion > 0 && (opciones.mostrar_progreso ?? false),
 
     };
   });
@@ -130,29 +137,57 @@ export class AlertDialogComponent implements OnDestroy {
 
   /** Montar el componente en la vista antes de llamar a open(). */
   open(opciones: AlertDialogOptions): Promise<boolean> {
+
     if (this.destruido) {
       return Promise.resolve(false);
     }
+
     if (this.promesa) {
       return this.promesa;
     }
 
-    this.opciones.set({ ...this.defaults(), ...opciones });
+    this.opciones.set({...this.defaults(), ...opciones, });
     this.cerrando.set(false);
     this.fallo_imagen.set(false);
     this.detector.detectChanges();
     const elemento = this.dialogo().nativeElement;
-    this.foco_anterior = this.documento.activeElement as HTMLElement | undefined;
+    this.foco_anterior =this.documento.activeElement as HTMLElement | undefined;
+
     elemento.showModal();
+
     this.bloquear_scroll();
-    this.promesa = new Promise<boolean>((resolver) => {
-      this.resolver = resolver;
-    });
-    // En confirmaciones el foco inicial recae sobre la acción menos destructiva.
-    const selector = this.configuracion().mostrar_cancelar ? '[data-cancelar] button' : '[data-confirmar] button';
-    elemento.querySelector<HTMLButtonElement>(selector)?.focus();
+    this.promesa = new Promise<boolean>((resolver) => {this.resolver = resolver;});
+
+    const configuracion = this.configuracion();
+
+    // FOCO INICIAL
+
+    if (configuracion.mostrar_cancelar) {
+
+      elemento.querySelector<HTMLButtonElement>('[data-cancelar] button')?.focus();
+
+    } else if (configuracion.mostrar_confirmar) {
+
+      elemento.querySelector<HTMLButtonElement>('[data-confirmar] button')?.focus();
+
+    }
+
+    // CIERRE AUTOMÁTICO
+
+    if (configuracion.duracion > 0) {
+
+      this.temporizador_automatico = setTimeout(() => {
+
+        this.iniciar_cierre(false);
+
+      }, configuracion.duracion);
+
+    }
+
     this.opened.emit();
+
     return this.promesa;
+
   }
 
   close(): void {
@@ -203,6 +238,8 @@ export class AlertDialogComponent implements OnDestroy {
     if (!this.promesa || this.cerrando()) {
       return;
     }
+    clearTimeout(this.temporizador_automatico);
+    this.temporizador_automatico = undefined;
     this.cerrando.set(true);
     const movimiento_reducido = this.documento.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.temporizador = setTimeout(() => this.finalizar(resultado), movimiento_reducido ? 0 : 140);
@@ -213,6 +250,8 @@ export class AlertDialogComponent implements OnDestroy {
       return;
     }
     clearTimeout(this.temporizador);
+    clearTimeout(this.temporizador_automatico);
+    this.temporizador_automatico = undefined;
     const resolver = this.resolver;
     this.resolver = undefined;
     this.promesa = undefined;

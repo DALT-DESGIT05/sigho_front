@@ -1,0 +1,144 @@
+<div class="atencion-consulta-externa">
+
+  <!-- DATOS DE CONSULTA -->
+
+  <app-card-general titulo="Datos de Consulta">
+
+    <form
+      [formGroup]="filtrosForm"
+      (ngSubmit)="consultar()">
+
+      <div class="row g-2">
+
+        <!-- ACTIVIDAD MÉDICA -->
+
+        <div class="col-12 col-md-6 col-xl-3">
+          <app-select
+            label="ACTIVIDAD MÉDICA"
+            formControlName="actividad_medica"
+            [apiItems]="actividadesMedicas()"
+            valueField="id"
+            labelField="nombre"
+            placeholder="-- Seleccione actividad --"
+            [required]="true"
+            size="xs">
+          </app-select>
+        </div>
+
+        <!-- ESPECIALIDADES -->
+
+        <div class="col-12 col-md-6 col-xl-3">
+          <app-select
+            label="ESPECIALIDADES"
+            formControlName="consultorio"
+            [apiItems]="consultorios()"
+            valueField="id"
+            labelField="nombre"
+            placeholder="-- Seleccione especialidad --"
+            [required]="true"
+            eholder="Buscar especialidad..."
+            size="xs">
+          </app-select>
+        </div>
+
+        <!-- MÉDICO -->
+
+        <div class="col-12 col-md-6 col-xl-3">
+          <app-select
+            label="MÉDICO"
+            formControlName="medico"
+            [apiItems]="medicos()"
+            valueField="id"
+            labelField="nombre"
+            placeholder="-- Seleccione médico --"
+            [required]="true"
+
+            searchPlaceholder="Buscar médico..."
+            size="xs">
+          </app-select>
+        </div>
+
+        <!-- TURNO -->
+
+        <div class="col-12 col-md-6 col-xl-3">
+          <app-select
+            label="TURNO"
+            formControlName="turno"
+            [apiItems]="turnos()"
+            valueField="id"
+            labelField="nombre"
+            placeholder="-- Seleccione turno --"
+            [required]="true"
+            size="xs">
+          </app-select>
+        </div>
+
+      </div>
+
+      <!-- CONSULTAR -->
+
+      <div class="d-flex justify-content-end mt-2">
+
+        <app-button
+          action="search"
+          color="info"
+          size="sm"
+          type="submit"
+          [loading]="consultando()"
+          [disabled]="consultando()">
+        </app-button>
+
+      </div>
+
+    </form>
+
+  </app-card-general>
+
+  <!-- DATOS DE LOS PACIENTES CITADOS -->
+
+  <app-card-general titulo="Datos de los Pacientes Citados">
+
+    <app-table
+      [columns]="columnas"
+      [rows]="pacientes()"
+      [loading]="consultando()"
+      [cellTemplates]="{ acreditado: acreditadoTemplate, acciones: accionesTemplate}"
+      size="sm"
+      scrollHeight="500px"
+      emptyMessage="No se encontraron pacientes citados.">
+    </app-table>
+
+  </app-card-general>
+
+</div>
+
+<!-- TEMPLATE: ACREDITADO -->
+
+<ng-template #acreditadoTemplate let-paciente>
+
+  @if (paciente.puede_acreditar) {
+
+    <app-button
+      texto="Acreditar"
+      color="primary"
+      size="sm"
+      (clicked)="acreditar(paciente)">
+    </app-button>
+
+  }
+
+</ng-template>
+<!-- TEMPLATE: ACCIONES -->
+
+<ng-template #accionesTemplate let-paciente>
+
+  @if (paciente.mostrar_acciones) {
+
+    <app-acciones-paciente-citado
+      [paciente]="paciente"
+      (action)="seleccionarAccion($event, paciente)">
+    </app-acciones-paciente-citado>
+
+  }
+
+</ng-template>

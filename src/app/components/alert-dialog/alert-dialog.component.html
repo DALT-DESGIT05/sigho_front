@@ -185,52 +185,82 @@
     </div>
   </div>
 
-  <!-- ========================================= -->
-  <!-- BOTONES DE ACCIÓN -->
-  <!-- ========================================= -->
+ <!-- BOTONES DE ACCIÓN -->
 
-  <div
-    class="alert-dialog__acciones d-flex no-block flex-wrap justify-content-center gap-2 px-3 pb-3">
+    @if (
+      configuracion().mostrar_confirmar ||
+      configuracion().mostrar_cancelar
+    ) {
 
-    <app-button
-      data-confirmar
-      [texto]="configuracion().texto_confirmar"
-      [color]="configuracion().color_confirmar"
-      [variant]="configuracion().variante_confirmar"
-      size="md"
-      [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'
-        ? 'px-4 py-2 rounded-pill'
-        : 'px-4'"
-      [disabled]="en_salida()"
-      (clicked)="confirmar()" />
+      <div
+        class="alert-dialog__acciones d-flex no-block flex-wrap justify-content-center gap-2 px-3 pb-3">
 
-    @if (configuracion().mostrar_cancelar) {
-      <app-button
-        data-cancelar
-        [texto]="configuracion().texto_cancelar"
-        [color]="configuracion().color_cancelar"
-        [variant]="configuracion().variante_cancelar"
-        size="md"
-        [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'
-          ? 'px-4 py-2 rounded-pill'
-          : 'px-4'"
-        [disabled]="en_salida()"
-        (clicked)="cancelar()" />
+        @if (configuracion().mostrar_confirmar) {
+
+          <app-button
+            data-confirmar
+            [texto]="configuracion().texto_confirmar"
+            [color]="configuracion().color_confirmar"
+            [variant]="configuracion().variante_confirmar"
+            size="md"
+            [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'
+              ? 'px-4 py-2 rounded-pill'
+              : 'px-4'"
+            [disabled]="en_salida()"
+            (clicked)="confirmar()" />
+
+        }
+
+        @if (configuracion().mostrar_cancelar) {
+
+          <app-button
+            data-cancelar
+            [texto]="configuracion().texto_cancelar"
+            [color]="configuracion().color_cancelar"
+            [variant]="configuracion().variante_cancelar"
+            size="md"
+            [clases]="configuracion().diseno === 'centrado' || configuracion().variante === 'reserva-cita'
+              ? 'px-4 py-2 rounded-pill'
+              : 'px-4'"
+            [disabled]="en_salida()"
+            (clicked)="cancelar()" />
+
+        }
+
+      </div>
+
     }
 
-  </div>
+    <!-- ========================================= -->
+    <!-- FIRMA ORIGINAL -->
+    <!-- ========================================= -->
 
-  <!-- ========================================= -->
-  <!-- FIRMA ORIGINAL -->
-  <!-- ========================================= -->
+    @if (
+      configuracion().diseno === 'centrado' &&
+      configuracion().variante === 'estandar'
+    ) {
+      <footer class="alert-dialog__firma text-center px-3 pb-3">
+        {{ configuracion().encabezado }}
+      </footer>
+    }
 
-  @if (
-    configuracion().diseno === 'centrado' &&
-    configuracion().variante === 'estandar'
-  ) {
-    <footer class="alert-dialog__firma text-center px-3 pb-3">
-      {{ configuracion().encabezado }}
-    </footer>
-  }
+    <!-- ========================================= -->
+    <!-- PROGRESO DEL CIERRE AUTOMÁTICO -->
+    <!-- ========================================= -->
 
-</dialog>
+    @if (configuracion().mostrar_progreso) {
+
+      <div
+        class="alert-dialog__progreso"
+        aria-hidden="true">
+
+        <div
+          class="alert-dialog__progreso-barra"
+          [style.animation-duration.ms]="configuracion().duracion">
+        </div>
+
+      </div>
+
+    }
+
+  </dialog>

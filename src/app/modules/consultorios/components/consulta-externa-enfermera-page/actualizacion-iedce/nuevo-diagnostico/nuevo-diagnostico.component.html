@@ -1,0 +1,108 @@
+<app-modal
+  titulo="Nuevo diagnóstico"
+  icon="fa-solid fa-stethoscope"
+  size="md"
+  [centered]="true"
+  [scrollable]="true"
+  [separateFromParent]="true"
+  [ignoreBackdropClick]="true"
+  [footerEstandar]="true">
+
+  <div
+    class="nuevo-diagnostico"
+    [formGroup]="formulario">
+
+    <!-- DIAGNÓSTICO CIE-10 -->
+
+    <div class="nuevo-diagnostico__campo">
+
+      <app-auto-complete
+        label="DIAGNÓSTICO CIE-10"
+        formControlName="diagnostico"
+        placeholder="Buscar por código o descripción..."
+        [dataSource]="buscarDiagnosticos"
+        [displayWith]="mostrarDiagnostico"
+        [minLength]="2"
+        [debounceTime]="450"
+        [multilineOptions]="true"
+        [menuMaxHeight]="220"
+        [clearable]="true"
+        [required]="true"
+        size="sm">
+      </app-auto-complete>
+
+      @if (
+        formulario.controls.diagnostico.touched &&
+        formulario.controls.diagnostico.invalid
+      ) {
+
+        <small class="nuevo-diagnostico__error">
+          Seleccione un diagnóstico.
+        </small>
+
+      }
+
+    </div>
+
+    <!-- TIPO DE DIAGNÓSTICO -->
+
+    <div class="nuevo-diagnostico__campo">
+
+      <app-select
+        label="TIPO DE DIAGNÓSTICO"
+        formControlName="condicion"
+        [apiItems]="tiposDiagnostico()"
+        valueField="id"
+        labelField="nombre"
+        placeholder="-- Seleccione --"
+        [required]="true"
+        [invalid]="
+          formulario.controls.condicion.touched &&
+          formulario.controls.condicion.invalid
+        "
+        size="sm">
+      </app-select>
+
+    </div>
+
+    <!-- OBSERVACIONES -->
+
+    <div class="nuevo-diagnostico__campo">
+
+      <app-text-area
+        label="OBSERVACIONES Y ESPECIFICACIONES"
+        formControlName="observacion"
+        placeholder="Ingrese observaciones..."
+        [rows]="3"
+        resize="vertical"
+        size="sm">
+      </app-text-area>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER ESTÁNDAR -->
+
+  <div modal-footer>
+
+    <div modal-footer-close>
+
+      <app-button
+        action="close"
+        size="sm"
+        (clicked)="cerrar()">
+      </app-button>
+
+    </div>
+
+    <app-button
+      action="save"
+      size="sm"
+      [disabled]="formulario.invalid"
+      (clicked)="guardar()">
+    </app-button>
+
+  </div>
+
+</app-modal>

@@ -1,0 +1,119 @@
+:host {
+  display: block;
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.ordenes-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+}
+
+/* DATOS DEL PACIENTE */
+
+.ordenes-paciente {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem .85rem;
+  border: 1px solid var(--palette-primary-fap-200);
+  border-radius: .5rem;
+  background: var(--palette-primary-fap-50);
+}
+
+.ordenes-paciente__foto {
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: var(--palette-gray-200);
+}
+
+.ordenes-paciente__foto app-image-lazy {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ordenes-paciente__datos {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  min-width: 0;
+}
+
+.ordenes-paciente__nombre {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--palette-primary-fap);
+  overflow-wrap: anywhere;
+}
+
+.ordenes-paciente__historia {
+  font-size: .75rem;
+  color: var(--palette-secondary-700);
+}
+
+/* LISTADO DE ÓRDENES */
+
+.ordenes-listado {
+  border: 1px solid var(--palette-gray-200);
+  border-radius: .5rem;
+  overflow: hidden;
+}
+
+.ordenes-listado__header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem .85rem;
+  background: var(--palette-primary-fap-50);
+  border-bottom: 1px solid var(--palette-primary-fap-200);
+  color: var(--palette-primary-fap);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.ordenes-listado__body {
+  min-width: 0;
+  padding: .5rem;
+}
+
+.ordenes-listado__footer {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .6rem .85rem;
+  background: var(--palette-gray-100);
+  border-top: 1px solid var(--palette-gray-200);
+  color: var(--palette-secondary-700);
+  font-size: .75rem;
+}
+
+.ordenes-listado__footer i {
+  color: var(--palette-primary-fap);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+
+  .ordenes-contenido {
+    gap: .65rem;
+  }
+
+  .ordenes-paciente {
+    padding: .65rem;
+  }
+
+  .ordenes-paciente__nombre {
+    font-size: .8rem;
+  }
+
+  .ordenes-listado__body {
+    padding: .25rem;
+  }
+
+}

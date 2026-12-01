@@ -1,0 +1,112 @@
+<app-modal
+  titulo="Órdenes de exámenes"
+  size="lg"
+  [centered]="true"
+  [scrollable]="true"
+  [headerDestacado]="false"
+  [ignoreBackdropClick]="true"
+  [footerEstandar]="true">
+
+  <div class="ordenes-contenido">
+
+    <!-- DATOS DEL PACIENTE -->
+
+    @if (paciente(); as datos) {
+
+      <div class="ordenes-paciente">
+
+        <div class="ordenes-paciente__foto">
+
+          <app-image-lazy
+            tipo="afiliado"
+            [identificador]="datos.historia_clinica"
+            [alt]="datos.apellidos_nombres"
+            fallbackSrc="foto_por_defecto"
+            objectFit="cover">
+          </app-image-lazy>
+
+        </div>
+
+        <div class="ordenes-paciente__datos">
+
+          <span class="ordenes-paciente__nombre">
+            {{ datos.apellidos_nombres }}
+          </span>
+
+          <span class="ordenes-paciente__historia">
+            HC:
+            <strong>{{ datos.historia_clinica }}</strong>
+          </span>
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- ÓRDENES REGISTRADAS -->
+
+    <section class="ordenes-listado">
+
+      <!-- ENCABEZADO -->
+
+      <div class="ordenes-listado__header">
+
+        <i class="fa-solid fa-clipboard-list"></i>
+
+        <span>Órdenes registradas</span>
+
+      </div>
+
+      <!-- TABLA -->
+
+      <div class="ordenes-listado__body">
+
+        <app-table
+          [columns]="columnas"
+          [rows]="ordenes()"
+          [actions]="acciones"
+          [loading]="cargando()"
+          actionsLabel="ACCIONES"
+          size="sm"
+          scrollHeight="300px"
+          emptyMessage="El paciente no tiene órdenes registradas."
+          (action)="seleccionarAccion($event)">
+        </app-table>
+
+      </div>
+
+      <!-- TOTAL -->
+
+      <div class="ordenes-listado__footer">
+
+        <i class="fa-solid fa-list-check"></i>
+
+        Total:
+        <strong>{{ totalOrdenes() }}</strong>
+
+        {{ totalOrdenes() === 1 ? 'orden' : 'órdenes' }}
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- FOOTER ESTÁNDAR -->
+
+  <div modal-footer>
+
+    <div modal-footer-close>
+
+      <app-button
+        action="close"
+        size="sm"
+        (clicked)="cerrar()">
+      </app-button>
+
+    </div>
+
+  </div>
+
+</app-modal>

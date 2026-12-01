@@ -1,0 +1,177 @@
+<app-modal
+  titulo="Actualización IEDCE"
+  icon="fa-solid fa-heart-pulse"
+  size="lg"
+  [centered]="true"
+  [scrollable]="true"
+
+  [ignoreBackdropClick]="true"
+  [footerEstandar]="true">
+
+  <div class="iedce-contenido">
+
+    <!-- DATOS DEL PACIENTE -->
+
+@if (paciente(); as datos) {
+
+  <div class="iedce-paciente" [formGroup]="formulario">
+
+    <!-- IDENTIFICACIÓN -->
+
+    <div class="iedce-paciente__identificacion">
+
+      <div class="iedce-paciente__foto">
+
+        <app-image-lazy
+          tipo="afiliado"
+          [identificador]="datos.historia_clinica"
+          [alt]="datos.apellidos_nombres"
+          fallbackSrc="foto_por_defecto"
+          objectFit="cover">
+        </app-image-lazy>
+
+      </div>
+
+      <div class="iedce-paciente__datos">
+
+
+        <span class="iedce-paciente__nombre">
+          {{ datos.apellidos_nombres }}
+        </span>
+
+        <span class="iedce-paciente__historia">
+          HC:
+          <strong>{{ datos.historia_clinica }}</strong>
+        </span>
+
+      </div>
+
+    </div>
+
+    <!-- SITUACIÓN -->
+
+    <div class="iedce-paciente__situacion">
+
+      <div class="iedce-paciente__situacion-label">
+
+        <i class="fa-solid fa-clipboard-list"></i>
+
+        <label>
+          SITUACIÓN
+          <span class="iedce-paciente__requerido">*</span>
+        </label>
+
+      </div>
+
+      <div class="iedce-paciente__situacion-control">
+
+        <app-select
+          label="SITUACIÓN"
+          [showLabel]="false"
+          formControlName="situacion"
+          [apiItems]="situaciones()"
+          valueField="id"
+          labelField="nombre"
+          placeholder="Seleccione situación"
+          [required]="true"
+          size="sm">
+        </app-select>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}
+
+    <!-- DIAGNÓSTICOS -->
+
+    <section class="iedce-diagnosticos">
+
+      <!-- ENCABEZADO -->
+
+      <div class="iedce-diagnosticos__header">
+
+        <div class="iedce-diagnosticos__titulo">
+
+          <i class="fa-solid fa-stethoscope"></i>
+
+          <span>Diagnósticos registrados</span>
+
+        </div>
+
+        <app-button
+          texto="Agregar diagnóstico"
+          icon="fa-solid fa-plus"
+          color="fap"
+          size="sm"
+          (clicked)="agregar()">
+        </app-button>
+
+      </div>
+
+      <!-- TABLA -->
+
+      <div class="iedce-diagnosticos__body">
+
+        <app-table
+          [columns]="columnas"
+          [rows]="diagnosticos()"
+          [actions]="acciones"
+          actionsLabel="ACCIONES"
+          size="sm"
+          scrollHeight="240px"
+          emptyMessage="No hay diagnósticos registrados."
+          (action)="seleccionarAccion($event)">
+        </app-table>
+
+      </div>
+
+      <!-- TOTAL -->
+
+      <div class="iedce-diagnosticos__footer">
+
+        <i class="fa-solid fa-list-check"></i>
+
+        Total:
+        <strong>{{ totalDiagnosticos() }}</strong>
+
+        {{ totalDiagnosticos() === 1? 'diagnóstico' : 'diagnósticos' }}
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- FOOTER DEL MODAL -->
+
+    <div modal-footer>
+
+      <div modal-footer-close>
+
+        <app-button
+          action="close"
+          size="sm"
+          (clicked)="cerrar()">
+        </app-button>
+
+      </div>
+
+      <app-button
+        action="save"
+        size="sm"
+        [loading]="guardando()"
+        [disabled]="formulario.invalid || guardando()"
+        (clicked)="guardar()">
+      </app-button>
+
+    </div>
+</app-modal>
+
+<app-nuevo-diagnostico
+  (diagnosticoAgregado)="registrarDiagnostico($event)">
+</app-nuevo-diagnostico>
+
+<app-alert-dialog></app-alert-dialog>

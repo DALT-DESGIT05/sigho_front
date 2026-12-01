@@ -32,5 +32,10 @@ export const consultorioRoutes: Routes = [
     path: 'procedimientos',
     loadComponent: () =>import('./pages/procedimientos-page/procedimientos-page.component').then(m => m.ProcedimientosPageComponent)
   },
+  {
+    path: 'atencion-consulta-externa-enfermera',
+    loadComponent: () =>import('./pages/consulta-externa-enfermera-page/atencion-consulta-externa-enfermera-page/atencion-consulta-externa-enfermera-page.component').then(m => m.AtencionConsultaExternaEnfermeraPageComponent)
+  },
+
 
 ]

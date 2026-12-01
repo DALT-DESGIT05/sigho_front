@@ -773,3 +773,67 @@
   }
 
 }
+
+/* =========================================
+   ALERTAS CON CIERRE AUTOMÁTICO
+========================================= */
+
+.alert-dialog:not([open]) {
+  display: none !important;
+}
+
+.alert-dialog__progreso {
+  display: none;
+}
+
+.alert-dialog[open] .alert-dialog__progreso {
+  display: block;
+  height: .3rem;
+  margin: 0 1rem .85rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--palette-gray-200);
+}
+
+.alert-dialog__progreso-barra {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--palette-primary-fap);
+  transform-origin: left center;
+}
+
+.alert-dialog[open] .alert-dialog__progreso-barra {
+  animation-name: alert-dialog-progreso;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.alert-dialog--success .alert-dialog__progreso-barra {
+  background: var(--palette-success);
+}
+
+.alert-dialog--error .alert-dialog__progreso-barra {
+  background: var(--palette-danger);
+}
+
+.alert-dialog--warning .alert-dialog__progreso-barra {
+  background: var(--palette-warning-text);
+}
+
+@keyframes alert-dialog-progreso {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-dialog[open] .alert-dialog__progreso-barra {
+    animation: none;
+  }
+}

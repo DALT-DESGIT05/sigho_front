@@ -1,0 +1,31 @@
+:host {
+  display: contents;
+}
+
+.nuevo-diagnostico {
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  padding: .15rem 0;
+}
+
+.nuevo-diagnostico__campo {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  min-width: 0;
+}
+
+.nuevo-diagnostico__error {
+  color: var(--palette-danger);
+  font-size: .72rem;
+  font-weight: 500;
+}
+
+@media (max-width: 575.98px) {
+
+  .nuevo-diagnostico {
+    gap: .65rem;
+  }
+
+}

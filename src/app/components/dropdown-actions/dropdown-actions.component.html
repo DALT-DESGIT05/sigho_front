@@ -1,0 +1,58 @@
+<button
+  type="button"
+  [class]="button_classes()"
+  [disabled]="trigger_disabled()"
+  [attr.title]="title() || null"
+  [attr.aria-label]="aria_label() || texto() || title() || 'Acciones'"
+  [cdkMenuTriggerFor]="trigger_disabled() ? null : menu"
+  [cdkMenuPosition]="positions()"
+  (cdkMenuOpened)="set_open(true)"
+  (cdkMenuClosed)="set_open(false)"
+>
+  @if (icon()) {
+    <span [class]="icon()" aria-hidden="true"></span>
+  }
+  @if (texto()) {
+    <span>{{ texto() }}</span>
+  }
+  @if (show_arrow()) {
+    <span class="fa-solid fa-chevron-down dropdown-actions-arrow" [class.is-open]="is_open()" aria-hidden="true"></span>
+  }
+</button>
+
+<ng-template #menu>
+  <div
+    cdkMenu
+    class="dropdown-actions-menu"
+    [style.width]="menu_width() || null"
+    [attr.aria-label]="menu_title() || aria_label() || 'Acciones'"
+    animate.enter="dropdown-actions-enter"
+    animate.leave="dropdown-actions-leave"
+  >
+    @if (menu_title()) {
+      <div class="dropdown-actions-title" role="presentation">{{ menu_title() }}</div>
+    }
+    @for (item of visible_actions(); track item.id; let first = $first) {
+      @if (item.separator && !first) {
+        <div class="dropdown-actions-separator" role="separator"></div>
+      }
+      <button
+        type="button"
+        cdkMenuItem
+        class="dropdown-actions-item"
+        [cdkMenuItemDisabled]="item.disabled ?? false"
+        [disabled]="item.disabled ?? false"
+        [cdkMenuitemTypeaheadLabel]="item.label"
+        [attr.title]="item.title || null"
+        (cdkMenuItemTriggered)="select_action(item)"
+      >
+        <span class="dropdown-actions-icon" [class]="'dropdown-actions-icon--' + (item.color || 'fap')" aria-hidden="true">
+          @if (item.icon) {
+            <span [class]="item.icon"></span>
+          }
+        </span>
+        <span>{{ item.label }}</span>
+      </button>
+    }
+  </div>
+</ng-template>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy,Component,computed, inject,signal,viewChild,} from '@angular/core';
+import { ChangeDetectionStrategy,Component,computed, inject,input,signal,viewChild,} from '@angular/core';
 import { FormBuilder,ReactiveFormsModule, Validators,} from '@angular/forms';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
 import { SelectComponent } from '../../../../../components/select/select.component';
@@ -45,6 +45,8 @@ export class ActualizacionIedceComponent {
   readonly modal = viewChild.required(ModalComponent);
   private readonly nuevoDiagnostico = viewChild.required(NuevoDiagnosticoComponent);
   private readonly alerta =viewChild.required(AlertDialogComponent);
+  readonly soloLectura = input(false);
+  readonly tituloModal = computed(() =>this.soloLectura() ? 'Historia del paciente': 'Actualización IEDCE');
 
   // DATOS TEMPORALES
 
@@ -93,16 +95,24 @@ export class ActualizacionIedceComponent {
 
   // ACCIONES DE LA TABLA
 
-  readonly acciones: TableRowAction<DiagnosticoIedce>[] = [
-    {
-      id: 'eliminar',
-      icon: 'fa-solid fa-trash-can',
-      title: 'Eliminar diagnóstico',
-      color: 'danger',
-      variant: 'outline',
-      iconOnly: true,
-    },
-  ];
+  readonly acciones = computed<TableRowAction<DiagnosticoIedce>[]>(() => {
+
+    if (this.soloLectura()) {
+      return [];
+    }
+
+    return [
+      {
+        id: 'eliminar',
+        icon: 'fa-solid fa-trash-can',
+        title: 'Eliminar diagnóstico',
+        color: 'danger',
+        variant: 'outline',
+        iconOnly: true,
+      }
+    ];
+
+  });
 
   // APERTURA DEL MODAL
 

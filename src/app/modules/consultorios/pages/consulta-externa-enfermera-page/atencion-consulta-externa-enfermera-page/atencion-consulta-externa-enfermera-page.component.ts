@@ -24,6 +24,7 @@ interface PacienteCitado {
   asistio: string | null;
   llamada: string | null;
   mostrar_acciones: boolean;
+  edad?: number;
 }
 
 @Component({
@@ -196,11 +197,12 @@ export class AtencionConsultaExternaEnfermeraPageComponent {
       historia_clinica: '605618G',
       apellidos_nombres: 'PACIENTE DE EJEMPLO 01',
       situacion: 'Reservada',
+      edad: 45,
       pago: 'Pendiente',
       puede_acreditar: false,
       asistio: null,
       llamada: null,
-      mostrar_acciones: false,
+      mostrar_acciones: true,
     },
     {
       id: 2,

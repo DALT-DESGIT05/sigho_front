@@ -48,6 +48,23 @@ export const consultorioRoutes: Routes = [
     path: 'hoja-his-consulta-externa-medico',
     loadComponent: () =>import('./pages/consulta-externa-medico-page/hoja-his-consulta-externa-medico-page/hoja-his-consulta-externa-medico-page.component').then(m => m.HojaHisConsultaExternaMedicoPageComponent)
   },
+  {
+    path: 'reporte-iedce-consulta-externa-enfermera',
+    loadComponent: () =>import('./pages/consulta-externa-enfermera-page/reporte-iedce-consulta-externa-enfermera-page/reporte-iedce-consulta-externa-enfermera-page.component').then(m => m.ReporteIedceConsultaExternaEnfermeraPageComponent)
+  },
+  {
+    path: 'reporte-iedce-consulta-externa-medico',
+    loadComponent: () =>import('./pages/consulta-externa-medico-page/reporte-iedce-consulta-externa-medico-page/reporte-iedce-consulta-externa-medico-page.component').then(m => m.ReporteIedceConsultaExternaMedicoPageComponent)
+  },
+  {
+    path: 'hojas-de-teleconsulta-consulta-externa-enfermera',
+    loadComponent: () =>import('./pages/consulta-externa-enfermera-page/hojas-de-teleconsulta-consulta-externa-enfermera-page/hojas-de-teleconsulta-consulta-externa-enfermera-page.component').then(m => m.HojasDeTeleconsultaConsultaExternaEnfermeraPageComponent)
+  },
+  {
+    path: 'hojas-de-teleconsulta-consulta-externa-medico',
+    loadComponent: () =>import('./pages/consulta-externa-medico-page/hojas-de-teleconsulta-consulta-externa-medico-page/hojas-de-teleconsulta-consulta-externa-medico-page.component').then(m => m.HojasDeTeleconsultaConsultaExternaMedicoPageComponent)
+  },
+
 
 
 ]

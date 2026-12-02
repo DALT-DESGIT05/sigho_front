@@ -1,24 +1,31 @@
 <app-dropdown-actions
-  icon="fa-solid fa-gear"
+  [actions]="acciones()"
+  [disabled]="disabled()"
   color="secondary"
   size="sm"
   variant="outline"
   align="end"
-  title="Acciones del paciente"
-  aria_label="Acciones del paciente"
-  [show_arrow]="true"
-  [disabled]="disabled()"
-  [actions]="acciones()"
   (action)="seleccionarAccion($event)">
 </app-dropdown-actions>
 
-@if (perfil() === 'enfermera') {
+<!-- COMPONENTES EXCLUSIVOS DE ENFERMERÍA PRESENCIAL -->
+
+@if (modalidad() === 'presencial' &&perfil() === 'enfermera') {
+
+  <app-peso-talla></app-peso-talla>
   <app-actualizacion-iedce></app-actualizacion-iedce>
+
 }
+
+<!-- ÓRDENES DEL PACIENTE -->
 
 <app-ordenes-paciente></app-ordenes-paciente>
 
+<!-- ALERTAS -->
+
 <app-alert-dialog></app-alert-dialog>
+
+<!-- VISOR DE DOCUMENTOS -->
 
 <app-document-viewer
   modo="modal"

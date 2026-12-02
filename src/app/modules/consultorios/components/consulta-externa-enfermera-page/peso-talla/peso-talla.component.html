@@ -1,0 +1,326 @@
+<app-modal
+  titulo="Registro de Peso y Talla"
+  icon="fa-solid fa-heart-pulse"
+  size="md"
+  [centered]="true"
+  [scrollable]="true"
+  [headerDestacado]="false"
+  [ignoreBackdropClick]="true"
+  [footerEstandar]="true">
+
+  <div class="peso-talla">
+
+    <!-- DATOS DEL PACIENTE -->
+
+    @if (paciente(); as datos) {
+
+      <div class="peso-talla__paciente">
+
+        <div class="peso-talla__foto">
+          <app-image-lazy
+            tipo="afiliado"
+            [identificador]="datos.historia_clinica"
+            alt="Fotografía del paciente"
+            objectFit="cover">
+          </app-image-lazy>
+        </div>
+
+        <div class="peso-talla__identificacion">
+
+          <div class="peso-talla__nombre">
+            {{ datos.apellidos_nombres }}
+          </div>
+
+          <div class="peso-talla__historia">
+
+            Historia clínica:
+            <strong>{{ datos.historia_clinica }}</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+    <form
+      class="peso-talla__formulario"
+      [formGroup]="formulario">
+
+      <!-- SIGNOS VITALES -->
+
+      <app-fieldset
+        titulo="Signos vitales"
+        icono="fa-solid fa-heart-pulse"
+        color="fap"
+        size="sm"
+        variant="outline">
+
+        <div class="row g-3">
+
+          <!-- TEMPERATURA -->
+
+          <div class="col-12 col-md-6">
+
+            <app-input-text
+              label="Temperatura"
+              labelIcon="fa-solid fa-temperature-half"
+              suffix="°C"
+              type="number"
+              size="md"
+              [step]="0.1"
+              [min]="0"
+              [allowNegative]="false"
+              [persistentColor]="true"
+              [color]="colorTemperatura()"
+              [textColor]="colorTemperatura()"
+              formControlName="temperatura">
+            </app-input-text>
+
+          </div>
+
+          <!-- PRESIÓN ARTERIAL -->
+
+          <div class="col-12 col-md-6">
+
+            <div class="peso-talla__presion">
+
+              <div class="peso-talla__presion-label">
+                <i class="fa-solid fa-heart-pulse"></i>
+                Presión arterial (mmHg)
+              </div>
+
+              <div class="peso-talla__presion-campos">
+
+                <div class="peso-talla__presion-item">
+
+                  <app-input-text
+                    type="number"
+                    size="md"
+                    align="center"
+                    ariaLabel="Presión sistólica"
+                    /* placeholder="Sistólica" */
+                    [step]="1"
+                    [min]="0"
+                    [allowNegative]="false"
+                    [persistentColor]="true"
+                    [color]="colorSistolica()"
+                    [textColor]="colorSistolica()"
+                    formControlName="presion_sistolica">
+                  </app-input-text>
+
+                  <span>Sistólica</span>
+
+                </div>
+
+                <div class="peso-talla__presion-separador">
+                  /
+                </div>
+
+                <div class="peso-talla__presion-item">
+
+                  <app-input-text
+                    type="number"
+                    size="md"
+                    align="center"
+                    ariaLabel="Presión diastólica"
+                    /* placeholder="Diastólica" */
+                    [step]="1"
+                    [min]="0"
+                    [allowNegative]="false"
+                    [persistentColor]="true"
+                    [color]="colorDiastolica()"
+                    [textColor]="colorDiastolica()"
+                    formControlName="presion_diastolica">
+                  </app-input-text>
+
+                  <span>Diastólica</span>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- FRECUENCIA CARDÍACA -->
+
+          <div class="col-12 col-md-6">
+
+            <app-input-text
+              label="Frecuencia cardíaca"
+              labelIcon="fa-solid fa-heart-pulse"
+              suffix="lpm"
+              type="number"
+              size="md"
+              [step]="1"
+              [min]="0"
+              [allowNegative]="false"
+              [persistentColor]="true"
+              [color]="colorFrecuenciaCardiaca()"
+              [textColor]="colorFrecuenciaCardiaca()"
+              formControlName="frecuencia_cardiaca">
+            </app-input-text>
+
+          </div>
+
+          <!-- FRECUENCIA RESPIRATORIA -->
+
+          <div class="col-12 col-md-6">
+
+            <app-input-text
+              label="Frecuencia respiratoria"
+              labelIcon="fa-solid fa-lungs"
+              suffix="rpm"
+              type="number"
+              size="md"
+              [step]="1"
+              [min]="0"
+              [allowNegative]="false"
+              [persistentColor]="true"
+              [color]="colorFrecuenciaRespiratoria()"
+              [textColor]="colorFrecuenciaRespiratoria()"
+              formControlName="frecuencia_respiratoria">
+            </app-input-text>
+
+          </div>
+
+        </div>
+
+      </app-fieldset>
+
+      <!-- MEDIDAS ANTROPOMÉTRICAS -->
+
+      <app-fieldset
+        titulo="Medidas antropométricas"
+        icono="fa-solid fa-ruler-combined"
+        color="fap"
+        size="sm"
+        variant="outline">
+
+        <div class="row g-3">
+
+          <!-- PESO -->
+
+          <div class="col-12 col-sm-4">
+
+            <app-input-text
+              label="Peso"
+              labelIcon="fa-solid fa-weight-scale"
+              suffix="kg"
+              type="number"
+              size="md"
+              color="fap"
+              [step]="0.01"
+              [min]="0"
+              [allowNegative]="false"
+              formControlName="peso">
+            </app-input-text>
+
+          </div>
+
+          <!-- TALLA -->
+
+          <div class="col-12 col-sm-4">
+
+            <app-input-text
+              label="Talla"
+              labelIcon="fa-solid fa-ruler-vertical"
+              suffix="cm"
+              type="number"
+              size="md"
+              color="fap"
+              [step]="0.01"
+              [min]="0"
+              [allowNegative]="false"
+              formControlName="talla">
+            </app-input-text>
+
+          </div>
+
+          <!-- IMC -->
+
+          <div class="col-12 col-sm-4">
+
+            <app-input-text
+              label="IMC"
+              labelIcon="fa-solid fa-calculator"
+              suffix="kg/m²"
+              size="md"
+              [readonly]="true"
+              [persistentColor]="true"
+              [color]="colorImc()"
+              [textColor]="colorImc()"
+              [value]="imc()">
+            </app-input-text>
+
+            @if (descripcionImc()) {
+
+              <div
+                class="peso-talla__imc-descripcion"
+                [class]="'peso-talla__imc-descripcion peso-talla__imc--' + colorImc()">
+
+                {{ descripcionImc() }}
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+      </app-fieldset>
+
+    </form>
+
+    <!-- LEYENDA DE COLORES -->
+
+    <div class="peso-talla__leyenda">
+
+      @for (item of leyendaColores; track item.color) {
+
+        <div class="peso-talla__leyenda-item">
+
+          <span
+            [class]="'peso-talla__indicador peso-talla__indicador--' + item.color">
+          </span>
+
+          <span>{{ item.texto }}</span>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+
+  <div modal-footer>
+
+    <div modal-footer-close>
+
+      <app-button
+        action="close"
+        size="sm"
+        (clicked)="cerrar()">
+      </app-button>
+
+    </div>
+
+    <app-button
+      action="save"
+      size="sm"
+      [loading]="guardando()"
+      [disabled]="formulario.invalid || guardando()"
+      (clicked)="guardar()">
+    </app-button>
+
+  </div>
+
+</app-modal>
+
+<app-alert-dialog></app-alert-dialog>

@@ -40,4 +40,165 @@
 .app-input-text--text-purple { color: var(--palette-purple) !important; }
 .app-input-text--text-fuchsia { color: var(--palette-fuchsia) !important; }
 .app-input-text--md .app-input-text__control { font-size: var(--app-size-md-font-size, .875rem); min-height: var(--app-size-md-min-height, 38px); padding: var(--app-size-md-padding, .375rem .75rem); }
+/* ==================================================
+   COLOR INSTITUCIONAL FAP
+================================================== */
 
+.app-input-text--fap {
+  --app-input-text-color: var(--palette-primary-fap);
+  --app-input-text-glow: var(--palette-primary-fap-100);
+}
+
+.app-input-text--text-fap {
+  color: var(--palette-primary-fap) !important;
+}
+
+/* ==================================================
+   ETIQUETA CON ICONO
+================================================== */
+
+.app-input-text__label-wrapper {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-width: 0;
+
+  > app-label {
+    min-width: 0;
+  }
+}
+
+.app-input-text__label-icon {
+  flex-shrink: 0;
+  font-size: .85em;
+  color: var(--app-input-text-color);
+}
+
+/* ==================================================
+   CONTENEDOR DEL INPUT
+================================================== */
+
+.app-input-text__wrapper {
+  position: relative;
+  min-width: 0;
+}
+
+/* ==================================================
+   PREFIJO Y SUFIJO
+================================================== */
+
+.app-input-text__prefix,
+.app-input-text__suffix {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  line-height: 1;
+}
+
+.app-input-text__prefix {
+  inset-inline-start: .65rem;
+  color: var(--app-input-text-color);
+}
+
+.app-input-text__suffix {
+  inset-inline-end: .65rem;
+  color: var(--palette-gray-500);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Espacio para los elementos internos */
+
+.app-input-text__wrapper--prefix
+  > .app-input-text__control {
+  padding-inline-start: 2rem;
+}
+
+.app-input-text__wrapper--suffix
+  > .app-input-text__control {
+  padding-inline-end: 4rem;
+}
+
+/* Evitar superposición con etiquetas flotantes */
+
+.app-input-text__wrapper--prefix.form-floating
+  > .app-input-text__floating-label {
+  padding-inline-start: 2rem;
+}
+
+.app-input-text__wrapper--suffix.form-floating
+  > .app-input-text__floating-label {
+  max-width: calc(100% - 4rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==================================================
+   TAMAÑOS DE ICONOS Y UNIDADES
+================================================== */
+
+.app-input-text--xs {
+  .app-input-text__prefix,
+  .app-input-text__suffix {
+    font-size: .6rem;
+  }
+}
+
+.app-input-text--sm {
+  .app-input-text__prefix,
+  .app-input-text__suffix {
+    font-size: .75rem;
+  }
+}
+
+.app-input-text--md {
+  .app-input-text__prefix,
+  .app-input-text__suffix {
+    font-size: .875rem;
+  }
+}
+
+.app-input-text--lg {
+  .app-input-text__prefix,
+  .app-input-text__suffix {
+    font-size: 1rem;
+  }
+}
+
+/* ==================================================
+   COLOR PERMANENTE DEL BORDE
+================================================== */
+
+.app-input-text--persistent-color {
+  .app-input-text__control:not(:disabled):not(.is-invalid) {
+    border-color: var(--app-input-text-color);
+  }
+}
+
+/* ==================================================
+   INPUT NUMÉRICO CON UNIDAD DE MEDIDA
+================================================== */
+
+.app-input-text__wrapper--suffix {
+
+  > input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+
+  > .app-input-text__control.is-invalid {
+    background-image: none;
+  }
+}

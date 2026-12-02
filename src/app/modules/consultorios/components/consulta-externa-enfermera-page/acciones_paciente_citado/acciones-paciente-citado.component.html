@@ -8,19 +8,21 @@
   aria_label="Acciones del paciente"
   [show_arrow]="true"
   [disabled]="disabled()"
-  [actions]="accionesEnfermeria"
+  [actions]="acciones()"
   (action)="seleccionarAccion($event)">
 </app-dropdown-actions>
 
-<!-- MODAL: ACTUALIZACIÓN IEDCE -->
-
-<app-actualizacion-iedce>
-</app-actualizacion-iedce>
+@if (perfil() === 'enfermera') {
+  <app-actualizacion-iedce></app-actualizacion-iedce>
+}
 
 <app-ordenes-paciente></app-ordenes-paciente>
 
-<app-alert-dialog>
-</app-alert-dialog>
-<!-- ÓRDENES DEL PACIENTE -->
+<app-alert-dialog></app-alert-dialog>
 
-
+<app-document-viewer
+  modo="modal"
+  size="fullscreen"
+  [permitir_descarga]="true"
+  [permitir_impresion]="true">
+</app-document-viewer>

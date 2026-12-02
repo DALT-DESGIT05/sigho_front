@@ -1,14 +1,17 @@
-import { ChangeDetectionStrategy,  Component,  input,  output,  viewChild,} from '@angular/core';
-import {  DropdownActionsComponent,DropdownAction,} from '../../../../../components/dropdown-actions/dropdown-actions.component';
+import { ChangeDetectionStrategy,Component,computed,input,output, viewChild,} from '@angular/core';
+import { DropdownActionsComponent, DropdownAction,} from '../../../../../components/dropdown-actions/dropdown-actions.component';
 import { ActualizacionIedceComponent } from '../actualizacion-iedce/actualizacion-iedce.component';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { OrdenesPacienteComponent } from '../ordenes-paciente/ordenes-paciente.component';
+import { DocumentViewerComponent } from '../../../../../components/document-viewer/document-viewer.component';
 
 @Component({
   selector: 'app-acciones-paciente-citado',
   standalone: true,
   imports:[
-            DropdownActionsComponent,OrdenesPacienteComponent,
+            DropdownActionsComponent,
+            OrdenesPacienteComponent,
+            DocumentViewerComponent,
             ActualizacionIedceComponent,
             AlertDialogComponent,
           ],
@@ -18,16 +21,18 @@ import { OrdenesPacienteComponent } from '../ordenes-paciente/ordenes-paciente.c
 })
 export class AccionesPacienteCitadoComponent {
 
-  readonly paciente = input.required<{historia_clinica: string; apellidos_nombres: string;situacion: string;}>();
+  readonly paciente = input.required<{historia_clinica: string;apellidos_nombres: string; situacion: string;}>();
+  readonly perfil = input<'enfermera' | 'medico'>('enfermera');
   readonly disabled = input(false);
   readonly action = output<DropdownAction>();
-  private readonly modalIedce =viewChild.required(ActualizacionIedceComponent);
-  private readonly alerta =viewChild.required(AlertDialogComponent);
-  private readonly modalOrdenes =viewChild.required(OrdenesPacienteComponent);
+  private readonly modalIedce = viewChild.required(ActualizacionIedceComponent);
+  private readonly alerta = viewChild.required(AlertDialogComponent);
+  private readonly modalOrdenes = viewChild.required(OrdenesPacienteComponent);
+  private readonly visorDocumento = viewChild.required(DocumentViewerComponent);
 
-  // ACCIONES DE ENFERMERÍA
+  // ACCIONES EXCLUSIVAS DE ENFERMERÍA
 
-  readonly accionesEnfermeria: DropdownAction[] = [
+  private readonly accionesEnfermeria: DropdownAction[] = [
     {
       id: 'asistio',
       label: 'Asistió',
@@ -40,6 +45,22 @@ export class AccionesPacienteCitadoComponent {
       icon: 'fa-solid fa-file-pen',
       color: 'primary',
     },
+  ];
+
+  // ACCIONES EXCLUSIVAS DEL MÉDICO
+
+  private readonly accionesMedico: DropdownAction[] = [
+    {
+      id: 'hce',
+      label: 'HCE - CE',
+      icon: 'fa-solid fa-notes-medical',
+      color: 'primary',
+    },
+  ];
+
+  // ACCIONES COMUNES
+
+  private readonly accionesComunes: DropdownAction[] = [
     {
       id: 'llamar',
       label: 'Llamar Paciente',
@@ -60,6 +81,10 @@ export class AccionesPacienteCitadoComponent {
     },
   ];
 
+  // ACCIONES SEGÚN EL PERFIL
+
+  readonly acciones = computed<DropdownAction[]>(() => [ ...(this.perfil() === 'medico' ? this.accionesMedico : this.accionesEnfermeria),...this.accionesComunes,]);
+
   // SELECCIONAR ACCIÓN
 
   seleccionarAccion(accion: DropdownAction): void {
@@ -76,6 +101,10 @@ export class AccionesPacienteCitadoComponent {
 
       case 'ordenes':
         this.modalOrdenes().abrir(this.paciente());
+        break;
+
+      case 'fais':
+        void this.generarFais();
         break;
 
       default:
@@ -139,6 +168,37 @@ export class AccionesPacienteCitadoComponent {
       cerrar_escape: false,
 
     });
+
+  }
+
+  // GENERAR DOCUMENTO FAIS
+
+  private async generarFais(): Promise<void> {
+
+    try {
+
+      const respuesta = await fetch('documentos/fais-prueba.pdf');
+
+      if (!respuesta.ok) {
+        throw new Error('No se pudo obtener el documento FAIS.');
+      }
+
+      const archivo = await respuesta.blob();
+
+      if (archivo.type !== 'application/pdf') {
+        throw new Error('El archivo obtenido no es un PDF.');
+      }
+
+      await this.visorDocumento().mostrar({
+        archivo,
+        nombre_archivo: `FAIS_${this.paciente().historia_clinica}.pdf`,
+      });
+
+    } catch (error) {
+
+      console.error('Error al generar FAIS:', error);
+
+    }
 
   }
 

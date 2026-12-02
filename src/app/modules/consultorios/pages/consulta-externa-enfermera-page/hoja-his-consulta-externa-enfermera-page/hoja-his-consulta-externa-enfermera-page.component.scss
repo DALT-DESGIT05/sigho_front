@@ -1,0 +1,51 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.hoja-his {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hoja-his__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* Distribución de los fieldsets */
+
+.hoja-his__filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: .75rem;
+}
+
+/* Botón generar */
+
+.hoja-his__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Adaptación responsive */
+
+@media (max-width: 1199.98px) {
+
+  .hoja-his__filtros {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+
+}
+@media (max-width: 575.98px) {
+  .hoja-his__acciones {
+    justify-content: flex-start;
+  }
+}

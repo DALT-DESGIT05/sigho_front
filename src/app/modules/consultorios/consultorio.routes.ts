@@ -36,6 +36,18 @@ export const consultorioRoutes: Routes = [
     path: 'atencion-consulta-externa-enfermera',
     loadComponent: () =>import('./pages/consulta-externa-enfermera-page/atencion-consulta-externa-enfermera-page/atencion-consulta-externa-enfermera-page.component').then(m => m.AtencionConsultaExternaEnfermeraPageComponent)
   },
+  {
+    path: 'atencion-consulta-externa-medico',
+    loadComponent: () =>import('./pages/consulta-externa-medico-page/atencion-consulta-externa-medico-page/atencion-consulta-externa-medico-page.component').then(m => m.AtencionConsultaExternaMedicoPageComponent)
+  },
+  {
+    path: 'hoja-his-consulta-externa-enfermera',
+    loadComponent: () =>import('./pages/consulta-externa-enfermera-page/hoja-his-consulta-externa-enfermera-page/hoja-his-consulta-externa-enfermera-page.component').then(m => m.HojaHisConsultaExternaEnfermeraPageComponent)
+  },
+  {
+    path: 'hoja-his-consulta-externa-medico',
+    loadComponent: () =>import('./pages/consulta-externa-medico-page/hoja-his-consulta-externa-medico-page/hoja-his-consulta-externa-medico-page.component').then(m => m.HojaHisConsultaExternaMedicoPageComponent)
+  },
 
 
 ]

@@ -102,35 +102,46 @@ export class AlertDialogComponent implements OnDestroy {
 
   protected readonly id = `alert-dialog-${++siguiente_id}`;
   protected readonly configuracion = computed(() => {
+
     const opciones = this.opciones();
     const tipo = opciones.tipo ?? 'info';
     const diseno = opciones.diseno ?? 'horizontal';
+    const variante = opciones.variante ?? 'estandar';
     const presentacion = PRESENTACION[tipo];
-    const duracion = Math.max(0, opciones.duracion ?? 0);
 
+    // CIERRE AUTOMÁTICO PREDETERMINADO PARA ALERTAS DE ÉXITO
+
+    const exito_automatico =tipo === 'success' && variante === 'estandar';
+    const duracion = Math.max(  0,opciones.duracion ?? (exito_automatico ? 2000 : 0) );
 
     return {
       ...opciones,
+
       tipo,
       diseno,
-      variante: opciones.variante ?? 'estandar',
+      variante,
       destacar_detalles: opciones.destacar_detalles ?? false,
       encabezado: opciones.encabezado || presentacion.encabezado,
       icono: opciones.icono || presentacion.icono,
-      texto_confirmar: opciones.texto_confirmar || (tipo === 'confirm' ? 'Confirmar' : 'Aceptar'),
-      texto_cancelar: opciones.texto_cancelar || 'Cancelar',
+      texto_confirmar: opciones.texto_confirmar ||(tipo === 'confirm' ? 'Confirmar' : 'Aceptar'),
+      texto_cancelar:opciones.texto_cancelar || 'Cancelar',
       variante_confirmar: opciones.variante_confirmar ?? 'solid',
       variante_cancelar: opciones.variante_cancelar ?? 'outline',
       color_confirmar: opciones.color_confirmar ?? 'primary',
-      color_cancelar: opciones.color_cancelar ??(opciones.variante === 'reserva-cita' ? 'danger' : 'primary'),
-      mostrar_cancelar: opciones.mostrar_cancelar ?? tipo === 'confirm',
+      color_cancelar: opciones.color_cancelar ?? (variante === 'reserva-cita' ? 'danger' : 'primary'),
+      mostrar_cancelar:opciones.mostrar_cancelar ?? tipo === 'confirm',
       cerrar_fuera: opciones.cerrar_fuera ?? false,
-      cerrar_escape: opciones.cerrar_escape ?? true,
-      ancho: opciones.ancho ?? (diseno === 'centrado' ? '350px' : '460px'),
-      duracion,mostrar_confirmar:duracion > 0 ? opciones.mostrar_confirmar ?? true: true,
-      mostrar_progreso:duracion > 0 && (opciones.mostrar_progreso ?? false),
+      cerrar_escape:opciones.cerrar_escape ?? true,
+      ancho:opciones.ancho ??(diseno === 'centrado' ? '350px' : '460px'),
+
+      // CONFIGURACIÓN DEL TEMPORIZADOR
+
+      duracion,
+      mostrar_confirmar: duracion > 0? opciones.mostrar_confirmar ?? !exito_automatico: true,
+      mostrar_progreso:duracion > 0 &&(opciones.mostrar_progreso ?? exito_automatico),
 
     };
+
   });
   protected readonly en_salida = this.cerrando.asReadonly();
   protected readonly imagen_fallida = this.fallo_imagen.asReadonly();

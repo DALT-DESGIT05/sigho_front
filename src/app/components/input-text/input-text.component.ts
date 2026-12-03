@@ -2,13 +2,14 @@ import { Component, ElementRef, computed, effect, forwardRef, input, model, outp
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ComponentSize, PaletteColor, TableColumnAlignment } from '../../interfaces/util.interface';
 import { LabelComponent } from '../label/label.component';
+import { NgTemplateOutlet } from '@angular/common';
 
 let nextInputTextId = 0;
 
 @Component({
   selector: 'app-input-text',
   standalone: true,
-  imports: [LabelComponent],
+  imports: [LabelComponent,NgTemplateOutlet],
   templateUrl: './input-text.component.html',
   styleUrl: './input-text.component.scss',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => InputTextComponent), multi: true }],
@@ -60,6 +61,11 @@ export class InputTextComponent implements ControlValueAccessor {
   readonly touch = output<void>();
   readonly min = input<string | number | null | undefined>(null);
   readonly max = input<string | number | null | undefined>(null);
+  readonly labelIcon = input('');
+  readonly prefixIcon = input('');
+  readonly suffix = input('');
+  readonly step = input<string | number | null>(null);
+  readonly persistentColor = input(false);
 
 
   readonly inputValue = signal('');

@@ -1,1 +1,122 @@
-<p>reprogramacion-citas-page works!</p>
+<section class="reprogramacion-citas-page">
+
+  <app-card-general
+    title="Datos de Consulta"
+    headerClass="patients-filter-header">
+
+    <form
+      [formGroup]="consultaForm"
+      (ngSubmit)="consultar()"
+      class="row g-3">
+
+      <!-- ACTIVIDAD MÉDICA -->
+      <app-select
+        class="col-12 col-sm-6 col-lg-3"
+        label="ACTIVIDAD MÉDICA"
+        placeholder="-- Seleccione --"
+        size="xs"
+        [required]="true"
+        [options]="actividadesMedicas()"
+        formControlName="actividad_medica"
+      />
+
+      <!-- CONSULTORIO -->
+      <app-select
+        class="col-12 col-sm-6 col-lg-3"
+        label="CONSULTORIO"
+        placeholder="-- Seleccione --"
+        size="xs"
+        [required]="true"
+        [options]="consultorios()"
+        formControlName="consultorio"
+      />
+
+      <!-- MÉDICO -->
+      <app-select
+        class="col-12 col-sm-6 col-lg-3"
+        label="MÉDICO"
+        placeholder="-- Seleccione --"
+        size="xs"
+        [required]="true"
+        [options]="medicos()"
+        formControlName="medico"
+      />
+
+      <!-- FECHA INICIO -->
+      <app-input-date
+        class="col-12 col-sm-6 col-lg-3"
+        label="FECHA INICIO"
+        type="date"
+        [fechaCompacta]="true"
+        size="xs"
+        [required]="true"
+        formControlName="fecha_inicio"
+      />
+
+      <!-- PROGRAMACIÓN -->
+      <div class="col col-sm-8 col-lg-6">
+
+        <app-select
+          label="PROGRAMACIÓN"
+          placeholder="-- Seleccione --"
+          size="xs"
+          [required]="true"
+          [options]="programaciones()"
+          formControlName="programacion"
+        />
+
+      </div>
+
+      <!-- BOTÓN CONSULTAR -->
+      <div class="col-auto ms-auto align-self-end d-flex">
+
+        <app-button
+          texto="Consultar"
+          icon="fa-solid fa-magnifying-glass"
+          color="info"
+          size="sm"
+          type="submit"
+          [loading]="consultando()"
+          [disabled]="consultaForm.invalid || consultando()"
+        />
+
+      </div>
+
+    </form>
+
+  </app-card-general>
+
+  <!-- LISTADO DE PACIENTES CITADOS -->
+   <app-card-general
+      title="Listado de Pacientes Citados"
+      headerClass="patients-filter-header">
+
+      <app-table
+        [columns]="columnasPacientes"
+        [rows]="pacientesCitados()"
+        [actions]="accionesPacientes"
+        actionsLabel="ACCIONES"
+        (action)="onAccionPaciente($event)"
+        [scrollHeight]="null"
+        size="sm"
+        emptyMessage="No se encontraron pacientes citados">
+      </app-table>
+
+    </app-card-general>
+
+</section>
+
+<app-modal-programacion-reprogramacion
+  #modalProgramacion
+  [consultorio]="consultorioSeleccionado()"
+  [actividadMedica]="actividadMedicaSeleccionada()"
+  (programacionSeleccionada)="onProgramacionSeleccionada($event)">
+</app-modal-programacion-reprogramacion>
+
+<app-modal-horarios-reprogramacion
+  #modalHorarios
+  [horarios]="horarios()"
+  (horario_seleccionado)="onHorarioSeleccionado($event)">
+</app-modal-horarios-reprogramacion>
+
+<app-alert-dialog #alertDialog></app-alert-dialog>

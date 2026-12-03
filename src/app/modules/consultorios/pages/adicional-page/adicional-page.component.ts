@@ -12,6 +12,8 @@ import { ModalProgramacionAdicionalComponent, ProgramacionAdicional } from '../.
 import { ModalHorariosAdicionalComponent } from '../../components/adicional-page/modal-horarios-adicional/modal-horarios-adicional.component';
 import { Horario_grid_item } from '../../../../interfaces/citas/horario-grid.interface';
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
+import { ModalComponent } from '../../../../components/modal/modal.component';
+import { InputTextComponent } from '../../../../components/input-text/input-text.component';
 
 interface PacienteAdicional {
   codigo_paciente: number;
@@ -20,6 +22,8 @@ interface PacienteAdicional {
   nombres: string;
   apellido_paterno: string;
   apellido_materno: string;
+  celular: string;
+  email: string;
 }
 
 @Component({
@@ -27,12 +31,16 @@ interface PacienteAdicional {
   standalone: true,
   imports:[
             ReactiveFormsModule,CardGeneralComponent,AutoCompleteComponent,ButtonComponent,PatientSummaryComponent,SelectComponent,ModalProgramacionAdicionalComponent,
-            ModalHorariosAdicionalComponent,AlertDialogComponent
+            ModalHorariosAdicionalComponent,AlertDialogComponent,ModalComponent,InputTextComponent
           ],
   templateUrl: './adicional-page.component.html',
   styleUrl: './adicional-page.component.scss'
 })
+
+
 export class AdicionalPageComponent {
+
+
 
   readonly pacienteControl = new FormControl<PacienteAdicional | null>(null);
   readonly pacienteSeleccionado = signal<PacienteAdicional | null>(null);
@@ -54,7 +62,9 @@ export class AdicionalPageComponent {
       dni: '45678912',
       nombres: 'JUAN CARLOS',
       apellido_paterno: 'PEREZ',
-      apellido_materno: 'GARCIA'
+      apellido_materno: 'GARCIA',
+      celular: '987654321',
+      email: 'juan.perez@example.com'
     },
     {
       codigo_paciente: 2,
@@ -62,7 +72,9 @@ export class AdicionalPageComponent {
       dni: '47896521',
       nombres: 'MARIA ELENA',
       apellido_paterno: 'RAMIREZ',
-      apellido_materno: 'LOPEZ'
+      apellido_materno: 'LOPEZ',
+      celular: '956123478',
+      email: 'maria.ramirez@example.com'
     },
     {
       codigo_paciente: 3,
@@ -70,7 +82,9 @@ export class AdicionalPageComponent {
       dni: '42589631',
       nombres: 'LUIS ALBERTO',
       apellido_paterno: 'FLORES',
-      apellido_materno: 'TORRES'
+      apellido_materno: 'TORRES',
+      celular: '945789632',
+      email: 'luis.flores@example.com'
     }
   ];
 
@@ -157,6 +171,7 @@ readonly consultorios = signal<SelectOption[]>([
   }
 
   readonly datosPaciente = computed<PatientSummaryData | null>(() => {
+
     const paciente = this.pacienteConsultado();
 
     if (!paciente) return null;
@@ -167,12 +182,26 @@ readonly consultorios = signal<SelectOption[]>([
         paciente.apellido_materno,
         paciente.nombres
       ].join(' '),
+
       historia: paciente.historia_clinica,
       dni: paciente.dni,
       edad: 74,
       sexo: 'M',
       grupo_sanguineo: 'O+',
-      nombre_titular: 'TITULAR DE PRUEBA'
+      nombre_titular: 'TITULAR DE PRUEBA',
+      es_titular: true,
+      tipo_asegurado: 'IAFAS - FOSFAP',
+      plan: 'Titular',
+      upss_atencion: 'Tópico de Enfermería',
+
+      // Datos ficticios para verificar el diseño
+      situacion: 'EN RETIRO',
+      condicion_especial: 'DISCAPACITADO',
+      estado: 'ACTIVO',
+      celular: paciente.celular,
+      email: paciente.email,
+      foto: null,
+
     };
   });
 
@@ -253,6 +282,83 @@ readonly consultorios = signal<SelectOption[]>([
       cerrar_fuera: false,
       cerrar_escape: false
     });
+  }
+
+  // MODAL DE ACTUALIZACIÓN DE CONTACTO
+  readonly modalActualizarContacto =viewChild<ModalComponent>('modalActualizarContacto');
+  readonly tipoContacto = signal<'celular' | 'correo'>('celular');
+  readonly contactoControl = new FormControl('', {nonNullable: true,validators: [Validators.required]});
+  readonly tituloModalContacto = computed(() =>this.tipoContacto() === 'celular'  ? 'Actualizar celular': 'Actualizar correo electrónico');
+  readonly iconoModalContacto = computed(() => this.tipoContacto() === 'celular' ? 'fa-solid fa-phone'  : 'fa-regular fa-envelope');
+  readonly labelContacto = computed(() =>this.tipoContacto() === 'celular'? 'Número de celular': 'Correo electrónico' );
+
+
+  abrirModalContacto(tipo: 'celular' | 'correo'): void {
+
+    const paciente = this.pacienteConsultado();
+
+    if (!paciente) return;
+
+    this.tipoContacto.set(tipo);
+
+    if (tipo === 'celular') {
+
+      this.contactoControl.setValidators([Validators.required,Validators.pattern(/^9[0-9]{8}$/) ]);
+      this.contactoControl.reset(paciente.celular);
+    } else {
+
+      this.contactoControl.setValidators([  Validators.required, Validators.email ]);
+      this.contactoControl.reset(paciente.email);
+
+    }
+
+    this.contactoControl.updateValueAndValidity();
+    this.modalActualizarContacto()?.open();
+  }
+  async actualizarContacto(): Promise<void> {
+
+    const paciente = this.pacienteConsultado();
+
+    if (!paciente) return;
+
+    if (this.contactoControl.invalid) {this.contactoControl.markAsTouched();
+      return;
+    }
+
+    const valor = this.contactoControl.value.trim();
+
+    // SIMULACIÓN: posteriormente se actualizará mediante el backend.
+    const pacienteActualizado: PacienteAdicional = {...paciente, ...(this.tipoContacto() === 'celular'? { celular: valor } : { email: valor }) };
+
+    // Actualizar los datos ficticios.
+    const indice = this.pacientesMock.findIndex(item => item.codigo_paciente === paciente.codigo_paciente );
+
+    if (indice !== -1) {
+      this.pacientesMock[indice] = pacienteActualizado;
+    }
+
+    // Actualizar las señales.
+    this.pacienteConsultado.set(pacienteActualizado);
+    this.pacienteSeleccionado.set(pacienteActualizado);
+    this.pacienteControl.setValue(pacienteActualizado, { emitEvent: false});
+    this.modalActualizarContacto()?.close();
+
+    await this.alertDialog()?.open({
+      tipo: 'success',
+      diseno: 'centrado',
+      titulo: 'Actualización exitosa',
+      mensaje: this.tipoContacto() === 'celular'
+        ? 'El número de celular se actualizó correctamente.'
+        : 'El correo electrónico se actualizó correctamente.',
+      imagen: 'icono_de_aceptacion',
+      texto_confirmar: 'OK',
+      color_confirmar: 'primary',
+      mostrar_cancelar: false,
+      cerrar_fuera: false,
+      cerrar_escape: false
+    });
+
+
   }
 
 }

@@ -321,4 +321,9 @@ modal-container:has(.app-modal--separated)::before {
     transform: translateY(-50%);
   }
 }
-
+.modal-dialog.modal-actualizar-contacto {
+  width: calc(100% - 1rem);
+  max-width: 380px;
+  margin-left: auto;
+  margin-right: auto;
+}

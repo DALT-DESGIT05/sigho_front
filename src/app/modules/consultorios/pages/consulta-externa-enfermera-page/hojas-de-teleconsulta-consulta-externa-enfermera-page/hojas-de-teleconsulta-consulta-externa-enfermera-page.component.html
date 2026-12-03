@@ -1,0 +1,130 @@
+<div class="teleconsulta-page">
+
+  <!-- FILTROS DE CONSULTA -->
+
+  <app-card-general titulo="Datos de Consulta">
+
+    <form
+      [formGroup]="formulario"
+      (ngSubmit)="consultar()">
+
+      <div class="teleconsulta-filtros">
+
+        <!-- ACTIVIDAD MÉDICA -->
+
+        <app-select
+          label="ACTIVIDAD MÉDICA"
+          size="xs"
+          color="fap"
+          placeholder="Seleccionar"
+          [required]="true"
+          [options]="actividadesMedicas()"
+          formControlName="actividad_medica">
+        </app-select>
+
+        <!-- CONSULTORIOS -->
+
+        <app-select
+          label="CONSULTORIOS"
+          size="xs"
+          color="fap"
+          placeholder="Seleccionar"
+          [required]="true"
+          [options]="consultorios()"
+          formControlName="consultorio">
+        </app-select>
+
+        <!-- FECHA INICIO -->
+
+        <app-input-date
+          label="FECHA INICIO"
+          size="xs"
+          color="fap"
+          [required]="true"
+          [fechaCompacta]="true"
+          formControlName="fecha_inicio">
+        </app-input-date>
+
+        <!-- MÉDICO -->
+
+        <app-select
+          label="MÉDICO"
+          size="xs"
+          color="fap"
+          placeholder="Seleccionar"
+          [required]="true"
+          [options]="medicos()"
+          formControlName="medico">
+        </app-select>
+
+        <!-- TURNO -->
+
+        <app-select
+          label="TURNO"
+          size="xs"
+          color="fap"
+          placeholder="Seleccionar"
+          [required]="true"
+          [options]="turnos()"
+          formControlName="turno">
+        </app-select>
+
+      </div>
+
+      <!-- BOTÓN CONSULTAR -->
+
+      <div class="teleconsulta-filtros__acciones">
+
+        <app-button
+          action="search"
+          size="sm"
+          type="submit"
+          [loading]="consultando()"
+          [disabled]="formulario.invalid || consultando()">
+        </app-button>
+
+      </div>
+
+    </form>
+
+  </app-card-general>
+
+  <!-- LISTADO DE PACIENTES -->
+
+  <app-card-general titulo="Datos de los Pacientes Citados">
+
+   <app-table
+      [columns]="columnas"
+      [rows]="pacientes()"
+      [loading]="consultando()"
+      [cellTemplates]="{
+        acciones: accionesTemplate
+      }"
+      size="sm"
+      scrollHeight="500px"
+      emptyMessage="No se encontraron pacientes citados.">
+    </app-table>
+
+  </app-card-general>
+
+</div>
+
+<!-- ACCIONES DEL PACIENTE -->
+
+<ng-template #accionesTemplate let-paciente>
+
+  @if (paciente.mostrar_acciones) {
+
+    <app-acciones-paciente-citado
+      [paciente]="paciente"
+      perfil="enfermera"
+      modalidad="teleconsulta">
+    </app-acciones-paciente-citado>
+
+  }
+
+</ng-template>
+
+<!-- ALERTAS DEL SISTEMA -->
+
+

@@ -1,0 +1,35 @@
+<app-dropdown-actions
+  [actions]="acciones()"
+  [disabled]="disabled()"
+  color="secondary"
+  size="sm"
+  variant="outline"
+  align="end"
+  (action)="seleccionarAccion($event)">
+</app-dropdown-actions>
+
+<!-- COMPONENTES EXCLUSIVOS DE ENFERMERÍA PRESENCIAL -->
+
+@if (modalidad() === 'presencial' &&perfil() === 'enfermera') {
+
+  <app-peso-talla></app-peso-talla>
+  <app-actualizacion-iedce></app-actualizacion-iedce>
+
+}
+
+<!-- ÓRDENES DEL PACIENTE -->
+
+<app-ordenes-paciente></app-ordenes-paciente>
+
+<!-- ALERTAS -->
+
+<app-alert-dialog></app-alert-dialog>
+
+<!-- VISOR DE DOCUMENTOS -->
+
+<app-document-viewer
+  modo="modal"
+  size="fullscreen"
+  [permitir_descarga]="true"
+  [permitir_impresion]="true">
+</app-document-viewer>

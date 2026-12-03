@@ -1,0 +1,54 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.reporte-iedce {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reporte-iedce__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* Distribución de los fieldsets */
+
+.reporte-iedce__filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: .75rem;
+}
+
+/* Botón generar */
+
+.reporte-iedce__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+/* Adaptación responsive */
+
+@media (max-width: 1199.98px) {
+
+  .reporte-iedce__filtros {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+
+}
+
+@media (max-width: 575.98px) {
+
+  .reporte-iedce__acciones {
+    justify-content: flex-start;
+  }
+
+}

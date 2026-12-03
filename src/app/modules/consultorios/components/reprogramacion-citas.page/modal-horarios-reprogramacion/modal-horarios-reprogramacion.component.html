@@ -1,1 +1,57 @@
-<p>modal-horarios-reprogramacion works!</p>
+<app-modal
+  #modalHorarios
+  titulo="Horarios de Atención"
+  icon="fa-solid fa-clock"
+  size="md"
+  [fitContent]="true"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  [separateFromParent]="true"
+  [ignoreBackdropClick]="true"
+  [keyboard]="false">
+
+  <small modal-header class="horarios-modal__subtitulo">
+    Seleccione una hora para reprogramar la cita
+  </small>
+
+  <div class="horarios-modal">
+
+    <!-- RESUMEN DE HORARIOS -->
+    <div class="horarios-modal__resumen">
+
+      <div class="horarios-modal__turno">
+        <i class="fa-solid fa-clock"></i>
+        <span>Horarios disponibles</span>
+      </div>
+
+      <span class="horarios-modal__contador">
+        {{ totalDisponibles() }} libres
+      </span>
+
+    </div>
+
+    <!-- CUADRÍCULA DE HORARIOS -->
+    <app-horario-grid
+      [horarios]="horarios()"
+      [disabled]="disabled()"
+      [hora_cargando]="hora_cargando()"
+      (horario_seleccionado)="seleccionar_horario($event)">
+    </app-horario-grid>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div modal-footer class="d-flex justify-content-end w-100">
+
+    <app-button
+      modal-footer-close
+      texto="Cerrar"
+      color="danger"
+      icon="fa-solid fa-xmark"
+      (clicked)="cerrar()">
+    </app-button>
+
+  </div>
+
+</app-modal>

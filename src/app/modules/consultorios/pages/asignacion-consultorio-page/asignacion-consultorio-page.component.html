@@ -1,0 +1,116 @@
+<!-- DATOS DE CONSULTA -->
+<app-card-general
+  class="asignacion-consultorio__consulta"
+  titulo="Datos de Consulta"
+  bodyClass="py-3 px-3">
+
+  <div
+    class="row g-2 align-items-end"
+    [formGroup]="consultaForm">
+
+    <!-- ACTIVIDAD MÉDICA -->
+    <div class="col-12 col-md-6 col-xl-4">
+      <app-select
+        label="ACTIVIDAD MÉDICA"
+        placeholder="Seleccione actividad médica"
+        [options]="actividadesMedicas()"
+        [required]="true"
+        formControlName="actividad_medica"
+        size="xs">
+      </app-select>
+    </div>
+
+    <!-- CONSULTORIO -->
+    <div class="col-12 col-md-6 col-xl-4">
+      <app-select
+        label="CONSULTORIO"
+        placeholder="Seleccione consultorio"
+        [options]="consultorios()"
+        [required]="true"
+        formControlName="consultorio"
+        size="xs">
+      </app-select>
+    </div>
+
+    <!-- FECHA INICIO -->
+    <div class="col-12 col-md-6 col-xl-2">
+      <app-input-date
+        label="FECHA INICIO"
+        type="date"
+        size="xs"
+        [required]="true"
+        [fechaCompacta]="true"
+        formControlName="fecha_inicio">
+      </app-input-date>
+    </div>
+
+    <!-- BOTÓN CONSULTAR -->
+    <div class="col-12 col-md-6 col-xl-2">
+      <app-button
+        accion="search"
+        size="sm"
+        [disabled]="consultaForm.invalid"
+        (clicked)="consultarProgramacion()">
+      </app-button>
+    </div>
+
+  </div>
+
+</app-card-general>
+
+<!-- RESULTADOS DE CONSULTA -->
+<div class="mt-3 asignacion-consultorio__resultados">
+
+  <app-card-general
+    titulo="Consulta de programación del Médico"
+    bodyClass="p-2">
+
+    <div class="asignacion-consultorio__tabla">
+
+      <!-- FECHA -->
+      <ng-template #fechaTemplate let-row>
+        {{ row.fecha.split('-').reverse().join('/') }}
+      </ng-template>
+
+      <!-- HORA INICIO -->
+      <ng-template #horaInicioTemplate let-row>
+        <span class="d-inline-flex align-items-center gap-2">
+          <i class="fa-regular fa-clock text-primary"></i>
+          {{ row.hora_inicio }}
+        </span>
+      </ng-template>
+
+      <!-- HORA TÉRMINO -->
+      <ng-template #horaTerminoTemplate let-row>
+        <span class="d-inline-flex align-items-center gap-2">
+          <i class="fa-regular fa-clock text-primary"></i>
+          {{ row.hora_termino }}
+        </span>
+      </ng-template>
+
+      <!-- TABLA -->
+      <app-table
+        [columns]="columnasProgramacion"
+        [rows]="programaciones()"
+        [cellTemplates]="{ fecha: fechaTemplate, hora_inicio: horaInicioTemplate,hora_termino: horaTerminoTemplate}"
+        [actions]="accionesProgramacion"
+        (action)="onAccionProgramacion($event)"
+        scrollHeight="auto"
+        size="sm"
+        emptyMessage="No se encontraron programaciones médicas.">
+      </app-table>
+
+    </div>
+
+  </app-card-general>
+
+</div>
+
+<!-- MODAL DE ASIGNACIÓN DE CONSULTORIO -->
+<app-modal-asignacion-consultorio
+  #modalAsignacionConsultorio
+  (consultorioActualizado)="actualizarConsultorio($event)">
+</app-modal-asignacion-consultorio>
+
+<!-- ALERTA DE CONFIRMACIÓN -->
+<app-alert-dialog #alertaConfirmacion></app-alert-dialog>

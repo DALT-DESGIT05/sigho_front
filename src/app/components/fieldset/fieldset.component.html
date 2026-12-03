@@ -1,0 +1,28 @@
+<fieldset [class]="clases_contenedor()" [disabled]="disabled()" [attr.aria-label]="!show_legend() ? titulo() || null : null">
+  <legend [hidden]="!show_legend()" [class]="'app-fieldset__legend ' + legend_class()">
+    <span class="app-fieldset__heading">
+      @if (icono()) {
+        <i [class]="icono()" aria-hidden="true"></i>
+      }
+      <span class="app-fieldset__title">{{ titulo() }}</span>
+      <ng-content select="[fieldset-legend]"></ng-content>
+      @if (collapsible()) {
+        <button
+          type="button"
+          class="app-fieldset__toggle"
+          [disabled]="disabled()"
+          [attr.aria-expanded]="!esta_contraido()"
+          [attr.aria-label]="(esta_contraido() ? 'Expandir ' : 'Contraer ') + (titulo() || 'sección')"
+          (click)="alternar()">
+          <i class="fa-solid fa-chevron-down" [class.app-fieldset__indicator--collapsed]="esta_contraido()" aria-hidden="true"></i>
+        </button>
+      }
+      <span class="app-fieldset__actions">
+        <ng-content select="[fieldset-actions]"></ng-content>
+      </span>
+    </span>
+  </legend>
+  <div [class]="'app-fieldset__body ' + body_class()" [hidden]="esta_contraido()">
+    <ng-content></ng-content>
+  </div>
+</fieldset>

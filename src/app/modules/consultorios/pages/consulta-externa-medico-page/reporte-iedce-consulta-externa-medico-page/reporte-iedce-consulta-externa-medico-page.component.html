@@ -1,0 +1,139 @@
+<div class="reporte-iedce">
+
+  <app-card-general titulo="Datos de Consulta">
+
+    <form
+      class="reporte-iedce__formulario"
+      [formGroup]="formulario"
+      (ngSubmit)="generar()">
+
+      <div class="reporte-iedce__filtros">
+
+        <!-- DATOS GENERALES -->
+
+        <app-fieldset
+          titulo="Datos generales"
+          icono="fa-solid fa-clipboard-list"
+          color="fap"
+          size="sm"
+          variant="outline">
+
+          <div class="row g-2">
+
+            <div class="col-12 col-sm-7">
+
+              <app-select
+                label="ACTIVIDAD MÉDICA"
+                formControlName="actividad_medica"
+                [apiItems]="actividadesMedicas()"
+                valueField="id"
+                labelField="nombre"
+                placeholder="Seleccione actividad médica"
+                [required]="true"
+                size="xs">
+              </app-select>
+
+            </div>
+
+            <div class="col-12 col-sm-5">
+
+              <app-input-date
+                label="FECHA INICIO"
+                formControlName="fecha_inicio"
+                type="date"
+                [fechaCompacta]="true"
+                [required]="true"
+                size="xs">
+              </app-input-date>
+
+            </div>
+
+          </div>
+
+        </app-fieldset>
+
+        <!-- PROGRAMACIÓN MÉDICA -->
+
+        <app-fieldset
+          titulo="Programación médica"
+          icono="fa-solid fa-calendar-days"
+          color="fap"
+          size="sm"
+          variant="outline">
+
+          <div class="row g-2">
+
+            <div class="col-12 col-sm-4">
+
+              <app-select
+                label="CONSULTORIOS"
+                formControlName="consultorio"
+                [apiItems]="consultorios()"
+                valueField="id"
+                labelField="nombre"
+                placeholder="Seleccione consultorio"
+                searchPlaceholder="Buscar consultorio..."
+                [required]="true"
+                size="xs">
+              </app-select>
+
+            </div>
+
+            <div class="col-12 col-sm-4">
+
+              <app-select
+                label="MÉDICOS"
+                formControlName="medico"
+                [apiItems]="medicos()"
+                valueField="id"
+                labelField="nombre"
+                placeholder="Seleccione médico"
+                searchPlaceholder="Buscar médico..."
+                [required]="true"
+                size="xs">
+              </app-select>
+
+            </div>
+
+            <div class="col-12 col-sm-4">
+
+              <app-select
+                label="PROGRAMACIÓN"
+                formControlName="programacion"
+                [apiItems]="programaciones()"
+                valueField="id"
+                labelField="nombre"
+                placeholder="Seleccione programación"
+                [required]="true"
+                size="xs">
+              </app-select>
+
+            </div>
+
+          </div>
+
+        </app-fieldset>
+
+      </div>
+
+      <!-- ACCIONES -->
+
+      <div class="reporte-iedce__acciones">
+
+        <app-button
+          texto="Generar"
+          icon="fa-solid fa-print"
+          color="primary"
+          size="sm"
+          type="submit"
+          [loading]="generando()"
+          [disabled]="formulario.invalid || generando()">
+        </app-button>
+
+      </div>
+
+    </form>
+
+  </app-card-general>
+
+</div>

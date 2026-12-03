@@ -119,6 +119,10 @@ export class TableComponent<T extends object = object> {
     return column.formatter ? column.formatter(value, row) : value == null ? '' : String(value);
   }
 
+  columnIcon(column: TableColumn<T>, row: T): string {
+    return this.resolveCellValue(column.icon, row, column) ?? '';
+  }
+
   cellTemplate(column: TableColumn<T>): TemplateRef<TableCellContext<T>> | undefined {
     return column.template ?? this.cellTemplates()[column.key];
   }
@@ -242,6 +246,9 @@ progressWidth(column: TableColumn<T>, row: T): string | number {
   }
 
   alignmentClass(align?: TableColumnAlignment): string {
+    if (align === 'left') return 'text-start';
+    if (align === 'right') return 'text-end';
+
     return align ? `text-${align}` : '';
   }
 

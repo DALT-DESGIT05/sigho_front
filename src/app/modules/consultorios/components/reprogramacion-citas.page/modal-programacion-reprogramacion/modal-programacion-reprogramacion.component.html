@@ -1,1 +1,117 @@
-<p>modal-programacion-reprogramacion works!</p>
+<app-modal
+  #modalProgramacion
+  titulo="Lista de Médicos Disponibles"
+  icon="fa-solid fa-calendar-days"
+  size="xl"
+  [headerDestacado]="true"
+  [fitContent]="true"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  [ignoreBackdropClick]="true"
+  [keyboard]="false">
+
+  <!-- SUBTÍTULO -->
+  <small modal-header class="reprogramacion-modal__subtitulo">
+    Seleccione una programación para reprogramar la cita.
+  </small>
+
+  <!-- RESUMEN SUPERIOR -->
+  <div class="reprogramacion-resumen row g-3 mb-3">
+
+
+    <!-- CONSULTORIO Y ACTIVIDAD MÉDICA -->
+    <div class="col-12 col-lg-9">
+
+      <div class="reprogramacion-resumen__grupo h-100">
+
+        <div class="row g-0 align-items-center h-100">
+
+          <!-- CONSULTORIO -->
+          <div class="col-12 col-md-6">
+
+            <app-card-resumen-item
+              class="reprogramacion-resumen__item"
+              titulo="Consultorio"
+              [valor]="consultorio() || 'No seleccionado'"
+              icono="fa-solid fa-hospital"
+              [compactoEnMovil]="true"
+              variante="programacion">
+            </app-card-resumen-item>
+
+          </div>
+
+          <!-- ACTIVIDAD MÉDICA -->
+          <div class="col-12 col-md-6">
+
+            <app-card-resumen-item
+              class="reprogramacion-resumen__item"
+              titulo="Actividad Médica"
+              [valor]="actividadMedica() || 'CONSULTA MEDICA'"
+              icono="fa-solid fa-stethoscope"
+              [compactoEnMovil]="true"
+              variante="programacion">
+            </app-card-resumen-item>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TOTAL DE PROGRAMACIONES -->
+    <div class="col-12 col-lg-3">
+
+      <div class="reprogramacion-resumen__total h-100">
+
+        <app-card-resumen-item
+          class="reprogramacion-resumen__item"
+          titulo="Programaciones"
+          [valor]="totalProgramaciones().toString()"
+          icono="fa-solid fa-users"
+          [compactoEnMovil]="true"
+          variante="programacion-total">
+        </app-card-resumen-item>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TABLA DE PROGRAMACIONES -->
+  <app-table
+    class="reprogramacion-modal__tabla"
+    [columns]="columnasProgramacion"
+    [rows]="programaciones()"
+    [actions]="accionesProgramacion"
+    actionsLabel="ACCIÓN"
+    (action)="onAccionProgramacion($event)"
+    [scrollHeight]="null"
+    size="sm"
+    emptyMessage="No se encontraron programaciones disponibles">
+  </app-table>
+
+  <!-- FOOTER -->
+  <div
+    modal-footer
+    class="reprogramacion-modal__footer d-flex align-items-center justify-content-between w-100 gap-3">
+
+    <app-button
+      modal-footer-close
+      texto="Cerrar"
+      icon="fa-solid fa-xmark"
+      color="danger"
+      size="sm"
+      (clicked)="cerrar()">
+    </app-button>
+
+    <span class="reprogramacion-modal__contador">
+      {{ totalProgramaciones() }} programaciones encontradas
+    </span>
+
+  </div>
+
+</app-modal>

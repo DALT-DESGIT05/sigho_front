@@ -189,6 +189,10 @@ readonly consultorios = signal<SelectOption[]>([
       sexo: 'M',
       grupo_sanguineo: 'O+',
       nombre_titular: 'TITULAR DE PRUEBA',
+      es_titular: true,
+      tipo_asegurado: 'IAFAS - FOSFAP',
+      plan: 'Titular',
+      upss_atencion: 'Tópico de Enfermería',
 
       // Datos ficticios para verificar el diseño
       situacion: 'EN RETIRO',
@@ -196,7 +200,8 @@ readonly consultorios = signal<SelectOption[]>([
       estado: 'ACTIVO',
       celular: paciente.celular,
       email: paciente.email,
-      foto: null
+      foto: null,
+
     };
   });
 

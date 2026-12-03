@@ -2,6 +2,10 @@
   display: block;
 }
 
+/* =========================================
+   ESTILOS BASE DEL COMPONENTE
+========================================= */
+
 .patient-summary {
   background: var(--palette-primary-fap-50);
   border: 1px solid var(--palette-primary-fap-200);
@@ -10,6 +14,8 @@
   padding: 1rem;
 }
 
+/* IDENTIFICACIÓN DEL PACIENTE */
+
 .patient-summary__identity {
   align-items: center;
   display: flex;
@@ -17,16 +23,21 @@
   margin-bottom: 0.55rem;
 }
 
+/* FOTOGRAFÍA DEL PACIENTE */
+
 .patient-summary__avatar {
   align-items: center;
   background: var(--palette-primary-fap-100);
   border: 1px solid var(--palette-primary-fap-150);
   border-radius: 50%;
   color: var(--palette-primary-text);
+
   display: flex;
   flex: 0 0 4.25rem;
+
   width: 4.25rem;
   height: 4.25rem;
+
   justify-content: center;
   overflow: hidden;
 
@@ -40,6 +51,8 @@
     object-fit: cover;
   }
 }
+
+/* NOMBRE DEL PACIENTE */
 
 .patient-summary__name {
   display: flex;
@@ -72,16 +85,24 @@
   text-transform: uppercase;
 }
 
+/* HISTORIA CLÍNICA */
+
 .patient-summary__history {
   align-self: center;
   background: var(--palette-primary-100);
   border: 1px solid var(--palette-primary-fap-200);
   border-radius: 999px;
   color: var(--palette-primary-fap-text);
+
   font-size: 0.88rem;
   font-weight: 500;
   padding: 0.2rem 0.6rem;
 }
+
+/* =========================================
+   INFORMACIÓN COMPLEMENTARIA
+   VARIANTE ORIGINAL
+========================================= */
 
 .patient-summary__grid {
   display: grid;
@@ -95,9 +116,11 @@
   border: 1px solid var(--palette-primary-fap-200);
   border-left: 3px solid var(--palette-primary-text);
   border-radius: 0.6rem;
+
   margin: 0;
   min-width: 0;
   padding: 0.5rem 0.65rem;
+
   grid-column: span 3;
 }
 
@@ -105,12 +128,24 @@
   grid-column: span 2;
 }
 
+.patient-summary__item--wide {
+  grid-column: span 4;
+}
+
+.patient-summary__item--responsible {
+  grid-column: span 3;
+}
+
+/* ETIQUETAS */
+
 .patient-summary__item dt {
   align-items: center;
   color: var(--palette-primary-fap);
+
   display: flex;
   font-size: 0.73rem;
   font-weight: 500;
+
   gap: 0.35rem;
   letter-spacing: 0.045em;
   margin-bottom: 0.2rem;
@@ -122,27 +157,39 @@
   width: 0.8rem;
 }
 
+/* VALORES */
+
 .patient-summary__item dd {
   color: var(--palette-gray-800);
   font-size: 0.95rem;
   font-weight: 400;
+
   margin: 0;
   overflow-wrap: anywhere;
 }
 
+/* =========================================
+   ACCIONES DE EDICIÓN
+========================================= */
 
 .patient-summary__action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   background: transparent;
   border: none;
   color: var(--palette-primary-text);
+
   flex: 0 0 auto;
   font-size: 0.85rem;
   padding: 0.25rem;
+
   cursor: pointer;
-  transition: transform 0.2s ease, color 0.2s ease;
+
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
 
   &:hover,
   &:focus-visible {
@@ -164,15 +211,103 @@
   }
 }
 
-.patient-summary__item--wide {
-  grid-column: span 4;
+/* TEXTO EDITABLE SIN FONDO NI BORDE */
+
+.patient-summary__editable-text {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  padding: 0;
+  margin: 0;
+
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--palette-primary-fap-600);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
-.patient-summary__item--responsible {
-  grid-column: span 3;
+/* =========================================
+   BADGES DEL AFILIADO
+========================================= */
+
+.patient-summary__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.35rem;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  padding: 0.2rem 0.65rem;
+
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  text-transform: uppercase;
+  white-space: nowrap;
 }
+
+/* ACTIVO / EN ACTIVIDAD / DEFENSOR DE LA PATRIA */
+
+.patient-summary__badge--success {
+  background: var(--palette-success-100);
+  border-color: var(--palette-success-200);
+  color: var(--palette-success-text);
+}
+
+/* INACTIVO / EN RETIRO */
+
+.patient-summary__badge--danger {
+  background: var(--palette-danger-100);
+  border-color: var(--palette-danger-200);
+  color: var(--palette-danger-text);
+}
+
+/* DISCAPACITADO */
+
+.patient-summary__badge--warning {
+  background: var(--palette-warning-100);
+  border-color: var(--palette-warning-200);
+  color: var(--palette-warning-text);
+}
+
+/* ESTADO NEUTRO */
+
+.patient-summary__badge--secondary {
+  background: var(--palette-gray-100);
+  border-color: var(--palette-gray-200);
+  color: var(--palette-gray-600);
+}
+
+/* TITULAR */
+
+.patient-summary__badge--holder {
+  background: var(--palette-primary-100);
+  border-color: var(--palette-primary-fap-200);
+  color: var(--palette-primary-fap-text);
+}
+
+/* =========================================
+   RESPONSIVE - VARIANTE ORIGINAL
+========================================= */
 
 @media (max-width: 991.98px) {
+
   .patient-summary__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -186,52 +321,9 @@
   .patient-summary__item--responsible {
     grid-column: 1 / -1;
   }
+
 }
 
-
-
-/* =========================================
-   ETIQUETAS DEL AFILIADO
-========================================= */
-
-.patient-summary__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 0.2rem 0.65rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.patient-summary__badge--success {
-  background: var(--palette-success-100);
-  border-color: var(--palette-success-200);
-  color: var(--palette-success-text);
-}
-
-.patient-summary__badge--danger {
-  background: var(--palette-danger-100);
-  border-color: var(--palette-danger-200);
-  color: var(--palette-danger-text);
-}
-
-.patient-summary__badge--warning {
-  background: var(--palette-warning-100);
-  border-color: var(--palette-warning-200);
-  color: var(--palette-warning-text);
-}
-
-.patient-summary__badge--secondary {
-  background: var(--palette-gray-100);
-  border-color: var(--palette-gray-200);
-  color: var(--palette-gray-600);
-}
 @media (max-width: 575.98px) {
 
   .patient-summary {
@@ -275,27 +367,390 @@
   .patient-summary__item--responsible {
     grid-column: auto;
   }
+
 }
-.patient-summary__editable-text {
-  appearance: none;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 0;
-  margin: 0;
 
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+/* =========================================
+   VARIANTE COMPACTA
+========================================= */
 
-  transition: color 0.2s ease;
+.patient-summary--compact {
 
-  &:hover,
-  &:focus-visible {
-    color: var(--palette-primary-fap-600);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+  display: grid;
+
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+
+  column-gap: 0.85rem;
+  row-gap: 0.25rem;
+
+  padding: 0.5rem 1rem;
+
+  /* IDENTIFICACIÓN DEL PACIENTE */
+
+  .patient-summary__identity {
+    display: contents;
   }
+
+  /* FOTOGRAFÍA DEL PACIENTE */
+
+  .patient-summary__avatar {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+
+    align-self: start;
+
+    width: 4.75rem;
+    height: 5.5rem;
+
+    border-radius: 0.6rem;
+
+    i {
+      font-size: 2rem;
+    }
+  }
+
+  /* NOMBRE DEL PACIENTE */
+
+  .patient-summary__name {
+    grid-column: 2;
+    grid-row: 1;
+
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .patient-summary__eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+  }
+
+  .patient-summary__name strong {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+  }
+
+  .patient-summary__identity-data {
+    gap: 0.25rem 0.5rem;
+  }
+
+  /* HISTORIA CLÍNICA */
+
+  .patient-summary__history {
+    font-size: 0.75rem;
+    padding: 0.12rem 0.5rem;
+    line-height: 1.2;
+  }
+
+  /* BADGES */
+
+  .patient-summary__badge {
+    font-size: 0.7rem;
+    padding: 0.12rem 0.5rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  /* INFORMACIÓN COMPLEMENTARIA */
+
+  .patient-summary__grid {
+    grid-column: 2;
+    grid-row: 2;
+
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+
+    gap: 0.1rem 1.25rem;
+
+    padding-top: 0.3rem;
+
+    border-top: 1px solid var(--palette-primary-fap-200);
+
+    margin: 0;
+  }
+
+  .patient-summary__grid:empty {
+    display: none;
+  }
+
+  /* ELIMINAR TARJETAS INDIVIDUALES */
+
+  .patient-summary__item {
+    display: grid;
+
+    grid-template-columns: max-content minmax(0, 1fr);
+
+    align-items: baseline;
+
+    gap: 0.35rem;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    margin: 0;
+    padding: 0;
+
+    min-width: 0;
+  }
+
+  /* ETIQUETAS */
+
+  .patient-summary__item dt {
+    display: flex;
+    align-items: center;
+
+    gap: 0.3rem;
+
+    color: var(--palette-primary-fap);
+
+    font-size: 0.78rem;
+    font-weight: 500;
+
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: nowrap;
+
+    margin: 0;
+    line-height: 1.2;
+
+    &::after {
+      content: ':';
+      margin-left: -0.25rem;
+    }
+
+    i {
+      color: var(--palette-primary-400);
+
+      width: 0.9rem;
+      flex-shrink: 0;
+
+      text-align: center;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* VALORES */
+
+  .patient-summary__item dd {
+    color: var(--palette-gray-800);
+
+    font-size: 0.85rem;
+    font-weight: 400;
+
+    line-height: 1.2;
+    margin: 0;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* PRIMERA COLUMNA: DATOS PERSONALES */
+
+  .patient-summary__item--age,
+  .patient-summary__item--sex,
+  .patient-summary__item--blood,
+  .patient-summary__item--dni {
+    grid-column: 1;
+  }
+
+  /* SEGUNDA COLUMNA: CONTACTO */
+
+  .patient-summary__item--phone,
+  .patient-summary__item--email,
+  .patient-summary__item--responsible {
+    grid-column: 2;
+  }
+
+  /* TERCERA COLUMNA: ASEGURAMIENTO Y ATENCIÓN */
+
+  .patient-summary__item--insurance,
+  .patient-summary__item--plan,
+  .patient-summary__item--upss,
+  .patient-summary__item--payment {
+    grid-column: 3;
+  }
+
+  /* VALORES EDITABLES */
+
+  .patient-summary__value-with-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .patient-summary__editable-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* ICONOS DE EDICIÓN */
+
+  .patient-summary__action {
+    font-size: 0.75rem;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  /* DOS COLUMNAS SI NO EXISTEN DATOS DE ASEGURAMIENTO */
+
+  .patient-summary__grid:not(
+    :has(
+      .patient-summary__item--insurance,
+      .patient-summary__item--plan,
+      .patient-summary__item--upss,
+      .patient-summary__item--payment
+    )
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* =========================================
+   VARIANTE COMPACTA - TABLET
+========================================= */
+
+@media (max-width: 1199.98px) {
+
+  .patient-summary--compact {
+
+    .patient-summary__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.75rem;
+    }
+
+    .patient-summary__item--insurance,
+    .patient-summary__item--plan,
+    .patient-summary__item--upss,
+    .patient-summary__item--payment {
+      grid-column: 2;
+    }
+
+    .patient-summary__item dt {
+      font-size: 0.75rem;
+    }
+
+    .patient-summary__item dd {
+      font-size: 0.8rem;
+    }
+
+  }
+
+}
+
+/* =========================================
+   VARIANTE COMPACTA - PANTALLAS PEQUEÑAS
+========================================= */
+
+@media (max-width: 767.98px) {
+
+  .patient-summary--compact {
+
+    .patient-summary__grid,
+    .patient-summary__grid:not(
+      :has(
+        .patient-summary__item--insurance,
+        .patient-summary__item--plan,
+        .patient-summary__item--upss,
+        .patient-summary__item--payment
+      )
+    ) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+
+    .patient-summary__item {
+      grid-column: 1;
+      grid-template-columns: max-content minmax(0, 1fr);
+    }
+
+    .patient-summary__item dt {
+      white-space: normal;
+    }
+
+  }
+
+}
+
+/* =========================================
+   VARIANTE COMPACTA - MÓVIL
+========================================= */
+
+@media (max-width: 575.98px) {
+
+  .patient-summary--compact {
+
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+
+    padding: 0.5rem 0.65rem;
+    column-gap: 0.65rem;
+    row-gap: 0.4rem;
+
+    /* CONSERVAR TAMAÑO DE LA FOTOGRAFÍA */
+
+    .patient-summary__avatar {
+      grid-column: 1;
+      grid-row: 1;
+
+      width: 4.75rem;
+      height: 5.5rem;
+
+      i {
+        font-size: 2rem;
+      }
+    }
+
+    .patient-summary__name {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .patient-summary__name strong {
+      font-size: 0.95rem;
+    }
+
+    .patient-summary__identity-data {
+      gap: 0.25rem;
+    }
+
+    .patient-summary__badge {
+      font-size: 0.65rem;
+      padding: 0.12rem 0.4rem;
+    }
+
+    /* DATOS DE ANCHO COMPLETO */
+
+    .patient-summary__grid {
+      grid-column: 1 / -1;
+      grid-row: 2;
+
+      gap: 0.2rem;
+      padding-top: 0.3rem;
+    }
+
+    .patient-summary__item {
+      grid-column: 1;
+
+      grid-template-columns:
+        fit-content(48%)
+        minmax(0, 1fr);
+    }
+
+    .patient-summary__item dt {
+      white-space: normal;
+    }
+
+  }
+
 }

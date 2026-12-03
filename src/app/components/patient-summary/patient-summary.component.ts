@@ -9,6 +9,7 @@ export interface PatientSummaryData {
   grupo_sanguineo?: string | null;
   nombre_titular?: string | null;
   titular?: string | null;
+  es_titular?: boolean | null;
   telefono?: string | null;
   celular?: string | null;
   email?: string | null;
@@ -19,6 +20,9 @@ export interface PatientSummaryData {
   situacion?: string | null;
   condicion_especial?: string | null;
   foto?: string | null;
+  tipo_asegurado?: string | null;
+  plan?: string | null;
+  upss_atencion?: string | null;
 }
 
 @Component({
@@ -27,29 +31,75 @@ export interface PatientSummaryData {
   styleUrl: './patient-summary.component.scss',
 })
 export class PatientSummaryComponent {
+
   readonly patient = input.required<PatientSummaryData>();
+
+  // VARIANTE DE DISEÑO
+  readonly variant = input<'compact' | 'cards'>('compact');
+
+  // CONTROLES DE VISUALIZACIÓN
   readonly showDemographics = input(true);
   readonly showPhone = input(false);
   readonly showEmail = input(false);
   readonly showDni = input(false);
   readonly showStatus = input(false);
   readonly showPaymentMethod = input(false);
-  readonly allowPhoneUpdate = input(false);
-  readonly allowEmailUpdate = input(false);
-  readonly phoneUpdate = output<void>();
-  readonly emailUpdate = output<void>();
   readonly showSituation = input(true);
   readonly showSpecialCondition = input(true);
+  readonly showInsuranceType = input(false);
+  readonly showPlan = input(false);
+  readonly showUpss = input(false);
 
-  readonly patientName = computed(() => this.value(this.patient().paciente || this.patient().nombres));
-  readonly bloodGroup = computed(() => this.value(this.patient().grupo_sanquineo || this.patient().grupo_sanguineo, 'No registrado'));
+
+  // PERMISOS DE ACTUALIZACIÓN
+  readonly allowPhoneUpdate = input(false);
+  readonly allowEmailUpdate = input(false);
+
+  // EVENTOS
+  readonly phoneUpdate = output<void>();
+  readonly emailUpdate = output<void>();
+
+  // DATOS DEL PACIENTE
+  readonly patientName = computed(() =>
+    this.value(this.patient().paciente || this.patient().nombres)
+  );
+
+  readonly bloodGroup = computed(() =>
+    this.value(
+      this.patient().grupo_sanquineo ||
+      this.patient().grupo_sanguineo,
+      'No registrado'
+    )
+  );
+
   readonly age = computed(() => {
     const age = this.value(this.patient().edad);
-    return age === 'No registrado' || /a(?:\u00f1|n)os/i.test(age) ? age : `${age} a\u00f1os`;
-  });
-  readonly responsibleName = computed(() => this.value(this.patient().nombre_titular || this.patient().titular, 'No registrado'));
-  readonly phone = computed(() => this.value(this.patient().telefono || this.patient().celular, 'No registrado'));
 
+    return age === 'No registrado' || /a(?:\u00f1|n)os/i.test(age)
+      ? age
+      : `${age} años`;
+  });
+
+  readonly responsibleName = computed(() =>
+    this.value(
+      this.patient().nombre_titular || this.patient().titular,
+      'No registrado'
+    )
+  );
+
+  // CONDICIÓN DE TITULAR
+  readonly isHolder = computed(() =>
+    this.patient().es_titular === true
+  );
+
+  readonly phone = computed(() =>
+    this.value(
+      this.patient().telefono || this.patient().celular,
+      'No registrado'
+    )
+  );
+
+  // COLOR DE SITUACIÓN DEL AFILIADO
   readonly situationColor = computed(() => {
     const situacion = this.patient().situacion?.trim().toUpperCase();
 
@@ -65,6 +115,7 @@ export class PatientSummaryComponent {
     }
   });
 
+  // COLOR DE CONDICIÓN ESPECIAL
   readonly specialConditionColor = computed(() => {
     const condicion = this.patient().condicion_especial?.trim().toUpperCase();
 
@@ -80,6 +131,7 @@ export class PatientSummaryComponent {
     }
   });
 
+  // COLOR DEL ESTADO
   readonly statusColor = computed(() => {
     const estado = this.patient().estado?.trim().toUpperCase();
 

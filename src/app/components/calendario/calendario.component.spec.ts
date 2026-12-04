@@ -50,6 +50,6 @@ describe('CalendarioComponent', () => {
     fixture.componentRef.setInput('eventos', [{ title: 'Actualizado', start: '2026-11-20' }]);
     fixture.detectChanges();
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('.fc-event-title').textContent).toContain('Actualizado');
+     expect(fixture.nativeElement.querySelector('.calendario-evento__completo').textContent).toContain('Actualizado');
   });
 });

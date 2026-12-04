@@ -70,7 +70,7 @@ export class FichaAfiliadoComponent {
   colorSituacion(situacion: string): PaletteColor {
     const estado = situacion.trim().toUpperCase();
     if (['ACTIVO', 'VIGENTE'].includes(estado)) return 'success';
-    if (['INACTIVO', 'DESAFILIADO', 'SUSPENDIDO'].includes(estado)) return 'danger';
+    if (['INACTIVO', 'DESAFILIADO', 'SUSPENDIDO', 'RETIRO'].includes(estado)) return 'danger';
     return 'warning';
   }
 }

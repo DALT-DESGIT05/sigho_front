@@ -88,6 +88,7 @@ describe('PatientIdentityComponent', () => {
     fixture.componentRef.setInput('nsaLetra', '609765A');
     fixture.componentRef.setInput('mostrarAfiliacion', true);
     fixture.componentRef.setInput('codSitu', 1);
+    fixture.componentRef.setInput('esAfiliadoInput', true);
     fixture.detectChanges();
 
     const nsaBadge = (fixture.nativeElement as HTMLElement).querySelector(

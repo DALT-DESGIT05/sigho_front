@@ -1,6 +1,8 @@
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { TemplatePortal } from '@angular/cdk/portal';
 import { ImagenPipe } from '../../pipes/imagen.pipe';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, TemplateRef, ViewContainerRef, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 import { LabelComponent } from '../label/label.component';
@@ -10,9 +12,9 @@ export interface SelectOption { value: SelectValue; label: string; detail?: stri
 export interface SelectChangeEvent { value: SelectValue; option: SelectOption | null; }
 
 @Component({ selector: 'app-select', imports: [ImagenPipe, CommonModule, LabelComponent], templateUrl: './select.component.html', styleUrl: './select.component.scss', providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true }], host: { '(document:click)': 'closeWhenClickingOutside($event.target)' } })
-export class SelectComponent implements ControlValueAccessor {
+export class SelectComponent implements ControlValueAccessor, OnDestroy {
   readonly label = input(''); readonly title = input(''); readonly nombre = input(''); readonly helpText = input(''); readonly error = input(''); readonly id = input('');
-  readonly required = input(false); readonly requerido = input(false); readonly invalid = input(false); readonly ariaLabel = input(''); readonly color = input<PaletteColor>('primary');
+  readonly required = input(false); readonly requerido = input(false); readonly invalid = input(false); readonly touched = input<boolean | null>(null); readonly dirty = input<boolean | null>(null); readonly ariaLabel = input(''); readonly color = input<PaletteColor>('primary');
    readonly showLabel = input(true);
    readonly showFloatingLabel = input(false);
    readonly responsiveFloatingLabel = input(false);
@@ -61,34 +63,79 @@ export class SelectComponent implements ControlValueAccessor {
   readonly isDisabled = computed(() => this.disabled() || this.disabledByForm());
   readonly visibleLabel = computed(() => this.label() || this.nombre());
   readonly label_title = computed(() => this.title() || this.visibleLabel());
-  readonly hasError = computed(() => this.invalid() || !!this.error());
+  readonly hasError = computed(() => {
+    if (this.error()) {
+      return true;
+    }
+    if (!this.invalid()) {
+      return false;
+    }
+    if (this.touched() !== null || this.dirty() !== null) {
+      return (this.touched() ?? false) || (this.dirty() ?? false);
+    }
+    return true;
+  });
   readonly useFloatingLabel = computed(() => !!this.visibleLabel() && (this.showFloatingLabel() || (this.responsiveFloatingLabel() && this.size() === 'xs')));
   readonly showExternalLabel = computed(() => !!this.visibleLabel() && this.showLabel() && !(this.responsiveFloatingLabel() && this.size() === 'xs'));
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly overlay = inject(Overlay);
+  private readonly vcr = inject(ViewContainerRef);
+  private readonly triggerRef = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
+  private readonly dropdownTemplate = viewChild<TemplateRef<unknown>>('dropdownTemplate');
+  private overlayRef: OverlayRef | null = null;
   private onChange: (value: SelectValue) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
   constructor() { effect(() => this.setValue(this.selectedValue(), false)); }
+  ngOnDestroy(): void { this.closeOverlay(); }
   toggle(): void {
-    if (!this.isDisabled()) {
-      this.isOpen.update(open => {
-        const next = !open;
-        if (!next) {
-          this.searchTerm.set('');
-        }
-        return next;
-      });
-      if (this.isOpen() && this.searchable()) {
+    if (this.isDisabled()) return;
+    if (this.isOpen()) {
+      this.closeOverlay();
+    } else {
+      this.openOverlay();
+      if (this.searchable()) {
         setTimeout(() => this.searchInputRef()?.nativeElement.focus(), 0);
       }
     }
+  }
+  private openOverlay(): void {
+    const triggerEl = this.triggerRef()?.nativeElement;
+    const template = this.dropdownTemplate();
+    if (!triggerEl || !template) return;
+
+    this.closeOverlay();
+    const positionStrategy = this.overlay
+      .position()
+      .flexibleConnectedTo(triggerEl)
+      .withPositions([
+        { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
+        { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
+      ]);
+
+    this.overlayRef = this.overlay.create({
+      positionStrategy,
+      scrollStrategy: this.overlay.scrollStrategies.reposition(),
+      width: triggerEl.getBoundingClientRect().width,
+      hasBackdrop: true,
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+    });
+
+    this.overlayRef.backdropClick().subscribe(() => this.closeOverlay());
+    this.overlayRef.attach(new TemplatePortal(template, this.vcr));
+    this.isOpen.set(true);
+  }
+  private closeOverlay(): void {
+    this.overlayRef?.dispose();
+    this.overlayRef = null;
+    this.isOpen.set(false);
+    this.searchTerm.set('');
   }
   on_label_click(evento: MouseEvent): void { evento.preventDefault(); this.toggle(); }
   select(option: SelectOption): void {
     if (option.disabled) return;
     this.setValue(option.value, true);
-    this.isOpen.set(false);
-    this.searchTerm.set('');
+    this.closeOverlay();
     this.onTouched();
   }
   on_search_input(event: Event): void {
@@ -97,8 +144,7 @@ export class SelectComponent implements ControlValueAccessor {
   }
   on_search_keydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
-      this.isOpen.set(false);
-      this.searchTerm.set('');
+      this.closeOverlay();
     } else if (event.key === 'Enter') {
       event.preventDefault();
       const firstValid = this.displayOptions().find(o => !o.disabled && o.value !== '');

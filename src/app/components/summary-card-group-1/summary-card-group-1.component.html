@@ -1,0 +1,115 @@
+<section class="summary-card-1">
+  <div class="summary-card-1__body">
+    <div class="summary-card-1__avatar">
+      @if (fotoUrl()) {
+        <img [src]="fotoUrl()" alt="Foto del paciente" />
+      } @else {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Zm0 2.1c-3.4 0-6.8 1.7-6.8 4.2V20h13.6v-1.7c0-2.5-3.4-4.2-6.8-4.2Z"
+          />
+        </svg>
+      }
+    </div>
+
+    <div class="summary-card-1__content">
+      @if (itemCabecera(); as cabecera) {
+        <div class="summary-card-1__row summary-card-1__header-row">
+          <dt>
+            @if (cabecera.icon) {
+              <i [class]="cabecera.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+            }
+            {{ cabecera.label }}:
+          </dt>
+          <dd>
+            @if (cabecera.badgeClass) {
+              <span [class]="cabecera.badgeClass">{{ cabecera.value || '-' }}</span>
+            } @else {
+              <span [class]="cabecera.valueClass || ''">{{ cabecera.value || '-' }}</span>
+            }
+            @for (badge of cabecera.inlineBadges ?? []; track badge.text) {
+              <span [class]="badge.class">{{ badge.text }}</span>
+            }
+          </dd>
+        </div>
+      }
+      <div class="summary-card-1__columns">
+      @if (itemsIzquierda().length) {
+        <dl class="summary-card-1__list">
+          @for (item of itemsIzquierda(); track item.label) {
+            <div class="summary-card-1__row">
+              <dt>
+                @if (item.icon) {
+                  <i [class]="item.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+                }
+                {{ item.label }}:
+              </dt>
+              <dd>
+                @if (item.badgeClass) {
+                  <span [class]="item.badgeClass">{{ item.value || '-' }}</span>
+                } @else {
+                  <span [class]="item.valueClass || ''">{{ item.value || '-' }}</span>
+                }
+                @for (badge of item.inlineBadges ?? []; track badge.text) {
+                  <span [class]="badge.class">{{ badge.text }}</span>
+                }
+                @if (item.actionIcon && item.onAction) {
+                  <button
+                    type="button"
+                    class="summary-card-1__edit-btn"
+                    [attr.aria-label]="item.actionLabel || 'Actualizar'"
+                    [title]="item.actionLabel || 'Actualizar'"
+                    (click)="item.onAction!()"
+                  >
+                    <i [class]="item.actionIcon" aria-hidden="true"></i>
+                    <span>Editar</span>
+                  </button>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      }
+
+      @if (itemsDerecha().length) {
+        <dl class="summary-card-1__list">
+          @for (item of itemsDerecha(); track item.label) {
+            <div class="summary-card-1__row">
+              <dt>
+                @if (item.icon) {
+                  <i [class]="item.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+                }
+                {{ item.label }}:
+              </dt>
+              <dd>
+                @if (item.badgeClass) {
+                  <span [class]="item.badgeClass">{{ item.value || '-' }}</span>
+                } @else {
+                  <span [class]="item.valueClass || ''">{{ item.value || '-' }}</span>
+                }
+                @for (badge of item.inlineBadges ?? []; track badge.text) {
+                  <span [class]="badge.class">{{ badge.text }}</span>
+                }
+                @if (item.actionIcon && item.onAction) {
+                  <button
+                    type="button"
+                    class="summary-card-1__edit-btn"
+                    [attr.aria-label]="item.actionLabel || 'Actualizar'"
+                    [title]="item.actionLabel || 'Actualizar'"
+                    (click)="item.onAction!()"
+                  >
+                    <i [class]="item.actionIcon" aria-hidden="true"></i>
+                    <span>Editar</span>
+                  </button>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <ng-content></ng-content>
+    </div>
+    </div>
+  </div>
+</section>

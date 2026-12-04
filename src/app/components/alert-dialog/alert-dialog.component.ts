@@ -105,7 +105,7 @@ export class AlertDialogComponent implements OnDestroy {
 
     const opciones = this.opciones();
     const tipo = opciones.tipo ?? 'info';
-    const diseno = opciones.diseno ?? 'horizontal';
+    const diseno = opciones.diseno ?? 'centrado';
     const variante = opciones.variante ?? 'estandar';
     const presentacion = PRESENTACION[tipo];
 

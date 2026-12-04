@@ -66,7 +66,8 @@
 .select-detail--primary { color: var(--palette-primary-fap-text); }.select-detail--danger { color: color-mix(in srgb, var(--palette-danger-text) 68%, var(--palette-secondary-700)); }.select-detail--success { color: var(--palette-success-text); }.select-detail--warning { color: var(--palette-warning-text); }.select-detail--secondary { color: var(--palette-secondary-700); }.select-detail--info { color: var(--palette-info-text); }.select-detail--purple { color: var(--palette-purple-text); }.select-detail--fuchsia { color: var(--palette-fuchsia-text); }
 .select-count { background-color: var(--palette-secondary-100); border: 1px solid var(--palette-secondary-200); border-radius: 999px; color: var(--palette-secondary-800); font-size: .75rem; padding: .08rem .45rem; }
 .select-empty { color: var(--palette-secondary-700); padding: .75rem; text-align: center; }
-.app-select__error { color: var(--palette-danger); font-size: .8rem; margin-top: .25rem; }
+.app-select__error { color: var(--palette-danger); font-size: 0.75rem; margin-top: .25rem; }
+.select-menu--overlay { position: static; width: 100%; margin-top: 0; }
 .app-select__help { color: var(--palette-secondary-700); font-size: .8rem; margin-top: .25rem; }
 .select-tone-primary { color: var(--palette-primary-800); }.select-tone-danger { color: var(--palette-danger-800); }.select-tone-success { color: var(--palette-success); }.select-tone-warning { color: var(--palette-warning-800); }.select-tone-secondary { color: var(--palette-secondary-800); }
 

@@ -1,0 +1,207 @@
+:host {
+  display: block;
+  margin-bottom: 0.75rem;
+  margin-top: 0.75rem;
+  width: 100%;
+}
+
+.summary-card-1 {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  border-top: 3px solid #003366;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow: hidden;
+}
+
+.summary-card-1__body {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.summary-card-1__avatar {
+  align-items: center;
+  background: #e2e8f0;
+  border-radius: 8px;
+  display: flex;
+  flex: 0 0 96px;
+  height: 96px;
+  justify-content: center;
+  overflow: hidden;
+  width: 96px;
+
+  img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  svg {
+    fill: #94a3b8;
+    height: 60px;
+    width: 60px;
+  }
+}
+
+.summary-card-1__columns {
+  display: grid;
+  flex: 1;
+  gap: 0.35rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  min-width: 0;
+}
+
+.summary-card-1__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.summary-card-1__row {
+  align-items: center;
+  display: grid;
+  font-size: inherit;
+  gap: 0.45rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  line-height: inherit;
+
+  dt {
+    color: #1e293b;
+    font-size: inherit;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  dd {
+    align-items: center;
+    color: #334155;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: inherit;
+    gap: 0.45rem;
+    margin: 0;
+    word-break: break-word;
+  }
+
+  .summary-card-1__patient-name {
+    color: #0d6efd;
+    font-weight: 600;
+  }
+
+  .badge-titular {
+    background-color: #e0f2fe;
+    border: 1px solid #7dd3fc;
+    border-radius: 999px;
+    color: #0369a1;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0.1rem 0.55rem;
+  }
+
+  .badge-situacion {
+    background-color: #dcfce7;
+    border: 1px solid #86efac;
+    border-radius: 999px;
+    color: #15803d;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0.1rem 0.55rem;
+  }
+
+  .badge-iafas {
+    background-color: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 999px;
+    color: #047857;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0.1rem 0.55rem;
+  }
+
+  .badge-situacion-retiro {
+    background-color: var(--palette-danger-100, #fee2e2);
+    border: 1px solid var(--palette-danger, #ef4444);
+    border-radius: 999px;
+    color: var(--palette-danger-text, #991b1b);
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0.1rem 0.55rem;
+  }
+
+  .badge-discapacitado {
+    background-color: #fef3c7;
+    border: 1px solid #f59e0b;
+    border-radius: 999px;
+    color: #92400e;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 400;
+    padding: 0.1rem 0.55rem;
+  }
+
+  .summary-card-1__edit-btn {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: #0284c7;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: inherit;
+    padding: 0.1rem 0.25rem;
+  }
+
+  .badge-afiliado-activo {
+    background-color: #dcfce7;
+    border: 1px solid #86efac;
+    border-radius: 999px;
+    color: #15803d;
+    display: inline-block;
+    font-size: inherit;
+    font-weight: 600;
+    padding: 0.1rem 0.6rem;
+  }
+
+  .badge-afiliado-inactivo {
+    background-color: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 999px;
+    color: #b91c1c;
+    display: inline-block;
+    font-size: inherit;
+    font-weight: 600;
+    padding: 0.1rem 0.6rem;
+  }
+}
+
+.summary-card-1__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.summary-card-1__icon {
+  color: var(--palette-primary);
+  margin-right: 0.35rem;
+  width: 0.9rem;
+  text-align: center;
+}
+
+.summary-card-1__edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+}

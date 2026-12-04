@@ -1,7 +1,7 @@
 <div class="app-select" [class.is-dropup]="dropup()" [class.is-open]="isOpen()" [class.is-disabled]="isDisabled()" [class.is-invalid]="hasError()" [class.has-floating-label]="useFloatingLabel()" [class.size-xs]="size() === 'xs'" [class.size-sm]="size() === 'sm'" [class.size-lg]="size() === 'lg'">
   @if (showExternalLabel()) { <app-label class="text-truncate" [texto]="visibleLabel()" [title]="label_title()" [forId]="id()" [required]="required() || requerido()" [color]="color()" [size]="size() === 'xs' ? 'sm' : 'md'" (click)="on_label_click($event)"></app-label> }
   @if (useFloatingLabel()) { <label class="app-select__floating-label" [for]="id()">{{ visibleLabel() }}</label> }
-  <button type="button" class="select-trigger" [id]="id() || null" [disabled]="isDisabled()" [attr.aria-expanded]="isOpen()" [attr.aria-label]="ariaLabel() || visibleLabel() || placeholder()" (click)="toggle()">
+  <button #triggerButton type="button" class="select-trigger" [id]="id() || null" [disabled]="isDisabled()" [attr.aria-expanded]="isOpen()" [attr.aria-label]="ariaLabel() || visibleLabel() || placeholder()" (click)="toggle()">
     @if (selectedOption(); as selected) {
       @if (selected.image) { <img class="select-image" [src]="selected.image | imagen" alt=""> } @else if (selected.icon) { <i class="select-icon" [class]="selected.icon" aria-hidden="true"></i> }
       <span class="select-text" [class]="'select-tone-' + (selected.tone || 'secondary')">{{ selected.label }}</span>
@@ -9,8 +9,8 @@
     } @else { <span class="select-text">{{ placeholder() }}</span> }
     <i class="fa-solid fa-chevron-down select-chevron" aria-hidden="true"></i>
   </button>
-  @if (isOpen()) {
-    <div class="select-menu" role="listbox">
+  <ng-template #dropdownTemplate>
+    <div class="select-menu select-menu--overlay" role="listbox">
       @if (searchable()) {
         <div class="select-search" (click)="$event.stopPropagation()">
           <i class="fa-solid fa-magnifying-glass select-search-icon" aria-hidden="true"></i>
@@ -38,6 +38,6 @@
         </button>
       } @empty { <div class="select-empty">No hay opciones disponibles.</div> }
     </div>
-  }
+  </ng-template>
   @if (error()) { <div class="app-select__error">{{ error() }}</div> } @else if (helpText()) { <div class="app-select__help">{{ helpText() }}</div> }
 </div>

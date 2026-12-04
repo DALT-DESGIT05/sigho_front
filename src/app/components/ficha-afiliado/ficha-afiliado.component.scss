@@ -97,7 +97,7 @@
 
 .ficha-contenido {
   display: grid;
-  grid-template-columns: 130px 1fr;
+  grid-template-columns: max-content 1fr;
   gap: 18px;
 
   padding: 18px 20px 20px;
@@ -158,8 +158,8 @@
 
 .datos-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 10px 2rem;
 }
 
 .dato-card {

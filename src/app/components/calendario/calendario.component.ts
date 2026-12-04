@@ -36,7 +36,7 @@ export class CalendarioComponent {
     displayEventTime: false,...this.opciones(),
     events: this.eventos(),
     eventContent: (arg) => this.mostrar_contenido_evento(arg),
-    eventClick: (seleccion) => this.evento_seleccionado.emit(seleccion)
+    eventClick: (seleccion: EventClickArg) => this.evento_seleccionado.emit(seleccion)
   }));
 
   protected mostrar_contenido_evento(arg: EventContentArg) {

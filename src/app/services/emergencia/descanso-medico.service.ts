@@ -23,7 +23,7 @@ export class DescansoMedicoService {
 
     return this.httpClient
       .get<ResponseInteface<DescansoMedicoData>>(
-        `${this.baseUrl}v1/emergencia/atenciones/descansos-medicos`,
+        `${this.baseUrl}v1/emergencia/descanso_medico/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -39,7 +39,7 @@ export class DescansoMedicoService {
   ): Observable<ResponseInteface<DescansoMedicoData>> {
     return this.httpClient
       .post<ResponseInteface<DescansoMedicoData>>(
-        `${this.baseUrl}v1/emergencia/atenciones/descansos-medicos`,
+        `${this.baseUrl}v1/emergencia/descanso_medico/store`,
         { atencion_id, ...request },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -50,7 +50,7 @@ export class DescansoMedicoService {
     const query = descanso_id
       ? `?atencion_id=${atencion_id}&descanso_id=${descanso_id}`
       : `?atencion_id=${atencion_id}`;
-    return `${this.baseUrl}v1/emergencia/atenciones/reporte-descanso-medico${query}`;
+    return `${this.baseUrl}v1/emergencia/ordenes_reporte/descanso_medico${query}`;
   }
 
   descargar_pdf_descanso(
@@ -65,7 +65,7 @@ export class DescansoMedicoService {
 
     return this.httpClient
       .get(
-        `${this.baseUrl}v1/emergencia/atenciones/reporte-descanso-medico`,
+        `${this.baseUrl}v1/emergencia/ordenes_reporte/descanso_medico`,
         {
           params,
           responseType: 'blob',

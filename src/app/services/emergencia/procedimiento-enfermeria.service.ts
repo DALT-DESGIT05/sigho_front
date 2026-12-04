@@ -20,7 +20,7 @@ export class ProcedimientoEnfermeriaService {
 
     return this.httpClient
       .get<ResponseInteface<ProcedEnfContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/procedimientos-enfermeria`,
+        `${this.baseUrl}v1/emergencia/procedimiento_enfermeria/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -37,7 +37,7 @@ export class ProcedimientoEnfermeriaService {
   ): Observable<ResponseInteface<ProcedEnfContexto>> {
     return this.httpClient
       .post<ResponseInteface<ProcedEnfContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/procedimientos-enfermeria`,
+        `${this.baseUrl}v1/emergencia/procedimiento_enfermeria/store`,
         {
           atencion_id,
           prioridad_id,
@@ -62,7 +62,7 @@ export class ProcedimientoEnfermeriaService {
 
     return this.httpClient
       .delete<ResponseInteface<ProcedEnfContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/procedimientos-enfermeria`,
+        `${this.baseUrl}v1/emergencia/procedimiento_enfermeria/destroy`,
         {
           params,
           body: { atencion_id, procedimiento_id },

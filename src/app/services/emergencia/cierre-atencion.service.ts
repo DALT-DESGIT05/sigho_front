@@ -20,7 +20,7 @@ export class CierreAtencionService {
 
     return this.httpClient
       .get<ResponseInteface<CierreAtencionEstado>>(
-        `${this.baseUrl}v1/emergencia/atenciones/cierre`,
+        `${this.baseUrl}v1/emergencia/cierre_atencion/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -36,7 +36,7 @@ export class CierreAtencionService {
   ): Observable<ResponseInteface<CierreAtencionEstado>> {
     return this.httpClient
       .post<ResponseInteface<CierreAtencionEstado>>(
-        `${this.baseUrl}v1/emergencia/atenciones/cierre`,
+        `${this.baseUrl}v1/emergencia/cierre_atencion/store`,
         { atencion_id, destino_codigo },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )

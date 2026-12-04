@@ -25,7 +25,7 @@ export class CatalogoEmergenciaService {
 
   obtenerCatalogos(tablas?: (keyof CatalogosEmergencia)[]): Observable<ResponseInteface<CatalogosEmergencia>> {
     if (!tablas || tablas.length === 0) {
-      return this.httpClient.get<ResponseInteface<CatalogosEmergencia>>(`${this.baseUrl}v1/catalogos`).pipe(
+      return this.httpClient.get<ResponseInteface<CatalogosEmergencia>>(`${this.baseUrl}v1/catalogos/catalogo/index`).pipe(
         tap(({ data }) => this.almacenarEnCache(data))
       );
     }
@@ -47,7 +47,7 @@ export class CatalogoEmergenciaService {
     const params = new HttpParams().set('tablas', faltantes.join(','));
 
     return this.httpClient
-      .get<ResponseInteface<CatalogosEmergencia>>(`${this.baseUrl}v1/catalogos`, { params })
+      .get<ResponseInteface<CatalogosEmergencia>>(`${this.baseUrl}v1/catalogos/catalogo/index`, { params })
       .pipe(
         tap(({ data }) => this.almacenarEnCache(data)),
         map((response) => ({
@@ -72,7 +72,7 @@ export class CatalogoEmergenciaService {
 
     if (!this.cargandoSignosVitales$) {
       this.cargandoSignosVitales$ = this.httpClient
-        .get<ResponseInteface<CatalogosSignosVitales>>(`${this.baseUrl}v1/catalogos/signos-vitales`)
+        .get<ResponseInteface<CatalogosSignosVitales>>(`${this.baseUrl}v1/catalogos/catalogo/signos_vitales`)
         .pipe(
           tap(({ data }) => {
             this.signosVitalesCache = data;

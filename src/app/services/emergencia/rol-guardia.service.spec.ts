@@ -23,7 +23,7 @@ describe('RolGuardiaService', () => {
   it('obtiene la matriz mensual de guardias', async () => {
     const responsePromise = firstValueFrom(service.obtenerMatriz(11, 2026, 64));
     const httpRequest = httpTesting.expectOne(
-      `${environment.baseUrl}v1/emergencia/horarios/matriz?mes=11&anio=2026&id_especialidad=64`,
+      `${environment.baseUrl}v1/emergencia/rol_guardia/matriz?mes=11&anio=2026&id_especialidad=64`,
     );
 
     expect(httpRequest.request.method).toBe('GET');
@@ -44,7 +44,7 @@ describe('RolGuardiaService', () => {
 
   it('obtiene el catalogo de turnos de guardia', async () => {
     const responsePromise = firstValueFrom(service.obtenerTurnos());
-    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/horarios/turnos`);
+    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/rol_guardia/turnos`);
 
     expect(httpRequest.request.method).toBe('GET');
     httpRequest.flush({
@@ -63,7 +63,7 @@ describe('RolGuardiaService', () => {
 
   it('obtiene las especialidades de guardia', async () => {
     const responsePromise = firstValueFrom(service.obtenerEspecialidades());
-    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/horarios/especialidades`);
+    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/rol_guardia/especialidades`);
 
     expect(httpRequest.request.method).toBe('GET');
     httpRequest.flush({
@@ -89,7 +89,7 @@ describe('RolGuardiaService', () => {
     };
 
     const responsePromise = firstValueFrom(service.guardarCelda(request));
-    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/horarios/guardar_celda`);
+    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/rol_guardia/guardar_celda`);
 
     expect(httpRequest.request.method).toBe('POST');
     expect(httpRequest.request.body).toEqual(request);

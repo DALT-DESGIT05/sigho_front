@@ -14,7 +14,7 @@ describe('CatalogoEmergenciaService', () => {
     const httpTesting = TestBed.inject(HttpTestingController);
 
     const responsePromise = firstValueFrom(service.obtenerCatalogos());
-    const request = httpTesting.expectOne(`${environment.baseUrl}v1/catalogos`);
+    const request = httpTesting.expectOne(`${environment.baseUrl}v1/catalogos/catalogo/index`);
     request.flush({
       status: true,
       code: 200,
@@ -46,8 +46,8 @@ describe('CatalogoEmergenciaService', () => {
         motivos_ingreso: [{ value: 3, label: 'Accidente' }],
       },
     });
-    const cachedResponsePromise = firstValueFrom(service.obtenerCatalogos());
-    httpTesting.expectNone(`${environment.baseUrl}v1/catalogos`);
+    const cachedResponsePromise = firstValueFrom(service.obtenerCatalogos(['condiciones_llegada']));
+    httpTesting.expectNone(`${environment.baseUrl}v1/catalogos/catalogo/index`);
     await expect(cachedResponsePromise).resolves.toMatchObject({
       data: { condiciones_llegada: [{ value: 2, label: 'Ambulatorio' }] },
     });
@@ -63,7 +63,7 @@ describe('CatalogoEmergenciaService', () => {
 
     const responsePromise = firstValueFrom(service.obtenerSignosVitales());
     const request = httpTesting.expectOne(
-      `${environment.baseUrl}v1/catalogos/signos-vitales`,
+      `${environment.baseUrl}v1/catalogos/catalogo/signos_vitales`,
     );
     request.flush({
       status: true,
@@ -97,7 +97,7 @@ describe('CatalogoEmergenciaService', () => {
       data: { parametros: [{ codigo: 'TEMP' }] },
     });
     const cachedResponsePromise = firstValueFrom(service.obtenerSignosVitales());
-    httpTesting.expectNone(`${environment.baseUrl}v1/catalogos/signos-vitales`);
+    httpTesting.expectNone(`${environment.baseUrl}v1/catalogos/catalogo/signos_vitales`);
     await expect(cachedResponsePromise).resolves.toMatchObject({
       data: { parametros: [{ codigo: 'TEMP' }] },
     });

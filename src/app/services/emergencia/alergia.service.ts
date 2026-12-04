@@ -19,7 +19,7 @@ export class AlergiaService {
     const params = new HttpParams().set('atencion_id', atencion_id);
 
     return this.httpClient
-      .get<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergias`, {
+      .get<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergia/index`, {
         params,
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -31,7 +31,7 @@ export class AlergiaService {
     mostrar_loading = false,
   ): Observable<ResponseInteface<AlergiaContexto>> {
     return this.httpClient
-      .post<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergias`, request, {
+      .post<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergia/store`, request, {
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
@@ -42,7 +42,7 @@ export class AlergiaService {
     mostrar_loading = false,
   ): Observable<ResponseInteface<AlergiaContexto>> {
     return this.httpClient
-      .put<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergias`, request, {
+      .put<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergia/update`, request, {
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
@@ -54,7 +54,7 @@ export class AlergiaService {
     mostrar_loading = false,
   ): Observable<ResponseInteface<AlergiaContexto>> {
     return this.httpClient
-      .delete<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergias`, {
+      .delete<ResponseInteface<AlergiaContexto>>(`${this.baseUrl}v1/emergencia/alergia/destroy`, {
         body: { atencion_id, alergia_id },
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })

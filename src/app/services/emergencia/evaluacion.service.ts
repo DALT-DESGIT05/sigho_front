@@ -26,7 +26,7 @@ export class EvaluacionService {
 
     return this.httpClient
       .get<ResponseInteface<EvaluacionMedicaResponse | null>>(
-        `${this.baseUrl}v1/emergencia/atenciones/evaluacion`,
+        `${this.baseUrl}v1/emergencia/evaluacion/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -43,7 +43,7 @@ export class EvaluacionService {
 
     return this.httpClient
       .get<ResponseInteface<FuncionBiologica[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/funciones-biologicas`,
+        `${this.baseUrl}v1/emergencia/evaluacion/funciones_biologicas`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -60,7 +60,7 @@ export class EvaluacionService {
 
     return this.httpClient
       .get<ResponseInteface<ExamenRegionalContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/examenes-regionales`,
+        `${this.baseUrl}v1/emergencia/evaluacion/examenes_regionales`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -78,7 +78,7 @@ export class EvaluacionService {
   ): Observable<ResponseInteface<EvaluacionMedicaResponse>> {
     return this.httpClient
       .post<ResponseInteface<EvaluacionMedicaResponse>>(
-        `${this.baseUrl}v1/emergencia/atenciones/evaluacion`,
+        `${this.baseUrl}v1/emergencia/evaluacion/store`,
         {
           atencion_id,
           evaluacion,
@@ -104,7 +104,7 @@ export class EvaluacionService {
     const params = new HttpParams().set('atencion_id', atencion_id.toString());
 
     return this.httpClient
-      .get(`${this.baseUrl}v1/emergencia/atenciones/reporte-hoja-atencion`, {
+      .get(`${this.baseUrl}v1/emergencia/hoja_atencion/reporte`, {
         params,
         responseType: 'blob',
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

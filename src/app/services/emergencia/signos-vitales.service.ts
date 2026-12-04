@@ -24,7 +24,7 @@ export class SignosVitalesService {
 
     return this.httpClient
       .get<ResponseInteface<ControlVitalHistorial[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/signos-vitales`,
+        `${this.baseUrl}v1/emergencia/signos_vitales/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -43,7 +43,7 @@ export class SignosVitalesService {
 
     return this.httpClient
       .post<ResponseInteface<ControlVitalHistorial[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/signos-vitales`,
+        `${this.baseUrl}v1/emergencia/signos_vitales/store`,
         { atencion_id, ...request },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -59,7 +59,7 @@ export class SignosVitalesService {
   ): Observable<ResponseInteface<ControlVitalHistorial[]>> {
     return this.httpClient
       .put<ResponseInteface<ControlVitalHistorial[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/signos-vitales`,
+        `${this.baseUrl}v1/emergencia/signos_vitales/update`,
         { atencion_id, control_vital_id, detalles, observaciones },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -74,7 +74,7 @@ export class SignosVitalesService {
   ): Observable<ResponseInteface<ControlVitalHistorial[]>> {
     return this.httpClient
       .delete<ResponseInteface<ControlVitalHistorial[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/signos-vitales`,
+        `${this.baseUrl}v1/emergencia/signos_vitales/destroy`,
         {
           body: { atencion_id, control_vital_id, motivo },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

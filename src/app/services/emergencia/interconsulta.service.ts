@@ -20,7 +20,7 @@ export class InterconsultaService {
 
     return this.httpClient
       .get<ResponseInteface<InterconsultaContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/interconsultas`,
+        `${this.baseUrl}v1/emergencia/interconsulta/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -42,7 +42,7 @@ export class InterconsultaService {
   ): Observable<ResponseInteface<InterconsultaContexto>> {
     return this.httpClient
       .post<ResponseInteface<InterconsultaContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/interconsultas`,
+        `${this.baseUrl}v1/emergencia/interconsulta/store`,
         {
           atencion_id,
           prioridad_id,
@@ -69,7 +69,7 @@ export class InterconsultaService {
 
     return this.httpClient
       .delete<ResponseInteface<InterconsultaContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/interconsultas`,
+        `${this.baseUrl}v1/emergencia/interconsulta/destroy`,
         {
           params,
           body: { atencion_id, interconsulta_id },
@@ -90,7 +90,7 @@ export class InterconsultaService {
     }
 
     return this.httpClient
-      .get(`${this.baseUrl}v1/emergencia/atenciones/reporte-orden-interconsulta`, {
+      .get(`${this.baseUrl}v1/emergencia/ordenes_reporte/interconsulta`, {
         params,
         responseType: 'blob',
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

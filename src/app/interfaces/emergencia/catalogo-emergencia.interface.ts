@@ -53,6 +53,7 @@ export interface CatalogoComponenteClinico {
 }
 
 export interface CatalogoRangoClinico {
+  id_param_component: number | null;
   nombre: string;
   valor_minimo: number | null;
   valor_maximo: number | null;
@@ -65,6 +66,7 @@ export interface CatalogoRangoClinico {
 }
 
 export interface CatalogoAlertaClinica {
+  id_param_component: number | null;
   codigo: string;
   nombre: string;
   valor_minimo: number | null;

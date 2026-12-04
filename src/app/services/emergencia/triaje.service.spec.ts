@@ -37,7 +37,7 @@ describe('TriajeService', () => {
     };
 
     const responsePromise = firstValueFrom(service.crearAtencion(request));
-    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/atenciones`);
+    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/atencion/store`);
     expect(httpRequest.request.method).toBe('POST');
     expect(httpRequest.request.body).toEqual(request);
     httpRequest.flush({ data: { atencion_id: 101 } });
@@ -63,7 +63,7 @@ describe('TriajeService', () => {
     };
 
     const responsePromise = firstValueFrom(service.registrar(request));
-    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/triajes`);
+    const httpRequest = httpTesting.expectOne(`${environment.baseUrl}v1/emergencia/triaje/store`);
     expect(httpRequest.request.method).toBe('POST');
     expect(httpRequest.request.body).toEqual(request);
     expect(httpRequest.request.body.control_vital.fecha_hora).toBeUndefined();
@@ -75,7 +75,7 @@ describe('TriajeService', () => {
   it('loads an attention detail using the attention id query parameter', async () => {
     const responsePromise = firstValueFrom(service.obtener_contexto_medico(101));
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atenciones/101/contexto-medico`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/contexto_medico`,
     );
 
     expect(request.request.method).toBe('GET');
@@ -128,7 +128,7 @@ describe('TriajeService', () => {
 
     const responsePromise = firstValueFrom(service.seguimiento(filtros));
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atenciones/seguimiento`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento`,
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('documento')).toBe('12345678');

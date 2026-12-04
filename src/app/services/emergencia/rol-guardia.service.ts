@@ -34,7 +34,7 @@ export class RolGuardiaService {
 
     return this.httpClient
       .get<ResponseInteface<RolGuardiaMatriz>>(
-        `${this.baseUrl}v1/emergencia/horarios/matriz`,
+        `${this.baseUrl}v1/emergencia/rol_guardia/matriz`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -46,7 +46,7 @@ export class RolGuardiaService {
   obtenerTurnos(mostrar_loading = false): Observable<ResponseInteface<TurnoGuardiaCatalogo[]>> {
     return this.httpClient
       .get<ResponseInteface<TurnoGuardiaCatalogo[]>>(
-        `${this.baseUrl}v1/emergencia/horarios/turnos`,
+        `${this.baseUrl}v1/emergencia/rol_guardia/turnos`,
         {
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
         },
@@ -57,7 +57,7 @@ export class RolGuardiaService {
   obtenerEspecialidades(mostrar_loading = false): Observable<ResponseInteface<EspecialidadGuardiaCatalogo[]>> {
     return this.httpClient
       .get<ResponseInteface<EspecialidadGuardiaCatalogo[]>>(
-        `${this.baseUrl}v1/emergencia/horarios/especialidades`,
+        `${this.baseUrl}v1/emergencia/rol_guardia/especialidades`,
         {
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
         },
@@ -71,7 +71,7 @@ export class RolGuardiaService {
   ): Observable<ResponseInteface<GuardarCeldaGuardiaResponse>> {
     return this.httpClient
       .post<ResponseInteface<GuardarCeldaGuardiaResponse>>(
-        `${this.baseUrl}v1/emergencia/horarios/guardar_celda`,
+        `${this.baseUrl}v1/emergencia/rol_guardia/guardar_celda`,
         request,
         {
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

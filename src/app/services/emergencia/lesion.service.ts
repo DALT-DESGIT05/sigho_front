@@ -21,7 +21,7 @@ export class LesionService {
   ): Observable<ResponseInteface<CatalogosLesionesResponse>> {
     return this.httpClient
       .get<ResponseInteface<CatalogosLesionesResponse>>(
-        `${this.baseUrl}v1/emergencia/catalogos/lesiones`,
+        `${this.baseUrl}v1/emergencia/lesion/catalogos`,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
@@ -35,7 +35,7 @@ export class LesionService {
 
     return this.httpClient
       .get<ResponseInteface<AtencionLesionResponse | null>>(
-        `${this.baseUrl}v1/emergencia/atenciones/lesiones`,
+        `${this.baseUrl}v1/emergencia/lesion/show`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -51,7 +51,7 @@ export class LesionService {
   ): Observable<ResponseInteface<AtencionLesionResponse>> {
     return this.httpClient
       .post<ResponseInteface<AtencionLesionResponse>>(
-        `${this.baseUrl}v1/emergencia/atenciones/lesiones`,
+        `${this.baseUrl}v1/emergencia/lesion/store`,
         { atencion_id, ...payload },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )

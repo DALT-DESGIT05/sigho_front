@@ -13,7 +13,7 @@ import {
   SeguimientoTriaje,
   TriajeTicket,
 } from '../../interfaces/emergencia/triaje.interface';
-import { ResponseInteface } from '../../interfaces/response.interface';
+import { Paginado, ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 import { procesar_error } from '../../utils/http_error.util';
 
@@ -28,7 +28,7 @@ export class TriajeService {
   ): Observable<ResponseInteface<CrearAtencionResponse>> {
     return this.httpClient
       .post<ResponseInteface<CrearAtencionResponse>>(
-        `${this.baseUrl}v1/emergencia/atenciones`,
+        `${this.baseUrl}v1/emergencia/atencion/store`,
         request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -41,11 +41,21 @@ export class TriajeService {
   ): Observable<ResponseInteface<RegistrarTriajeResponse>> {
     return this.httpClient
       .post<ResponseInteface<RegistrarTriajeResponse>>(
-        `${this.baseUrl}v1/emergencia/triajes`,
+        `${this.baseUrl}v1/emergencia/triaje/store`,
         request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  anular(atencion_id: number): Observable<ResponseInteface<unknown>> {
+    return this.httpClient.patch<ResponseInteface<unknown>>(
+      `${this.baseUrl}v1/emergencia/triaje/${atencion_id}/anular`,
+      {},
+      {
+        context: new HttpContext().set(MOSTRAR_LOADING, true),
+      },
+    );
   }
 
   obtener_ticket(
@@ -55,7 +65,7 @@ export class TriajeService {
     const params = new HttpParams().set('atencion_id', atencion_id);
 
     return this.httpClient
-      .get<ResponseInteface<TriajeTicket>>(`${this.baseUrl}v1/emergencia/triajes/ticket`, {
+      .get<ResponseInteface<TriajeTicket>>(`${this.baseUrl}v1/emergencia/triaje/ticket`, {
         params,
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -70,7 +80,7 @@ export class TriajeService {
 
     return this.httpClient
       .get<ResponseInteface<DetalleAtencionResponse>>(
-        `${this.baseUrl}v1/emergencia/atenciones/contexto-medico`,
+        `${this.baseUrl}v1/emergencia/atencion/contexto_medico`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -85,9 +95,40 @@ export class TriajeService {
   ): Observable<ResponseInteface<{ atencion_id: number; iniciada: boolean }>> {
     return this.httpClient
       .post<ResponseInteface<{ atencion_id: number; iniciada: boolean }>>(
-        `${this.baseUrl}v1/emergencia/atenciones/iniciar`,
+        `${this.baseUrl}v1/emergencia/atencion/iniciar`,
         { atencion_id },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  seguimiento_paginado(
+    filtros: FiltrosSeguimientoTriaje,
+    mostrar_loading = false,
+    page = 1,
+    per_page = 25,
+  ): Observable<ResponseInteface<Paginado<SeguimientoTriaje>>> {
+    let params = new HttpParams().set('page', page).set('per_page', per_page);
+    for (const campo of [
+      'documento',
+      'motivo_consulta',
+      'estado',
+      'prioridad',
+      'personal',
+    ] as const) {
+      const valor = filtros[campo]?.trim();
+      if (valor) {
+        params = params.set(campo, valor);
+      }
+    }
+
+    return this.httpClient
+      .get<ResponseInteface<Paginado<SeguimientoTriaje>>>(
+        `${this.baseUrl}v1/emergencia/triaje/seguimiento`,
+        {
+          params,
+          context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+        },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
@@ -113,7 +154,7 @@ export class TriajeService {
 
     return this.httpClient
       .get<ResponseInteface<SeguimientoTriaje[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/seguimiento`,
+        `${this.baseUrl}v1/emergencia/atencion/seguimiento`,
         { params, context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
@@ -131,7 +172,7 @@ export class TriajeService {
     }
 
     return this.httpClient
-      .get<ResponseInteface<SeguimientoTriaje[]>>(`${this.baseUrl}v1/emergencia/cola-medica`, {
+      .get<ResponseInteface<SeguimientoTriaje[]>>(`${this.baseUrl}v1/emergencia/atencion/listado_medico`, {
         params,
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -145,7 +186,7 @@ export class TriajeService {
 
     return this.httpClient
       .get<ResponseInteface<PersonalProgramadoEmergencia[]>>(
-        `${this.baseUrl}v1/emergencia/atenciones/personal-programado`,
+        `${this.baseUrl}v1/emergencia/atencion/personal_programado`,
         { params },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
@@ -161,7 +202,7 @@ export class TriajeService {
 
     return this.httpClient
       .get<ResponseInteface<PersonalProgramadoEmergencia[]>>(
-        `${this.baseUrl}v1/emergencia/triajes/medicos-programados`,
+        `${this.baseUrl}v1/emergencia/triaje/medicos_programados`,
         { params },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

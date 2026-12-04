@@ -23,7 +23,7 @@ export class DiagnosticoService {
 
     return this.httpClient
       .get<ResponseInteface<DiagnosticoContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/diagnosticos`,
+        `${this.baseUrl}v1/emergencia/diagnostico/index`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -39,7 +39,7 @@ export class DiagnosticoService {
     const params = new HttpParams().set('termino', termino);
 
     return this.httpClient
-      .get<ResponseInteface<DiagnosticoCatalogo[]>>(`${this.baseUrl}v1/emergencia/diagnosticos`, {
+      .get<ResponseInteface<DiagnosticoCatalogo[]>>(`${this.baseUrl}v1/emergencia/diagnostico/buscar`, {
         params,
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -56,7 +56,7 @@ export class DiagnosticoService {
   ): Observable<ResponseInteface<DiagnosticoContexto>> {
     return this.httpClient
       .post<ResponseInteface<DiagnosticoContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/diagnosticos`,
+        `${this.baseUrl}v1/emergencia/diagnostico/store`,
         { atencion_id, cie10_id, tipo_id, clasificacion_id, observacion },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -74,7 +74,7 @@ export class DiagnosticoService {
   ): Observable<ResponseInteface<DiagnosticoContexto>> {
     return this.httpClient
       .put<ResponseInteface<DiagnosticoContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/diagnosticos`,
+        `${this.baseUrl}v1/emergencia/diagnostico/update`,
         { atencion_id, diagnostico_id, cie10_id, tipo_id, clasificacion_id, observacion },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -92,7 +92,7 @@ export class DiagnosticoService {
 
     return this.httpClient
       .delete<ResponseInteface<DiagnosticoContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/diagnosticos`,
+        `${this.baseUrl}v1/emergencia/diagnostico/destroy`,
         {
           params,
           body: { atencion_id, diagnostico_id },

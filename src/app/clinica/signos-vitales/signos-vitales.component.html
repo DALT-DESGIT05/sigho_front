@@ -1,0 +1,277 @@
+    <app-card-general title="Signos Vitales y Datos Antropométricos">
+      <div class="row g-2">
+        @for (vital of campos(); track vital.control) {
+          <div [class]="'vital-sign-card ' + vital.colClass" [title]="vital.title">
+            @if (vital.control === 'pa') {
+              <div class="row g-2">
+                <div class="col-6">
+                  <app-input-group
+                    label="PAS"
+                    [sublabel]="rangoSublabel()('paSistolica')"
+                    [requerido]="true"
+                    suffix="mmHg"
+                    [title]="'Presión Sistólica (' + rangoPlaceholder()('paSistolica') + ' mmHg)'"
+                    ariaLabel="Presión sistólica en milímetros de mercurio"
+                    type="number"
+                    [allowNegative]="false"
+                    [value]="valores().paSistolica"
+                    (valueChange)="signoCambiado.emit({ campo: 'paSistolica', valor: $event })"
+                    (blur)="signoSalido.emit('paSistolica')"
+                    (enter)="signoSalido.emit('paSistolica')"
+                    (change)="signoSalido.emit('paSistolica')"
+                  />
+                  <app-progress-bars
+                    [clases]="clasesBarra()(estadoPresion()('sistolica'))"
+                    size="sm"
+                    [porcentaje]="100"
+                    [color]="estadoPresion()('sistolica')"
+                    ariaLabel="Estado de la presión sistólica"
+                  />
+                </div>
+                <div class="col-6">
+                  <app-input-group
+                    label="PAD"
+                    [sublabel]="rangoSublabel()('paDiastolica')"
+                    [requerido]="true"
+                    suffix="mmHg"
+                    [title]="'Presión Diastólica (' + rangoPlaceholder()('paDiastolica') + ' mmHg)'"
+                    ariaLabel="Presión diastólica en milímetros de mercurio"
+                    type="number"
+                    [allowNegative]="false"
+                    [value]="valores().paDiastolica"
+                    (valueChange)="signoCambiado.emit({ campo: 'paDiastolica', valor: $event })"
+                    (blur)="signoSalido.emit('paDiastolica')"
+                    (enter)="signoSalido.emit('paDiastolica')"
+                    (change)="signoSalido.emit('paDiastolica')"
+                  />
+                  <app-progress-bars
+                    [clases]="clasesBarra()(estadoPresion()('diastolica'))"
+                    size="sm"
+                    [porcentaje]="100"
+                    [color]="estadoPresion()('diastolica')"
+                    ariaLabel="Estado de la presión diastólica"
+                  />
+                </div>
+              </div>
+            } @else if (vital.control === 'peso' || vital.control === 'talla') {
+              @if (vital.control === 'peso') {
+                <app-input-group
+                  label="Peso"
+                  [sublabel]="rangoSublabel()('peso')"
+                  [requerido]="true"
+                  [suffix]="vital.unit"
+                  type="number"
+                  [step]="0.1"
+                  [allowNegative]="false"
+                  [value]="valores().peso"
+                  (valueChange)="signoCambiado.emit({ campo: 'peso', valor: $event })"
+                  (blur)="signoSalido.emit('peso')"
+                  (enter)="signoSalido.emit('peso')"
+                  (change)="signoSalido.emit('peso')"
+                />
+              } @else {
+                <app-input-group
+                  label="Talla"
+                  [sublabel]="rangoSublabel()('talla')"
+                  [requerido]="true"
+                  [suffix]="vital.unit"
+                  type="number"
+                  [step]="0.1"
+                  [allowNegative]="false"
+                  [value]="valores().talla"
+                  (valueChange)="signoCambiado.emit({ campo: 'talla', valor: $event })"
+                  (blur)="signoSalido.emit('talla')"
+                  (enter)="signoSalido.emit('talla')"
+                  (change)="signoSalido.emit('talla')"
+                />
+              }
+            } @else if (vital.control === 'imc') {
+              <div class="imc-control">
+                <app-input-group
+                  [label]="vital.label"
+                  [suffix]="vital.unit"
+                  [value]="valores().imc"
+                  [readonly]="true"
+                >
+                  <i prefix class="fa-solid fa-weight-scale" aria-hidden="true"></i>
+                </app-input-group>
+                @if (valores().imc && clasificacionImc()) {
+                  <div class="imc-classification">
+                    <span class="imc-classification__label">Clasificación IMC</span>
+                    <output
+                      [class]="
+                        'imc-classification__value imc-classification__value--' + estadoSigno()('imc')
+                      "
+                      aria-live="polite"
+                    >
+                      {{ clasificacionImc() }}
+                    </output>
+                  </div>
+                }
+              </div>
+            } @else {
+              @switch (vital.control) {
+                @case ('temperatura') {
+                  <app-input-group
+                    [label]="vital.label"
+                    [sublabel]="rangoSublabel()('temperatura')"
+                    [requerido]="true"
+                    [suffix]="vital.unit"
+                    [step]="vital.step"
+                    [title]="vital.title + ' (' + rangoPlaceholder()('temperatura') + ' °C)'"
+                    [ariaLabel]="vital.title + ' (' + vital.unit + ')'"
+                    [type]="vital.type"
+                    [allowNegative]="false"
+                    [value]="valores().temperatura"
+                    (valueChange)="signoCambiado.emit({ campo: 'temperatura', valor: $event })"
+                    (blur)="signoSalido.emit('temperatura')"
+                    (enter)="signoSalido.emit('temperatura')"
+                    (change)="signoSalido.emit('temperatura')"
+                  />
+                }
+                @case ('saturacion') {
+                  <app-input-group
+                    [label]="vital.label"
+                    [sublabel]="rangoSublabel()('saturacion')"
+                    [requerido]="true"
+                    [suffix]="vital.unit"
+                    [step]="vital.step"
+                    [title]="vital.title + ' (' + rangoPlaceholder()('saturacion') + ' %)'"
+                    [ariaLabel]="vital.title + ' (' + vital.unit + ')'"
+                    [type]="vital.type"
+                    [allowNegative]="false"
+                    [value]="valores().saturacion"
+                    (valueChange)="signoCambiado.emit({ campo: 'saturacion', valor: $event })"
+                    (blur)="signoSalido.emit('saturacion')"
+                    (enter)="signoSalido.emit('saturacion')"
+                    (change)="signoSalido.emit('saturacion')"
+                  />
+                }
+                @case ('fc') {
+                  <app-input-group
+                    [label]="vital.label"
+                    [sublabel]="rangoSublabel()('fc')"
+                    [requerido]="true"
+                    [suffix]="vital.unit"
+                    [step]="vital.step"
+                    [title]="vital.title + ' (' + rangoPlaceholder()('fc') + ' lpm)'"
+                    [ariaLabel]="vital.title + ' (' + vital.unit + ')'"
+                    [type]="vital.type"
+                    [allowNegative]="false"
+                    [value]="valores().fc"
+                    (valueChange)="signoCambiado.emit({ campo: 'fc', valor: $event })"
+                    (blur)="signoSalido.emit('fc')"
+                    (enter)="signoSalido.emit('fc')"
+                    (change)="signoSalido.emit('fc')"
+                  />
+                }
+                @case ('fr') {
+                  <app-input-group
+                    [label]="vital.label"
+                    [sublabel]="rangoSublabel()('fr')"
+                    [requerido]="true"
+                    [suffix]="vital.unit"
+                    [step]="vital.step"
+                    [title]="vital.title + ' (' + rangoPlaceholder()('fr') + ' rpm)'"
+                    [ariaLabel]="vital.title + ' (' + vital.unit + ')'"
+                    [type]="vital.type"
+                    [allowNegative]="false"
+                    [value]="valores().fr"
+                    (valueChange)="signoCambiado.emit({ campo: 'fr', valor: $event })"
+                    (blur)="signoSalido.emit('fr')"
+                    (enter)="signoSalido.emit('fr')"
+                    (change)="signoSalido.emit('fr')"
+                  />
+                }
+              }
+              <app-progress-bars
+                [clases]="clasesBarra()(estadoSigno()(vital.control))"
+                size="sm"
+                [porcentaje]="100"
+                [color]="estadoSigno()(vital.control)"
+                [ariaLabel]="'Estado de ' + vital.label"
+              />
+            }
+          </div>
+        }
+      </div>
+      @if (alertas().length > 0) {
+        <div
+          class="triage-critical-alert alert d-flex align-items-center gap-2 mt-2 mb-0 py-2"
+          [style.borderColor]="alertas()[0].color"
+          [style.backgroundColor]="alertas()[0].color"
+          role="alert"
+        >
+           <i class="fa-solid fa-triangle-exclamation fa-lg" aria-hidden="true"></i>
+          <div>
+            <strong>Alerta asistencial - Signos vitales críticos:</strong>
+            @for (alerta of alertas(); track alerta.parametro) {
+               <span class="badge ms-1" [style.backgroundColor]="alerta.color">{{ alerta.parametro }}: {{ alerta.valor }}</span>
+            }
+            <span class="ms-1"
+              >El sistema sugiere <strong>Prioridad I (Resucitación / Crítico)</strong>.</span
+            >
+          </div>
+        </div>
+      }
+      @if (errorGeneral()) {
+        <div class="text-danger small mt-2" role="alert">{{ errorGeneral() }}</div>
+      }
+
+      <div class="row g-2 mt-0">
+        <div class="col-12 col-lg-4">
+          <div class="eva-control">
+            <label for="eva-range">Escala de Dolor (EVA) <span class="text-danger">*</span></label>
+            <div class="eva-layout">
+              <div class="eva-scale-track">
+                <div class="eva-slider-extremes d-flex justify-content-between align-items-center">
+                  <span class="eva-extreme-badge">0</span>
+                  <span class="eva-extreme-badge">10</span>
+                </div>
+                <input
+                  id="eva-range"
+                  class="eva-slider"
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  [value]="valores().eva || '0'"
+                  (input)="evaCambiado.emit($event)"
+                />
+                <app-progress-bars
+                  [clases]="clasesBarra()(estadoEva())"
+                  size="sm"
+                  [porcentaje]="100"
+                  [color]="estadoEva()"
+                  ariaLabel="Estado de la escala de dolor"
+                />
+                <div class="eva-description text-center mt-1">
+                  <app-label
+                    [texto]="descripcionEva()"
+                    [color]="estadoEva()"
+                    size="xs"
+                    [truncate]="true"
+                  />
+                </div>
+              </div>
+              <div class="eva-input-box">
+                <app-input-text
+                  type="number"
+                  size="sm"
+                  min="0"
+                  max="10"
+                  [allowNegative]="false"
+                  [showLabel]="false"
+                  align="center"
+                  title="Valor Escala de Dolor (0 a 10)"
+                  ariaLabel="Valor numérico de la escala de dolor"
+                  [value]="valores().eva || '0'"
+                  (input)="evaInputCambiado.emit($event)"
+                  (blur)="evaSalido.emit()"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </app-card-general>

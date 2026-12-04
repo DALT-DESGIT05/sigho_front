@@ -24,7 +24,7 @@ export class PacienteService {
   private readonly httpClient = inject(HttpClient);
 
   buscar_por_termino(termino: string,tipo_paciente?: 'FAP' | 'EXTRAFAP',): Observable<ResponseInteface<PacienteBusqueda[]>> {
-    const url = `${this.baseUrl}v1/pacientes/buscar`;
+    const url = `${this.baseUrl}v1/pacientes/paciente/buscar`;
     const params: Record<string, string> = { termino };
     if (tipo_paciente) {
       params['tipo_paciente'] = tipo_paciente;
@@ -40,7 +40,7 @@ export class PacienteService {
 
   actualizar_contacto( request: ActualizarContactoPacienteRequest, ): Observable<ResponseInteface<ActualizarContactoPacienteResponse>> {
     return this.httpClient
-      .patch<ResponseInteface<ActualizarContactoPacienteResponse>>( `${this.baseUrl}v1/pacientes/contacto`,request,)
+      .patch<ResponseInteface<ActualizarContactoPacienteResponse>>( `${this.baseUrl}v1/pacientes/paciente/update_contacto`,request,)
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
@@ -49,7 +49,7 @@ export class PacienteService {
   }
 
   registrar_nn(request: RegistrarPacienteNnRequest,): Observable<ResponseInteface<RegistrarPacienteNnResponse>> {
-    return this.httpClient .post<ResponseInteface<RegistrarPacienteNnResponse>>(`${this.baseUrl}v1/pacientes/nn`, request, )
+    return this.httpClient .post<ResponseInteface<RegistrarPacienteNnResponse>>(`${this.baseUrl}v1/pacientes/paciente/store_nn`, request, )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
@@ -59,7 +59,7 @@ export class PacienteService {
 
   registrar_extrafap(request: RegistrarPacienteExtrafapRequest, ): Observable<ResponseInteface<RegistrarPacienteExtrafapResponse>> {
     return this.httpClient
-      .post<ResponseInteface<RegistrarPacienteExtrafapResponse>>(`${this.baseUrl}v1/pacientes/extrafap`, request, )
+      .post<ResponseInteface<RegistrarPacienteExtrafapResponse>>(`${this.baseUrl}v1/pacientes/paciente/store_extrafap`, request, )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
@@ -68,7 +68,7 @@ export class PacienteService {
   }
 
   registrar_fap(request: RegistrarPacienteFapRequest,mostrar_loading = false,): Observable<ResponseInteface<RegistrarPacienteFapResponse>> {
-    return this.httpClient .post<ResponseInteface<RegistrarPacienteFapResponse>>( `${this.baseUrl}v1/pacientes/fap`, request,
+    return this.httpClient .post<ResponseInteface<RegistrarPacienteFapResponse>>( `${this.baseUrl}v1/pacientes/paciente/store_fap`, request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },)
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }

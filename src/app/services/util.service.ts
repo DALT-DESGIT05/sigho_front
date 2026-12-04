@@ -52,73 +52,6 @@ export class UtilService {
     this.mostrar_alerta(mensaje ?? MESSAGE_ERROR_DEFAULT, 'error', tiempo);
   }
 
-  async confirmar_eliminacion(opciones?: {
-    title?: string;
-    text?: string;
-    confirmButtonText?: string;
-    cancelButtonText?: string;
-  }): Promise<boolean> {
-    const result = await Swal.fire({
-      title: opciones?.title ?? '¿Está seguro de eliminar este registro?',
-      text: opciones?.text ?? 'Esta acción no se puede deshacer.',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: opciones?.confirmButtonText ?? 'Sí, eliminar',
-      cancelButtonText: opciones?.cancelButtonText ?? 'Cancelar',
-    });
-
-    return Boolean(result.isConfirmed);
-  }
-
-  async confirmar_accion(opciones: {
-    title: string;
-    text: string;
-    icon?: 'warning' | 'question' | 'info';
-    confirmButtonText?: string;
-    cancelButtonText?: string;
-    confirmButtonColor?: string;
-    cancelButtonColor?: string;
-    reverseButtons?: boolean;
-    allowOutsideClick?: boolean;
-    allowEscapeKey?: boolean;
-  }): Promise<boolean> {
-    const result = await Swal.fire({
-      title: opciones.title,
-      text: opciones.text,
-      icon: opciones.icon ?? 'question',
-      showCancelButton: true,
-      confirmButtonColor: opciones.confirmButtonColor ?? '#3085d6',
-      cancelButtonColor: opciones.cancelButtonColor ?? '#6c757d',
-      confirmButtonText: opciones.confirmButtonText ?? 'Sí, continuar',
-      cancelButtonText: opciones.cancelButtonText ?? 'Cancelar',
-      reverseButtons: opciones.reverseButtons,
-      allowOutsideClick: opciones.allowOutsideClick ?? true,
-      allowEscapeKey: opciones.allowEscapeKey ?? true,
-    });
-
-    return Boolean(result.isConfirmed);
-  }
-
-  mostrar_aviso(opciones: {
-    title: string;
-    text?: string;
-    html?: string;
-    icon?: 'warning' | 'info' | 'error' | 'success';
-    confirmButtonText?: string;
-    confirmButtonColor?: string;
-  }): Promise<void> {
-    return Swal.fire({
-      title: opciones.title,
-      text: opciones.text,
-      html: opciones.html,
-      icon: opciones.icon ?? 'warning',
-      confirmButtonText: opciones.confirmButtonText ?? 'Entendido',
-      confirmButtonColor: opciones.confirmButtonColor ?? '#3085d6',
-    }).then(() => undefined);
-  }
-
   async solicitar_texto(opciones: {
     title: string;
     subtitulo?: string;
@@ -203,11 +136,9 @@ export class UtilService {
     return Number.isFinite(numericValue) ? numericValue : 0;
   }
 
-
   only_number_value(value: unknown): string {
     return this.clear_null(value).replace(/\D/g, '');
   }
-
 
   prevent_paste(event: ClipboardEvent): void {
     event.preventDefault();
@@ -221,7 +152,6 @@ export class UtilService {
     }).format(this.clear_number(value));
   }
 
-
   format_currency_pen(value: unknown, decimals = 2): string {
     const fractionDigits = Math.max(0, decimals);
     return new Intl.NumberFormat('es-PE', {
@@ -231,7 +161,6 @@ export class UtilService {
       maximumFractionDigits: fractionDigits,
     }).format(this.clear_number(value));
   }
-
 
   format_currency(value: unknown, currency = 'PEN', decimals = 2): string {
     if (currency === 'PEN') return this.format_currency_pen(value, decimals);
@@ -456,6 +385,44 @@ export class UtilService {
 
   progress_bar_classes(color: PaletteColor): string {
     return `progress app-progress-bars app-progress-bars--${color} app-progress-bars--sm mt-1`;
+  }
+
+  temperature_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
+    return 'success';
+  }
+
+  systolic_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
+    return 'success';
+  }
+
+  diastolic_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
+    return 'success';
+  }
+
+  heart_rate_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
+    return 'success';
+  }
+
+  respiratory_rate_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
+    return 'success';
+  }
+
+  calculate_imc(peso: unknown, talla: unknown): string | null {
+    const p = Number(peso);
+    const t = Number(talla);
+    if (!p || !t) {
+      return null;
+    }
+    const metros = t > 3 ? t / 100 : t;
+    return (p / (metros * metros)).toFixed(2);
+  }
+
+  imc_status(_imc: unknown): PaletteColor {
+    return 'success';
+  }
+
+  imc_descripcion(_imc: unknown): string {
+    return '';
   }
 
 }

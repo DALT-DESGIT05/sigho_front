@@ -21,7 +21,7 @@ export class ImagenService {
   ): Observable<ResponseInteface<ApoyoDiagnosticoContexto>> {
     return this.httpClient
       .get<ResponseInteface<ApoyoDiagnosticoContexto>>(
-        `${this.baseUrl}v1/emergencia/atenciones/apoyo-diagnostico`,
+        `${this.baseUrl}v1/emergencia/orden_medica/index`,
         {
           params: { atencion_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -42,7 +42,7 @@ export class ImagenService {
 
     return this.httpClient
       .get<ResponseInteface<ServicioImagen[]>>(
-        `${this.baseUrl}v1/imagenologia/servicios`,
+        `${this.baseUrl}v1/imagenologia/imagen/buscar_servicios`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -63,7 +63,7 @@ export class ImagenService {
   ): Observable<ResponseInteface<ApoyoDiagnosticoContexto>> {
     return this.httpClient
       .post<ResponseInteface<ApoyoDiagnosticoContexto>>(
-        `${this.baseUrl}v1/imagenologia/atenciones/apoyo-diagnostico/imagenes`,
+        `${this.baseUrl}v1/imagenologia/imagen/store`,
         {
           atencion_id,
           prioridad_id,
@@ -85,7 +85,7 @@ export class ImagenService {
     }
 
     return this.httpClient
-      .get(`${this.baseUrl}v1/reportes/ordenes/imagen`, {
+      .get(`${this.baseUrl}v1/emergencia/ordenes_reporte/imagen`, {
         params,
         responseType: 'blob',
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

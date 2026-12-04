@@ -18,7 +18,7 @@ export class AltaPacienteService {
   catalogos(atencion_id?: number): Observable<ResponseInteface<AltaPacienteCatalogos>> {
     const params: Record<string, string> = atencion_id ? { atencion_id: atencion_id.toString() } : {};
     return this.http
-      .get<ResponseInteface<AltaPacienteCatalogos>>(`${this.baseUrl}v1/hospitalizacion/alta/catalogos`, { params })
+      .get<ResponseInteface<AltaPacienteCatalogos>>(`${this.baseUrl}v1/hospitalizacion/alta_paciente/catalogos`, { params })
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
@@ -29,7 +29,7 @@ export class AltaPacienteService {
   ): Observable<ResponseInteface<Record<string, unknown>>> {
     return this.http
       .post<ResponseInteface<Record<string, unknown>>>(
-        `${this.baseUrl}v1/hospitalizacion/alta`,
+        `${this.baseUrl}v1/hospitalizacion/alta_paciente/store`,
         {
           atencion_id,
           ...request,

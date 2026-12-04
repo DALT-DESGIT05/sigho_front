@@ -49,7 +49,7 @@ export class AcompananteBusquedaService {
       .filter(Boolean)
       .join(' ');
 
-    const parentescoDetalle = persona.parentesco ? ` [${persona.parentesco.toUpperCase()}]` : '';
+    const parentescoDetalle = persona.parentesco ? ` - ${persona.parentesco.toUpperCase()}` : '';
     const labelBase = documento ? `${nombreCompleto} - ${documento}` : nombreCompleto;
     const label = `${labelBase}${parentescoDetalle}`;
 

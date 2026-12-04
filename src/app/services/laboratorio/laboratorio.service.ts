@@ -21,7 +21,7 @@ export class LaboratorioService {
   ): Observable<ResponseInteface<LaboratorioContexto>> {
     return this.httpClient
       .get<ResponseInteface<LaboratorioContexto>>(
-        `${this.baseUrl}v1/laboratorio/atenciones/laboratorio`,
+        `${this.baseUrl}v1/laboratorio/laboratorio/index`,
         {
           params: { atencion_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -36,7 +36,7 @@ export class LaboratorioService {
   ): Observable<ResponseInteface<HistorialLaboratorioContexto>> {
     return this.httpClient
       .get<ResponseInteface<HistorialLaboratorioContexto>>(
-        `${this.baseUrl}v1/laboratorio/atenciones/laboratorio/historial`,
+        `${this.baseUrl}v1/laboratorio/laboratorio/historial`,
         {
           params: { atencion_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -54,7 +54,7 @@ export class LaboratorioService {
   ): Observable<ResponseInteface<LaboratorioContexto>> {
     return this.httpClient
       .post<ResponseInteface<LaboratorioContexto>>(
-        `${this.baseUrl}v1/laboratorio/atenciones/laboratorio`,
+        `${this.baseUrl}v1/laboratorio/laboratorio/store`,
         { atencion_id, prioridad_id, diagnostico_id, servicios },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -68,9 +68,9 @@ export class LaboratorioService {
   ): Observable<ResponseInteface<LaboratorioContexto>> {
     return this.httpClient
       .delete<ResponseInteface<LaboratorioContexto>>(
-        `${this.baseUrl}v1/laboratorio/atenciones/laboratorio`,
+        `${this.baseUrl}v1/laboratorio/laboratorio/destroy`,
         {
-          params: { atencion_id, orden_id: laboratorio_id },
+          params: { atencion_id, laboratorio_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
         },
       )
@@ -79,7 +79,7 @@ export class LaboratorioService {
 
   descargar_reporte_pdf(atencion_id: number, mostrar_loading = true): Observable<Blob> {
     return this.httpClient
-      .get(`${this.baseUrl}v1/reportes/ordenes/laboratorio`, {
+      .get(`${this.baseUrl}v1/emergencia/ordenes_reporte/laboratorio`, {
         params: { atencion_id },
         responseType: 'blob',
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

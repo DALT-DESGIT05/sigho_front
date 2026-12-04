@@ -18,7 +18,7 @@ export class HospitalizacionService {
   ): Observable<ResponseInteface<HospitalizacionContexto>> {
     return this.httpClient
       .get<ResponseInteface<HospitalizacionContexto>>(
-        `${this.baseUrl}v1/hospitalizacion/atenciones/hospitalizacion`,
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/index`,
         {
           params: { atencion_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -36,7 +36,7 @@ export class HospitalizacionService {
   ): Observable<ResponseInteface<HospitalizacionContexto>> {
     return this.httpClient
       .post<ResponseInteface<HospitalizacionContexto>>(
-        `${this.baseUrl}v1/hospitalizacion/atenciones/hospitalizacion`,
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/store`,
         { atencion_id, diagnostico_id, motivo_id, observacion },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -50,7 +50,7 @@ export class HospitalizacionService {
   ): Observable<ResponseInteface<HospitalizacionContexto>> {
     return this.httpClient
       .delete<ResponseInteface<HospitalizacionContexto>>(
-        `${this.baseUrl}v1/hospitalizacion/atenciones/hospitalizacion`,
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/destroy`,
         {
           params: { atencion_id, orden_hospitalizacion_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -61,7 +61,7 @@ export class HospitalizacionService {
 
   descargar_reporte_pdf(atencion_id: number, mostrar_loading = true): Observable<Blob> {
     return this.httpClient
-      .get(`${this.baseUrl}v1/reportes/ordenes/hospitalizacion`, {
+      .get(`${this.baseUrl}v1/emergencia/ordenes_reporte/hospitalizacion`, {
         params: { atencion_id },
         responseType: 'blob',
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),

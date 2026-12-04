@@ -34,7 +34,10 @@ describe('LoginService', () => {
     sessionStorage.clear();
   });
 
-  it('restores authentication with a token stored in session storage at startup', () => {
+  it.each([
+    { ipress_sigla: 'HCFAP', ipress_nombre: 'HOSPITAL CENTRAL FAP' },
+    { ipress_sigla: null, ipress_nombre: null },
+  ])('restores authentication and IPRESS name $ipress_nombre from the stored token', ({ ipress_sigla, ipress_nombre }) => {
     sessionStorage.setItem('token', 'token-de-prueba');
     TestBed.inject(LoginService);
 
@@ -48,12 +51,18 @@ describe('LoginService', () => {
         permisos: [],
         last_activity: '2026-10-25T12:00:00Z',
         fecha_expiracion: '2026-10-26T00:00:00Z',
-        ipress_sigla: null,
+        ipress_sigla,
+        ipress_nombre,
         contrasena_cambiada: 0,
       },
     });
 
     expect(TestBed.inject(AuthService).authStatus()).toBe(AuthStatus.authenticated);
+    expect(TestBed.inject(AuthService).b_ipress_nombre()).toBe(ipress_nombre);
     expect(sessionStorage.getItem('token')).toBe('token-de-prueba');
+
+    TestBed.inject(AuthService).expireSession();
+
+    expect(TestBed.inject(AuthService).b_ipress_nombre()).toBeNull();
   });
 });

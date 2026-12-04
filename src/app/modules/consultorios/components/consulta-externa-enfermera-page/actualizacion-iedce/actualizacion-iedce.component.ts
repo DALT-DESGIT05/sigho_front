@@ -4,10 +4,11 @@ import { ModalComponent } from '../../../../../components/modal/modal.component'
 import { SelectComponent } from '../../../../../components/select/select.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { TableComponent } from '../../../../../components/table/table.component';
-import { TableColumn,TableRowAction, TableActionEvent,} from '../../../../../interfaces/util.interface';
+import { TableColumn,TableRowAction, TableActionEvent, PaletteColor,} from '../../../../../interfaces/util.interface';
 import { ImageLazyComponent } from '../../../../../components/image-lazy/image-lazy.component';
 import { NuevoDiagnostico, NuevoDiagnosticoComponent } from './nuevo-diagnostico/nuevo-diagnostico.component';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
+import { BadgeComponent } from '../../../../../components/badge/badge.component';
 
 interface PacienteIedce {
   historia_clinica: string;
@@ -28,7 +29,7 @@ interface DiagnosticoIedce {
   standalone: true,
   imports:[
             ReactiveFormsModule,ImageLazyComponent,NuevoDiagnosticoComponent,AlertDialogComponent,
-            ModalComponent,
+            ModalComponent,BadgeComponent,
             SelectComponent,
             ButtonComponent,
             TableComponent,
@@ -47,6 +48,7 @@ export class ActualizacionIedceComponent {
   private readonly alerta =viewChild.required(AlertDialogComponent);
   readonly soloLectura = input(false);
   readonly tituloModal = computed(() =>this.soloLectura() ? 'Historia del paciente': 'Actualización IEDCE');
+
 
   // DATOS TEMPORALES
 
@@ -273,5 +275,27 @@ export class ActualizacionIedceComponent {
     ]);
 
   }
+
+  colorSituacion(situacion: string): PaletteColor {
+
+    switch (situacion.trim().toUpperCase()) {
+
+      case 'RESERVADA':
+        return 'warning';
+
+      case 'ATENDIDA':
+        return 'success';
+
+      case 'FALTÓ':
+      case 'ANULADA':
+        return 'danger';
+
+      default:
+        return 'secondary';
+
+    }
+
+  }
+
 
 }

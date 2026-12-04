@@ -250,7 +250,9 @@ export class AccionesPacienteCitadoComponent {
   }
 
   private abrir_historia(): void {
-    // TODO: abrir el componente de historia cuando se cree, usando this.paciente().
+
+    this.modalIedce()?.abrir(this.paciente());
+
   }
 
   private abrir_receta(): void {

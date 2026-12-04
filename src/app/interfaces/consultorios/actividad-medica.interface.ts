@@ -3,3 +3,8 @@ export interface ActividadMedica {
   codigo_actividad_medica: number;
   nombre_actividad_medica: string;
 }
+
+export interface ActividadMedicaInternet {
+  codigo_actividad_medica: number;
+  nombre_actividad_medica: string;
+}

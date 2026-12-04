@@ -8,12 +8,21 @@
   (action)="seleccionarAccion($event)">
 </app-dropdown-actions>
 
-<!-- COMPONENTES EXCLUSIVOS DE ENFERMERÍA PRESENCIAL -->
+<!-- PESO Y TALLA - ENFERMERÍA PRESENCIAL -->
 
-@if (modalidad() === 'presencial' &&perfil() === 'enfermera') {
+@if (modalidad() === 'presencial' && perfil() === 'enfermera') {
 
   <app-peso-talla></app-peso-talla>
-  <app-actualizacion-iedce></app-actualizacion-iedce>
+
+}
+
+<!-- ACTUALIZACIÓN IEDCE / HISTORIA -->
+
+@if (perfil() === 'enfermera') {
+
+  <app-actualizacion-iedce
+    [soloLectura]="modalidad() === 'teleconsulta'">
+  </app-actualizacion-iedce>
 
 }
 

@@ -1,10 +1,9 @@
 <app-modal
-  titulo="Actualización IEDCE"
+  [titulo]="tituloModal()"
   icon="fa-solid fa-heart-pulse"
   size="lg"
   [centered]="true"
   [scrollable]="true"
-
   [ignoreBackdropClick]="true"
   [footerEstandar]="true">
 
@@ -12,78 +11,96 @@
 
     <!-- DATOS DEL PACIENTE -->
 
-@if (paciente(); as datos) {
+    @if (paciente(); as datos) {
 
-  <div class="iedce-paciente" [formGroup]="formulario">
+      <div class="iedce-paciente" [formGroup]="formulario">
 
-    <!-- IDENTIFICACIÓN -->
+        <!-- IDENTIFICACIÓN -->
 
-    <div class="iedce-paciente__identificacion">
+        <div class="iedce-paciente__identificacion">
 
-      <div class="iedce-paciente__foto">
+          <div class="iedce-paciente__foto">
 
-        <app-image-lazy
-          tipo="afiliado"
-          [identificador]="datos.historia_clinica"
-          [alt]="datos.apellidos_nombres"
-          fallbackSrc="foto_por_defecto"
-          objectFit="cover">
-        </app-image-lazy>
+            <app-image-lazy
+              tipo="afiliado"
+              [identificador]="datos.historia_clinica"
+              [alt]="datos.apellidos_nombres"
+              fallbackSrc="foto_por_defecto"
+              objectFit="cover">
+            </app-image-lazy>
+
+          </div>
+
+          <div class="iedce-paciente__datos">
+
+            <span class="iedce-paciente__nombre">
+              {{ datos.apellidos_nombres }}
+            </span>
+
+            <span class="iedce-paciente__historia">
+              HC:
+              <strong>{{ datos.historia_clinica }}</strong>
+            </span>
+
+          </div>
+
+        </div>
+
+        <!-- SITUACIÓN -->
+
+        <div class="iedce-paciente__situacion">
+
+          <div class="iedce-paciente__situacion-label">
+
+            <i class="fa-solid fa-clipboard-list"></i>
+
+            <label>
+              SITUACIÓN
+
+              @if (!soloLectura()) {
+                <span class="iedce-paciente__requerido">*</span>
+              }
+
+            </label>
+
+          </div>
+
+          <div class="iedce-paciente__situacion-control">
+
+            @if (soloLectura()) {
+
+              <app-badge
+                [texto]="datos.situacion.toUpperCase()"
+                [clases]="colorSituacion(datos.situacion)"
+                size="sm"
+                width="7rem">
+              </app-badge>
+
+            } @else {
+
+              <!-- SITUACIÓN EDITABLE -->
+
+              <app-select
+                label="SITUACIÓN"
+                [showLabel]="false"
+                formControlName="situacion"
+                [apiItems]="situaciones()"
+                valueField="id"
+                labelField="nombre"
+                placeholder="Seleccione situación"
+                [required]="true"
+                size="sm">
+              </app-select>
+
+            }
+
+          </div>
+
+        </div>
 
       </div>
 
-      <div class="iedce-paciente__datos">
-
-
-        <span class="iedce-paciente__nombre">
-          {{ datos.apellidos_nombres }}
-        </span>
-
-        <span class="iedce-paciente__historia">
-          HC:
-          <strong>{{ datos.historia_clinica }}</strong>
-        </span>
-
-      </div>
-
-    </div>
-
-    <!-- SITUACIÓN -->
-
-    <div class="iedce-paciente__situacion">
-
-      <div class="iedce-paciente__situacion-label">
-
-        <i class="fa-solid fa-clipboard-list"></i>
-
-        <label>
-          SITUACIÓN
-          <span class="iedce-paciente__requerido">*</span>
-        </label>
-
-      </div>
-
-      <div class="iedce-paciente__situacion-control">
-
-        <app-select
-          label="SITUACIÓN"
-          [showLabel]="false"
-          formControlName="situacion"
-          [apiItems]="situaciones()"
-          valueField="id"
-          labelField="nombre"
-          placeholder="Seleccione situación"
-          [required]="true"
-          size="sm">
-        </app-select>
-
-      </div>
-
-    </div>
-
-  </div>
-
-}
+    }
 
     <!-- DIAGNÓSTICOS -->
 
@@ -101,13 +118,17 @@
 
         </div>
 
-        <app-button
-          texto="Agregar diagnóstico"
-          icon="fa-solid fa-plus"
-          color="fap"
-          size="sm"
-          (clicked)="agregar()">
-        </app-button>
+        @if (!soloLectura()) {
+
+          <app-button
+            texto="Agregar diagnóstico"
+            icon="fa-solid fa-plus"
+            color="fap"
+            size="sm"
+            (clicked)="agregar()">
+          </app-button>
+
+        }
 
       </div>
 
@@ -121,7 +142,7 @@
           [actions]="acciones()"
           actionsLabel="ACCIONES"
           size="sm"
-          scrollHeight="240px"
+          scrollHeight="auto"
           emptyMessage="No hay diagnósticos registrados."
           (action)="seleccionarAccion($event)">
         </app-table>
@@ -137,7 +158,7 @@
         Total:
         <strong>{{ totalDiagnosticos() }}</strong>
 
-        {{ totalDiagnosticos() === 1? 'diagnóstico' : 'diagnósticos' }}
+        {{ totalDiagnosticos() === 1 ? 'diagnóstico' : 'diagnósticos' }}
 
       </div>
 
@@ -147,17 +168,19 @@
 
   <!-- FOOTER DEL MODAL -->
 
-    <div modal-footer>
+  <div modal-footer>
 
-      <div modal-footer-close>
+    <div modal-footer-close>
 
-        <app-button
-          action="close"
-          size="sm"
-          (clicked)="cerrar()">
-        </app-button>
+      <app-button
+        action="close"
+        size="sm"
+        (clicked)="cerrar()">
+      </app-button>
 
-      </div>
+    </div>
+
+    @if (!soloLectura()) {
 
       <app-button
         action="save"
@@ -167,7 +190,10 @@
         (clicked)="guardar()">
       </app-button>
 
-    </div>
+    }
+
+  </div>
+
 </app-modal>
 
 <app-nuevo-diagnostico

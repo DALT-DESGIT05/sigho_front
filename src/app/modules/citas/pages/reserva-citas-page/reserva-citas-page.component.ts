@@ -28,6 +28,8 @@ import { PersonalService } from '../../../../services/consultorios/personal.serv
 import { MedicoInternet } from '../../../../interfaces/consultorios/medico.interface';
 import { ProgramacionMedicosService } from '../../../../services/consultorios/programacion-medicos.service';
 import { ProgramacionMedicoInternet } from '../../../../interfaces/consultorios/programacion-medicos.interface';
+import { ActividadMedicaInternet } from '../../../../interfaces/consultorios/actividad-medica.interface';
+import { ActividadMedicaService } from '../../../../services/consultorios/actividad-medica.service';
 
 @Component({
   imports:[ImagenPipe, TabsComponent, AlertComponent,LabelComponent,CardPersonaComponent,CardComponent,CardIpressComponent,BreadcrumbComponent,InputFilterComponent,
@@ -44,6 +46,8 @@ export class ReservaCitasPageComponent implements OnInit {
   readonly comprobantePdf = signal<Blob | null>(null);
   private readonly router = inject(Router);
   private readonly paciente_service = inject(PacienteService);
+  private readonly actividad_medica_service = inject(ActividadMedicaService);
+  readonly actividadesMedicas = signal<ActividadMedicaInternet[]>([]);
   private readonly especialidad_service = inject(EspecialidadService);
   private readonly personal_service = inject(PersonalService);
   private readonly programacion_medicos_service = inject(ProgramacionMedicosService);
@@ -55,6 +59,7 @@ export class ReservaCitasPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.listarAfiliados();
+    this.listarActividadesMedicas();
   }
 
   listarAfiliados(): void {
@@ -91,6 +96,19 @@ export class ReservaCitasPageComponent implements OnInit {
       error: (error) => {
         this.afiliados.set([]);
         console.error('Error al obtener el grupo familiar:', error);
+      }
+    });
+  }
+
+  /** Lista las actividades médicas disponibles para internet. */
+  listarActividadesMedicas(): void {
+    this.actividad_medica_service.list_actmed_for_internet(true).subscribe({
+      next: ({ data }) => {
+        this.actividadesMedicas.set(data);
+      },
+      error: (error) => {
+        this.actividadesMedicas.set([]);
+        console.error('Error al obtener las actividades médicas:', error);
       }
     });
   }
@@ -159,10 +177,24 @@ export class ReservaCitasPageComponent implements OnInit {
 
 
 
-  /** Datos temporales de IPRESS verificados en Oracle. * Pendiente de integración con el endpoint correspondiente.   */
+    /** Datos temporales de IPRESS.
+   * Pendiente de integración con el endpoint correspondiente.
+   */
   private readonly ipressDisponibles = signal<IpressReserva[]>([
-    {codigo: 721, nombre: 'HOSPITAL CENTRAL FAP',imagen: 'hospital_central_fap', codigo_actividad_medica: 1, codigo_actividad_medica_ipress: 1},
-    {codigo: 721,nombre: 'HOSPITAL CENTRAL FAP', imagen: 'hospital_central_fap', codigo_actividad_medica: 16,codigo_actividad_medica_ipress: 16}
+    {
+      codigo: 721,
+      nombre: 'HOSPITAL CENTRAL FAP',
+      imagen: 'hospital_central_fap',
+      codigo_actividad_medica: 41,
+      codigo_actividad_medica_ipress: 1
+    },
+    {
+      codigo: 721,
+      nombre: 'HOSPITAL CENTRAL FAP',
+      imagen: 'hospital_central_fap',
+      codigo_actividad_medica: 48,
+      codigo_actividad_medica_ipress: 16
+    }
   ]);
 
   /** Filtra las IPRESS según el tipo de atención seleccionado. */
@@ -334,17 +366,30 @@ export class ReservaCitasPageComponent implements OnInit {
     this.avanzarPaso();
   }
 
-  readonly tipoAtencionSeleccionado =
-  signal<'PRESENCIAL' | 'VIRTUAL' | null>(null);
+  readonly tipoAtencionSeleccionado = signal<'PRESENCIAL' | 'VIRTUAL' | null>(null);
 
-  /** Obtiene el código de actividad médica según el tipo de atención. */
+  /** Actividad médica correspondiente a la consulta presencial. */
+  readonly actividadPresencial = computed(() =>
+    this.actividadesMedicas().find(
+      actividad => actividad.codigo_actividad_medica === 41
+    ) ?? null
+  );
+
+  /** Actividad médica correspondiente a la consulta virtual. */
+  readonly actividadVirtual = computed(() =>
+    this.actividadesMedicas().find(
+      actividad => actividad.codigo_actividad_medica === 48
+    ) ?? null
+  );
+
+  /** Obtiene el código de la actividad médica seleccionada. */
   readonly codigoActividadMedica = computed<number | null>(() => {
     switch (this.tipoAtencionSeleccionado()) {
       case 'PRESENCIAL':
-        return 1;
+        return this.actividadPresencial()?.codigo_actividad_medica ?? null;
 
       case 'VIRTUAL':
-        return 16;
+        return this.actividadVirtual()?.codigo_actividad_medica ?? null;
 
       default:
         return null;
@@ -353,7 +398,25 @@ export class ReservaCitasPageComponent implements OnInit {
 
   /** Selecciona el tipo de atención y continúa al siguiente paso. */
   seleccionarTipoAtencion(tipo: 'PRESENCIAL' | 'VIRTUAL'): void {
+    const actividad = tipo === 'PRESENCIAL'? this.actividadPresencial(): this.actividadVirtual();
+
+    if (!actividad) {
+      return;
+    }
+
     this.tipoAtencionSeleccionado.set(tipo);
+    // Limpiar las selecciones dependientes del tipo de atención.
+    this.ipressSeleccionada.set(null);
+    this.especialidadSeleccionada.set(null);
+    this.medicoSeleccionado.set(null);
+    this.programacionSeleccionada.set(null);
+    this.especialidades.set([]);
+    this.medicos.set([]);
+    this.programacionesMedico.set([]);
+    this.horariosProgramacion.set([]);
+    this.busquedaEspecialidad.set('');
+    this.comprobantePdf.set(null);
+    this.pasoHabilitado.set(2);
     this.avanzarPaso();
   }
 
@@ -419,21 +482,21 @@ export class ReservaCitasPageComponent implements OnInit {
   readonly especialidades = signal<{codigo: string;nombre: string; imagen: string;}[]>([]);
 
   /** Lista las especialidades según el afiliado y la IPRESS seleccionada. */
-  listarEspecialidades(): void {const afiliado = this.afiliadoSeleccionado();const ipress = this.ipressSeleccionada();
-
+  /** Lista las especialidades según el afiliado, actividad médica e IPRESS seleccionada. */
+  listarEspecialidades(): void {
+    const afiliado = this.afiliadoSeleccionado();
+    const ipress = this.ipressSeleccionada();
+    const codigoActividadMedica = this.codigoActividadMedica();
 
     // Limpiar las especialidades de la selección anterior.
     this.especialidades.set([]);
     this.busquedaEspecialidad.set('');
 
-    if (!afiliado || !ipress) {
+    if (!afiliado || !ipress || codigoActividadMedica === null) {
       return;
     }
 
-    this.especialidad_service.list_especialidad_for_internet(
-      Number(afiliado.codigo),
-      ipress.codigo_actividad_medica_ipress,
-      true
+    this.especialidad_service.list_especialidad_for_internet( Number(afiliado.codigo), codigoActividadMedica, ipress.codigo, true
     ).subscribe({
       next: ({ data }) => {
 
@@ -441,9 +504,7 @@ export class ReservaCitasPageComponent implements OnInit {
           (especialidad: EspecialidadInternet) => {
 
             // Buscar la imagen correspondiente a la especialidad.
-            const referencia = this.catalogoImagenesEspecialidades.find(
-              item => Number(item.codigo) === especialidad.codigo_especialidad
-            );
+            const referencia = this.catalogoImagenesEspecialidades.find( item => Number(item.codigo) === especialidad.codigo_especialidad);
 
             return {
               codigo: String(especialidad.codigo_especialidad),
@@ -462,7 +523,6 @@ export class ReservaCitasPageComponent implements OnInit {
       }
     });
   }
-
 
   readonly especialidadesFiltradas = computed(() => {
     const busqueda = this.busquedaEspecialidad().trim() .toLocaleLowerCase('es');

@@ -16,6 +16,9 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { catchError, map, throwError } from 'rxjs';
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
 import { BadgeComponent } from '../../../../components/badge/badge.component';
+import { UpssService } from '../../../../services/consultorios/upss.service';
+import { Upss } from '../../../../interfaces/consultorios/upss.interface';
+import { Especialidad } from '../../../../interfaces/consultorios/especialidad.interface';
 
 
 @Component({
@@ -38,10 +41,16 @@ export class ProgramacionMedicosPage implements OnInit {
   readonly programaciones = signal<ProgramacionMedico[]>([]);
   readonly consultaRealizada = signal(false);
   readonly especialidades = signal<SelectOption[]>([]);
+  readonly especialidadesData = signal<Especialidad[]>([]);
   readonly cargandoEspecialidades = signal(false);
   private readonly programacionMedicosService = inject(ProgramacionMedicosService);
   readonly alertaEliminacion =viewChild<AlertDialogComponent>('alertaEliminacion');
   readonly eliminandoProgramacion = signal(false);
+  private readonly upssService = inject(UpssService);
+  readonly unidadesProductoras = signal<Upss[]>([]);
+  readonly upssSeleccionada = signal<Upss | null>(null);
+  readonly cargandoUpss = signal(false);
+
 
 
   readonly cargandoProgramaciones = signal(false);
@@ -86,29 +95,71 @@ export class ProgramacionMedicosPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.cargarEspecialidades();
+    this.cargarUpss();
   }
 
-  cargarEspecialidades(): void {
-    this.cargandoEspecialidades.set(true);
-
-    this.especialidadService.list_especialidad_by_enfermera().subscribe({
+  cargarUpss(): void {
+    this.cargandoUpss.set(true);
+    this.upssService.list_upss_for_programing(true).subscribe({
       next: ({ data }) => {
-        this.especialidades.set(
-          data.map(especialidad => ({
-            value: especialidad.codigo_especialidad,
-            label: especialidad.nombre_especialidad
-          }))
-        );
+        this.unidadesProductoras.set(data);
+        const upss = data.find(item => item.sigla === 'CEXT') ?? null;
+        this.upssSeleccionada.set(upss);
+        this.cargandoUpss.set(false);
 
-        this.cargandoEspecialidades.set(false);
+        if (!upss) {
+          this.especialidadesData.set([]); // NUEVO
+          this.especialidades.set([]);
+          console.warn('La IPRESS no tiene configurada Consulta Externa.');
+          return;
+        }
+
+        if (!upss.codigo_ipress_upss) {
+          this.especialidadesData.set([]); // NUEVO
+          this.especialidades.set([]);
+          console.warn('No se encontró el identificador de IPRESS-UPSS.');
+          return;
+        }
+
+        this.cargarEspecialidades(upss.codigo_ipress_upss);
       },
       error: (error) => {
-        console.error('Error al cargar especialidades:', error);
+        console.error('Error al cargar UPSS:', error);
+
+        this.unidadesProductoras.set([]);
+        this.upssSeleccionada.set(null);
+        this.especialidadesData.set([]); // NUEVO
         this.especialidades.set([]);
-        this.cargandoEspecialidades.set(false);
+        this.cargandoUpss.set(false);
       }
     });
+  }
+
+  cargarEspecialidades(ipress_unidad_productora: number): void {
+    this.cargandoEspecialidades.set(true);
+
+    this.especialidadService.list_especialidad_by_enfermera(ipress_unidad_productora)
+      .subscribe({
+        next: ({ data }) => {
+
+          this.especialidadesData.set(data);
+          this.especialidades.set(
+            data.map(especialidad => ({
+              value: especialidad.codigo_especialidad,
+              label: especialidad.nombre_especialidad
+            }))
+          );
+
+          this.cargandoEspecialidades.set(false);
+        },
+        error: (error) => {
+          console.error('Error al cargar especialidades:', error);
+
+          this.especialidadesData.set([]);
+          this.especialidades.set([]);
+          this.cargandoEspecialidades.set(false);
+        }
+      });
   }
 
   cambiarEspecialidad(codigo_especialidad: number | null): void {

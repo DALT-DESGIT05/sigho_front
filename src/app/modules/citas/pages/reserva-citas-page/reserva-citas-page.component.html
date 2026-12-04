@@ -72,58 +72,66 @@
 
       }
       @case (2) {
-          <div class="reserva-citas__encabezado-paso">
-            <app-label texto="Tipo de atención"></app-label>
+        <div class="reserva-citas__encabezado-paso">
+          <app-label texto="Tipo de atención"></app-label>
 
-            <div class="reserva-citas__alert-indicacion">
-              <app-alert
-                texto="SELECCIONA LA MODALIDAD QUE NECESITAS."
-                color="primary"
-                size="xs"
-                icon="fa-solid fa-clipboard-list"
-                rounded="lg">
-              </app-alert>
-            </div>
+          <div class="reserva-citas__alert-indicacion">
+            <app-alert
+              texto="SELECCIONA LA MODALIDAD QUE NECESITAS."
+              color="primary"
+              size="xs"
+              icon="fa-solid fa-clipboard-list"
+              rounded="lg">
+            </app-alert>
           </div>
+        </div>
 
-          @if (resumenSelecciones().length > 0) {
-            <app-breadcrumb
-              [items]="resumenSelecciones()"
-              variant="resumen"
-              size="sm"
-              ariaLabel="Resumen de selecciones">
-            </app-breadcrumb>
+        @if (resumenSelecciones().length > 0) {
+          <app-breadcrumb
+            [items]="resumenSelecciones()"
+            variant="resumen"
+            size="sm"
+            ariaLabel="Resumen de selecciones">
+          </app-breadcrumb>
+        }
+
+        <div class="reserva-citas__modalidades">
+
+          @if (actividadPresencial()) {
+            <div class="reserva-citas__modalidad">
+              <app-card
+                title="Consulta Presencial"
+                [imageSrc]="'svg_presencial' | imagen"
+                altText="Consulta Presencial"
+                variant="modalidad"
+                [elevacion]="true"
+                [mostrarSeleccionar]="true"
+                [useClick]="true"
+                (clickEvent)="seleccionarTipoAtencion('PRESENCIAL')">
+              </app-card>
+            </div>
           }
 
-            <div class="reserva-citas__modalidades">
-
-              <div class="reserva-citas__modalidad">
-                <app-card
-                  title="Consulta Presencial"
-                  [imageSrc]="'svg_presencial' | imagen"
-                  altText="Consulta Presencial"
-                  variant="modalidad"
-                  [elevacion]="true"
-                  [mostrarSeleccionar]="true"
-                  [useClick]="true"
-                  (clickEvent)="seleccionarTipoAtencion('PRESENCIAL')">
-                </app-card>
-              </div>
-
-              <div class="reserva-citas__modalidad">
-                <app-card
-                  title="Consulta Virtual"
-                  [imageSrc]="'svg_virtual' | imagen"
-                  altText="Consulta Virtual"
-                  variant="modalidad"
-                  [elevacion]="true"
-                  [mostrarSeleccionar]="true"
-                  [useClick]="true"
-                  (clickEvent)="seleccionarTipoAtencion('VIRTUAL')">
-                </app-card>
-              </div>
-
+          @if (actividadVirtual()) {
+            <div class="reserva-citas__modalidad">
+              <app-card
+                title="Consulta Virtual"
+                [imageSrc]="'svg_virtual' | imagen"
+                altText="Consulta Virtual"
+                variant="modalidad"
+                [elevacion]="true"
+                [mostrarSeleccionar]="true"
+                [useClick]="true"
+                (clickEvent)="seleccionarTipoAtencion('VIRTUAL')">
+              </app-card>
             </div>
+          }
+
+          @if (!actividadPresencial() && !actividadVirtual()) {
+            <p>No hay modalidades de atención disponibles para mostrar.</p>
+          }
+
+        </div>
       }
       @case (3) {
          <div class="reserva-citas__encabezado-paso">

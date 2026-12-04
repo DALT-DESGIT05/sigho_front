@@ -5,7 +5,7 @@
 .iedce-contenido {
   display: flex;
   flex-direction: column;
-  gap: .85rem;
+  gap: .5rem;
 }
 
 /* ==========================================
@@ -26,10 +26,10 @@
 .iedce-paciente__identificacion {
   display: flex;
   align-items: center;
-  gap: .85rem;
+  gap: .65rem;
 
   min-width: 0;
-  padding: .75rem .85rem;
+  padding: .5rem .75rem;
 }
 
 /* FOTOGRAFÍA */
@@ -40,8 +40,8 @@
   justify-content: center;
   flex-shrink: 0;
 
-  width: 3rem;
-  height: 3rem;
+  width: 2.75rem;
+  height: 2.75rem;
 
   background-color: var(--palette-primary-fap-100);
   border: 1px solid var(--palette-primary-fap-200);
@@ -60,7 +60,7 @@
 .iedce-paciente__datos {
   display: flex;
   flex-direction: column;
-  gap: .15rem;
+  gap: .1rem;
   min-width: 0;
 }
 
@@ -93,9 +93,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: .75rem;
+  gap: .5rem;
 
-  padding: .5rem .85rem;
+  padding: .3rem .75rem;
 
   background-color: var(--palette-gray-100);
   border-top: 1px solid var(--palette-primary-fap-200);
@@ -105,7 +105,7 @@
 .iedce-paciente__situacion-label {
   display: flex;
   align-items: center;
-  gap: .45rem;
+  gap: .4rem;
   flex-shrink: 0;
 
   color: var(--palette-primary-fap);
@@ -129,48 +129,11 @@
   width: 50%;
   max-width: 240px;
   min-width: 0;
-}
 
-/* RESPONSIVE */
-
-@media (max-width: 575.98px) {
-
-  .iedce-paciente__identificacion {
-    padding: .65rem .75rem;
-    gap: .65rem;
+  > app-badge {
+    display: block;
+    text-align: end;
   }
-
-  .iedce-paciente__foto {
-    width: 2.75rem;
-    height: 2.75rem;
-  }
-
-  .iedce-paciente__nombre {
-    font-size: .8rem;
-  }
-
-  .iedce-paciente__situacion {
-    padding: .45rem .75rem;
-  }
-
-  .iedce-paciente__situacion-control {
-    width: 55%;
-  }
-
-}
-
-@media (max-width: 359.98px) {
-
-  .iedce-paciente__situacion {
-    flex-wrap: wrap;
-    gap: .4rem;
-  }
-
-  .iedce-paciente__situacion-control {
-    width: 100%;
-    max-width: none;
-  }
-
 }
 
 /* ==========================================
@@ -188,9 +151,9 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: .5rem;
+  gap: .4rem;
 
-  padding: .5rem .75rem;
+  padding: .35rem .65rem;
 
   background-color: var(--palette-primary-fap-50);
   border-bottom: 1px solid var(--palette-primary-fap-200);
@@ -199,7 +162,7 @@
 .iedce-diagnosticos__titulo {
   display: flex;
   align-items: center;
-  gap: .5rem;
+  gap: .4rem;
 
   color: var(--palette-primary-fap);
   font-size: .85rem;
@@ -207,7 +170,7 @@
 }
 
 .iedce-diagnosticos__body {
-  padding: .5rem;
+  padding: .35rem;
   min-width: 0;
 }
 
@@ -216,7 +179,7 @@
   align-items: center;
   gap: .3rem;
 
-  padding: .4rem .75rem;
+  padding: .3rem .65rem;
 
   background-color: var(--palette-gray-100);
   border-top: 1px solid var(--palette-gray-200);
@@ -235,17 +198,44 @@
 
 @media (max-width: 575.98px) {
 
-  .iedce-paciente {
-    grid-template-columns: minmax(0, 1fr);
-    gap: .65rem;
+  .iedce-paciente__identificacion {
+    padding: .45rem .5rem;
+    gap: .5rem;
   }
 
-  .iedce-diagnosticos__header {
-    gap: .5rem;
+  .iedce-paciente__foto {
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
   .iedce-paciente__nombre {
     font-size: .8rem;
+  }
+
+  .iedce-paciente__situacion {
+    padding: .3rem .5rem;
+  }
+
+  .iedce-paciente__situacion-control {
+    width: 55%;
+  }
+
+  .iedce-diagnosticos__header {
+    gap: .4rem;
+  }
+
+}
+
+@media (max-width: 359.98px) {
+
+  .iedce-paciente__situacion {
+    flex-wrap: wrap;
+    gap: .4rem;
+  }
+
+  .iedce-paciente__situacion-control {
+    width: 100%;
+    max-width: none;
   }
 
 }

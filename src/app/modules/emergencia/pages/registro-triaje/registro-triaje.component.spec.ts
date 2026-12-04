@@ -48,7 +48,7 @@ describe('RegistroTriajeComponent', () => {
 
     const detail_request = http_testing.expectOne(
       (request) =>
-        request.url === `${environment.baseUrl}v1/emergencia/atenciones/contexto-medico` &&
+        request.url === `${environment.baseUrl}v1/emergencia/atencion/contexto_medico` &&
         request.params.get('atencion_id') === '101',
     );
     detail_request.flush({
@@ -83,7 +83,7 @@ describe('RegistroTriajeComponent', () => {
     });
     http_testing
       .expectOne(
-        (request) => request.url === `${environment.baseUrl}v1/catalogos`,
+        (request) => request.url === `${environment.baseUrl}v1/catalogos/catalogo/index`,
       )
       .flush({
       data: {
@@ -120,7 +120,7 @@ describe('RegistroTriajeComponent', () => {
         ],
       },
     });
-    http_testing.expectOne(`${environment.baseUrl}v1/catalogos/signos-vitales`).flush({
+    http_testing.expectOne(`${environment.baseUrl}v1/catalogos/catalogo/signos_vitales`).flush({
       data: {
         parametros: [
           {
@@ -221,7 +221,7 @@ describe('RegistroTriajeComponent', () => {
   });
 
   afterEach(() => {
-    const medicosReqs = http_testing.match((req) => req.url.includes('medicos-programados'));
+    const medicosReqs = http_testing.match((req) => req.url.includes('/triaje/medicos_programados'));
     medicosReqs.forEach((req) =>
       req.flush({
         data: [
@@ -248,8 +248,8 @@ describe('RegistroTriajeComponent', () => {
     expect(text).not.toContain('EME-00000101');
     expect(text).not.toContain('PÉREZ JUAN');
     expect(text).not.toContain('Buscar historia clínica');
-    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/nn`);
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atenciones`);
+    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/paciente/store_nn`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atencion/store`);
   });
 
   it('uses standard card-general sections matching other modules', () => {
@@ -326,9 +326,9 @@ describe('RegistroTriajeComponent', () => {
 
     await component.guardar_triaje();
 
-    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/nn`);
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atenciones`);
-    const request = http_testing.expectOne(`${environment.baseUrl}v1/emergencia/triajes`);
+    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/paciente/store_nn`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atencion/store`);
+    const request = http_testing.expectOne(`${environment.baseUrl}v1/emergencia/triaje/store`);
     expect(request.request.body).toMatchObject({
       atencion_id: 101,
       triaje: {
@@ -397,7 +397,7 @@ describe('RegistroTriajeComponent', () => {
       'Ingrese las presiones sistólica y diastólica.',
       'warning',
     );
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triajes`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triaje/store`);
   });
 
   it('does not display validation errors until submit is requested', async () => {
@@ -485,7 +485,7 @@ describe('RegistroTriajeComponent', () => {
       'El parámetro clínico FC no está disponible.',
       'warning',
     );
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triajes`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triaje/store`);
   });
 
   it('conditionally requires destination specialty only when the selected Area has destinations', () => {
@@ -592,7 +592,7 @@ describe('RegistroTriajeComponent', () => {
     }));
     fixture.detectChanges();
 
-    const req = http_testing.expectOne((r) => r.url.includes('medicos-programados'));
+    const req = http_testing.expectOne((r) => r.url.includes('/triaje/medicos_programados'));
     req.flush({
       data: [
         {

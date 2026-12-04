@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { PaletteColor } from '../../../../../interfaces/util.interface';
+import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import {
   CODIGOS_CONDICION_LLEGADA,
   CODIGOS_PRIORIDAD,
@@ -22,12 +23,14 @@ export interface SignosVitalesInput {
   eva?: string | number | null;
   condicionLlegadaCodigo?: string | null;
   esPacienteNn?: boolean;
+  parametrosClinicos?: readonly CatalogoParametroClinico[];
 }
 
 export interface AlertaClinicaSigno {
   parametro: string;
   valor: string;
   mensaje: string;
+  color: PaletteColor | string;
 }
 
 export interface DecisionTriajeClinico {
@@ -61,6 +64,10 @@ export class TriajeEvaluadorClinicoService {
   }
 
   evaluar(input: SignosVitalesInput): DecisionTriajeClinico {
+    if (input.parametrosClinicos?.length) {
+      return this.evaluar_desde_catalogo(input, input.parametrosClinicos);
+    }
+
     const config = this.protocoloActivo();
     const alertasCriticas: AlertaClinicaSigno[] = [];
 
@@ -77,6 +84,7 @@ export class TriajeEvaluadorClinicoService {
         parametro: 'Sat. O₂',
         valor: `${v}%`,
         mensaje: config.saturacion.mensajeCritico(v),
+        color: 'danger',
       });
     });
 
@@ -85,6 +93,7 @@ export class TriajeEvaluadorClinicoService {
         parametro: 'PAS',
         valor: `${v} mmHg`,
         mensaje: config.pas.mensajeCritico(v),
+        color: 'danger',
       });
     });
 
@@ -93,6 +102,7 @@ export class TriajeEvaluadorClinicoService {
         parametro: 'PAD',
         valor: `${v} mmHg`,
         mensaje: config.pad.mensajeCritico(v),
+        color: 'danger',
       });
     });
 
@@ -101,6 +111,7 @@ export class TriajeEvaluadorClinicoService {
         parametro: 'FC',
         valor: `${v} lpm`,
         mensaje: config.fc.mensajeCritico(v),
+        color: 'danger',
       });
     });
 
@@ -109,6 +120,7 @@ export class TriajeEvaluadorClinicoService {
         parametro: 'FR',
         valor: `${v} rpm`,
         mensaje: config.fr.mensajeCritico(v),
+        color: 'danger',
       });
     });
 
@@ -117,6 +129,7 @@ export class TriajeEvaluadorClinicoService {
         parametro: 'Temp.',
         valor: `${v.toFixed(1)} °C`,
         mensaje: config.temperatura.mensajeCritico(v),
+        color: 'danger',
       });
     });
 
@@ -128,6 +141,7 @@ export class TriajeEvaluadorClinicoService {
           parametro: 'EVA',
           valor: `${evaNum}/10`,
           mensaje: 'Dolor extremo (EVA 9-10).',
+          color: 'danger',
         });
       } else if (config.eva.esSevero(evaNum) || config.eva.esModerado(evaNum)) {
         evaNivel = 'ALTERADO';
@@ -198,6 +212,150 @@ export class TriajeEvaluadorClinicoService {
       prioridad1Bloqueada,
       alertasCriticas,
     };
+  }
+
+  private evaluar_desde_catalogo(
+    input: SignosVitalesInput,
+    parametros: readonly CatalogoParametroClinico[],
+  ): DecisionTriajeClinico {
+    const signos = {
+      temperatura: this.nivel_desde_catalogo('TEMP', input.temperatura, parametros),
+      paSistolica: this.nivel_desde_catalogo('PA', input.paSistolica, parametros),
+      paDiastolica: this.nivel_desde_catalogo('PA', input.paDiastolica, parametros),
+      saturacion: this.nivel_desde_catalogo('SATO2', input.saturacion, parametros),
+      fc: this.nivel_desde_catalogo('FC', input.fc, parametros),
+      fr: this.nivel_desde_catalogo('FR', input.fr, parametros),
+      eva: this.nivel_desde_catalogo('EVA', input.eva, parametros),
+    };
+    const niveles = Object.values(signos);
+    const ingresados = niveles.filter((nivel) => nivel !== 'NO_INGRESADO');
+    const tieneCritico = niveles.some((nivel) => nivel === 'CRITICO');
+    const tieneAlterado = niveles.some((nivel) => nivel === 'ALTERADO');
+    const todosNormales = ingresados.length > 0 && ingresados.every((nivel) => nivel === 'NORMAL');
+    const prioridadSugerida = tieneCritico || input.esPacienteNn
+      ? CODIGOS_PRIORIDAD.I
+      : tieneAlterado
+        ? CODIGOS_PRIORIDAD.III
+        : todosNormales
+          ? CODIGOS_PRIORIDAD.IV
+          : null;
+    const alertasCriticas = this.alertas_criticas_desde_catalogo(input, parametros);
+
+    return {
+      signos,
+      tieneCritico,
+      tieneAlterado,
+      todosNormales,
+      prioridadSugerida,
+      prioridad1Bloqueada: !input.esPacienteNn && !tieneCritico && todosNormales,
+      alertasCriticas,
+    };
+  }
+
+  private alertas_criticas_desde_catalogo(
+    input: SignosVitalesInput,
+    parametros: readonly CatalogoParametroClinico[],
+  ): AlertaClinicaSigno[] {
+    const valores: Array<{ codigo: string; etiqueta: string; valor: string | number | null | undefined }> = [
+      { codigo: 'TEMP', etiqueta: 'Temp.', valor: input.temperatura },
+      { codigo: 'PA', etiqueta: 'PAS', valor: input.paSistolica },
+      { codigo: 'PA', etiqueta: 'PAD', valor: input.paDiastolica },
+      { codigo: 'SATO2', etiqueta: 'Sat. O₂', valor: input.saturacion },
+      { codigo: 'FC', etiqueta: 'FC', valor: input.fc },
+      { codigo: 'FR', etiqueta: 'FR', valor: input.fr },
+      { codigo: 'EVA', etiqueta: 'EVA', valor: input.eva },
+    ];
+
+    return valores.flatMap(({ codigo, etiqueta, valor }) => {
+      if (valor === null || valor === undefined || String(valor).trim() === '') return [];
+      const numero = Number(String(valor).replace(',', '.'));
+      const parametro = parametros.find((item) => this.normalizar_codigo(item.codigo) === codigo);
+      const alerta = parametro?.niveles_alerta.find((nivel) =>
+        this.es_severidad_critica(nivel.severidad) &&
+        nivel.genera_alerta !== false &&
+        (nivel.valor_minimo === null || numero >= nivel.valor_minimo) &&
+        (nivel.valor_maximo === null || numero <= nivel.valor_maximo),
+      );
+      return alerta
+        ? [{
+          parametro: etiqueta,
+          valor: String(valor),
+          mensaje: alerta.mensaje ?? alerta.nombre,
+          color: this.color_catalogo(alerta.color),
+        }]
+        : [];
+    });
+  }
+
+  private nivel_desde_catalogo(
+    codigo: string,
+    raw_value: string | number | null | undefined,
+    parametros: readonly CatalogoParametroClinico[],
+  ): NivelAlertaClinica {
+    if (raw_value === null || raw_value === undefined || String(raw_value).trim() === '') {
+      return 'NO_INGRESADO';
+    }
+    const value = Number(String(raw_value).replace(',', '.'));
+    if (!Number.isFinite(value)) return 'NO_INGRESADO';
+    const parametro = parametros.find((item) => this.normalizar_codigo(item.codigo) === codigo);
+    if (!parametro) {
+      return codigo === 'EVA' ? this.nivel_eva_respaldo(value) : 'NO_INGRESADO';
+    }
+    if (parametro.rangos_normales.some((rango) =>
+      (rango.valor_minimo === null || value >= rango.valor_minimo) &&
+      (rango.valor_maximo === null || value <= rango.valor_maximo))) {
+      return 'NORMAL';
+    }
+    const alerta = parametro.niveles_alerta.find((nivel) =>
+      (nivel.valor_minimo === null || value >= nivel.valor_minimo) &&
+      (nivel.valor_maximo === null || value <= nivel.valor_maximo));
+    if (!alerta) {
+      return codigo === 'EVA' ? this.nivel_eva_respaldo(value) : 'NO_INGRESADO';
+    }
+    return this.es_severidad_critica(alerta.severidad) ? 'CRITICO' : 'ALTERADO';
+  }
+
+  private es_severidad_critica(severidad: string | null): boolean {
+    const valor = String(severidad ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toUpperCase();
+
+    return ['ALTA', 'ALTO', 'CRITICA', 'CRITICO', 'CRITICAL'].includes(valor);
+  }
+
+  private normalizar_codigo(codigo: string | null | undefined): string {
+    return String(codigo ?? '').trim().toUpperCase();
+  }
+
+  private nivel_eva_respaldo(valor: number): NivelAlertaClinica {
+    if (valor >= 9) return 'CRITICO';
+    if (valor >= 4) return 'ALTERADO';
+    if (valor >= 0) return 'NORMAL';
+    return 'NO_INGRESADO';
+  }
+
+  private color_catalogo(color: string | null): PaletteColor | string {
+    const valor = String(color ?? '').trim();
+    if (!valor) return 'danger';
+
+    const normalizado = valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+    return {
+      rojo: 'var(--palette-danger)',
+      red: 'var(--palette-danger)',
+      amarillo: 'var(--palette-warning)',
+      amarillo_naranja: 'var(--palette-warning)',
+      yellow: 'var(--palette-warning)',
+      verde: 'var(--palette-success)',
+      green: 'var(--palette-success)',
+      azul: 'var(--palette-info)',
+      blue: 'var(--palette-info)',
+    }[normalizado] ?? valor;
   }
 
   nivel_a_color(nivel: NivelAlertaClinica): PaletteColor {

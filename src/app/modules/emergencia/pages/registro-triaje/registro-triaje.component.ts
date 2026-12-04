@@ -15,6 +15,7 @@ import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
+import { SignosVitalesComponent } from '../../../../clinica/signos-vitales/signos-vitales.component';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { InputGroupComponent } from '../../../../components/input-group/input-group.component';
 import { InputTextComponent } from '../../../../components/input-text/input-text.component';
@@ -118,11 +119,9 @@ interface VitalSignField {
   imports: [
     FormField,
     CardGeneralComponent,
+    SignosVitalesComponent,
     ButtonComponent,
-    InputGroupComponent,
     InputTextComponent,
-    LabelComponent,
-    ProgressBarsComponent,
     SelectComponent,
     AlertDialogComponent,
   ],
@@ -256,6 +255,7 @@ export class RegistroTriajeComponent implements OnInit {
       eva: model.eva,
       condicionLlegadaCodigo: this.condicionLlegadaCodigoSeleccionada(),
       esPacienteNn: this.esPacienteNn(),
+      parametrosClinicos: this.parametrosClinicos(),
     });
   });
 
@@ -694,56 +694,48 @@ export class RegistroTriajeComponent implements OnInit {
 
   vital_status(control: VitalSignControl): PaletteColor {
     const values = this.triaje_model();
-    const evalSignos = this.evaluacionClinica().signos;
-
-    switch (control) {
-      case 'temperatura':
-        return (
-          this.estado_desde_maestro(CODIGOS_PARAMETRO_CLINICO.TEMP, values.temperatura) ??
-          this.evaluadorClinico.nivel_a_color(evalSignos.temperatura)
-        );
-      case 'saturacion':
-        return (
-          this.estado_desde_maestro(CODIGOS_PARAMETRO_CLINICO.SATO2, values.saturacion) ??
-          this.evaluadorClinico.nivel_a_color(evalSignos.saturacion)
-        );
-      case 'fc':
-        return (
-          this.estado_desde_maestro(CODIGOS_PARAMETRO_CLINICO.FC, values.fc) ??
-          this.evaluadorClinico.nivel_a_color(evalSignos.fc)
-        );
-      case 'fr':
-        return (
-          this.estado_desde_maestro(CODIGOS_PARAMETRO_CLINICO.FR, values.fr) ??
-          this.evaluadorClinico.nivel_a_color(evalSignos.fr)
-        );
-      case 'imc':
-        return this.triaje_model().imc
-          ? imc_status(this.triaje_model().imc)
-          : 'secondary';
-      default:
-        return 'secondary';
+    if (control === 'imc') {
+      return values.imc ? imc_status(values.imc) : 'secondary';
     }
+
+    const codigoMap = {
+      temperatura: CODIGOS_PARAMETRO_CLINICO.TEMP,
+      saturacion: CODIGOS_PARAMETRO_CLINICO.SATO2,
+      fc: CODIGOS_PARAMETRO_CLINICO.FC,
+      fr: CODIGOS_PARAMETRO_CLINICO.FR,
+    } as const;
+
+    if (!(control in codigoMap)) {
+      return 'secondary';
+    }
+
+    const key = control as keyof typeof codigoMap;
+    return (
+      this.estado_desde_maestro(codigoMap[key], values[key]) ??
+      this.evaluadorClinico.nivel_a_color(this.evaluacionClinica().signos[key])
+    );
   }
 
   pressure_status(part: 'sistolica' | 'diastolica'): PaletteColor {
     const values = this.triaje_model();
     const evalSignos = this.evaluacionClinica().signos;
-    const value =
-      part === 'sistolica' ? values.paSistolica : values.paDiastolica;
+    const isSistolica = part === 'sistolica';
+    const value = isSistolica ? values.paSistolica : values.paDiastolica;
+    const evalNivel = isSistolica ? evalSignos.paSistolica : evalSignos.paDiastolica;
 
-    if (part === 'sistolica') {
-      return (
-        this.estado_desde_maestro(CODIGOS_PARAMETRO_CLINICO.PA, value) ??
-        this.evaluadorClinico.nivel_a_color(evalSignos.paSistolica)
-      );
-    }
-
-    return this.evaluadorClinico.nivel_a_color(evalSignos.paDiastolica);
+    return (
+      this.estado_desde_maestro(CODIGOS_PARAMETRO_CLINICO.PA, value) ??
+      this.evaluadorClinico.nivel_a_color(evalNivel)
+    );
   }
 
   eva_status(): PaletteColor {
-    return this.evaluadorClinico.nivel_a_color(this.evaluacionClinica().signos.eva);
+    const catalogoColor = this.estado_desde_maestro(
+      CODIGOS_PARAMETRO_CLINICO.EVA,
+      this.triaje_model().eva,
+    );
+
+    return catalogoColor ?? this.evaluadorClinico.nivel_a_color(this.evaluacionClinica().signos.eva);
   }
 
   progress_bar_classes(color: PaletteColor): string {

@@ -1,13 +1,6 @@
 <section class="triage-patients-page">
   <app-card-general title="Datos de Consulta" headerClass="patients-filter-header">
-    <div card-header-actions>
-      <app-button
-        text="Nueva admisión"
-        icon="fa-solid fa-plus"
-        color="primary"
-        (clicked)="nueva_admision()"
-      />
-    </div>
+    <div card-header-actions></div>
 
     <form class="filters-grid" (submit)="consultar($event)">
       <app-select
@@ -45,16 +38,9 @@
       />
       <div class="filter-action">
         <app-button
-          action="search"
-          text="Buscar"
+          text="Limpiar"
+          icon="fa-solid fa-broom"
           color="primary"
-          size="sm"
-          type="submit"
-          [disabled]="cargando() || !puede_buscar()"
-          [loading]="buscando()"
-        />
-        <app-button
-          action="clear"
           size="sm"
           [disabled]="cargando()"
           (clicked)="limpiar_consulta()"
@@ -67,10 +53,12 @@
     <div class="triage-table-region">
       <app-table
         size="sm"
+        [page]="pagina()"
+        (pageChange)="al_cambiar_pagina($event)"
         selectionKey="atencion_id"
         [scrollHeight]="null"
         [columns]="columns"
-        [rows]="seguimientos()"
+        [rows]="listado()"
         [actions]="actions"
         [loading]="cargando()"
         (action)="ejecutar_accion($event)"
@@ -120,6 +108,8 @@
     </div>
   </app-modal>
 }
+
+
 
 @if (mostrar_modal_ticket() && ticket_triaje(); as ticket) {
   <app-modal
@@ -226,3 +216,5 @@
     </div>
   </app-modal>
 }
+
+<app-alert-dialog #dialogoAlerta />

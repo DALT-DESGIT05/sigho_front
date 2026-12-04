@@ -21,8 +21,6 @@ export interface MetadataSignoVital {
   readonly nombre: string;
   readonly unidad: string;
   readonly decimales: number;
-  readonly minFallback: number;
-  readonly maxFallback: number;
 }
 
 export interface LimitesSignoVital {
@@ -40,8 +38,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'Temperatura',
     unidad: '°C',
     decimales: 1,
-    minFallback: 30.0,
-    maxFallback: 45.0,
   },
   paSistolica: {
     campo: 'paSistolica',
@@ -50,8 +46,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'PAS',
     unidad: 'mmHg',
     decimales: 0,
-    minFallback: 30,
-    maxFallback: 300,
   },
   paDiastolica: {
     campo: 'paDiastolica',
@@ -60,8 +54,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'PAD',
     unidad: 'mmHg',
     decimales: 0,
-    minFallback: 20,
-    maxFallback: 200,
   },
   saturacion: {
     campo: 'saturacion',
@@ -69,8 +61,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'Sat. O₂',
     unidad: '%',
     decimales: 0,
-    minFallback: 60,
-    maxFallback: 100,
   },
   fc: {
     campo: 'fc',
@@ -78,8 +68,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'FC',
     unidad: 'lpm',
     decimales: 0,
-    minFallback: 20,
-    maxFallback: 300,
   },
   fr: {
     campo: 'fr',
@@ -87,8 +75,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'FR',
     unidad: 'rpm',
     decimales: 0,
-    minFallback: 4,
-    maxFallback: 100,
   },
   peso: {
     campo: 'peso',
@@ -96,8 +82,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'Peso',
     unidad: 'kg',
     decimales: 1,
-    minFallback: 0.3,
-    maxFallback: 350.0,
   },
   talla: {
     campo: 'talla',
@@ -105,8 +89,6 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
     nombre: 'Talla',
     unidad: 'cm',
     decimales: 1,
-    minFallback: 20.0,
-    maxFallback: 250.0,
   },
 };
 
@@ -116,39 +98,39 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
 export function resolver_limites_signo_vital(
   campo: CampoSignoVital,
   parametrosCatalogo: readonly CatalogoParametroClinico[] = []
-): LimitesSignoVital {
+): LimitesSignoVital | null {
   const meta = METADATA_SIGNOS_VITALES[campo];
-  if (!meta) {
-    return { min: 0, max: 999, nombre: campo, unidad: '', decimales: 0 };
-  }
+  if (!meta) return null;
 
   const param = parametrosCatalogo.find((p) => p.codigo === meta.codigoParametro);
+  if (!param) return null;
 
   if (meta.codigoComponente && param?.componentes) {
     const comp = param.componentes.find((c: CatalogoComponenteClinico) => c.codigo === meta.codigoComponente);
     const minComp = comp?.puntaje_minimo != null ? Number(comp.puntaje_minimo) : null;
     const maxComp = comp?.puntaje_maximo != null ? Number(comp.puntaje_maximo) : null;
 
-    if (minComp !== null || maxComp !== null) {
+    if (comp && (minComp !== null || maxComp !== null)) {
       return {
-        min: minComp ?? meta.minFallback,
-        max: maxComp ?? meta.maxFallback,
-        nombre: comp?.nombre || meta.nombre,
-        unidad: comp?.unidad_medida_nombre || meta.unidad,
-        decimales: meta.decimales,
+        min: minComp ?? Number.NEGATIVE_INFINITY,
+        max: maxComp ?? Number.POSITIVE_INFINITY,
+        nombre: comp.nombre,
+        unidad: comp.unidad_medida_nombre || '',
+        decimales: param.cantidad_decimales,
       };
     }
   }
 
-  const minParam = param?.valor_minimo_admisible != null ? Number(param.valor_minimo_admisible) : null;
-  const maxParam = param?.valor_maximo_admisible != null ? Number(param.valor_maximo_admisible) : null;
+  const minParam = param.valor_minimo_admisible != null ? Number(param.valor_minimo_admisible) : null;
+  const maxParam = param.valor_maximo_admisible != null ? Number(param.valor_maximo_admisible) : null;
+  if (minParam === null && maxParam === null) return null;
 
   return {
-    min: minParam ?? meta.minFallback,
-    max: maxParam ?? meta.maxFallback,
-    nombre: param?.nombre || meta.nombre,
-    unidad: param?.unidad_medida_nombre || meta.unidad,
-    decimales: param?.cantidad_decimales ?? meta.decimales,
+    min: minParam ?? Number.NEGATIVE_INFINITY,
+    max: maxParam ?? Number.POSITIVE_INFINITY,
+    nombre: param.nombre,
+    unidad: param.unidad_medida_nombre || '',
+    decimales: param.cantidad_decimales,
   };
 }
 
@@ -171,6 +153,7 @@ export function validar_rango_signo_vital(
   }
 
   const limites = resolver_limites_signo_vital(campo, parametrosCatalogo);
+  if (!limites) return 'Configuración clínica no disponible.';
 
   if (num < limites.min || num > limites.max) {
     const minStr = limites.decimales > 0 ? limites.min.toFixed(limites.decimales) : String(limites.min);
@@ -189,6 +172,7 @@ export function formatear_placeholder_rango(
   parametrosCatalogo: readonly CatalogoParametroClinico[] = []
 ): string {
   const lim = resolver_limites_signo_vital(campo, parametrosCatalogo);
+  if (!lim) return '';
   const minStr = lim.decimales > 0 ? lim.min.toFixed(lim.decimales) : String(lim.min);
   const maxStr = lim.decimales > 0 ? lim.max.toFixed(lim.decimales) : String(lim.max);
   return `${minStr} - ${maxStr}`;
@@ -440,7 +424,9 @@ export function estado_desde_maestro(
   const value = Number(raw_value);
   if (!Number.isFinite(value)) return 'secondary';
 
-  const parametro = parametros_clinicos.find((item) => item.codigo === codigo);
+  const parametro = parametros_clinicos.find(
+    (item) => a_mayusculas(item.codigo) === a_mayusculas(codigo),
+  );
 
   const rango_normal = parametro?.rangos_normales?.find(
     (rango) =>
@@ -463,11 +449,12 @@ export function estado_desde_maestro(
   const color_alerta = resolver_color_alerta_vital(alerta.color ?? '');
   if (color_alerta) return color_alerta;
 
-  const severidad = a_mayusculas(alerta.severidad ?? '');
-  if (severidad === 'ALTA') return 'danger';
-  if (severidad === 'MEDIA') return 'warning';
-  if (severidad === 'BAJA') return 'success';
+  const severidad = a_mayusculas(alerta.severidad ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  if (['ALTA', 'ALTO', 'CRITICA', 'CRITICO', 'CRITICAL'].includes(severidad)) return 'danger';
+  if (['MEDIA', 'MEDIO', 'MODERADA', 'MODERADO'].includes(severidad)) return 'warning';
+  if (['BAJA', 'BAJO', 'LEVE'].includes(severidad)) return 'success';
 
   return alerta.genera_alerta ? 'warning' : 'success';
 }
-

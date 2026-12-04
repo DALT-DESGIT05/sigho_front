@@ -105,7 +105,7 @@ describe('PacientesTriajeComponent', () => {
     vi.advanceTimersByTime(0);
 
     httpTesting
-      .expectOne((request) => request.url === `${environment.baseUrl}v1/catalogos`)
+      .expectOne((request) => request.url === `${environment.baseUrl}v1/catalogos/catalogo/index`)
       .flush({
       data: {
         niveles_triaje: [
@@ -122,7 +122,7 @@ describe('PacientesTriajeComponent', () => {
     httpTesting
       .expectOne(
         (request) =>
-          request.url === `${environment.baseUrl}v1/emergencia/atenciones/seguimiento` &&
+          request.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento` &&
           request.params.get('limite') === '50',
       )
       .flush({ data: seguimientos });
@@ -192,7 +192,7 @@ describe('PacientesTriajeComponent', () => {
     component.consultar();
 
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atenciones/seguimiento`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento`,
     );
     expect(request.request.params.get('documento')).toBe('7021');
     expect(request.request.params.get('estado')).toBe('TRIADO');
@@ -212,7 +212,7 @@ describe('PacientesTriajeComponent', () => {
     component.consultar(new Event('submit'));
 
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atenciones/seguimiento`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento`,
     );
     request.flush({ data: [] });
   });
@@ -241,7 +241,7 @@ describe('PacientesTriajeComponent', () => {
     httpTesting
       .expectOne(
         (request) =>
-          request.url === `${environment.baseUrl}v1/emergencia/atenciones/seguimiento` &&
+          request.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento` &&
           request.params.get('limite') === '50',
       )
       .flush({ data: seguimientos });
@@ -335,7 +335,7 @@ describe('PacientesTriajeComponent', () => {
     httpTesting
       .expectOne(
         (request) =>
-          request.url === `${environment.baseUrl}v1/emergencia/atenciones/seguimiento` &&
+          request.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento` &&
           request.params.get('limite') === '50',
       )
       .flush({ data: seguimientos });
@@ -385,7 +385,7 @@ describe('PacientesTriajeComponent', () => {
     expect(component.cargando_ticket_atencion_id()).toBe(1);
 
     const request = httpTesting.expectOne(
-      `${environment.baseUrl}v1/emergencia/triajes/ticket?atencion_id=1`,
+      `${environment.baseUrl}v1/emergencia/triaje/ticket?atencion_id=1`,
     );
     expect(request.request.method).toBe('GET');
     request.flush({ data: ticket });

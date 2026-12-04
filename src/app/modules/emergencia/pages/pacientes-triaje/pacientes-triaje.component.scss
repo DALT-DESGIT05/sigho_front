@@ -36,12 +36,10 @@
   min-width: 0;
 }
 .filter-action {
-  align-items: center;
+  align-items: flex-end;
   display: flex;
   flex: 0 0 auto;
   gap: 0.5rem;
-  min-height: 2.45rem;
-  padding-bottom: 2px;
 }
 .triage-table-region {
   overflow: hidden;
@@ -60,11 +58,42 @@
 :host ::ng-deep .triage-table-region .app-table {
   width: 100%;
 }
+:host ::ng-deep .triage-table-region .status-badge--primary {
+  background-color: var(--palette-primary, #2563eb);
+  border-color: var(--palette-primary-700, #1d4ed8);
+  color: var(--palette-white, #ffffff);
+}
+:host ::ng-deep .triage-table-region .status-badge--success {
+  background-color: var(--palette-success, #16a34a);
+  border-color: var(--palette-success-700, #15803d);
+  color: var(--palette-white, #ffffff);
+}
+:host ::ng-deep .triage-table-region .status-badge--amber {
+  background-color: var(--palette-warning-600, #d97706);
+  border-color: var(--palette-warning-700, #b45309);
+  color: var(--palette-white, #ffffff);
+}
+:host ::ng-deep .triage-table-region .status-badge--secondary {
+  background-color: var(--palette-gray-200, #e5e7eb);
+  border-color: var(--palette-gray-400, #9ca3af);
+  color: var(--palette-gray-900, #111827);
+}
+:host ::ng-deep .triage-table-region .status-badge--danger {
+  background-color: var(--palette-danger, #dc2626);
+  border-color: var(--palette-danger-700, #b91c1c);
+  color: var(--palette-white, #ffffff);
+}
+
 :host ::ng-deep .triage-table-region .priority-badge-solid {
   border-color: transparent !important;
   color: var(--palette-white) !important;
+  display: inline-flex;
   font-weight: 700;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 0.2rem 0.65rem;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  width: fit-content;
 }
 :host ::ng-deep .triage-table-region .priority-badge-solid.danger {
   background-color: #dc2626 !important;
@@ -212,4 +241,9 @@
   .triage-ticket__vitals > :nth-child(3n) {
     border-right: 0;
   }
+}
+
+.triage-ticket,
+.triage-ticket * {
+  font-size: 0.75rem;
 }

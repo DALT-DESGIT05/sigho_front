@@ -67,36 +67,11 @@
   background: var(--palette-info);
 }
 
-.eva-control {
-  display: grid;
-  gap: 0.1rem;
-}
-.eva-control > label,
 .priority-fieldset legend {
   color: var(--palette-secondary-700);
   font-size: 0.875rem;
   font-weight: 500;
   margin: 0;
-}
-.eva-layout {
-  align-items: start;
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: minmax(0, 1fr) 4.25rem;
-}
-.eva-scale-track {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  width: 100%;
-}
-.eva-slider {
-  accent-color: var(--palette-primary-fap);
-  cursor: pointer;
-  display: block;
-  height: 2rem;
-  margin: 0;
-  width: 100%;
 }
 :host ::ng-deep input[type='number'] {
   appearance: textfield;
@@ -111,13 +86,6 @@
   }
 }
 
-.eva-input-box {
-  width: 4.25rem;
-}
-:host ::ng-deep .eva-input-box .app-input-text__control {
-  font-weight: 600;
-  text-align: center;
-}
 .priority-fieldset {
   border: 0;
   margin: 0;

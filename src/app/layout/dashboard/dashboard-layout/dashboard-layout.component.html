@@ -52,7 +52,7 @@
             </li>
             <li class="nav-item">
               @if(es_ipress()){
-                <span class="nombre_ipress">IPRESS - {{ipress_sigla()}} </span>
+                <span class="nombre_ipress">IPRESS - {{ ipress_nombre() }}</span>
               }
           </li>
             <!-- ============================================================== -->
@@ -78,7 +78,7 @@
                   <span class="top-profile-photo"><app-image-lazy tipo="mi-foto" alt="Foto de perfil" imageClass="rounded-circle" objectFit="contain" /></span>
                   <span class="hidden-md-down">
                     <span class="p-2 text-afiliado">
-                      {{ (usuario()?.nombres || 'Usuario') + ' ' + (usuario()?.apellido_paterno || '') + ' ' + (usuario()?.apellido_materno || '') }}
+                      {{ nombreUsuarioCompleto() }}
                     </span>
                   </span>
               </button>
@@ -245,7 +245,7 @@
       <button type="button" class="sidebar-profile-trigger" (click)="openProfileModal()">
         <app-image-lazy tipo="mi-foto" alt="Foto de perfil" />
         <span class="sidebar-user-copy">
-          <strong [title]="(usuario()?.nombres || 'Usuario') + ' ' + (usuario()?.apellido_paterno || '') + ' ' + (usuario()?.apellido_materno || '')">{{ (usuario()?.nombres || 'Usuario') + ' ' + (usuario()?.apellido_paterno || '') + ' ' + (usuario()?.apellido_materno || '') }}</strong>
+          <strong [title]="nombreUsuarioCompleto()">{{ nombreUsuarioCompleto() }}</strong>
           <small [title]="roles_usuario().join(', ') || 'SIN ROL'">{{ roles_usuario().join(', ') || 'SIN ROL' }}</small>
           <span class="online-status"><i></i> En línea</span>
         </span>
@@ -374,7 +374,7 @@
   <div class="d-flex align-items-center">
     <app-image-lazy tipo="mi-foto" alt="Foto de perfil" imageClass="rounded-circle" objectFit="cover" class="profile-modal-image" />
     <div>
-      <h6>{{ usuario()?.nombres }} {{ usuario()?.apellido_paterno }} {{ usuario()?.apellido_materno }}</h6>
+      <h6>{{ nombreUsuarioCompleto() }}</h6>
       <a routerLink="/perfil/perfil-usuario" class="btn dashboard-primary-button btn-sm" (click)="closeProfileModal()">Ir a mi perfil <i class="fa fa-user ml-4"></i></a>
     </div>
   </div>

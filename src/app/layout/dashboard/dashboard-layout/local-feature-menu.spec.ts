@@ -4,14 +4,26 @@ describe('mergeLocalFeatureMenu', () => {
   it('adds the temporary Emergency menus when the remote menu is empty', () => {
     const menu = mergeLocalFeatureMenu([]);
 
-    expect(menu.map((item) => item.label)).toEqual(['Admisión', 'Triaje', 'Atención médica', 'Rol de guardias']);
+    expect(menu.map((item) => item.label)).toEqual([
+      'Dashboard',
+      'Pacientes',
+      'Admisión',
+      'Triaje',
+      'Tópico Médico',
+      'Enfermería',
+      'Observación',
+      'Reportes',
+      'Rol de guardias',
+    ]);
     const admision = menu.find((item) => item.label === 'Admisión');
     expect(admision?.children?.map((child) => child.label)).toEqual([
-      'Nueva admisión',
+      'Registro Admisión',
       'Listado de admisiones',
     ]);
+    expect(menu.find((item) => item.label === 'Dashboard')?.children?.[0].link).toBe('/emergencia');
+    expect(menu.find((item) => item.label === 'Pacientes')?.children?.[0].link).toBe('/emergencia/atencion-medica');
     expect(menu.find((item) => item.label === 'Triaje')?.children?.[0].link).toBe('/emergencia/pacientes-triaje');
-    expect(menu.find((item) => item.label === 'Atención médica')?.children?.[0].link).toBe('/emergencia/atencion-medica');
+    expect(menu.find((item) => item.label === 'Tópico Médico')?.children?.[0].link).toBe('/emergencia/atencion-medica');
     expect(menu.find((item) => item.label === 'Rol de guardias')?.children?.[0].link).toBe('/emergencia/rol-guardias');
   });
 

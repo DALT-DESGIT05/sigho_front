@@ -49,12 +49,29 @@ export class DashboardLayoutComponent implements OnInit {
   breadcrumbs: any[] = [];
 
   public usuario = computed(() => this.authService.currentUser());
+  public nombreUsuarioCompleto = computed(() => {
+    const user = this.usuario();
+    const apellidos = [user?.apellido_paterno, user?.apellido_materno]
+      .filter((parte): parte is string => !!parte?.trim())
+      .map((parte) => parte.trim().toUpperCase())
+      .join(' ');
+    const nombres = (user?.nombres || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\b\w/g, (letra) => letra.toUpperCase());
+
+    if (apellidos && nombres) {
+      return `${apellidos}, ${nombres}`;
+    }
+
+    return apellidos || nombres || 'Usuario';
+  });
   public roles_usuario = computed(() => this.authService.get_roles());
   readonly profileModal = viewChild<ModalComponent>('profileModal');
 
-  public ipress_sigla = computed(() => this.authService.b_ipress_sigla());
+  public ipress_nombre = computed(() => this.authService.b_ipress_sigla());
   public contrasena_cambiada = computed(() => this.authService.b_contrasena_cambiada());
-  public es_ipress = computed(() => !!this.ipress_sigla());
+  public es_ipress = computed(() => !!this.ipress_nombre());
 
   menuItems: MenuItem[] = [];
   isMenuLoading = true;
@@ -279,9 +296,37 @@ export class DashboardLayoutComponent implements OnInit {
   private sanitizarEnlacesMenu(items: MenuItem[]): MenuItem[] {
     if (!items) return [];
 
+    const labelMap: Record<string, string> = {
+      'dashboard de emergencia': 'Dashboard',
+      'tablero de pacientes': 'Pacientes',
+      'recepción y admisión': 'Admisión',
+      'recepcion y admision': 'Admisión',
+      'triaje y clasificación': 'Triaje',
+      'triaje y clasificacion': 'Triaje',
+      'atención tópico medico': 'Tópico Médico',
+      'atencion topico medico': 'Tópico Médico',
+      'atención tópico médico': 'Tópico Médico',
+      'atencion topico médico': 'Tópico Médico',
+      'atención médica': 'Tópico Médico',
+      'atencion medica': 'Tópico Médico',
+      'atención tópico de enfermería': 'Enfermería',
+      'atencion topico de enfermeria': 'Enfermería',
+      'sala de observación': 'Observación',
+      'sala de observacion': 'Observación',
+      'gestión y reportes': 'Reportes',
+      'gestion y reportes': 'Reportes',
+    };
+
+    const simplify = (text: string | undefined): string => {
+      if (!text) return '';
+      const normalized = text.trim().toLowerCase();
+      if (labelMap[normalized]) return labelMap[normalized];
+      return text.replace(/telemedicina/gi, 'Teleconsulta');
+    };
+
     return items.map(item => ({
       ...item,
-      label: item.label?.replace(/telemedicina/gi, 'Teleconsulta') || item.label,
+      label: simplify(item.label),
       link: item.link ? item.link.trim() : item.link,
       children: item.children ? this.sanitizarEnlacesMenu(item.children) : item.children
     }));

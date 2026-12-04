@@ -3,18 +3,20 @@ import { disabled, form, FormField, pattern, required } from '@angular/forms/sig
 import { PacienteService } from '../../services/pacientes/paciente.service';
 import { UtilService } from '../../services/util.service';
 import { MESSAGE_ERROR_DEFAULT, TITLE_MODAL } from '../../config/constants';
+import { AlertDialogComponent } from '../alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../button/button.component';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
   selector: 'app-update-telefono-paciente', standalone: true,
-  imports: [FormField, ButtonComponent, ModalComponent],
+  imports: [FormField, AlertDialogComponent, ButtonComponent, ModalComponent],
   templateUrl: './update-telefono-paciente.component.html', styleUrl: './update-telefono-paciente.component.scss',
 })
 export class UpdateTelefonoPacienteComponent {
   readonly ouput_close = output<void>();
   readonly ouput_save = output<string>();
   readonly modal = viewChild<ModalComponent>('modal');
+  private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
   private readonly paciente_service = inject(PacienteService);
   private readonly util_service = inject(UtilService);
 
@@ -44,16 +46,15 @@ export class UpdateTelefonoPacienteComponent {
       return;
     }
 
-    const confirmado = await this.util_service.confirmar_accion({
-      title: TITLE_MODAL,
-      text: '¿Está seguro de grabar?',
-      icon: 'question',
-      confirmButtonText: 'Sí, estoy seguro',
-      cancelButtonText: 'No',
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      allowOutsideClick: false,
-      allowEscapeKey: false,
+    const confirmado = await this.alerta_dialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: '¿Está seguro de grabar?',
+      texto_confirmar: 'Sí, estoy seguro',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
+      cerrar_fuera: false,
+      cerrar_escape: false,
     });
 
     if (confirmado) {

@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+// ==========================================
+// ENCABEZADO
+// ==========================================
+
+.accesos-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+// ==========================================
+// NAVEGACIÓN
+// ==========================================
+
+.accesos-navegacion {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+
+  app-card {
+    display: block;
+    min-width: 0;
+    height: 100%;
+  }
+}
+
+// ==========================================
+// CONTENIDO
+// ==========================================
+
+.accesos-contenido {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--palette-gray-200);
+}
+
+// ==========================================
+// TABLET
+// ==========================================
+
+@media (max-width: 991.98px) {
+  .accesos-navegacion {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// ==========================================
+// MÓVIL
+// ==========================================
+
+@media (max-width: 575.98px) {
+  .accesos-navegacion {
+    grid-template-columns: 1fr;
+    gap: .65rem;
+  }
+}

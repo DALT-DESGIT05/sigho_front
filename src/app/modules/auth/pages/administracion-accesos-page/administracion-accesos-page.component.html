@@ -1,0 +1,60 @@
+<app-card-general bodyClass="p-3">
+
+  <!-- ENCABEZADO -->
+
+  <div card-header class="accesos-header">
+    <i class="fa-solid fa-shield-halved"></i>
+    <span>ADMINISTRACIÓN DE ACCESOS</span>
+  </div>
+
+  <!-- TARJETAS DE NAVEGACIÓN -->
+
+  <nav
+    class="accesos-navegacion"
+    aria-label="Administración de accesos">
+
+    @for (opcion of opciones; track opcion.codigo) {
+
+      <app-card
+        variant="navegacion"
+        [imageSrc]="opcion.imagen"
+        [title]="opcion.titulo"
+        [descripcion]="opcion.descripcion"
+        altText=""
+        [useClick]="true"
+        [elevacion]="true"
+        [seleccionado]="opcionSeleccionada() === opcion.codigo"
+        (clickEvent)="seleccionarOpcion(opcion.codigo)"
+      />
+
+    }
+
+  </nav>
+
+  <!-- CONTENIDO DE LOS COMPONENTES HIJOS -->
+
+  <div class="accesos-contenido">
+
+    @switch (opcionSeleccionada()) {
+
+      @case ('usuarios') {
+        <app-gestion-usuarios />
+      }
+
+      @case ('roles') {
+        <app-gestion-roles />
+      }
+
+      @case ('permisos') {
+        <app-gestion-permisos />
+      }
+
+      @case ('contrasenas') {
+        <app-gestion-contrasenas />
+      }
+
+    }
+
+  </div>
+
+</app-card-general>

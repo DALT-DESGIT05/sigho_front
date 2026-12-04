@@ -4,22 +4,40 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-card',
-  imports: [ImagenPipe, RouterLink, RouterLinkActive],
+  imports: [
+    ImagenPipe,
+    RouterLink,
+    RouterLinkActive
+  ],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
 })
 export class CardComponent {
+
   readonly imageSrc = input('');
-  readonly altText = input('Descripci\u00f3n de la imagen');
+  readonly altText = input('Descripción de la imagen');
   readonly title = input('');
   readonly routerLink = input<string | null>(null);
   readonly useClick = input(false);
   readonly clickEvent = output<void>();
-  readonly variant = input<'default' | 'modalidad' | 'especialidad'>('default');
+
+  readonly variant = input<
+    'default' |
+    'modalidad' |
+    'especialidad' |
+    'navegacion'
+  >('default');
+
   readonly mostrarSeleccionar = input(false);
   readonly elevacion = input(false);
 
+  // VARIANTE DE NAVEGACIÓN
+  readonly descripcion = input('');
+  readonly seleccionado = input(false);
+
   onCardClick(): void {
-    if (this.useClick()) this.clickEvent.emit();
+    if (this.useClick()) {
+      this.clickEvent.emit();
+    }
   }
 }

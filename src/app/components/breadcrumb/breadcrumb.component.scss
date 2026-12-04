@@ -64,11 +64,14 @@ a.app-breadcrumb__item:hover {
 // ==========================================
 
 .app-breadcrumb--resumen {
-  background-color: var(--palette-primary-fap-50);
+  align-items: center;
+  background-color: var(--palette-breadcrumb-background);
   border: 1px solid var(--palette-primary-fap-200);
   border-radius: .5rem;
 
-  padding: .65rem 1rem;
+  display: flex;
+  min-height: var(--app-header-min-height);
+  padding: var(--app-header-padding-block) var(--app-header-padding-inline);
 
   .app-breadcrumb__list {
     display: flex;
@@ -102,7 +105,7 @@ a.app-breadcrumb__item:hover {
 
 @media (max-width: 575.98px) {
   .app-breadcrumb--resumen {
-    padding: .65rem .75rem;
+    padding-inline: .75rem;
 
     .app-breadcrumb__list {
       gap: .5rem;

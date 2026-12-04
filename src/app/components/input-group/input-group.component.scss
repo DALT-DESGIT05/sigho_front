@@ -13,7 +13,7 @@
 .app-input-group__addon--projected { background: transparent !important; border: 0 !important; margin-left: -1px !important; padding: 0 !important; z-index: 2; }
 :host ::ng-deep .app-input-group__addon--projected > app-button { align-self: stretch; display: flex !important; margin: 0 !important; }
 :host ::ng-deep .app-input-group__addon--projected > app-button .app-button { border-bottom-left-radius: 0; border-top-left-radius: 0; height: 100%; }
-.app-input-group__help, .app-input-group__error { font-size: .72rem; margin-top: .28rem; }
+.app-input-group__help, .app-input-group__error { font-size: 0.75rem; margin-top: .28rem; }
 .app-input-group__help { color: var(--palette-gray-500); }
 .app-input-group__error { color: var(--palette-danger); }
 .app-input-group--xs .app-input-group__control { font-size: var(--app-size-xs-font-size, .6rem); min-height: var(--app-size-xs-min-height, 25px); padding: var(--app-size-xs-padding, .15rem .4rem); }

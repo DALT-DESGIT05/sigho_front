@@ -165,7 +165,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
-  padding: .75rem 1rem;
+  min-height: var(--app-header-min-height);
+  padding: var(--app-header-padding-block) var(--app-header-padding-inline);
   background-color: var(--palette-gray-100);
   border-bottom: 1px solid var(--palette-gray-200);
 
@@ -184,14 +185,9 @@
 }
 
 @media (max-width: 575.98px) {
-  .document-viewer__integrado-header {
-    padding: .75rem;
-  }
-
   .document-viewer__integrado {
     .document-viewer {
       min-height: 18rem;
     }
   }
 }
-

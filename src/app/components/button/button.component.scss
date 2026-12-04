@@ -4,14 +4,14 @@
   align-items: center;
   border: 1px solid transparent;
   display: inline-flex;
-  font-weight: 600;
+  font-weight: 400;
   gap: .45rem;
   justify-content: center;
 }
 
 .app-button--sm { font-size: .75rem; min-height: 30px; padding: .25rem .55rem; }
 .app-button--xs { font-size: .6rem; min-height: 24px; padding: .12rem .35rem; }
-.app-button--md { font-size: .875rem; min-height: 36px; padding: .375rem .8rem; }
+.app-button--md { font-size: .75rem; min-height: 36px; padding: .375rem .8rem; }
 .app-button--lg { font-size: 1rem; min-height: 44px; padding: .55rem 1rem; }
 .app-button--block { width: 100%; }
 .app-button--icon-only { gap: 0; justify-content: center; padding-left: 0; padding-right: 0; width: 36px; }

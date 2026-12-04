@@ -8,7 +8,7 @@
   align-items: center;
   background: transparent;
   display: flex;
-  font-size: var(--app-size-md-font-size, .875rem);
+  font-size: var(--app-size-sm-font-size, .75rem);
   font-weight: 600;
   justify-content: flex-start;
   line-height: 1.35;
@@ -42,7 +42,7 @@
   color: var(--palette-danger-text);
   margin-left: .2rem;
 }
-.app-label--md { font-size: var(--app-size-md-font-size, .875rem); margin-bottom: .35rem; }
+.app-label--md { font-size: var(--app-size-sm-font-size, .75rem); margin-bottom: .35rem; }
 
 .app-label__subtexto,
 .app-label__badge {

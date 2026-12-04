@@ -19,7 +19,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: .85rem 1rem;
+  min-height: var(--app-header-min-height);
+  padding: var(--app-header-padding-block) var(--app-header-padding-inline);
   border: 0;
   border-left: .3rem solid var(--palette-primary-fap);
   background: linear-gradient(90deg, var(--palette-primary-fap), var(--palette-primary-fap-text));
@@ -27,9 +28,9 @@
 }
 
 .side-table__header h5 {
+  font-size: 0.875rem;
   color: var(--palette-white) !important;
 }
-
 
 .side-table__body {
   flex: 1 1 auto;
@@ -53,4 +54,3 @@
 :host ::ng-deep .side-table .table-container {
   height: 100% !important;
 }
-

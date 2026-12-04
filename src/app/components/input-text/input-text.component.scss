@@ -17,7 +17,7 @@
 .app-input-text__control:disabled { background-color: var(--palette-gray-100); border-color: var(--palette-gray-200); color: var(--palette-gray-500); opacity: 1; }
 .app-input-text__floating-label { color: var(--palette-secondary-700); opacity: .65; }
 .app-input-text--xs .form-floating > .app-input-text__floating-label { font-size: .6rem; }
-.app-input-text__help, .app-input-text__error { font-size: .72rem; margin-top: .28rem; }
+.app-input-text__help, .app-input-text__error { font-size: 0.75rem; margin-top: .28rem; }
 .app-input-text__help { color: var(--palette-gray-500); }
 .app-input-text__error { color: var(--palette-danger); }
 .app-input-text--xs .app-input-text__control { font-size: var(--app-size-xs-font-size, .6rem); min-height: var(--app-size-xs-min-height, 25px); padding: var(--app-size-xs-padding, .15rem .4rem); }

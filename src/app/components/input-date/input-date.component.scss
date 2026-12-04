@@ -29,7 +29,7 @@
   background-position: right 2.25rem center;
   padding-right: 3.75rem;
 }
-.app-input-date__help, .app-input-date__error { font-size: .72rem; margin-top: .28rem; }
+.app-input-date__help, .app-input-date__error { font-size: 0.75rem; margin-top: .28rem; }
 .app-input-date__help { color: var(--palette-gray-500); }
 .app-input-date__error { color: var(--palette-danger); }
 .app-input-date--xs .app-input-date__control { font-size: var(--app-size-xs-font-size, .6rem); min-height: var(--app-size-xs-min-height, 25px); padding: var(--app-size-xs-padding, .15rem .4rem); }

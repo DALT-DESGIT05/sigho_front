@@ -24,6 +24,12 @@
 }
 
 :root {
+  --app-header-min-height: 36px;
+  --app-header-padding-block: 0.125rem;
+  --app-header-padding-inline: 1rem;
+
+  --palette-breadcrumb-background: #e1ebfb;
+
   --palette-danger: #dc3545;
   --palette-danger-text: #dc222c;
   --palette-danger-10: color-mix(in srgb, var(--palette-danger) 1.5%, white);
@@ -262,3 +268,4 @@ body {
 body:not(.recaptcha-visible) .grecaptcha-badge {
   visibility: hidden;
 }
+

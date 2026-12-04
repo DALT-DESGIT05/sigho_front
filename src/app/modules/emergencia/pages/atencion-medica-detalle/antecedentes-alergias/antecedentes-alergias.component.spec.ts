@@ -80,7 +80,7 @@ describe('AntecedentesAlergiasComponent', () => {
     const req = httpTesting.expectOne(
       (request) =>
         request.method === 'GET' &&
-        request.url === `${environment.baseUrl}v1/emergencia/alergias` &&
+        request.url === `${environment.baseUrl}v1/emergencia/alergia/index` &&
         request.params.get('atencion_id') === '10',
     );
     req.flush({ data: contextoInicial });
@@ -132,7 +132,7 @@ describe('AntecedentesAlergiasComponent', () => {
     const postReq = httpTesting.expectOne(
       (request) =>
         request.method === 'POST' &&
-        request.url === `${environment.baseUrl}v1/emergencia/alergias`,
+        request.url === `${environment.baseUrl}v1/emergencia/alergia/store`,
     );
     expect(postReq.request.body).toEqual({
       atencion_id: 10,
@@ -164,7 +164,7 @@ describe('AntecedentesAlergiasComponent', () => {
     const deleteReq = httpTesting.expectOne(
       (request) =>
         request.method === 'DELETE' &&
-        request.url === `${environment.baseUrl}v1/emergencia/alergias`,
+        request.url === `${environment.baseUrl}v1/emergencia/alergia/destroy`,
     );
     expect(deleteReq.request.body).toEqual({ atencion_id: 10, alergia_id: 1 });
     deleteReq.flush({

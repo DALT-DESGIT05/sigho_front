@@ -5,14 +5,11 @@ import {
   DetalleAtencionPaciente,
 } from '../../../../../interfaces/emergencia/triaje.interface';
 import { PaletteColor } from '../../../../../interfaces/util.interface';
-import { BadgeComponent } from '../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { CardGeneralComponent } from '../../../../../components/card-general/card-general.component';
 import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
-import { PatientIdentityComponent } from '../../../../../components/patient-identity/patient-identity.component';
-import { SummaryCardComponent } from '../../../../../components/summary-card/summary-card.component';
-import { SummaryCardGroupComponent } from '../../../../../components/summary-card-group/summary-card-group.component';
+import { SummaryCardGroup1Component } from '../../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { PacienteService } from '../../../../../services/pacientes/paciente.service';
 import { resolver_badge_estado_atencion } from '../../../utils/estado-atencion.util';
 
@@ -21,14 +18,11 @@ import { resolver_badge_estado_atencion } from '../../../utils/estado-atencion.u
   standalone: true,
   imports: [
     FormField,
-    BadgeComponent,
     ButtonComponent,
     CardGeneralComponent,
     InputTextComponent,
     ModalComponent,
-    PatientIdentityComponent,
-    SummaryCardComponent,
-    SummaryCardGroupComponent,
+    SummaryCardGroup1Component,
   ],
   templateUrl: './emergency-patient-card.component.html',
   styleUrl: './emergency-patient-card.component.scss',
@@ -38,6 +32,9 @@ export class EmergencyPatientCardComponent {
   readonly alergias = input<AlergiaPaciente[]>([]);
   readonly estadoCodigo = input<string | null>(null);
   readonly estadoNombre = input<string | null>(null);
+  readonly mostrarContacto = input(true);
+  readonly unificarEdadSexo = input(false);
+  readonly idEvaluacion = input<number | string | null>(null);
   readonly editarAlergias = output<void>();
   readonly badge_estado_atencion = computed(() => {
     const codigo = this.estadoCodigo();
@@ -77,6 +74,13 @@ export class EmergencyPatientCardComponent {
   });
 
   readonly tipo_paciente_texto = computed(() => (this.es_fap() ? 'FAP' : 'EXTRAFAP'));
+
+  readonly edad_sexo_unificado = computed(() => {
+    const pac = this.paciente();
+    const edad = pac.edad !== null && pac.edad !== undefined ? `${pac.edad} años` : 'No reg.';
+    const sexo = pac.sexo || 'No reg.';
+    return `${edad} / ${sexo}`;
+  });
 
   readonly titulo_card_paciente = computed(() => `Paciente (${this.tipo_paciente_texto()})`);
 

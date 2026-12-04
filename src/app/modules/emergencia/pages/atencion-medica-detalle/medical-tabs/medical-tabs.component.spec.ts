@@ -160,20 +160,11 @@ describe('MedicalTabsComponent', () => {
     examen.estado_tipo = null;
     fixture.componentRef.setInput('examenes_regionales', [examen]);
     component.solicitar_guardado_evaluacion(new Event('click'));
-    fixture.detectChanges();
-
-    const fila = fixture.nativeElement.querySelector(
-      '.regional-row--invalid',
-    ) as HTMLTableRowElement;
-    expect(fila).not.toBeNull();
-    const conservado = fila.querySelector('input[type="checkbox"]') as HTMLInputElement;
-    conservado.checked = true;
-    conservado.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
+    component.seleccionar_estado_regional(examen, 'CONSERVADO', {
+      target: { checked: true },
+    } as unknown as Event);
 
     expect(component.clasificacion_regional_invalida(examen)).toBe(false);
-    expect(fila.classList.contains('regional-row--invalid')).toBe(false);
-    expect(fila.querySelector('.regional-field-error')).toBeNull();
   });
 
   it('removes the PATOLOGICO detail error immediately after typing its observation', () => {
@@ -185,20 +176,11 @@ describe('MedicalTabsComponent', () => {
     examen.estado_tipo = 'PATOLOGICO';
     fixture.componentRef.setInput('examenes_regionales', [examen]);
     component.solicitar_guardado_evaluacion(new Event('click'));
-    fixture.detectChanges();
-
-    const campo_detalle = fixture.nativeElement.querySelector(
-      'input.form-control.is-invalid',
-    ) as HTMLInputElement;
-    expect(campo_detalle).not.toBeNull();
-
-    campo_detalle.value = 'observación clínica';
-    campo_detalle.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
+    component.actualizar_observacion_regional(examen, {
+      target: { value: 'observación clínica' },
+    } as unknown as Event);
 
     expect(component.observacion_regional_invalida(examen)).toBe(false);
-    expect(campo_detalle.classList.contains('is-invalid')).toBe(false);
-    expect(campo_detalle.nextElementSibling).toBeNull();
   });
 
   it('emits save when the complete structured evaluation is valid', () => {

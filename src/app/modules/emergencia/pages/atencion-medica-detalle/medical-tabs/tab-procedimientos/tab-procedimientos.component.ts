@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { form, min, required } from '@angular/forms/signals';
+import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
@@ -58,6 +59,7 @@ const PROCEDIMIENTO_INICIAL: ProcedimientoFormValue = {
   selector: 'app-tab-procedimientos',
   imports: [
     CommonModule,
+    AlertDialogComponent,
     BadgeComponent,
     ButtonComponent,
     InputTextComponent,
@@ -75,6 +77,7 @@ export class TabProcedimientosComponent {
   private readonly estado_tpl = viewChild<TemplateRef<TableCellContext<ProcedimientoMedicoItem>>>('estadoTpl');
   private readonly acciones_tpl = viewChild<TemplateRef<TableCellContext<ProcedimientoMedicoItem>>>('accionesTpl');
   private readonly util_service = inject(UtilService);
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly diagnosticos = input<readonly Diagnostico[]>([]);
   readonly habilitado = input(false);
@@ -173,12 +176,13 @@ export class TabProcedimientosComponent {
       return;
     }
 
-    const confirmado = await this.util_service.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
-      icon: 'question',
-      confirmButtonText: 'Sí, grabar',
-      cancelButtonText: 'No',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      texto_confirmar: 'Sí, grabar',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;
@@ -206,12 +210,13 @@ export class TabProcedimientosComponent {
   }
 
   async eliminar_procedimiento(id_det_ord_med: number): Promise<void> {
-    const confirmado = await this.util_service.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
-      icon: 'question',
-      confirmButtonText: 'Sí, eliminar',
-      cancelButtonText: 'No',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;

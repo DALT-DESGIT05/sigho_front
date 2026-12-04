@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { EChartsOption } from 'echarts';
+import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { ContainerGraficComponent } from '../../../../../components/container-grafic/container-grafic.component';
 import { InputGroupComponent } from '../../../../../components/input-group/input-group.component';
@@ -30,15 +31,9 @@ import {
 } from '../../../../../interfaces/util.interface';
 import {
   calculate_imc,
-  diastolic_status,
   estado_desde_maestro,
-  heart_rate_status,
   imc_descripcion,
   imc_status,
-  respiratory_rate_status,
-  saturation_status,
-  systolic_status,
-  temperature_status,
 } from '../../../utils/rango-signo-vital.util';
 import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
 import { UtilService } from '../../../../../services/util.service';
@@ -51,6 +46,7 @@ type CampoSignoVital =
   standalone: true,
   imports: [
     CommonModule,
+    AlertDialogComponent,
     ButtonComponent,
     ContainerGraficComponent,
     InputGroupComponent,
@@ -80,6 +76,7 @@ export class SignosVitalesHistorialComponent {
 
   private readonly modal = viewChild<ModalComponent>('modal');
   private readonly modalGrafico = viewChild<ModalComponent>('modalGrafico');
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly modalGraficoVisible = signal(false);
 
@@ -569,25 +566,15 @@ export class SignosVitalesHistorialComponent {
       FR: this.fr,
     } as Record<typeof campo, string>;
     const rawValue = valorPorCampo[campo];
-    const edad = this.edad() ?? 30;
+    const edad = this.edad();
+    if (edad === null) return 'secondary';
     const maestro = estado_desde_maestro(
       campo,
       rawValue,
       edad,
       this.parametrosClinicos(),
     );
-    if (maestro) return maestro;
-
-    switch (campo) {
-      case 'TEMP':
-        return temperature_status(rawValue);
-      case 'SATO2':
-        return saturation_status(rawValue);
-      case 'FC':
-        return heart_rate_status(rawValue);
-      case 'FR':
-        return respiratory_rate_status(rawValue);
-    }
+    return maestro ?? 'secondary';
   }
 
   private rangoAdmisible(
@@ -646,19 +633,15 @@ export class SignosVitalesHistorialComponent {
   }
 
   estadoPresion(): PaletteColor {
-    const edad = this.edad() ?? 30;
-    return (
-      estado_desde_maestro(
-        'PA',
-        this.paSistolica,
-        edad,
-        this.parametrosClinicos(),
-      ) ?? systolic_status(this.paSistolica)
-    );
+    const edad = this.edad();
+    if (edad === null) return 'secondary';
+    return estado_desde_maestro('PA', this.paSistolica, edad, this.parametrosClinicos()) ?? 'secondary';
   }
 
   estadoPresionDiastolica(): PaletteColor {
-    return diastolic_status(this.paDiastolica);
+    const edad = this.edad();
+    if (edad === null) return 'secondary';
+    return estado_desde_maestro('PA', this.paDiastolica, edad, this.parametrosClinicos()) ?? 'secondary';
   }
 
   actualizar_campo(campo: CampoSignoVital, valor: string | number | null | undefined): void {
@@ -691,10 +674,13 @@ export class SignosVitalesHistorialComponent {
   async eliminar_registro(fila: ControlVitalHistorial): Promise<void> {
     if (!this.habilitado() || this.guardando()) return;
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Anular control de signos vitales?',
-      text: 'Se anulará el registro seleccionado. Esta acción quedará registrada en auditoría clínica.',
-      confirmButtonText: 'Sí, anular',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Anular control de signos vitales?',
+      mensaje: 'Se anulará el registro seleccionado. Esta acción quedará registrada en auditoría clínica.',
+      texto_confirmar: 'Sí, anular',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
 
     if (confirmado) {

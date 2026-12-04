@@ -83,7 +83,7 @@ describe('AtencionMedicaComponent', () => {
     fixture.detectChanges();
 
     httpTesting
-      .expectOne((req) => req.url === `${environment.baseUrl}v1/catalogos`)
+      .expectOne((req) => req.url === `${environment.baseUrl}v1/catalogos/catalogo/index`)
       .flush({
         data: {
           niveles_triaje: [{ value: 'II', label: 'Emergencia', color: 'NARANJA' }],

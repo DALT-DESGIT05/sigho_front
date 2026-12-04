@@ -1,0 +1,378 @@
+.reevaluacion-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding-bottom: 2rem;
+}
+
+.reevaluacion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #002b5c 0%, #00447e 60%, #00589d 100%);
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 14px rgba(0, 36, 79, 0.15);
+
+  &__icon {
+    width: 2.6rem;
+    height: 2.6rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+  }
+
+  &__title {
+    color: var(--palette-white, #ffffff);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+  }
+
+  &__subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.8rem;
+  }
+}
+
+.reevaluacion-banner-antecedente {
+  align-items: center;
+  background: color-mix(in srgb, var(--palette-primary-fap, #003b7a) 7%, white);
+  border: 1px solid color-mix(in srgb, var(--palette-primary-fap, #003b7a) 25%, transparent);
+  border-left: 4px solid var(--palette-primary-fap, #003b7a);
+  display: grid;
+  gap: 0.75rem 1.25rem;
+  grid-template-columns: minmax(15rem, 1.1fr) minmax(13rem, 0.8fr) minmax(16rem, 1fr);
+  padding: 0.65rem 1rem;
+  border-radius: 0.4rem;
+  font-size: 0.86rem;
+
+  &__title,
+  &__item {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+  }
+
+  &__title {
+    color: var(--palette-primary-fap, #003b7a);
+    font-size: 0.9rem;
+  }
+
+  &__title i,
+  &__item i {
+    color: var(--palette-primary-fap);
+    flex: 0 0 auto;
+    font-size: 1rem;
+  }
+
+  &__item {
+    border-left: 1px solid var(--palette-primary-fap-100);
+    padding-left: 1rem;
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      min-width: 0;
+    }
+
+    span {
+      color: var(--palette-gray-600);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    strong {
+      color: var(--palette-gray-800);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: 1fr 1fr;
+
+    &__title {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: 1fr;
+
+    &__title {
+      grid-column: auto;
+    }
+
+    &__item {
+      border-left: 0;
+      border-top: 1px solid var(--palette-primary-fap-100);
+      padding-left: 0;
+      padding-top: 0.55rem;
+    }
+  }
+}
+
+.reevaluacion-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  align-items: start;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reevaluacion-form {
+  display: block;
+}
+
+.reevaluacion-section {
+  scroll-margin-top: 1rem;
+}
+
+.reevaluacion-section > .clinical-list-header {
+  align-items: center;
+  border-bottom: 2px solid var(--palette-primary-fap-100);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+  padding: 0 0 0.45rem;
+}
+
+.reevaluacion-section > .clinical-list-header .clinical-title-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.reevaluacion-section > .clinical-list-header h3 {
+  color: var(--palette-primary-fap);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.reevaluacion-section > .clinical-list-header > .clinical-title-actions > .d-flex {
+  margin-left: auto;
+}
+
+.reevaluacion-section__title {
+  align-items: center;
+  display: flex;
+  margin-bottom: 0.65rem;
+  padding: 0 0 0.45rem;
+}
+
+.reevaluacion-section__title h2 {
+  color: var(--palette-primary-fap-text);
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.reevaluacion-section > .p-3 {
+  padding: 0.65rem 0 0 !important;
+}
+
+:host ::ng-deep app-tab-diagnosticos .diagnosticos-pane,
+:host ::ng-deep app-tab-diagnosticos .clinical-section-card {
+  margin: 0;
+  padding: 0;
+}
+
+:host ::ng-deep app-tab-diagnosticos .clinical-list-header {
+  background: transparent;
+  border: 0;
+  display: flex;
+  margin: 0 0 0.35rem;
+  padding: 0;
+}
+
+:host ::ng-deep app-tab-diagnosticos .clinical-list-header h3 {
+  display: none;
+}
+
+:host ::ng-deep app-tab-diagnosticos .clinical-title-actions {
+  margin-left: auto;
+}
+
+:host ::ng-deep app-tab-diagnosticos .table-container {
+  height: auto !important;
+  max-height: 180px;
+  min-height: 0 !important;
+  overflow-y: auto;
+}
+
+:host ::ng-deep app-tab-diagnosticos .table th,
+:host ::ng-deep app-tab-diagnosticos .table td {
+  padding-bottom: 0.35rem;
+  padding-top: 0.35rem;
+}
+
+.reevaluacion-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.reevaluacion-grid .p-3 {
+  padding: 0.75rem !important;
+}
+
+.card-icon-header {
+  color: var(--palette-primary-fap, #003b7a);
+  font-size: 1.1rem;
+}
+
+.tipo-reevaluacion-radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 0.35rem 0;
+}
+
+.reevaluacion-help-text {
+  align-items: center;
+  color: var(--palette-gray-600);
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.reevaluacion-help-text i {
+  color: var(--palette-primary-fap);
+}
+
+.soap-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  .soap-badge {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.45rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+
+    &--s {
+      background: #004b8d;
+    }
+    &--o {
+      background: #006bb6;
+    }
+    &--a {
+      background: #1084d0;
+    }
+    &--p {
+      background: #2a9df4;
+    }
+  }
+
+  .soap-content {
+    flex-grow: 1;
+    min-width: 0;
+  }
+
+  .soap-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #212529;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.vitales-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.vital-tile {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.15s ease;
+
+  &__icon {
+    align-items: center;
+    background: var(--palette-primary-fap);
+    border-radius: 50%;
+    color: var(--palette-white);
+    display: inline-flex;
+    font-size: 1.05rem;
+    height: 1.65rem;
+    justify-content: center;
+    margin-bottom: 0.2rem;
+    width: 1.65rem;
+  }
+
+  &:hover {
+    border-color: var(--palette-primary-fap, #003b7a);
+    background: #f0f7ff;
+  }
+
+  &__label {
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+    margin: 0.15rem 0;
+  }
+
+  &__unit {
+    font-size: 0.68rem;
+    color: #94a3b8;
+  }
+}
+
+.reevaluacion-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  position: static;
+}

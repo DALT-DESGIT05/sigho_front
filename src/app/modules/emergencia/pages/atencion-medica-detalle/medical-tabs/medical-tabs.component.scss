@@ -102,6 +102,43 @@ $clinical-text: #1f2937;
 .clinical-section-card--regional {
   padding-bottom: 0.9rem;
 }
+.proced-enf-pane {
+  gap: 0.65rem;
+
+  .clinical-section-card {
+    margin: 0 0 0.65rem;
+    padding: 0.65rem 0.85rem 0.65rem;
+  }
+
+  .clinical-list-header {
+    margin-bottom: 0.35rem;
+
+    h3 {
+      font-size: 0.9rem;
+    }
+  }
+
+  ::ng-deep .table-container {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  ::ng-deep .table {
+    min-width: unset;
+
+    > thead > tr > th {
+      padding: 0.35rem 0.55rem;
+      font-size: 11px;
+    }
+
+    > tbody > tr > td {
+      padding: 0.35rem 0.55rem;
+      font-size: 11.5px;
+    }
+  }
+}
 .evaluation-type-selector {
   background: $clinical-card-bg;
   border: 1px solid $clinical-sky-light;

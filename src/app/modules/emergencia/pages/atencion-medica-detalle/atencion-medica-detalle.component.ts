@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal, viewChild } from '@angular
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, firstValueFrom } from 'rxjs';
 import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../config/constants';
+import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { MenuFlotanteComponent } from '../../../../components/menu-flotante/menu-flotante.component';
 import { MenuFlotanteOption } from '../../../../components/menu-flotante/menu-flotante-option.interface';
@@ -21,6 +22,7 @@ import { AntecedentesComponent } from './antecedentes/antecedentes.component';
 import { HojaLesionesModalComponent } from './hoja-lesiones-modal/hoja-lesiones-modal.component';
 import { ReferenciaModalComponent } from '../../components/atencion-medica-detalle/referencia-modal/referencia-modal.component';
 import { ContrareferenciaModalComponent } from '../../components/atencion-medica-detalle/contrareferencia-modal/contrareferencia-modal.component';
+import { ReevaluacionMedicaComponent } from './reevaluacion-medica/reevaluacion-medica.component';
 import {
   DetalleAtencionResponse,
   EvaluacionMedicaData,
@@ -73,6 +75,7 @@ import { UtilService } from '../../../../services/util.service';
 @Component({
   selector: 'app-atencion-medica-detalle',
   imports: [
+    AlertDialogComponent,
     AltaPacienteComponent,
     ButtonComponent,
     MenuFlotanteComponent,
@@ -86,6 +89,7 @@ import { UtilService } from '../../../../services/util.service';
     ReferenciaModalComponent,
     ContrareferenciaModalComponent,
     DocumentViewerComponent,
+    ReevaluacionMedicaComponent,
   ],
   providers: [DocumentoVisorService],
   templateUrl: './atencion-medica-detalle.component.html',
@@ -116,6 +120,10 @@ export class AtencionMedicaDetalleComponent {
   private readonly contrareferenciaModal = viewChild(ContrareferenciaModalComponent);
   private readonly modalDestino = viewChild<ModalComponent>('modalDestino');
   private readonly modalAlta = viewChild<ModalComponent>('modalAlta');
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
+  readonly signosVitalesComponent = viewChild(SignosVitalesHistorialComponent);
+
+  readonly vista_principal = signal<'atencion' | 'reevaluacion'>('atencion');
 
   readonly guardandoAlta = signal<boolean>(false);
   readonly tiene_hoja_lesiones = signal<boolean>(false);
@@ -263,8 +271,18 @@ export class AtencionMedicaDetalleComponent {
   readonly acciones_clinicas = computed<MenuFlotanteOption[]>(() => {
     const esAgresion = this.es_caso_agresion();
     const opciones: MenuFlotanteOption[] = [
-      { id: 'antecedentes', label: 'Antecedentes', icon: 'fa-solid fa-clipboard-list' },
-      { id: 'historial_medico', label: 'Historial médico', icon: 'fa-solid fa-clock-rotate-left' },
+      {
+        id: 'pacientes',
+        label: 'Pacientes',
+        icon: 'fa-solid fa-users',
+        tooltip: 'Volver al tablero de pacientes',
+      },
+      {
+        id: 'antecedentes',
+        label: 'Antecedentes',
+        icon: 'fa-solid fa-clipboard-list',
+        tooltip: 'Ver o registrar antecedentes y alergias',
+      },
     ];
 
     if (esAgresion) {
@@ -281,31 +299,60 @@ export class AtencionMedicaDetalleComponent {
     }
 
     opciones.push(
-      { id: 'resultados', label: 'Resultados', icon: 'fa-solid fa-file-medical' },
       {
-        id: 'hoja_atencion',
-        label: 'Atención Médica',
-        icon: 'fa-solid fa-file-lines',
-        variant: 'destacada',
+        id: 'atencion',
+        label: 'Atención',
+        icon: 'fa-solid fa-file-waveform',
+        variant: this.vista_principal() === 'atencion' ? 'destacada' : undefined,
+        tooltip: 'Registro de atención médica',
+      },
+      {
+        id: 'reevaluacion',
+        label: 'Reevaluación',
+        icon: 'fa-solid fa-arrows-rotate',
+        variant: this.vista_principal() === 'reevaluacion' ? 'destacada' : undefined,
+        tooltip: 'Reevaluación médica del paciente',
+      },
+      {
+        id: 'evolucion',
+        label: 'Evolución',
+        icon: 'fa-solid fa-chart-line',
+        tooltip: 'Evolución médica',
+      },
+      {
+        id: 'ordenes',
+        label: 'Órdenes Médica',
+        icon: 'fa-solid fa-receipt',
+        tooltip: 'Órdenes médicas e indicaciones',
       },
       {
         id: 'descanso_medico',
-        label: 'Descanso médico',
+        label: 'Descanso Médico',
         icon: 'fa-solid fa-bed-pulse',
         tooltip: 'Ver o imprimir el certificado de descanso médico registrado',
       },
-      { id: 'medicamentos', label: 'Medicamentos dispensados', icon: 'fa-solid fa-pills' },
-      { id: 'referencia', label: 'Referencia', icon: 'fa-solid fa-hospital-user' },
-      { id: 'contrareferencia', label: 'Contrareferencia', icon: 'fa-solid fa-file-medical' },
+      {
+        id: 'referencias',
+        label: 'Referencias Contrarreferencia',
+        icon: 'fa-solid fa-hospital-user',
+        tooltip: 'Referencia y Contrarreferencia',
+      },
+      {
+        id: 'reportes',
+        label: 'Gestión y Reportes',
+        icon: 'fa-solid fa-file-lines',
+        tooltip: 'Reportes clínicos y hoja de atención',
+      },
     );
 
     if (!this.atencion_cerrada()) {
       opciones.push({
-        id: 'finalizar',
-        label: 'Finalizar atención',
+        id: 'alta',
+        label: 'Alta',
         icon: 'fa-solid fa-circle-check',
         posicion: 'inferior',
         variant: 'advertencia',
+        tooltip: 'Alta de emergencia / Cierre de atención',
       });
     }
 
@@ -384,17 +431,51 @@ export class AtencionMedicaDetalleComponent {
   }
 
   seleccionar_accion(accion: string): void {
+    if (accion === 'pacientes') {
+      void this.volver_a_cola();
+      return;
+    }
+
     if (accion === 'antecedentes') {
       this.abrir_antecedentes_alergias();
       return;
     }
 
-    if (accion === 'hoja_lesiones') {
+    if (accion === 'hoja_lesiones' || accion === 'agresion') {
       this.abrir_hoja_lesiones();
       return;
     }
 
-    if (accion === 'referencia') {
+    if (accion === 'atencion' || accion === 'hoja_atencion') {
+      this.vista_principal.set('atencion');
+      this.pestana_activa.set('enfermedad');
+      return;
+    }
+
+    if (accion === 'reevaluacion') {
+      this.cargar_diagnosticos();
+      this.vista_principal.set('reevaluacion');
+      return;
+    }
+
+    if (accion === 'evolucion') {
+      this.vista_principal.set('atencion');
+      this.pestana_activa.set('enfermedad');
+      return;
+    }
+
+    if (accion === 'ordenes') {
+      this.vista_principal.set('atencion');
+      this.pestana_activa.set('proced_enf');
+      return;
+    }
+
+    if (accion === 'descanso_medico') {
+      this.ver_pdf_descanso_medico();
+      return;
+    }
+
+    if (accion === 'referencias' || accion === 'referencia') {
       this.referenciaModal()?.abrir(this.atencionId);
       return;
     }
@@ -404,17 +485,12 @@ export class AtencionMedicaDetalleComponent {
       return;
     }
 
-    if (accion === 'hoja_atencion') {
+    if (accion === 'reportes') {
       this.imprimir_hoja_atencion();
       return;
     }
 
-    if (accion === 'descanso_medico') {
-      this.ver_pdf_descanso_medico();
-      return;
-    }
-
-    if (accion === 'finalizar') {
+    if (accion === 'alta' || accion === 'finalizar') {
       if (this.atencion_cerrada()) return;
       void this.abrir_finalizacion();
       return;
@@ -422,6 +498,8 @@ export class AtencionMedicaDetalleComponent {
 
     const pestanaPorAccion: Record<string, string> = {
       historial_medico: 'enfermedad',
+      resultados: 'apoyo',
+      medicamentos: 'receta',
     };
     const pestana = pestanaPorAccion[accion];
     if (pestana) {
@@ -624,16 +702,14 @@ export class AtencionMedicaDetalleComponent {
             return;
           }
 
-          const confirmed = await this.utilService.confirmar_accion({
-            title: 'Paciente ingresó por agresión',
-            text: 'El paciente fue registrado en triaje con motivo de agresión. ¿Desea llenar la Hoja de Registro de Lesiones ahora?',
-            icon: 'warning',
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: '<i class="fa-solid fa-user-injured me-1"></i> Llenar hoja de lesiones',
-            cancelButtonText: 'Continuar atención normal',
-            reverseButtons: true,
-            allowOutsideClick: true,
+          const confirmed = await this.alertaDialog().open({
+            tipo: 'warning',
+            titulo: 'Paciente ingresó por agresión',
+            mensaje: 'El paciente fue registrado en triaje con motivo de agresión. ¿Desea llenar la Hoja de Registro de Lesiones ahora?',
+            texto_confirmar: 'Llenar hoja de lesiones',
+            texto_cancelar: 'Continuar atención normal',
+            mostrar_cancelar: true,
+            cerrar_fuera: true,
           });
 
           if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -653,17 +729,15 @@ export class AtencionMedicaDetalleComponent {
           window.sessionStorage?.getItem(`agresion_alerta_vista_${this.atencionId}`) === '1';
         if (yaVista) return;
 
-        void this.utilService
-          .confirmar_accion({
-            title: 'Paciente ingresó por agresión',
-            text: 'El paciente fue registrado en triaje con motivo de agresión. ¿Desea llenar la Hoja de Registro de Lesiones ahora?',
-            icon: 'warning',
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: '<i class="fa-solid fa-user-injured me-1"></i> Llenar hoja de lesiones',
-            cancelButtonText: 'Continuar atención normal',
-            reverseButtons: true,
-            allowOutsideClick: true,
+        void this.alertaDialog()
+          .open({
+            tipo: 'warning',
+            titulo: 'Paciente ingresó por agresión',
+            mensaje: 'El paciente fue registrado en triaje con motivo de agresión. ¿Desea llenar la Hoja de Registro de Lesiones ahora?',
+            texto_confirmar: 'Llenar hoja de lesiones',
+            texto_cancelar: 'Continuar atención normal',
+            mostrar_cancelar: true,
+            cerrar_fuera: true,
           })
           .then((confirmed) => {
             if (typeof window !== 'undefined' && window.sessionStorage) {
@@ -917,13 +991,13 @@ export class AtencionMedicaDetalleComponent {
   }): Promise<void> {
     if (this.guardandoLaboratorio()) return;
 
-    const confirmado = await this.utilService.confirmar_accion({
-      title: '¿Registrar orden de laboratorio?',
-      text: 'Se enviará la solicitud de exámenes de laboratorio seleccionados.',
-      confirmButtonText: 'Sí, registrar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#6c757d',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: '¿Registrar orden de laboratorio?',
+      mensaje: 'Se enviará la solicitud de exámenes de laboratorio seleccionados.',
+      texto_confirmar: 'Sí, registrar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -990,9 +1064,13 @@ export class AtencionMedicaDetalleComponent {
   async eliminar_interconsulta(interconsulta_id: number): Promise<void> {
     if (this.guardandoInterconsulta()) return;
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar solicitud de interconsulta?',
-      text: 'Se eliminará la interconsulta seleccionada de la atención médica.',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar solicitud de interconsulta?',
+      mensaje: 'Se eliminará la interconsulta seleccionada de la atención médica.',
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -1013,9 +1091,13 @@ export class AtencionMedicaDetalleComponent {
   async eliminar_laboratorio(laboratorio_id: number): Promise<void> {
     if (this.guardandoLaboratorio()) return;
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar orden de laboratorio?',
-      text: 'Se eliminará la solicitud de laboratorio de la atención médica.',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar orden de laboratorio?',
+      mensaje: 'Se eliminará la solicitud de laboratorio de la atención médica.',
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -1096,9 +1178,13 @@ export class AtencionMedicaDetalleComponent {
   async eliminar_procedimiento_enfermeria(procedimiento_id: number): Promise<void> {
     if (this.guardandoProcedEnf()) return;
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar actividad de enfermería?',
-      text: 'Se eliminará la orden de procedimiento seleccionada.',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar actividad de enfermería?',
+      mensaje: 'Se eliminará la orden de procedimiento seleccionada.',
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -1180,9 +1266,13 @@ export class AtencionMedicaDetalleComponent {
   async eliminar_hospitalizacion(orden_hospitalizacion_id: number): Promise<void> {
     if (this.guardandoHospitalizacion()) return;
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar orden de hospitalización?',
-      text: 'Se eliminará la orden de hospitalización seleccionada.',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar orden de hospitalización?',
+      mensaje: 'Se eliminará la orden de hospitalización seleccionada.',
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -1255,6 +1345,10 @@ export class AtencionMedicaDetalleComponent {
           this.utilService.mostrar_error(mensaje);
         },
       });
+  }
+
+  abrir_registro_signos_vitales(): void {
+    this.signosVitalesComponent()?.abrir_modal();
   }
 
   actualizar_signos_vitales(evento: {
@@ -1468,9 +1562,13 @@ export class AtencionMedicaDetalleComponent {
   async eliminar_diagnostico(diagnostico_id: number): Promise<void> {
     if (this.guardandoDiagnostico()) return;
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar diagnóstico?',
-      text: '¿Está seguro de eliminar este diagnóstico de la atención médica?',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar diagnóstico?',
+      mensaje: '¿Está seguro de eliminar este diagnóstico de la atención médica?',
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -1511,14 +1609,13 @@ export class AtencionMedicaDetalleComponent {
     const atencionId = this.atencionId;
     if (!atencionId || this.guardandoAlta()) return;
 
-    const confirmado = await this.utilService.confirmar_accion({
-      title: '¿Confirmar Alta Médica?',
-      text: 'Se procederá con el cierre de la atención médica y el egreso del paciente. Esta acción no se puede deshacer.',
-      icon: 'question',
-      confirmButtonText: 'Sí, confirmar alta',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#6c757d',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: '¿Confirmar Alta Médica?',
+      mensaje: 'Se procederá con el cierre de la atención médica y el egreso del paciente. Esta acción no se puede deshacer.',
+      texto_confirmar: 'Sí, confirmar alta',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
 
     if (!confirmado) return;
@@ -1591,24 +1688,25 @@ export class AtencionMedicaDetalleComponent {
       if (!tieneEnfermedad) pendientes.push('Enfermedad Actual (tiempo, motivo y síntomas)');
       if (!tieneDiagnosticos) pendientes.push('Al menos un Diagnóstico CIE-10');
 
-      void this.utilService.mostrar_aviso({
-        title: 'Atención incompleta',
-        html: `Para finalizar la atención debe completar y guardar:<br><ul style="text-align:left;margin-top:10px;">${pendientes.map((p) => `<li>${p}</li>`).join('')}</ul>`,
-        icon: 'warning',
+      void this.alertaDialog().open({
+        tipo: 'warning',
+        titulo: 'Atención incompleta',
+        mensaje: 'Para finalizar la atención debe completar y guardar:',
+        detalles: pendientes.map((p, i) => ({ etiqueta: `${i + 1}.`, valor: p })),
+        destacar_detalles: true,
+        texto_confirmar: 'Entendido',
       });
       return;
     }
 
     if (this.es_caso_agresion() && !this.tiene_hoja_lesiones()) {
-      const confirmacion = await this.utilService.confirmar_accion({
-        title: 'Hoja de lesiones pendiente',
-        text: 'El paciente ingresó por motivo de agresión y aún no se ha registrado la Hoja de Registro de Lesiones médico-legal. ¿Desea registrarla antes de finalizar la atención?',
-        icon: 'warning',
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="fa-solid fa-user-injured me-1"></i> Llenar hoja de lesiones',
-        cancelButtonText: 'Omitir y continuar finalización',
-        reverseButtons: true,
+      const confirmacion = await this.alertaDialog().open({
+        tipo: 'warning',
+        titulo: 'Hoja de lesiones pendiente',
+        mensaje: 'El paciente ingresó por motivo de agresión y aún no se ha registrado la Hoja de Registro de Lesiones médico-legal. ¿Desea registrarla antes de finalizar la atención?',
+        texto_confirmar: 'Llenar hoja de lesiones',
+        texto_cancelar: 'Omitir y continuar finalización',
+        mostrar_cancelar: true,
       });
 
       if (confirmacion) {
@@ -1623,11 +1721,16 @@ export class AtencionMedicaDetalleComponent {
     this.cierreAtencionService.obtener_cierre_atencion(atencionId, true).subscribe({
       next: ({ data }) => {
         if (!data.puede_cerrar) {
-          const listaMotivos = (data.motivos ?? []).map((m: string) => `<li>${m}</li>`).join('');
-          void this.utilService.mostrar_aviso({
-            title: 'Atención incompleta',
-            html: `Para finalizar la atención debe subsanar:<br><ul style="text-align:left;margin-top:10px;">${listaMotivos}</ul>`,
-            icon: 'warning',
+          void this.alertaDialog().open({
+            tipo: 'warning',
+            titulo: 'Atención incompleta',
+            mensaje: 'Para finalizar la atención debe subsanar:',
+            detalles: (data.motivos ?? []).map((m: string, i: number) => ({
+              etiqueta: `${i + 1}.`,
+              valor: m,
+            })),
+            destacar_detalles: true,
+            texto_confirmar: 'Entendido',
           });
           return;
         }

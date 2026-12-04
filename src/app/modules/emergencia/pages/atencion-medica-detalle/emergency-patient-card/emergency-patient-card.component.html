@@ -1,21 +1,13 @@
-<app-card-general [title]="titulo_card_paciente()">
-  <div card-header>
-    @if (badge_iafas_header(); as badgeText) {
-      <span class="patient-header-iafas-text" [title]="badgeText">
-        {{ badgeText }}
+<app-card-general title="Paciente">
+  <div card-header class="d-flex align-items-center gap-2">
+    @if (idEvaluacion(); as idEva) {
+      <span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.8rem; font-weight: 600;">
+        Evaluación: #{{ idEva }}
       </span>
     }
   </div>
-  @if (paciente().es_nn || badge_estado_atencion()) {
+  @if (paciente().es_nn) {
     <div card-header-actions class="d-flex align-items-center gap-2">
-      @if (badge_estado_atencion(); as estadoBadge) {
-        <app-badge
-          [texto]="estadoBadge.texto"
-          [clases]="estadoBadge.clases"
-          [title]="estadoBadge.title"
-          size="sm"
-        />
-      }
       @if (paciente().es_nn) {
         <span class="badge bg-secondary">Paciente NN</span>
       }
@@ -23,22 +15,8 @@
   }
 
   <section class="patient-record" aria-label="Información del paciente seleccionado">
-    <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
-      <app-patient-identity
-        [identificador]="paciente().codigo_afiliado || paciente().numero_documento || ''"
-        [codSitu]="paciente().cod_situ ?? null"
-        [nombre]="nombre_paciente()"
-        [parentesco]="parentesco_paciente()"
-        [hcNsa]="hc_nsa()"
-        [estadoAfiliacion]="es_afiliado_paciente() ? 'AFILIADO' : 'NO AFILIADO'"
-        [condicionesEspeciales]="condiciones_especiales()"
-        [etiqueta]="etiqueta_paciente()"
-        [situacion]="paciente().situacion || null"
-        [esAfiliadoInput]="es_afiliado_paciente()"
-        [mostrarAfiliacion]="true"
-      />
-      <div class="d-flex align-items-center gap-2 ms-auto">
-        @if (alergias().length > 0) {
+    @if (alergias().length > 0) {
+      <div class="d-flex align-items-center justify-content-end mb-2">
           <button
             type="button"
             class="patient-allergy-alert patient-allergy-alert--danger mb-0"
@@ -52,77 +30,40 @@
               <strong>{{ resumenAlergias() }}</strong>
             </div>
           </button>
-        }
       </div>
-    </div>
-    <app-summary-card-group minWidth="9rem">
-      <app-summary-card
-        etiqueta="Situación"
-        [valor]="paciente().situacion || 'No registrada'"
-        icon="fa-solid fa-circle-check"
-        [color]="color_situacion(paciente().situacion)"
-        [iconColor]="color_situacion(paciente().situacion)"
-        [contentColor]="color_situacion(paciente().situacion)"
-      />
-      @if (!es_titular_paciente()) {
-        <app-summary-card
-          etiqueta="Parentesco"
-          [valor]="parentesco_card_valor()"
-          icon="fa-solid fa-users"
-        />
-      }
-      <app-summary-card
-        etiqueta="DNI"
-        [valor]="paciente().numero_documento || 'No registrado'"
-        icon="fa-regular fa-address-card"
-      />
-      <app-summary-card
-        etiqueta="Sexo"
-        [valor]="paciente().sexo || 'No registrado'"
-        icon="fa-solid fa-venus-mars"
-      />
-      <app-summary-card
-        etiqueta="Edad"
-        [valor]="paciente().edad === null ? 'No registrada' : paciente().edad + ' años'"
-        icon="fa-regular fa-calendar"
-      />
-      <app-summary-card
-        etiqueta="Celular"
-        [valor]="contactPhone() || 'No registrado'"
-        icon="fa-solid fa-phone"
-        actionIcon="fa-solid fa-pen-to-square"
-        actionText="Actualizar"
-        actionColor="info"
-        actionAriaLabel="Actualizar celular"
-        (actionClicked)="abrir_modal_contacto('celular')"
-      />
-      <app-summary-card
-        class="patient-email-card"
-        etiqueta="Correo electrónico"
-        [valor]="contactEmail() || 'No registrado'"
-        icon="fa-regular fa-envelope"
-        actionIcon="fa-solid fa-pen-to-square"
-        actionText="Actualizar"
-        actionColor="info"
-        actionAriaLabel="Actualizar correo electrónico"
-        (actionClicked)="abrir_modal_contacto('correo_electronico')"
-      />
-      @if (es_derechohabiente(paciente().parentesco)) {
-        <app-summary-card
-          class="patient-titular-card"
-          etiqueta="Titular"
-          [valor]="nombre_titular_completo()"
-          [valueTitle]="nombre_titular_completo()"
-          [wide]="true"
-          icon="fa-solid fa-user-shield"
-          actionIcon="fa-solid fa-address-book"
-          actionText="Ver datos"
-          actionColor="primary"
-          actionAriaLabel="Ver datos del titular"
-          (actionClicked)="abrir_modal_datos_titular()"
-        />
-      }
-    </app-summary-card-group>
+    }
+    <app-summary-card-group-1
+      titulo=""
+      [itemCabecera]="{
+        label: 'Paciente',
+        icon: 'fa-solid fa-user',
+        value: paciente().nombre_completo || 'No registrado',
+        valueClass: 'summary-card-1__patient-name',
+        inlineBadges: [
+          ...(!es_titular_paciente() && paciente().parentesco
+            ? [{ text: parentesco_card_valor(), class: 'badge-titular' }]
+            : []),
+          ...(es_titular_paciente() ? [{ text: 'Titular', class: 'badge-titular' }] : []),
+          ...(paciente().situacion
+            ? [{
+                text: paciente().situacion!,
+                class: paciente().situacion?.toUpperCase() === 'RETIRO' ? 'badge-situacion-retiro' : 'badge-situacion',
+              }]
+            : []),
+        ],
+      }"
+      [itemsIzquierda]="[
+        { label: 'DNI', icon: 'fa-solid fa-id-card', value: paciente().numero_documento || 'No registrado' },
+        { label: 'Edad', icon: 'fa-solid fa-user-clock', value: (paciente().edad === null ? 'No registrada' : paciente().edad + ' años') + (paciente().sexo ? ' - ' + paciente().sexo : '') },
+      ]"
+      [itemsDerecha]="[
+        ...(es_derechohabiente(paciente().parentesco) ? [{ label: 'Titular', icon: 'fa-solid fa-user-shield', value: nombre_titular_completo() }] : []),
+        ...(mostrarContacto() ? [
+          { label: 'Celular', icon: 'fa-solid fa-mobile-screen', value: contactPhone() || 'No registrado' },
+          { label: 'Correo', icon: 'fa-solid fa-envelope', value: contactEmail() || 'No registrado' },
+        ] : []),
+      ]"
+    />
   </section>
 </app-card-general>
 

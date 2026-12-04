@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal, viewChild } from '@
 import { DatePipe } from '@angular/common';
 import { finalize } from 'rxjs';
 import { UtilService } from '../../../../../../services/util.service';
+import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
 import { ModalComponent } from '../../../../../../components/modal/modal.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { SelectComponent, SelectValue } from '../../../../../../components/select/select.component';
@@ -17,12 +18,13 @@ import { MedicamentoService } from '../../../../../../services/farmacia/medicame
 @Component({
   selector: 'app-historial-recetas-modal',
   standalone: true,
-  imports: [ModalComponent, ButtonComponent, SelectComponent, TableComponent],
+  imports: [AlertDialogComponent, ModalComponent, ButtonComponent, SelectComponent, TableComponent],
   templateUrl: './historial-recetas-modal.component.html',
   styleUrl: './historial-recetas-modal.component.scss',
 })
 export class HistorialRecetasModalComponent {
   readonly modalHistorial = viewChild<ModalComponent>('modalHistorial');
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly atencion_id = input.required<number>();
   readonly codigo_farmacia = input.required<number>();
@@ -140,14 +142,13 @@ export class HistorialRecetasModalComponent {
   async importar_receta(): Promise<void> {
     if (this.codigo_receta_seleccionada === 0 || this.cargando()) return;
 
-    const confirmado = await this.utilService.confirmar_accion({
-      title: '¿Importar medicamentos?',
-      text: '¿Está seguro de importar los medicamentos de esta receta?',
-      icon: 'question',
-      confirmButtonText: 'Sí, importar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#6c757d',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: '¿Importar medicamentos?',
+      mensaje: '¿Está seguro de importar los medicamentos de esta receta?',
+      texto_confirmar: 'Sí, importar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 

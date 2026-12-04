@@ -31,17 +31,9 @@ describe('TabProcedEnfComponent', () => {
     fixture.detectChanges();
   });
 
-  it('muestra las 2 cards y selecciona Indicaciones Med. por defecto', () => {
-    expect(component.categorias_indicacion).toHaveLength(2);
-    expect(component.sub_pestana_indicacion()).toBe('indicaciones_med');
-  });
-
-  it('renderiza solo un campo de descripción en Otras Indicaciones y valida requerido', async () => {
-    component.seleccionar_categoria_indicacion('otras_indicaciones');
-    fixture.detectChanges();
-
+  it('renderiza la tabla de indicaciones y el campo de Otras Indicaciones debajo', async () => {
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('app-table')).toHaveLength(0);
+    expect(el.querySelectorAll('app-table')).toHaveLength(1);
     expect(el.querySelectorAll('app-text-area')).toHaveLength(1);
 
     await component.guardar_otra_indicacion();
@@ -51,7 +43,6 @@ describe('TabProcedEnfComponent', () => {
   });
 
   it('solicita confirmación y guarda la descripción cuando es válida', async () => {
-    component.seleccionar_categoria_indicacion('otras_indicaciones');
     component.actualizar_descripcion_otra('  Reposo absoluto en cama.  ');
 
     await component.guardar_otra_indicacion();

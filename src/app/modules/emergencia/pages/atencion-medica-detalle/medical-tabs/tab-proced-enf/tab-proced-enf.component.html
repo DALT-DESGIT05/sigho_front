@@ -1,88 +1,70 @@
 <div class="tab-pane-content proced-enf-pane">
-  <div class="apoyo-imagen-categorias row g-2 mb-3">
-    @for (categoria of categorias_indicacion; track categoria.id) {
-      <div class="col-12 col-sm-6">
-        <button
-          type="button"
-          class="apoyo-imagen-cat-btn"
-          [class.is-selected]="sub_pestana_indicacion() === categoria.id"
-          (click)="seleccionar_categoria_indicacion(categoria.id)"
-        >
-          <span class="apoyo-imagen-cat-label">{{ categoria.nombre }}</span>
-          <i [class]="categoria.icono" aria-hidden="true"></i>
-        </button>
+  <section class="clinical-section-card">
+    <div class="clinical-list-header">
+      <div class="clinical-title-actions">
+        <h3>Indicaciones registradas</h3>
+        <app-button
+          action="create"
+          color="primary"
+          size="sm"
+          [soloIcono]="true"
+          title="Registrar indicación"
+          [disabled]="!detalle().fecha_hora_llamada_med"
+          (clicked)="abrir_modal_proced_enf()"
+        />
       </div>
-    }
-  </div>
+    </div>
 
-  @if (sub_pestana_indicacion() === 'indicaciones_med') {
-    <section class="clinical-section-card">
-      <div class="clinical-list-header">
-        <div class="clinical-title-actions">
-          <h3>Indicaciones médicas registradas</h3>
-          <app-button
-            action="create"
-            color="primary"
-            size="sm"
-            [soloIcono]="true"
-            title="Registrar indicación médica"
-            [disabled]="!detalle().fecha_hora_llamada_med"
-            (clicked)="abrir_modal_proced_enf()"
-          />
-        </div>
-      </div>
+    <app-table
+      size="sm"
+      [scrollHeight]="null"
+      [columns]="columnasOrdenes"
+      [cellTemplates]="plantillasCelda()"
+      [rows]="ordenes_proced_enf()"
+      [loading]="cargando_proced_enf()"
+      emptyMessage="No se han registrado indicaciones médicas."
+    />
+  </section>
 
-      <app-table
-        size="sm"
-        [scrollHeight]="null"
-        [columns]="columnasOrdenes"
-        [cellTemplates]="plantillasCelda()"
-        [rows]="ordenes_proced_enf()"
-        [loading]="cargando_proced_enf()"
-        emptyMessage="No se han registrado indicaciones médicas."
-      />
-    </section>
-  } @else {
-    <section class="clinical-section-card">
-      <div class="clinical-list-header">
-        <h3>Otras Indicaciones</h3>
-      </div>
+  <section class="clinical-section-card">
+    <div class="clinical-list-header">
+      <h3>Otras Indicaciones</h3>
+    </div>
 
-      <div class="row g-2">
-        <div class="col-12">
-          <app-text-area
-            label="Descripción"
-            size="sm"
-            [required]="true"
-            [rows]="4"
-            placeholder="Ingrese la descripción..."
-            [value]="otra_indicacion_model().descripcion"
-            [invalid]="
-              (mostrar_errores_otra() || otra_indicacion_form.descripcion().touched()) &&
-              otra_indicacion_form.descripcion().invalid()
-            "
-            [error]="
-              error_campo_otra(
-                otra_indicacion_form.descripcion().invalid(),
-                otra_indicacion_form.descripcion().touched(),
-                'Ingrese la descripción.'
-              )
-            "
-            (valueChange)="actualizar_descripcion_otra($event)"
-          />
-        </div>
-        <div class="col-12 d-flex justify-content-end">
-          <app-button
-            action="save"
-            size="sm"
-            [disabled]="!detalle().fecha_hora_llamada_med || guardando_otra()"
-            [loading]="guardando_otra()"
-            (clicked)="guardar_otra_indicacion()"
-          />
-        </div>
+    <div class="row g-2">
+      <div class="col-12">
+        <app-text-area
+          label="Descripción"
+          size="sm"
+          [required]="true"
+          [rows]="2"
+          placeholder="Ingrese la descripción de otras indicaciones..."
+          [value]="otra_indicacion_model().descripcion"
+          [invalid]="
+            (mostrar_errores_otra() || otra_indicacion_form.descripcion().touched()) &&
+            otra_indicacion_form.descripcion().invalid()
+          "
+          [error]="
+            error_campo_otra(
+              otra_indicacion_form.descripcion().invalid(),
+              otra_indicacion_form.descripcion().touched(),
+              'Ingrese la descripción de otras indicaciones.'
+            )
+          "
+          (valueChange)="actualizar_descripcion_otra($event)"
+        />
       </div>
-    </section>
-  }
+      <div class="col-12 d-flex justify-content-end">
+        <app-button
+          action="save"
+          size="sm"
+          [disabled]="!detalle().fecha_hora_llamada_med || guardando_otra()"
+          [loading]="guardando_otra()"
+          (clicked)="guardar_otra_indicacion()"
+        />
+      </div>
+    </div>
+  </section>
 </div>
 
 <ng-template #estadoTpl let-fila>
@@ -355,3 +337,5 @@
     </div>
   </div>
 }
+
+<app-alert-dialog #alertaDialog />

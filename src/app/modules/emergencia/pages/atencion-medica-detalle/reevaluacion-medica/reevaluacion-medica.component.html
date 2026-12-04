@@ -1,0 +1,400 @@
+<div class="reevaluacion-page">
+  <header class="reevaluacion-header">
+    <div class="d-flex align-items-center gap-3">
+      <div class="reevaluacion-header__icon">
+        <i class="fa-solid fa-file-waveform" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h1 class="reevaluacion-header__title">REEVALUACIÓN MÉDICA</h1>
+        <small class="reevaluacion-header__subtitle">Seguimiento clínico y respuesta al tratamiento</small>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <app-badge
+        texto="Episodio activo"
+        [clases]="'bg-success text-white px-3 py-1'"
+        size="sm"
+      />
+      <app-button
+        action="exit"
+        texto="Volver a Atención"
+        size="sm"
+        variant="solid"
+        color="fap"
+        (clicked)="volver.emit()"
+      />
+    </div>
+  </header>
+
+  <app-emergency-patient-card
+    [paciente]="detalle().paciente"
+    [alergias]="alergias()"
+    [estadoCodigo]="detalle().estado_codigo"
+    [estadoNombre]="detalle().estado_nombre"
+    [mostrarContacto]="false"
+    [unificarEdadSexo]="true"
+    [idEvaluacion]="idEvaluacion()"
+  />
+
+  <div class="reevaluacion-banner-antecedente">
+    <div class="reevaluacion-banner-antecedente__title">
+      <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
+      <strong>Antecedentes – Última evaluación médica</strong>
+    </div>
+    <div class="reevaluacion-banner-antecedente__item">
+      <i class="fa-regular fa-clock" aria-hidden="true"></i>
+      <div><span>Fecha y hora</span><strong>{{ fecha_ultima_evaluacion() }}</strong></div>
+    </div>
+    <div class="reevaluacion-banner-antecedente__item">
+      <i class="fa-solid fa-notes-medical" aria-hidden="true"></i>
+      <div><span>Diagnóstico previo</span><strong>{{ diagnostico_previo() }}</strong></div>
+    </div>
+  </div>
+
+  <form class="reevaluacion-form" (submit)="$event.preventDefault()">
+    <div class="reevaluacion-grid">
+    <div class="reevaluacion-col">
+      <section id="reevaluacion-datos" class="reevaluacion-section">
+        <div class="clinical-list-header"><div class="clinical-title-actions"><h3>Datos de la reevaluación</h3></div></div>
+        <div class="p-3 d-flex flex-column gap-3">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label mb-1 fw-bold text-dark-emphasis">
+                Fecha y hora de la reevaluación <span class="text-danger">*</span>
+              </label>
+              <div class="input-group input-group-sm">
+                <input
+                  type="text"
+                  class="form-control"
+                  [value]="fecha_hora()"
+                  (input)="fecha_hora.set($any($event.target).value)"
+                />
+                <span class="input-group-text"><i class="fa-solid fa-calendar-days"></i></span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label mb-1 fw-bold text-dark-emphasis">
+                Médico responsable <span class="text-danger">*</span>
+              </label>
+              <select
+                class="form-select form-select-sm"
+                [value]="medico_responsable()"
+                (change)="medico_responsable.set($any($event.target).value)"
+              >
+                <option [value]="nombre_medico_tratante() || 'Médico tratante'">
+                  {{ nombre_medico_tratante() || 'Médico tratante' }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <app-select
+              label="Tipo de reevaluación"
+              [requerido]="true"
+              placeholder="Seleccione el tipo de reevaluación"
+              [options]="tipos_reevaluacion_options"
+              [selectedValue]="tipo_reevaluacion()"
+              [searchable]="true"
+              searchPlaceholder="Buscar tipo de reevaluación..."
+              size="sm"
+              (selectedValueChange)="seleccionar_tipo_reevaluacion($event)"
+            />
+            @if (finalidad_tipo_reevaluacion(); as finalidad) {
+              <small class="reevaluacion-help-text">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                {{ finalidad }}
+              </small>
+            }
+          </div>
+
+          <div>
+            <label class="form-label mb-1 fw-bold text-dark-emphasis">
+              Motivo de reevaluación <span class="text-danger">*</span>
+            </label>
+            <app-text-area
+              [rows]="2"
+              [maxlength]="300"
+              [value]="motivo()"
+              [showLabel]="false"
+              placeholder="Describa el motivo de la reevaluación..."
+              (valueChange)="actualizar_campo('motivo', $event)"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="reevaluacion-soap" class="reevaluacion-section">
+        <div class="clinical-list-header"><div class="clinical-title-actions"><h3>Evaluación clínica – SOAP</h3></div></div>
+        <div class="p-3 d-flex flex-column gap-3">
+          <div class="soap-block">
+            <div class="soap-badge soap-badge--s">S</div>
+            <div class="soap-content">
+              <label class="soap-label">
+                Subjetivo <span class="text-danger">*</span>
+              </label>
+              <app-text-area
+                [rows]="2"
+                [maxlength]="300"
+                [value]="subjetivo()"
+                [showLabel]="false"
+                placeholder="¿Qué refiere el paciente? Síntomas, molestias y cambios desde la última evaluación..."
+                (valueChange)="actualizar_campo('subjetivo', $event)"
+              />
+            </div>
+          </div>
+
+          <div class="soap-block">
+            <div class="soap-badge soap-badge--o">O</div>
+            <div class="soap-content">
+              <label class="soap-label">
+                Objetivo <span class="text-danger">*</span>
+              </label>
+              <app-text-area
+                [rows]="2"
+                [maxlength]="300"
+                [value]="objetivo()"
+                [showLabel]="false"
+                placeholder="Hallazgos del examen físico y resultados de controles o exámenes..."
+                (valueChange)="actualizar_campo('objetivo', $event)"
+              />
+            </div>
+          </div>
+
+          <div class="soap-block">
+            <div class="soap-badge soap-badge--a">A</div>
+            <div class="soap-content">
+              <label class="soap-label">
+                Análisis / Impresión diagnóstica <span class="text-danger">*</span>
+              </label>
+              <app-text-area
+                [rows]="2"
+                [maxlength]="300"
+                [value]="analisis()"
+                [showLabel]="false"
+                placeholder="Interpretación médica de la condición actual..."
+                (valueChange)="actualizar_campo('analisis', $event)"
+              />
+            </div>
+          </div>
+
+          <div class="soap-block">
+            <div class="soap-badge soap-badge--p">P</div>
+            <div class="soap-content">
+              <label class="soap-label">
+                Plan terapéutico <span class="text-danger">*</span>
+              </label>
+              <app-text-area
+                [rows]="2"
+                [maxlength]="300"
+                [value]="plan()"
+                [showLabel]="false"
+                placeholder="Tratamiento, controles, exámenes y acciones a realizar..."
+                (valueChange)="actualizar_campo('plan', $event)"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="reevaluacion-col">
+      <section id="reevaluacion-vitales" class="reevaluacion-section">
+        <div class="clinical-list-header">
+          <div class="clinical-title-actions"><h3>Signos vitales</h3>
+          <div class="d-flex align-items-center gap-2">
+          <app-button
+            action="create"
+            [soloIcono]="true"
+            color="fap"
+            size="sm"
+            title="Registrar nuevo control"
+            (clicked)="registrarControlVitales.emit()"
+          />
+        </div>
+        </div>
+        </div>
+
+        <div class="p-3">
+          <div class="vitales-tiles-grid">
+            <div class="vital-tile">
+              <i class="fa-solid fa-heart-pulse vital-tile__icon" aria-hidden="true"></i>
+              <span class="vital-tile__label">PA</span>
+              <strong class="vital-tile__value">{{ vital_pa() }}</strong>
+              <small class="vital-tile__unit">mmHg</small>
+            </div>
+            <div class="vital-tile">
+              <i class="fa-solid fa-heart vital-tile__icon" aria-hidden="true"></i>
+              <span class="vital-tile__label">FC</span>
+              <strong class="vital-tile__value">{{ vital_fc() }}</strong>
+              <small class="vital-tile__unit">lpm</small>
+            </div>
+            <div class="vital-tile">
+              <i class="fa-solid fa-lungs vital-tile__icon" aria-hidden="true"></i>
+              <span class="vital-tile__label">FR</span>
+              <strong class="vital-tile__value">{{ vital_fr() }}</strong>
+              <small class="vital-tile__unit">rpm</small>
+            </div>
+            <div class="vital-tile">
+              <i class="fa-solid fa-temperature-half vital-tile__icon" aria-hidden="true"></i>
+              <span class="vital-tile__label">Temperatura</span>
+              <strong class="vital-tile__value">{{ vital_temp() }}</strong>
+              <small class="vital-tile__unit">°C</small>
+            </div>
+            <div class="vital-tile">
+              <i class="fa-solid fa-lungs vital-tile__icon" aria-hidden="true"></i>
+              <span class="vital-tile__label">SpO2</span>
+              <strong class="vital-tile__value">{{ vital_spo2() }}</strong>
+              <small class="vital-tile__unit">%</small>
+            </div>
+            <div class="vital-tile">
+              <i class="fa-solid fa-droplet vital-tile__icon" aria-hidden="true"></i>
+              <span class="vital-tile__label">Glucosa</span>
+              <strong class="vital-tile__value">{{ vital_glucosa() }}</strong>
+              <small class="vital-tile__unit">mg/dL</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reevaluacion-diagnosticos" class="reevaluacion-section">
+        <div class="clinical-list-header"><div class="clinical-title-actions"><h3>Diagnósticos CIE-10</h3></div></div>
+        <app-tab-diagnosticos
+          [diagnosticos]="diagnosticos_registrados()"
+          [tipos_diagnostico]="tipos_diagnostico()"
+          [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
+          [habilitado]="true"
+          [cargando]="cargando_diagnosticos()"
+          [guardando]="guardando_diagnostico()"
+          (eliminar)="eliminarDiagnostico.emit($event)"
+          (guardarDiagnosticos)="guardarDiagnostico.emit($event)"
+          (actualizarDiagnostico)="actualizarDiagnostico.emit($event)"
+        />
+      </section>
+
+      <section id="reevaluacion-conducta" class="reevaluacion-section">
+        <div class="clinical-list-header"><div class="clinical-title-actions"><h3>Conducta médica y destino</h3></div></div>
+        <div class="p-3">
+          <div class="row g-3">
+            <div class="col-md-5">
+              <label class="form-label mb-1 fw-bold text-dark-emphasis">Conducta / Destino</label>
+              <div class="d-flex flex-column gap-2 mt-1">
+                @for (cond of conductas_destino; track cond) {
+                  <app-radio
+                    name="conductaDestino"
+                    [label]="cond"
+                    size="sm"
+                    [checked]="conducta_destino() === cond"
+                    (checkedChange)="seleccionar_conducta(cond)"
+                  />
+                }
+              </div>
+            </div>
+            <div class="col-md-7">
+              <label class="form-label mb-1 fw-bold text-dark-emphasis">
+                Justificación <span class="text-danger">*</span>
+              </label>
+              <app-text-area
+                [rows]="5"
+                [maxlength]="300"
+                [value]="justificacion_conducta()"
+                [showLabel]="false"
+                placeholder="Describa la justificación de la conducta y destino..."
+                (valueChange)="actualizar_campo('justificacion', $event)"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reevaluacion-ordenes" class="reevaluacion-section">
+        <div class="clinical-list-header">
+          <div class="clinical-title-actions"><h3>Órdenes médicas</h3>
+          <div class="d-flex align-items-center gap-2">
+          <app-button
+            action="create"
+            [soloIcono]="true"
+            color="fap"
+            size="sm"
+            title="Agregar orden"
+            (clicked)="agregar_orden()"
+          />
+        </div>
+        </div>
+        </div>
+
+        <div class="p-3">
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 10%;">N.°</th>
+                  <th style="width: 25%;">Tipo de orden</th>
+                  <th style="width: 40%;">Descripción</th>
+                  <th style="width: 15%;">Estado</th>
+                  <th style="width: 10%;" class="text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (ordenes().length === 0) {
+                  <tr>
+                    <td colspan="5" class="text-center py-3 text-muted">
+                      <i class="fa-solid fa-receipt d-block mb-1 fs-5 text-secondary"></i>
+                      <span>No hay órdenes médicas registradas.</span>
+                    </td>
+                  </tr>
+                } @else {
+                  @for (orden of ordenes(); track $index) {
+                    <tr>
+                      <td>{{ orden.numero }}</td>
+                      <td><strong>{{ orden.tipo }}</strong></td>
+                      <td>{{ orden.descripcion }}</td>
+                      <td><span class="badge bg-info-subtle text-info">{{ orden.estado }}</span></td>
+                      <td class="text-center">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-link text-danger p-0"
+                          (click)="eliminar_orden($index)"
+                          title="Eliminar orden"
+                        >
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+    </div>
+
+    <footer class="reevaluacion-footer">
+    <app-button
+      action="save"
+      texto="Guardar borrador"
+      variant="outline"
+      color="primary"
+      size="md"
+      (clicked)="on_guardar_borrador()"
+    />
+    <app-button
+      action="view"
+      texto="Vista previa"
+      variant="outline"
+      color="info"
+      size="md"
+    />
+    <app-button
+      action="save"
+      texto="Firmar y registrar"
+      color="fap"
+      size="md"
+      icon="fa-solid fa-signature"
+      (clicked)="on_firmar_registrar()"
+    />
+    </footer>
+  </form>
+</div>

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { form, maxLength, required } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
+import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { CardGeneralComponent } from '../../../../../components/card-general/card-general.component';
 import { CheckComponent } from '../../../../../components/check/check.component';
@@ -68,6 +69,7 @@ const REFERENCIA_INICIAL: ReferenciaFormValue = {
 @Component({
   selector: 'app-referencia-modal',
   imports: [
+    AlertDialogComponent,
     ButtonComponent,
     CardGeneralComponent,
     CheckComponent,
@@ -87,6 +89,7 @@ const REFERENCIA_INICIAL: ReferenciaFormValue = {
 })
 export class ReferenciaModalComponent {
   private readonly modal = viewChild.required<ModalComponent>('modal');
+  private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
   private readonly referencia_service = inject(ReferenciaService);
   private readonly util_service = inject(UtilService);
 
@@ -329,12 +332,13 @@ export class ReferenciaModalComponent {
       return;
     }
 
-    const confirmado = await this.util_service.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
-      icon: 'question',
-      confirmButtonText: 'Sí, grabar',
-      cancelButtonText: 'No',
+    const confirmado = await this.alerta_dialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      texto_confirmar: 'Sí, grabar',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;
@@ -363,12 +367,13 @@ export class ReferenciaModalComponent {
       return;
     }
 
-    const confirmado = await this.util_service.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
-      icon: 'question',
-      confirmButtonText: 'Sí, enviar',
-      cancelButtonText: 'No',
+    const confirmado = await this.alerta_dialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      texto_confirmar: 'Sí, enviar',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;

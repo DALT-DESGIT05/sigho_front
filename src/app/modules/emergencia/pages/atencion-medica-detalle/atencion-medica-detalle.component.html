@@ -2,7 +2,7 @@
   @let detalle = detalle_vista();
   <app-menu-flotante
     [codigo]="'HCE - Emergencia'"
-    [etiqueta]="'Atención médica'"
+    [etiqueta]="'Tópico Médico'"
     [topOffset]="'0px'"
     [bottomOffset]="'0px'"
     [sidebarWidth]="'260px'"
@@ -11,115 +11,138 @@
     [opciones]="acciones_clinicas()"
     (seleccionar)="seleccionar_accion($event)"
   ></app-menu-flotante>
-   <app-emergency-patient-card
-     [paciente]="detalle.paciente"
-     [alergias]="alergias()"
-     [estadoCodigo]="detalle.estado_codigo"
-     [estadoNombre]="detalle.estado_nombre"
-     (editarAlergias)="abrir_antecedentes_alergias()"
-   />
-  @if (atencion_cerrada()) {
-    <div class="alert alert-success d-flex align-items-center gap-2 mt-3" role="status">
-      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-      <span><strong>ATENCIÓN CERRADA / EGRESADA</strong> · {{ fecha_egreso_formateada() }}</span>
-    </div>
-  }
-  @if (atencion()) {
-    <app-antecedentes
-      #antecedentes
-      [atencionId]="detalle.atencion_id"
-      [habilitado]="!!detalle.fecha_hora_llamada_med"
-      (alergiasChange)="alergias.set($event)"
-    />
-    <app-hoja-lesiones-modal
-      #hojaLesionesModal
-      [atencionId]="detalle.atencion_id"
-      [habilitado]="!!detalle.fecha_hora_llamada_med"
-      (guardado)="on_hoja_lesiones_guardada()"
-    />
-    <app-referencia-modal />
-    <app-contrareferencia-modal />
-  }
-  <app-signos-vitales-historial
-    id="seccion-signos-vitales"
-    [historial]="signos_vitales()"
-    [edad]="detalle.paciente.edad"
-    [cargando]="cargandoSignosVitales()"
-    [guardando]="guardandoSignosVitales()"
-    [habilitado]="!!detalle.fecha_hora_llamada_med"
-    [errorGuardado]="errorGuardadoSignosVitales()"
-    (registrar)="guardar_signos_vitales($event)"
-    (actualizar)="actualizar_signos_vitales($event)"
-    (eliminar)="eliminar_signos_vitales($event)"
-  />
-  <main class="clinical-main">
-    <app-medical-tabs
-      [(pestana_activa)]="pestana_activa"
+
+  @if (vista_principal() === 'reevaluacion') {
+    <app-reevaluacion-medica
       [detalle]="detalle"
-      [formulario]="evaluacion_form()"
-      [evaluacion_registrada]="evaluacion_regional_registrada()"
-      [funciones_biologicas]="funciones_biologicas()"
-      [cargando_funciones_biologicas]="cargandoFuncionesBiologicas()"
-      [examenes_regionales]="examenes_regionales()"
-      [estados_examen_regional]="estados_examen_regional()"
-      [cargando_examenes_regionales]="cargandoExamenesRegionales()"
-      [diagnosticos]="diagnosticos()"
+      [alergias]="alergias()"
+      [signos_vitales]="signos_vitales()"
+      [idEvaluacion]="evaluacion()?.evaluacion_id ?? null"
+      [diagnosticos_registrados]="diagnosticos()"
       [tipos_diagnostico]="tipos_diagnostico()"
       [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
-      [resultados_diagnostico]="resultados_diagnostico()"
       [cargando_diagnosticos]="cargandoDiagnosticos()"
-      [buscando_diagnostico]="buscandoDiagnostico()"
       [guardando_diagnostico]="guardandoDiagnostico()"
-      [ordenes_imagen]="ordenes_imagen()"
-      [prioridades_orden]="prioridades_orden()"
-      [resultados_servicio_imagen]="resultados_servicio_imagen()"
-      [cargando_apoyos_diagnosticos]="cargandoApoyosDiagnosticos()"
-      [buscando_servicio_imagen]="buscandoServicioImagen()"
-      [guardando_apoyo_diagnostico]="guardandoApoyoDiagnostico()"
-      [ordenes_laboratorio]="ordenes_laboratorio()"
-      [catalogo_laboratorio]="catalogo_laboratorio()"
-      [cargando_laboratorio]="cargandoLaboratorio()"
-      [guardando_laboratorio]="guardandoLaboratorio()"
-      [historial_laboratorio]="historial_laboratorio()"
-      [cargando_historial_laboratorio]="cargandoHistorialLaboratorio()"
-      [ordenes_proced_enf]="ordenes_proced_enf()"
-      [catalogo_proced_enf]="catalogo_proced_enf()"
-      [cargando_proced_enf]="cargandoProcedEnf()"
-      [guardando_proced_enf]="guardandoProcedEnf()"
-      [ordenes_hospitalizacion]="ordenes_hospitalizacion()"
-      [motivos_hospitalizacion]="motivos_hospitalizacion()"
-      [cargando_hospitalizacion]="cargandoHospitalizacion()"
-      [guardando_hospitalizacion]="guardandoHospitalizacion()"
-      [ordenes_interconsulta]="ordenes_interconsulta()"
-      [areas_interconsulta]="areas_interconsulta()"
-      [especialidades_interconsulta]="especialidades_interconsulta()"
-      [personal_interconsulta]="personal_interconsulta()"
-      [cargando_interconsultas]="cargandoInterconsultas()"
-      [guardando_interconsulta]="guardandoInterconsulta()"
-      [guardando]="guardandoEvaluacion()"
-      [cargando]="cargandoEvaluacion()"
-      (campoActualizado)="actualizar_evaluacion($event.campo, $event.event)"
-      (tipoRegionalActualizado)="actualizar_tipo_regional($event)"
-      (buscarDiagnostico)="buscar_diagnosticos($event)"
+      (volver)="vista_principal.set('atencion')"
+      (registrarControlVitales)="abrir_registro_signos_vitales()"
+      (eliminarDiagnostico)="eliminar_diagnostico($event)"
       (guardarDiagnostico)="guardar_diagnostico($event)"
       (actualizarDiagnostico)="actualizar_diagnostico($event)"
-      (eliminarDiagnostico)="eliminar_diagnostico($event)"
-      (buscarServicioImagen)="buscar_servicios_imagen($event)"
-      (guardarApoyoImagen)="guardar_apoyo_imagen($event)"
-      (guardarLaboratorio)="guardar_laboratorio($event)"
-      (eliminarLaboratorio)="eliminar_laboratorio($event)"
-      (cargarHistorialLaboratorio)="cargar_historial_laboratorio()"
-      (guardarProcedEnf)="guardar_procedimiento_enfermeria($event)"
-      (eliminarProcedEnf)="eliminar_procedimiento_enfermeria($event)"
-      (guardarHospitalizacion)="guardar_hospitalizacion($event)"
-      (eliminarHospitalizacion)="eliminar_hospitalizacion($event)"
-      (guardarInterconsulta)="guardar_interconsulta($event)"
-      (eliminarInterconsulta)="eliminar_interconsulta($event)"
-      (guardarEnfermedad)="guardar_enfermedad_actual($event)"
-      (guardarEvaluacion)="guardar_evaluacion_clinica($event)"
-      (guardar)="guardar_evaluacion($event)"
-    ></app-medical-tabs>
-  </main>
+    />
+  } @else {
+    <app-emergency-patient-card
+      [paciente]="detalle.paciente"
+      [alergias]="alergias()"
+      [estadoCodigo]="detalle.estado_codigo"
+      [estadoNombre]="detalle.estado_nombre"
+      (editarAlergias)="abrir_antecedentes_alergias()"
+    />
+    @if (atencion_cerrada()) {
+      <div class="alert alert-success d-flex align-items-center gap-2 mt-3" role="status">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+        <span><strong>ATENCIÓN CERRADA / EGRESADA</strong> · {{ fecha_egreso_formateada() }}</span>
+      </div>
+    }
+    @if (atencion()) {
+      <app-antecedentes
+        #antecedentes
+        [atencionId]="detalle.atencion_id"
+        [habilitado]="!!detalle.fecha_hora_llamada_med"
+        (alergiasChange)="alergias.set($event)"
+      />
+      <app-hoja-lesiones-modal
+        #hojaLesionesModal
+        [atencionId]="detalle.atencion_id"
+        [habilitado]="!!detalle.fecha_hora_llamada_med"
+        (guardado)="on_hoja_lesiones_guardada()"
+      />
+      <app-referencia-modal />
+      <app-contrareferencia-modal />
+    }
+  }
+
+  <div [hidden]="vista_principal() === 'reevaluacion'">
+    <app-signos-vitales-historial
+      id="seccion-signos-vitales"
+      [historial]="signos_vitales()"
+      [edad]="detalle.paciente.edad"
+      [cargando]="cargandoSignosVitales()"
+      [guardando]="guardandoSignosVitales()"
+      [habilitado]="!!detalle.fecha_hora_llamada_med"
+      [errorGuardado]="errorGuardadoSignosVitales()"
+      (registrar)="guardar_signos_vitales($event)"
+      (actualizar)="actualizar_signos_vitales($event)"
+      (eliminar)="eliminar_signos_vitales($event)"
+    />
+    <main class="clinical-main">
+      <app-medical-tabs
+        [(pestana_activa)]="pestana_activa"
+        [detalle]="detalle"
+        [formulario]="evaluacion_form()"
+        [evaluacion_registrada]="evaluacion_regional_registrada()"
+        [funciones_biologicas]="funciones_biologicas()"
+        [cargando_funciones_biologicas]="cargandoFuncionesBiologicas()"
+        [examenes_regionales]="examenes_regionales()"
+        [estados_examen_regional]="estados_examen_regional()"
+        [cargando_examenes_regionales]="cargandoExamenesRegionales()"
+        [diagnosticos]="diagnosticos()"
+        [tipos_diagnostico]="tipos_diagnostico()"
+        [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
+        [resultados_diagnostico]="resultados_diagnostico()"
+        [cargando_diagnosticos]="cargandoDiagnosticos()"
+        [buscando_diagnostico]="buscandoDiagnostico()"
+        [guardando_diagnostico]="guardandoDiagnostico()"
+        [ordenes_imagen]="ordenes_imagen()"
+        [prioridades_orden]="prioridades_orden()"
+        [resultados_servicio_imagen]="resultados_servicio_imagen()"
+        [cargando_apoyos_diagnosticos]="cargandoApoyosDiagnosticos()"
+        [buscando_servicio_imagen]="buscandoServicioImagen()"
+        [guardando_apoyo_diagnostico]="guardandoApoyoDiagnostico()"
+        [ordenes_laboratorio]="ordenes_laboratorio()"
+        [catalogo_laboratorio]="catalogo_laboratorio()"
+        [cargando_laboratorio]="cargandoLaboratorio()"
+        [guardando_laboratorio]="guardandoLaboratorio()"
+        [historial_laboratorio]="historial_laboratorio()"
+        [cargando_historial_laboratorio]="cargandoHistorialLaboratorio()"
+        [ordenes_proced_enf]="ordenes_proced_enf()"
+        [catalogo_proced_enf]="catalogo_proced_enf()"
+        [cargando_proced_enf]="cargandoProcedEnf()"
+        [guardando_proced_enf]="guardandoProcedEnf()"
+        [ordenes_hospitalizacion]="ordenes_hospitalizacion()"
+        [motivos_hospitalizacion]="motivos_hospitalizacion()"
+        [cargando_hospitalizacion]="cargandoHospitalizacion()"
+        [guardando_hospitalizacion]="guardandoHospitalizacion()"
+        [ordenes_interconsulta]="ordenes_interconsulta()"
+        [areas_interconsulta]="areas_interconsulta()"
+        [especialidades_interconsulta]="especialidades_interconsulta()"
+        [personal_interconsulta]="personal_interconsulta()"
+        [cargando_interconsultas]="cargandoInterconsultas()"
+        [guardando_interconsulta]="guardandoInterconsulta()"
+        [guardando]="guardandoEvaluacion()"
+        [cargando]="cargandoEvaluacion()"
+        (campoActualizado)="actualizar_evaluacion($event.campo, $event.event)"
+        (tipoRegionalActualizado)="actualizar_tipo_regional($event)"
+        (buscarDiagnostico)="buscar_diagnosticos($event)"
+        (guardarDiagnostico)="guardar_diagnostico($event)"
+        (actualizarDiagnostico)="actualizar_diagnostico($event)"
+        (eliminarDiagnostico)="eliminar_diagnostico($event)"
+        (buscarServicioImagen)="buscar_servicios_imagen($event)"
+        (guardarApoyoImagen)="guardar_apoyo_imagen($event)"
+        (guardarLaboratorio)="guardar_laboratorio($event)"
+        (eliminarLaboratorio)="eliminar_laboratorio($event)"
+        (cargarHistorialLaboratorio)="cargar_historial_laboratorio()"
+        (guardarProcedEnf)="guardar_procedimiento_enfermeria($event)"
+        (eliminarProcedEnf)="eliminar_procedimiento_enfermeria($event)"
+        (guardarHospitalizacion)="guardar_hospitalizacion($event)"
+        (eliminarHospitalizacion)="eliminar_hospitalizacion($event)"
+        (guardarInterconsulta)="guardar_interconsulta($event)"
+        (eliminarInterconsulta)="eliminar_interconsulta($event)"
+        (guardarEnfermedad)="guardar_enfermedad_actual($event)"
+        (guardarEvaluacion)="guardar_evaluacion_clinica($event)"
+        (guardar)="guardar_evaluacion($event)"
+      ></app-medical-tabs>
+    </main>
+  </div>
   @if (cargando()) {
     <p class="clinical-loading-indicator" role="status">Consultando información clínica...</p>
   }
@@ -253,3 +276,5 @@
   [documento]="documentoVisor.documento()"
   (closed)="documentoVisor.cerrar()"
 />
+
+<app-alert-dialog #alertaDialog />

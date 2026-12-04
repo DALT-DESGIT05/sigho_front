@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
+import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import {
@@ -50,6 +51,7 @@ const OTRA_INDICACION_INICIAL: OtraIndicacionFormValue = {
   standalone: true,
   imports: [
     CommonModule,
+    AlertDialogComponent,
     ButtonComponent,
     BadgeComponent,
     TableComponent,
@@ -62,6 +64,7 @@ const OTRA_INDICACION_INICIAL: OtraIndicacionFormValue = {
 })
 export class TabProcedEnfComponent {
   private readonly utilService = inject(UtilService);
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly ordenes_proced_enf = input<readonly OrdenProcedEnf[]>([]);
@@ -80,7 +83,7 @@ export class TabProcedEnfComponent {
 
   readonly sub_pestana_indicacion = signal<SubPestanaIndicaciones>('indicaciones_med');
   readonly categorias_indicacion = [
-    { id: 'indicaciones_med', nombre: 'Indicaciones Med.', icono: 'fa-solid fa-user-nurse' },
+    { id: 'indicaciones_med', nombre: 'Indicaciones', icono: 'fa-solid fa-user-nurse' },
     { id: 'otras_indicaciones', nombre: 'Otras Indicaciones', icono: 'fa-solid fa-notes-medical' },
   ] as const;
 
@@ -404,12 +407,13 @@ export class TabProcedEnfComponent {
       return;
     }
 
-    const confirmado = await this.utilService.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
-      icon: 'question',
-      confirmButtonText: 'Sí, guardar',
-      cancelButtonText: 'No',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      texto_confirmar: 'Sí, guardar',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;

@@ -1,6 +1,7 @@
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
+import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { InputDateComponent } from '../../../../../components/input-date/input-date.component';
 import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
@@ -104,6 +105,7 @@ function mapear_alergia_a_formulario(alergia: AlergiaPaciente): AlergiaFormValue
   selector: 'app-antecedentes-alergias',
   standalone: true,
   imports: [
+    AlertDialogComponent,
     ButtonComponent,
     InputDateComponent,
     InputTextComponent,
@@ -121,6 +123,7 @@ export class AntecedentesAlergiasComponent implements OnInit {
 
   private readonly alergiaService = inject(AlergiaService);
   private readonly utilService = inject(UtilService);
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly fecha_maxima_hoy = obtener_fecha_local_iso();
   readonly contexto = signal<AlergiaContexto>(CONTEXTO_INICIAL);
@@ -291,9 +294,11 @@ export class AntecedentesAlergiasComponent implements OnInit {
     }
 
     const alergiaId = this.alergia_editando();
-    const confirmado = await this.utilService.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;
@@ -346,9 +351,13 @@ export class AntecedentesAlergiasComponent implements OnInit {
       return;
     }
 
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar alergia?',
-      text: `¿Está seguro de eliminar la alergia a ${alergia.sustancia_nombre}?`,
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar alergia?',
+      mensaje: `¿Está seguro de eliminar la alergia a ${alergia.sustancia_nombre}?`,
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) {
       return;

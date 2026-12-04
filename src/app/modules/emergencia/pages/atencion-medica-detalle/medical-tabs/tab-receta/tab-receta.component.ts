@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { finalize } from 'rxjs';
+import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import {
@@ -34,6 +35,7 @@ import { HistorialRecetasModalComponent } from '../historial-recetas-modal/histo
   standalone: true,
   imports: [
     CommonModule,
+    AlertDialogComponent,
     ButtonComponent,
     SelectComponent,
     TableComponent,
@@ -53,6 +55,7 @@ export class TabRecetaComponent {
   readonly formularioReceta = viewChild<FormularioRecetaMedicamentoComponent>('formularioReceta');
   readonly modalHistorialRecetas =
     viewChild<HistorialRecetasModalComponent>('modalHistorialRecetas');
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly diagnosticos = input<readonly Diagnostico[]>([]);
@@ -241,9 +244,13 @@ export class TabRecetaComponent {
 
   async eliminar_medicamento_receta(idtemrec: number, event: Event): Promise<void> {
     event.preventDefault();
-    const confirmado = await this.utilService.confirmar_eliminacion({
-      title: '¿Eliminar medicamento?',
-      text: '¿Está seguro de eliminar este medicamento de la receta?',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Eliminar medicamento?',
+      mensaje: '¿Está seguro de eliminar este medicamento de la receta?',
+      texto_confirmar: 'Sí, eliminar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 
@@ -290,14 +297,13 @@ export class TabRecetaComponent {
   async generar_receta(): Promise<void> {
     if (this.data_receta().length === 0 || this.generando_receta()) return;
 
-    const confirmado = await this.utilService.confirmar_accion({
-      title: '¿Generar Receta Médica?',
-      text: 'Una vez generada no podrá editarse salvo habilitar edición.',
-      icon: 'question',
-      confirmButtonText: 'Sí, generar',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#6c757d',
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'confirm',
+      titulo: '¿Generar Receta Médica?',
+      mensaje: 'Una vez generada no podrá editarse salvo habilitar edición.',
+      texto_confirmar: 'Sí, generar',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
     });
     if (!confirmado) return;
 

@@ -306,12 +306,12 @@ export class MedicalTabsComponent {
     return false;
   }
 
-  clasificacion_regional_invalida(_examen: ExamenRegional): boolean {
-    return false;
+  clasificacion_regional_invalida(examen: ExamenRegional): boolean {
+    return examen.estado_tipo === null || examen.estado_tipo === undefined;
   }
 
-  observacion_regional_invalida(_examen: ExamenRegional): boolean {
-    return false;
+  observacion_regional_invalida(examen: ExamenRegional): boolean {
+    return examen.estado_tipo === 'PATOLOGICO' && !examen.observacion?.trim();
   }
 
   texto_observacion_regional(examen: ExamenRegional): string {
@@ -367,7 +367,7 @@ export class MedicalTabsComponent {
     ['evaluacion', 'Evaluación'],
     ['diagnosticos', 'Diagnósticos y Procedimiento'],
     ['apoyo', 'Ex. Apoyo Dx.'],
-    ['proced_enf', 'Indicaciones Med.'],
+    ['proced_enf', 'Indicaciones'],
     ['laboratorio', 'Laboratorio'],
     ['interconsulta', 'Interconsulta'],
     ['hospitalizacion', 'Hospitalización'],

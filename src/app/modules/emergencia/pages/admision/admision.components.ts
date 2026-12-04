@@ -9,6 +9,7 @@ import {
 import { FormField, disabled, email, form, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { Observable, concatMap, finalize, map, of, tap } from 'rxjs';
+import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
 import {
   AutoCompleteComponent,
   type AutoCompleteDataSource,
@@ -16,12 +17,13 @@ import {
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { CheckComponent } from '../../../../components/check/check.component';
+import { CheckToggleComponent } from '../../../../components/check-toggle/check-toggle.component';
 import { InputGroupComponent } from '../../../../components/input-group/input-group.component';
 import { InputTextComponent } from '../../../../components/input-text/input-text.component';
 import { ModalComponent } from '../../../../components/modal/modal.component';
 import { PatientIdentityComponent } from '../../../../components/patient-identity/patient-identity.component';
 import { SelectComponent, type SelectOption } from '../../../../components/select/select.component';
-import { SummaryCardGroupComponent } from '../../../../components/summary-card-group/summary-card-group.component';
+import { SummaryCardGroup1Component } from '../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { SummaryCardComponent } from '../../../../components/summary-card/summary-card.component';
 import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../config/constants';
 import type { CatalogoEmergenciaCodigoOption } from '../../../../interfaces/emergencia/catalogo-emergencia.interface';
@@ -97,17 +99,17 @@ const EDAD_ADULTO_MAYOR = 60;
   imports: [
     FormField,
     AcompananteModalComponent,
+    AlertDialogComponent,
     AutoCompleteComponent,
     ButtonComponent,
     CardGeneralComponent,
     CheckComponent,
+    CheckToggleComponent,
     InputGroupComponent,
     InputTextComponent,
     ModalComponent,
-    PatientIdentityComponent,
     SelectComponent,
-    SummaryCardComponent,
-    SummaryCardGroupComponent,
+    SummaryCardGroup1Component,
   ],
   templateUrl: './admision.components.html',
   styleUrl: './admision.components.scss',
@@ -137,7 +139,7 @@ export class AdmisionComponents {
     const es_afiliado_activo = paciente?.es_afiliado === true;
 
     return this.admision_model().paciente_fap && es_afiliado_activo
-      ? 'AFILIADO IAFAS - FOSFAP'
+      ? 'IAFAS - FOSFAP'
       : null;
   });
 
@@ -214,7 +216,11 @@ export class AdmisionComponents {
     const situacion = pac.situacion?.toUpperCase()?.trim();
     const sufijoRetiro = situacion === 'RETIRO' ? '(r)' : null;
     const partesGrado = [grado, sufijoRetiro].filter(Boolean).join(' ');
-    const nombre = pac.titular_nombre?.trim() || '';
+    const rawNombre = pac.titular_nombre?.trim() || '';
+    const palabras = rawNombre.split(/\s+/).filter(Boolean);
+    const nombre = palabras.length >= 3
+      ? `${palabras.slice(0, 2).join(' ').toUpperCase()}, ${palabras.slice(2).join(' ').toLowerCase().replace(/\b\w/g, (l) => l.toUpperCase())}`
+      : rawNombre;
 
     if (partesGrado && nombre) {
       return `${partesGrado} ${nombre}`;
@@ -323,6 +329,7 @@ export class AdmisionComponents {
   private tipos_paciente: CatalogoEmergenciaCodigoOption[] = [];
   private readonly acompanante_modal =
     viewChild.required<AcompananteModalComponent>('acompanante_modal');
+  private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
   private readonly contacto_modal = viewChild.required<ModalComponent>('contacto_modal');
   private readonly contacto_api_error = signal('');
   private paciente_nn_creado: { sexo: SexoCodigo; paciente_id: number } | null = null;
@@ -404,9 +411,12 @@ export class AdmisionComponents {
           this.actualizar_tipo_paciente();
         },
         error: (error: { message?: string }) => {
-          this.util_service.mostrar_error(
-            error.message ?? 'No se pudieron cargar los catálogos de Emergencia.',
-          );
+          void this.alerta_dialog().open({
+            tipo: 'error',
+            diseno: 'centrado',
+            titulo: 'Error al cargar catálogos',
+            mensaje: error.message ?? 'No se pudieron cargar los catálogos de Emergencia.',
+          });
         },
       });
   }
@@ -433,6 +443,7 @@ export class AdmisionComponents {
       correo_electronico: '',
     });
     this.validacion_solicitada.set(false);
+    this.admision_form().reset();
     this.api_errors.set({});
     this.busqueda_extrafap_realizada.set(false);
     this.resultados_extrafap.set(0);
@@ -537,7 +548,12 @@ export class AdmisionComponents {
             : null,
         );
         this.contacto_modal().close();
-        this.util_service.mostrar_alerta(message ?? 'Datos de contacto actualizados.');
+        void this.alerta_dialog().open({
+          tipo: 'success',
+          diseno: 'centrado',
+          titulo: 'Contacto actualizado',
+          mensaje: message ?? 'Datos de contacto actualizados.',
+        });
       },
       error: (error: { message?: string; errors?: Record<string, string[]> }) => {
         this.guardando_contacto.set(false);
@@ -612,10 +628,12 @@ export class AdmisionComponents {
     const extrafap_listo =
       this.admision_model().paciente_extrafap && this.extrafap_datos_completos();
     if (!fap_listo && !extrafap_listo) {
-      this.util_service.mostrar_alerta(
-        'Seleccione un paciente antes de registrar al acompañante.',
-        'warning',
-      );
+      void this.alerta_dialog().open({
+        tipo: 'warning',
+        diseno: 'centrado',
+        titulo: 'Paciente requerido',
+        mensaje: 'Seleccione un paciente antes de registrar al acompañante.',
+      });
       return;
     }
 
@@ -625,9 +643,12 @@ export class AdmisionComponents {
       .subscribe({
         next: () => this.acompanante_modal().open(),
         error: (error: { message?: string }) => {
-          this.util_service.mostrar_error(
-            error.message ?? 'No se pudo registrar al paciente para agregar al acompañante.',
-          );
+          void this.alerta_dialog().open({
+            tipo: 'error',
+            diseno: 'centrado',
+            titulo: 'Error al registrar paciente',
+            mensaje: error.message ?? 'No se pudo registrar al paciente para agregar al acompañante.',
+          });
         },
       });
   }
@@ -655,10 +676,6 @@ export class AdmisionComponents {
 
     if (this.admision_model().paciente_fap) {
       return 'Seleccione un paciente registrado.';
-    }
-
-    if (this.admision_model().paciente_extrafap && !this.busqueda_extrafap_realizada()) {
-      return 'Busque un paciente EXTRAFAP antes de registrar uno nuevo.';
     }
 
     return this.admision_model().paciente_extrafap && this.resultados_extrafap() > 0
@@ -720,12 +737,13 @@ export class AdmisionComponents {
 
     const motivo_acompanante = this.motivo_acompanante_requerido();
     if (motivo_acompanante) {
-      const decision = await this.util_service.confirmar_accion({
-        title: 'Acompañante requerido',
-        text: `El paciente ${motivo_acompanante} y no tiene un acompañante registrado. Se debe registrar su acompañante con documento, parentesco y datos de contacto. ¿Desea continuar sin acompañante?`,
-        icon: 'warning',
-        confirmButtonText: 'Continuar sin acompañante',
-        cancelButtonText: 'Registrar acompañante',
+      const decision = await this.alerta_dialog().open({
+        tipo: 'warning',
+        titulo: 'Acompañante requerido',
+        mensaje: `El paciente ${motivo_acompanante} y no tiene un acompañante registrado. Se debe registrar su acompañante con documento, parentesco y datos de contacto. ¿Desea continuar sin acompañante?`,
+        texto_confirmar: 'Continuar sin acompañante',
+        texto_cancelar: 'Registrar acompañante',
+        mostrar_cancelar: true,
       });
       if (!decision) {
         this.abrir_modal_acompanante();
@@ -733,12 +751,13 @@ export class AdmisionComponents {
       }
     }
 
-    const confirmacion = await this.util_service.confirmar_accion({
-      title: TITLE_MODAL,
-      text: MESSAGE_CONFIRMATION_DEFAULT,
-      icon: 'question',
-      confirmButtonText: 'Sí, continuar',
-      cancelButtonText: 'No',
+    const confirmacion = await this.alerta_dialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+      texto_confirmar: 'Sí, continuar',
+      texto_cancelar: 'No',
+      mostrar_cancelar: true,
     });
     if (!confirmacion) {
       return;
@@ -753,10 +772,12 @@ export class AdmisionComponents {
       .subscribe({
         next: ({ data, message }) => {
           this.atencion_creada.set(data);
-          this.util_service.mostrar_alerta(
-            message ?? `Atención ${data.codigo_episodio} creada correctamente.`,
-            'success',
-          );
+          void this.alerta_dialog().open({
+            tipo: 'success',
+            diseno: 'centrado',
+            titulo: 'Admisión registrada',
+            mensaje: message ?? `Atención ${data.codigo_episodio} creada correctamente.`,
+          });
           void this.router.navigate(['/emergencia/pacientes-triaje']);
         },
         error: (error: {
@@ -769,7 +790,12 @@ export class AdmisionComponents {
             return;
           }
 
-          this.util_service.mostrar_error(error.message ?? 'No se pudo crear la admisión.');
+          void this.alerta_dialog().open({
+            tipo: 'error',
+            diseno: 'centrado',
+            titulo: 'No se pudo crear la admisión',
+            mensaje: error.message ?? 'No se pudo crear la admisión.',
+          });
         },
       });
   }

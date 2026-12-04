@@ -1,13 +1,6 @@
 <section class="admission-page">
   <form class="admission-form" (submit)="guardar_admision(); $event.preventDefault()" novalidate>
-    <app-card-general title="Paciente" headerClass="admission-panel-header">
-      <div card-header>
-        @if (badge_iafas_header(); as badgeText) {
-          <span class="patient-header-iafas-text" [title]="badgeText">
-            {{ badgeText }}
-          </span>
-        }
-      </div>
+    <app-card-general title="Registro Admisión" headerClass="admission-panel-header">
       <div card-header-actions class="patient-type-actions">
         <app-check
           label="FAP"
@@ -61,23 +54,16 @@
             />
           </app-input-group>
           <app-button
+            class="btn-acompanante-indigo"
             text="Registrar acompañante"
             icon="fa-solid fa-user-plus"
-            color="secondary"
+            color="info"
+            variant="outline"
             size="sm"
             [disabled]="!acompanante_habilitado()"
             [loading]="registrando_acompanante()"
             (clicked)="abrir_modal_acompanante()"
           />
-          <div class="patient-disability-check">
-            <app-check
-              label="Indicador Discapacidad"
-              color="primary"
-              size="sm"
-              [checked]="admision_model().ind_discapacitado"
-              (checkedChange)="actualizar_discapacidad($event)"
-            />
-          </div>
         </div>
         @if (error_paciente()) {
           <div class="text-danger small mt-1" role="alert">{{ error_paciente() }}</div>
@@ -108,19 +94,22 @@
             />
           </app-input-group>
           <app-button
+            class="btn-acompanante-indigo"
             text="Registrar acompañante"
             icon="fa-solid fa-user-plus"
-            color="secondary"
+            color="info"
+            variant="outline"
             size="sm"
             [disabled]="!acompanante_habilitado()"
             [loading]="registrando_acompanante()"
             (clicked)="abrir_modal_acompanante()"
           />
           <div class="patient-disability-check">
-            <app-check
-              label="Indicador Discapacidad"
+            <app-check-toggle
+              class="label-left"
+              label="Discapacidad"
               color="primary"
-              size="sm"
+              size="md"
               [checked]="admision_model().ind_discapacitado"
               (checkedChange)="actualizar_discapacidad($event)"
             />
@@ -130,9 +119,7 @@
           <div class="text-danger small mt-1" role="alert">{{ error_paciente() }}</div>
         }
 
-        @if (
-          !paciente_seleccionado() && busqueda_extrafap_realizada() && resultados_extrafap() === 0
-        ) {
+        @if (!paciente_seleccionado()) {
           <div class="row g-3 mt-1">
             <div class="col-12 col-md-3">
               <app-select
@@ -234,7 +221,7 @@
           </div>
         }
       } @else {
-        <div class="row g-3 align-items-end">
+        <div class="row g-3 align-items-start">
           <div class="col-12 col-md-3">
             <app-select
               size="sm"
@@ -286,86 +273,83 @@
       }
 
       @if (paciente_seleccionado(); as paciente) {
-        <section class="patient-record" aria-label="Información del paciente seleccionado">
-          <div class="d-flex align-items-center justify-content-between gap-2 mb-2 flex-wrap">
-            <app-patient-identity
-              [identificador]="paciente.codigo_afiliado || ''"
-              [codSitu]="paciente.cod_situ ?? null"
-              [nombre]="nombre_paciente_seleccionado()"
-              [parentesco]="paciente.parentesco || null"
-              [hcNsa]="'HC:' + (nsa_letra_paciente_seleccionado() || paciente.nsa)"
-              [estadoAfiliacion]="estado_afiliacion_paciente_seleccionado()"
-              [esAfiliadoInput]="es_afiliado_paciente_seleccionado()"
-              [condicionesEspeciales]="condiciones_especiales_paciente_seleccionado()"
-              [mostrarAfiliacion]="true"
-              [situacion]="paciente.situacion || null"
-            />
-          </div>
-          <app-summary-card-group minWidth="9rem">
-            <app-summary-card
-              etiqueta="DNI"
-              [valor]="paciente.numero_documento || 'No registrado'"
-              icon="fa-regular fa-address-card"
-            />
-            @if (paciente.nsa) {
-              <app-summary-card
-                etiqueta="NSA"
-                [valor]="nsa_letra_paciente_seleccionado() || paciente.nsa"
-                icon="fa-regular fa-address-card"
-              />
-            }
-            <app-summary-card
-              etiqueta="Sexo"
-              [valor]="paciente.sexo || 'No registrado'"
-              icon="fa-solid fa-venus-mars"
-            />
-            <app-summary-card
-              etiqueta="Edad"
-              [valor]="paciente.edad === null ? 'No registrada' : paciente.edad + ' años'"
-              icon="fa-regular fa-calendar"
-            />
-            @if (!es_derechohabiente(paciente.parentesco)) {
-              <app-summary-card
-                etiqueta="Situación"
-                [valor]="paciente.situacion || 'No registrada'"
-                icon="fa-solid fa-circle-check"
-                [color]="color_situacion(paciente.situacion)"
-                [iconColor]="color_situacion(paciente.situacion)"
-                [contentColor]="color_situacion(paciente.situacion)"
-              />
-            }
-            <app-summary-card
-              etiqueta="Celular"
-              [valor]="paciente.celular || 'No registrado'"
-              icon="fa-solid fa-phone"
-              actionIcon="fa-solid fa-pen-to-square"
-              actionText="Actualizar"
-              actionColor="info"
-              actionAriaLabel="Actualizar celular"
-              (actionClicked)="abrir_modal_contacto('celular')"
-            />
-            <app-summary-card
-              class="patient-email-card"
-              etiqueta="Correo electrónico"
-              [valor]="paciente.correo_electronico || 'No registrado'"
-              icon="fa-regular fa-envelope"
-              actionIcon="fa-solid fa-pen-to-square"
-              actionText="Actualizar"
-              actionColor="info"
-              actionAriaLabel="Actualizar correo electrónico"
-              (actionClicked)="abrir_modal_contacto('correo_electronico')"
-            />
-            @if (es_derechohabiente(paciente.parentesco)) {
-              <app-summary-card
-                class="patient-titular-card"
-                etiqueta="Titular"
-                [valor]="nombre_titular_completo()"
-                [valueTitle]="nombre_titular_completo()"
-                [wide]="true"
-                icon="fa-solid fa-user-shield"
-              />
-            }
-          </app-summary-card-group>
+        <section aria-label="Información del paciente seleccionado">
+          <app-summary-card-group-1
+            titulo="Datos encontrados"
+            [itemCabecera]="{
+              label: 'Paciente',
+              icon: 'fa-solid fa-user',
+                value: nombre_paciente_seleccionado(),
+                valueClass: 'summary-card-1__patient-name',
+                inlineBadges: [
+                  ...(es_derechohabiente(paciente.parentesco) && paciente.parentesco
+                    ? [{
+                        text: paciente.parentesco.charAt(0).toUpperCase() + paciente.parentesco.slice(1).toLowerCase(),
+                        class: 'badge-titular',
+                      }]
+                    : []),
+                  ...(!es_derechohabiente(paciente.parentesco) ? [{ text: 'Titular', class: 'badge-titular' }] : []),
+                  ...(!es_derechohabiente(paciente.parentesco) && paciente.situacion
+                    ? [{
+                        text: paciente.situacion.charAt(0).toUpperCase() + paciente.situacion.slice(1).toLowerCase(),
+                        class: paciente.situacion === 'RETIRO' ? 'badge-situacion-retiro' : 'badge-situacion',
+                      }]
+                    : []),
+                  ...(admision_model().ind_discapacitado
+                    ? [{ text: 'Discapacidad', class: 'badge-discapacitado' }]
+                    : []),
+                ],
+              }"
+            [itemsIzquierda]="[
+              ...(paciente.nsa
+                ? [{
+                    label: 'N.° HC',
+                    icon: 'fa-solid fa-notes-medical',
+                    value: nsa_letra_paciente_seleccionado() || paciente.nsa,
+                    inlineBadges: badge_iafas_header()
+                      ? [{ text: badge_iafas_header()!, class: 'badge-titular' }]
+                      : [],
+                  }]
+                : []),
+              { label: 'DNI', icon: 'fa-solid fa-id-card', value: paciente.numero_documento || 'No registrado' },
+              {
+                label: 'Edad',
+                icon: 'fa-solid fa-user-clock',
+                value: (paciente.edad === null ? 'No registrada' : paciente.edad + ' años') + (paciente.sexo ? ' - ' + paciente.sexo : ''),
+              },
+            ]"
+            [itemsDerecha]="[
+              ...(es_derechohabiente(paciente.parentesco)
+                ? [{
+                    label: 'Titular',
+                    icon: 'fa-solid fa-user-shield',
+                    value: nombre_titular_completo(),
+                    inlineBadges: paciente.situacion
+                      ? [{
+                          text: paciente.situacion.charAt(0).toUpperCase() + paciente.situacion.slice(1).toLowerCase(),
+                          class: paciente.situacion === 'RETIRO' ? 'badge-situacion-retiro' : 'badge-situacion',
+                        }]
+                      : [],
+                  }]
+                : []),
+              {
+                label: 'Celular',
+                icon: 'fa-solid fa-mobile-screen',
+                value: paciente.celular || 'No registrado',
+                actionIcon: 'fa-solid fa-pen-to-square',
+                actionLabel: 'Actualizar celular',
+                onAction: () => abrir_modal_contacto('celular'),
+              },
+              {
+                label: 'Correo',
+                icon: 'fa-solid fa-envelope',
+                value: paciente.correo_electronico || 'No registrado',
+                actionIcon: 'fa-solid fa-pen-to-square',
+                actionLabel: 'Actualizar correo electrónico',
+                onAction: () => abrir_modal_contacto('correo_electronico'),
+              },
+            ]"
+          />
         </section>
       }
     </app-card-general>
@@ -464,4 +448,6 @@
     [parentescoOptions]="parentesco_options()"
     (registrado)="acompanante_registrado.set(true)"
   />
+
+  <app-alert-dialog #alerta_dialog />
 </section>

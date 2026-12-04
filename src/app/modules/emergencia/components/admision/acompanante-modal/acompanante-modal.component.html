@@ -1,8 +1,8 @@
 <app-modal
   #acompananteModal
-  title="HCE - EMERGENCIA: Acompañante"
+  title="Registrar Acompañante"
   icon="fa-solid fa-user"
-  size="xl"
+  size="lg"
   [scrollable]="true"
   [keyboard]="false"
   [ignoreBackdropClick]="true"
@@ -11,27 +11,27 @@
   [showFooter]="true"
   [footerEstandar]="true"
 >
+  <div modal-header class="companion-header-actions ms-auto">
+    <app-check
+      label="FAP"
+      color="secondary"
+      size="sm"
+      [checked]="acompanante_model().fap"
+      (checkedChange)="cambiar_fap($event)"
+    />
+    <app-check
+      label="EXTRAFAP"
+      color="secondary"
+      size="sm"
+      [checked]="acompanante_model().extrafap"
+      (checkedChange)="cambiar_extrafap($event)"
+    />
+  </div>
+
   <form class="companion-form">
-    <app-card-general title="Registro del Acompañante" headerClass="companion-panel-header">
-      <div card-header-actions class="companion-header-actions">
-        <app-check
-          label="FAP"
-          color="secondary"
-          size="sm"
-          [checked]="acompanante_model().fap"
-          (checkedChange)="cambiar_fap($event)"
-        />
-        <app-check
-          label="EXTRAFAP"
-          color="secondary"
-          size="sm"
-          [checked]="acompanante_model().extrafap"
-          (checkedChange)="cambiar_extrafap($event)"
-        />
-      </div>
 
       <div class="row align-items-end g-2 companion-search">
-        <div class="col-12 col-md-6">
+        <div class="col-12 col-md-9">
           <app-input-group
             label="NSA / DNI / Apellidos o Nombres"
             size="sm"
@@ -59,7 +59,7 @@
           <app-select
           size="sm"
           class="field-document"
-          label="Documento"
+          label="Tipo Documento"
           placeholder="-- Seleccione --"
           [options]="tipoDocumentoOptions()"
           [showEmptyOption]="true"
@@ -172,7 +172,6 @@
           "
         />
       </div>
-    </app-card-general>
   </form>
 
   <div modal-footer>
@@ -185,7 +184,7 @@
     />
     <app-button
       action="save"
-      text="Registrar acompañante"
+      text="Guardar"
       size="sm"
       [loading]="guardando()"
       (clicked)="guardar()"

@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
-import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
 import { vi } from 'vitest';
 import { environment } from '../../../../../environments/environments';
 import { ModalComponent } from '../../../../components/modal/modal.component';
@@ -11,15 +10,33 @@ import { MESSAGE_CONFIRMATION_DEFAULT } from '../../../../config/constants';
 import { PacienteBusqueda } from '../../../../interfaces/pacientes/paciente.interface';
 import { UtilService } from '../../../../services/util.service';
 import { AcompananteModalComponent } from '../../components/admision/acompanante-modal/acompanante-modal.component';
+import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
 import { AdmisionComponents } from './admision.components';
 
 describe('AdmisionComponents', () => {
   let fixture: ComponentFixture<AdmisionComponents>;
   let component: AdmisionComponents;
   let http_testing: HttpTestingController;
-  const util_service = { mostrar_alerta: vi.fn(), mostrar_error: vi.fn() };
+  let alerta_open_spy: ReturnType<typeof vi.spyOn>;
+  const util_service = {
+    mostrar_alerta: vi.fn(),
+    mostrar_error: vi.fn(),
+    confirmar_accion: vi.fn().mockResolvedValue(true),
+    color_prioridad: vi.fn((color: string) => {
+      const colores: Record<string, string> = {
+        ROJO: 'red',
+        NARANJA: 'orange',
+        AMARILLO: 'yellow',
+        VERDE: 'green',
+        AZUL: 'blue',
+      };
+
+      return colores[String(color ?? '').toUpperCase()] ?? 'secondary';
+    }),
+  };
 
   beforeEach(async () => {
+    alerta_open_spy = vi.spyOn(AlertDialogComponent.prototype, 'open').mockResolvedValue(true);
     await TestBed.configureTestingModule({
       imports: [AdmisionComponents],
       providers: [
@@ -35,7 +52,7 @@ describe('AdmisionComponents', () => {
     http_testing = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     http_testing
-      .expectOne((req) => req.url === `${environment.baseUrl}v1/catalogos`)
+      .expectOne((req) => req.url === `${environment.baseUrl}v1/catalogos/catalogo/index`)
       .flush({
       data: {
         tipos_documento: [{ value: 1, codigo: 'DNI', label: 'DNI' }],
@@ -53,6 +70,7 @@ describe('AdmisionComponents', () => {
         procedencias: [],
         modalidades_atencion: [],
         tipos_atencion: [{ value: 126, codigo: 'TIAT_01', label: 'Consulta' }],
+        niveles_triaje: [{ value: 'I', codigo: 'I', label: 'Resucitación', color: 'ROJO' }],
       },
     });
     fixture.detectChanges();
@@ -72,10 +90,10 @@ describe('AdmisionComponents', () => {
       paciente_fap: true,
       paciente_extrafap: false,
       paciente_nn: false,
-      tipo_atencion_id: null,
+      tipo_atencion_id: 126,
       tipo_paciente_id: 1,
     });
-    expect(component.admision_form().valid()).toBe(false);
+    expect(component.admision_form().valid()).toBe(true);
     expect(text).not.toContain('HCE - EMERGENCIA: Admisión');
     expect(text).toContain('FAP');
     expect(text).toContain('EXTRAFAP');
@@ -90,7 +108,7 @@ describe('AdmisionComponents', () => {
   });
 
   it('does not create admission and requires an attention type to be selected', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_paciente({
       paciente_id: 123,
       persona_id: 123,
@@ -115,14 +133,14 @@ describe('AdmisionComponents', () => {
 
     await component.guardar_admision();
 
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atenciones`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atencion/store`);
     expect(component.error_campo('tipo_atencion_id', 'atencion.tipo_atencion_id')).toBe(
       'Este campo es obligatorio.',
     );
   });
 
   it('creates only the attention for a selected identified patient after confirmation', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_paciente({
       paciente_id: 123,
       persona_id: 123,
@@ -145,10 +163,10 @@ describe('AdmisionComponents', () => {
     component.admision_form.tipo_atencion_id().value.set(126);
     await component.guardar_admision();
 
-    expect(Swal.fire).toHaveBeenCalledWith(
-      expect.objectContaining({ text: MESSAGE_CONFIRMATION_DEFAULT }),
+    expect(alerta_open_spy).toHaveBeenCalledWith(
+      expect.objectContaining({ mensaje: MESSAGE_CONFIRMATION_DEFAULT }),
     );
-    const request = http_testing.expectOne(`${environment.baseUrl}v1/emergencia/atenciones`);
+    const request = http_testing.expectOne(`${environment.baseUrl}v1/emergencia/atencion/store`);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       paciente_id: 123,
@@ -159,7 +177,7 @@ describe('AdmisionComponents', () => {
         numero_historia: '654321',
       },
     });
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triajes`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triaje/store`);
     request.flush({
       data: {
         atencion_id: 101,
@@ -221,17 +239,17 @@ describe('AdmisionComponents', () => {
     });
 
     it('asks to register the companion before creating the attention of a minor and does not save when declined', async () => {
-      const fire = vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: false } as never);
+      alerta_open_spy.mockResolvedValue(false);
       vi.spyOn(component, 'abrir_modal_acompanante').mockImplementation(() => undefined);
       component.seleccionar_paciente(paciente_con({ edad: 5 }));
       component.admision_form.tipo_atencion_id().value.set(126);
 
       await component.guardar_admision();
 
-      expect(fire).toHaveBeenCalledTimes(1);
-      expect(fire).toHaveBeenCalledWith(expect.objectContaining({ title: 'Acompañante requerido' }));
+      expect(alerta_open_spy).toHaveBeenCalledTimes(1);
+      expect(alerta_open_spy).toHaveBeenCalledWith(expect.objectContaining({ titulo: 'Acompañante requerido' }));
       expect(component.abrir_modal_acompanante).toHaveBeenCalled();
-      http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atenciones`);
+      http_testing.expectNone(`${environment.baseUrl}v1/emergencia/atencion/store`);
     });
   });
 
@@ -366,7 +384,7 @@ describe('AdmisionComponents', () => {
     component.contacto_model.set({ valor: 'nuevo@example.com' });
     component.guardar_contacto();
 
-    const request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/contacto`);
+    const request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/paciente/update_contacto`);
     expect(request.request.method).toBe('PATCH');
     expect(request.request.body).toEqual({
       persona_id: 123,
@@ -384,8 +402,10 @@ describe('AdmisionComponents', () => {
 
     expect(component.paciente_seleccionado()?.correo_electronico).toBe('nuevo@example.com');
     expect(modal.close).toHaveBeenCalledOnce();
-    expect(util_service.mostrar_alerta).toHaveBeenCalledWith(
-      'Datos de contacto actualizados correctamente.',
+    expect(alerta_open_spy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mensaje: 'Datos de contacto actualizados correctamente.',
+      }),
     );
   });
 
@@ -418,7 +438,7 @@ describe('AdmisionComponents', () => {
     const open = vi.spyOn(acompanante_modal, 'open');
     component.abrir_modal_acompanante();
 
-    const request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/fap`);
+    const request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/paciente/store_fap`);
     expect(request.request.body).toEqual({ codigo_afiliado: '00123456' });
     request.flush({
       data: {
@@ -438,7 +458,7 @@ describe('AdmisionComponents', () => {
   });
 
   it('materializes a selected SIFSA1 affiliate before creating the attention', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_paciente({
       paciente_id: null,
       persona_id: 123,
@@ -464,7 +484,7 @@ describe('AdmisionComponents', () => {
     component.admision_form.tipo_atencion_id().value.set(126);
     await component.guardar_admision();
 
-    const patient_request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/fap`);
+    const patient_request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/paciente/store_fap`);
     expect(patient_request.request.body).toEqual({ codigo_afiliado: '00123456' });
     patient_request.flush({
       data: {
@@ -477,7 +497,7 @@ describe('AdmisionComponents', () => {
       },
     });
     const attention_request = http_testing.expectOne(
-      `${environment.baseUrl}v1/emergencia/atenciones`,
+      `${environment.baseUrl}v1/emergencia/atencion/store`,
     );
     expect(attention_request.request.body.paciente_id).toBe(456);
     expect(attention_request.request.body.atencion.tipo_paciente_id).toBe(1);
@@ -494,21 +514,21 @@ describe('AdmisionComponents', () => {
   });
 
   it('creates an NN patient before creating its attention and never posts triage', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_tipo_paciente('nn', true);
     component.admision_form.sexo().value.set('F');
     component.admision_form.tipo_atencion_id().value.set(126);
 
     await component.guardar_admision();
 
-    const patient_request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/nn`);
+    const patient_request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/paciente/store_nn`);
     patient_request.flush({ data: { paciente_id: 321 } });
     const attention_request = http_testing.expectOne(
-      `${environment.baseUrl}v1/emergencia/atenciones`,
+      `${environment.baseUrl}v1/emergencia/atencion/store`,
     );
     expect(attention_request.request.body.paciente_id).toBe(321);
     expect(attention_request.request.body.atencion.tipo_paciente_id).toBe(3);
-    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triajes`);
+    http_testing.expectNone(`${environment.baseUrl}v1/emergencia/triaje/store`);
     attention_request.flush({
       data: {
         atencion_id: 102,
@@ -522,7 +542,7 @@ describe('AdmisionComponents', () => {
   });
 
   it('registers an EXTRAFAP patient before creating an ExtraFap attention', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_tipo_paciente('extrafap', true);
     component.busqueda_extrafap_realizada.set(true);
     component.admision_form.tipo_documento_id().value.set(1);
@@ -536,7 +556,7 @@ describe('AdmisionComponents', () => {
 
     await component.guardar_admision();
 
-    const patient_request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/extrafap`);
+    const patient_request = http_testing.expectOne(`${environment.baseUrl}v1/pacientes/paciente/store_extrafap`);
     expect(patient_request.request.body).toEqual({
       tipo_documento_id: 1,
       numero_documento: '12345678',
@@ -548,11 +568,11 @@ describe('AdmisionComponents', () => {
       celular: null,
       correo_electronico: 'juan@example.com',
     });
-    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/nn`);
+    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/paciente/store_nn`);
     patient_request.flush({ data: { paciente_id: 456, tipo_persona_fap: 2, es_nn: false } });
 
     const attention_request = http_testing.expectOne(
-      `${environment.baseUrl}v1/emergencia/atenciones`,
+      `${environment.baseUrl}v1/emergencia/atencion/store`,
     );
     expect(attention_request.request.body.paciente_id).toBe(456);
     expect(attention_request.request.body.atencion.tipo_paciente_id).toBe(3);
@@ -568,16 +588,16 @@ describe('AdmisionComponents', () => {
     });
   });
 
-  it('shows the EXTRAFAP registration form only after a search returns no results', () => {
+  it('shows the EXTRAFAP registration form immediately when EXTRAFAP is selected', () => {
     component.seleccionar_tipo_paciente('extrafap', true);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Tipo de documento');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Tipo de documento');
 
     component.buscar_pacientes_extrafap('SIN RESULTADOS').subscribe();
     http_testing
       .expectOne(
-        `${environment.baseUrl}v1/pacientes/buscar?termino=SIN%20RESULTADOS&tipo_paciente=EXTRAFAP`,
+        `${environment.baseUrl}v1/pacientes/paciente/buscar?termino=SIN%20RESULTADOS&tipo_paciente=EXTRAFAP`,
       )
       .flush({ data: [] });
     fixture.detectChanges();
@@ -586,7 +606,7 @@ describe('AdmisionComponents', () => {
   });
 
   it('reuses a registered EXTRAFAP patient when creating its attention', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_tipo_paciente('extrafap', true);
     component.seleccionar_paciente({
       paciente_id: 456,
@@ -611,9 +631,9 @@ describe('AdmisionComponents', () => {
     component.admision_form.tipo_atencion_id().value.set(126);
     await component.guardar_admision();
 
-    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/extrafap`);
+    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/paciente/store_extrafap`);
     const attention_request = http_testing.expectOne(
-      `${environment.baseUrl}v1/emergencia/atenciones`,
+      `${environment.baseUrl}v1/emergencia/atencion/store`,
     );
     expect(attention_request.request.body).toEqual({
       paciente_id: 456,
@@ -681,17 +701,17 @@ describe('AdmisionComponents', () => {
   });
 
   it('reuses the NN patient when attention creation is retried', async () => {
-    vi.spyOn(Swal, 'fire').mockResolvedValue({ isConfirmed: true } as never);
+    util_service.confirmar_accion.mockResolvedValue(true);
     component.seleccionar_tipo_paciente('nn', true);
     component.admision_form.sexo().value.set('F');
     component.admision_form.tipo_atencion_id().value.set(126);
 
     await component.guardar_admision();
-    http_testing.expectOne(`${environment.baseUrl}v1/pacientes/nn`).flush({
+    http_testing.expectOne(`${environment.baseUrl}v1/pacientes/paciente/store_nn`).flush({
       data: { paciente_id: 321 },
     });
     http_testing
-      .expectOne(`${environment.baseUrl}v1/emergencia/atenciones`)
+      .expectOne(`${environment.baseUrl}v1/emergencia/atencion/store`)
       .flush(
         { message: 'No existe una programación vigente.' },
         { status: 409, statusText: 'Conflict' },
@@ -699,8 +719,8 @@ describe('AdmisionComponents', () => {
 
     await component.guardar_admision();
 
-    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/nn`);
-    const retry_request = http_testing.expectOne(`${environment.baseUrl}v1/emergencia/atenciones`);
+    http_testing.expectNone(`${environment.baseUrl}v1/pacientes/paciente/store_nn`);
+    const retry_request = http_testing.expectOne(`${environment.baseUrl}v1/emergencia/atencion/store`);
     expect(retry_request.request.body.paciente_id).toBe(321);
     retry_request.flush({
       data: {
@@ -769,6 +789,7 @@ describe('AdmisionComponents', () => {
       persona_id: 456,
       codigo_afiliado: '12345678',
       cod_situ,
+      es_afiliado: cod_situ === 1,
       tipo_documento_id: 1,
       tipo_documento: 'DNI',
       numero_documento: '12345678',

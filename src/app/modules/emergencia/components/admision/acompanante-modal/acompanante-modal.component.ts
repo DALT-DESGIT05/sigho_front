@@ -45,7 +45,6 @@ const ACOMPANANTE_INICIAL: AcompananteFormValue = {
   imports: [
     AutoCompleteComponent,
     ButtonComponent,
-    CardGeneralComponent,
     CheckComponent,
     InputGroupComponent,
     InputTextComponent,
@@ -136,21 +135,25 @@ export class AcompananteModalComponent {
   limpiar_acompanante(): void {
     const { fap, extrafap, parentescoId } = this.acompanante_model();
     this.acompanante_model.set({ ...ACOMPANANTE_INICIAL, fap, extrafap, parentescoId });
+    this.acompanante_form().reset();
   }
 
   cambiar_fap(checked: boolean): void {
     if (!checked) return;
 
     this.acompanante_model.set({ ...ACOMPANANTE_INICIAL, fap: true, extrafap: false });
+    this.acompanante_form().reset();
   }
 
   cambiar_extrafap(checked: boolean): void {
     if (!checked) return;
 
     this.acompanante_model.set({ ...ACOMPANANTE_INICIAL, fap: false, extrafap: true });
+    this.acompanante_form().reset();
   }
 
   open(): void {
+    this.acompanante_form().reset();
     this.modal().open();
   }
 

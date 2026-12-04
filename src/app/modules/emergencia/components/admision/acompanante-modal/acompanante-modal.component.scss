@@ -3,14 +3,16 @@
 }
 
 .companion-form {
+  align-content: start;
   display: grid;
   gap: 1rem;
+  min-height: 22rem;
 }
 .companion-header-actions {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 1rem;
 }
 .companion-search {
   margin-bottom: 1rem;
@@ -19,23 +21,40 @@
   align-items: end;
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
-.field-document,
-.field-number {
+.companion-grid > * {
   grid-column: span 2;
+  min-width: 0;
 }
-.field-email {
+.companion-grid > .field-document,
+.companion-grid > .field-number {
   grid-column: span 3;
 }
-:host ::ng-deep .companion-close-button .app-button__icon {
-  color: var(--palette-danger);
+.companion-grid > .field-email {
+  grid-column: span 4;
 }
-:host ::ng-deep .companion-panel-header .form-check-label {
+.companion-header-actions app-check {
+  display: flex;
+  align-items: center;
+}
+.companion-header-actions ::ng-deep .form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 0;
+  margin-bottom: 0;
+  padding-left: 0;
+}
+.companion-header-actions ::ng-deep .app-check.app-check--sm .form-check-input {
+  float: none;
+  flex-shrink: 0;
+  margin: 0;
+}
+.companion-header-actions ::ng-deep .form-check-label {
   color: var(--palette-white);
-}
-:host ::ng-deep .companion-panel-header .form-check-input {
-  border-color: rgb(255 255 255 / 65%);
+  line-height: 1;
+  margin-bottom: 0;
 }
 
 @media (max-width: 900px) {

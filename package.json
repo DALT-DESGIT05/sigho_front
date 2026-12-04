@@ -30,6 +30,7 @@
     "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/daygrid": "^6.1.22",
     "@fullcalendar/interaction": "^6.1.22",
+    "@fullcalendar/timegrid": "^6.1.22",
     "@gullabs/flipbook-core": "^3.2.2",
     "@types/dompurify": "^3.0.5",
     "angularx-qrcode": "^22.0.1",

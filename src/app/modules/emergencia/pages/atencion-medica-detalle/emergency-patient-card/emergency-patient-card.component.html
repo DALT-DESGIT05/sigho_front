@@ -14,25 +14,24 @@
     </div>
   }
 
-  <section class="patient-record" aria-label="Información del paciente seleccionado">
-    @if (alergias().length > 0) {
-      <div class="d-flex align-items-center justify-content-end mb-2">
-          <button
-            type="button"
-            class="patient-allergy-alert patient-allergy-alert--danger mb-0"
-            aria-label="Abrir edición de alergias"
-            [attr.title]="resumenAlergias()"
-            (click)="editarAlergias.emit()"
-          >
-            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-            <div>
-              <span>Alerta de alergia</span>
-              <strong>{{ resumenAlergias() }}</strong>
-            </div>
-          </button>
-      </div>
-    }
-    <app-summary-card-group-1
+  @if (alergias().length > 0) {
+    <div class="d-flex align-items-center justify-content-end mb-2">
+        <button
+          type="button"
+          class="patient-allergy-alert patient-allergy-alert--danger mb-0"
+          aria-label="Abrir edición de alergias"
+          [attr.title]="resumenAlergias()"
+          (click)="editarAlergias.emit()"
+        >
+          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+          <div>
+            <span>Alerta de alergia</span>
+            <strong>{{ resumenAlergias() }}</strong>
+          </div>
+        </button>
+    </div>
+  }
+  <app-summary-card-group-1
       titulo=""
       [itemCabecera]="{
         label: 'Paciente',
@@ -64,7 +63,6 @@
         ] : []),
       ]"
     />
-  </section>
 </app-card-general>
 
 <app-modal

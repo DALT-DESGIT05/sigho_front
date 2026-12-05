@@ -1,26 +1,99 @@
 <div class="vitales-layout">
   <div class="vitales-tabla-col">
-    <div class="vitales-header">
-      <h3>Signos Vitales</h3>
-      <app-button
-        texto="Añadir"
-        action="create"
-        color="primary"
-        size="xs"
-        [disabled]="!habilitado()"
-        (clicked)="abrir_modal()"
-      />
-    </div>
+    <div class="vitales-strip-card">
+      <div class="vitales-strip__header">
+        <span class="vitales-strip__title">Signos vitales</span>
+        @if (registroActivo(); as reg) {
+          <span class="vitales-strip__sub">
+            {{ reg.origen_nombre || 'Atención' }} · {{ formatearFecha(reg.fecha_hora) }} · {{ formatearHora(reg.fecha_hora) }}
+          </span>
+        } @else if (cargando()) {
+          <span class="vitales-strip__sub">Cargando signos vitales...</span>
+        } @else {
+          <span class="vitales-strip__sub">Sin registros</span>
+        }
+      </div>
 
-    <app-table
-      size="xs"
-      [scrollHeight]="null"
-      [columns]="columnas"
-      [cellTemplates]="plantillasCelda()"
-      [rows]="historialAscendente()"
-      [loading]="cargando()"
-      emptyMessage="Aún no se han registrado signos vitales en esta atención."
-    />
+      <div class="vitales-strip">
+        @if (registroActivo(); as reg) {
+        <div class="vitales-tiles">
+          <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'TEMP')">
+            <span class="vitales-tile__label">T°</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'TEMP') ?? '-' }} °C</strong>
+          </div>
+          <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'PA', 'PAS')">
+            <span class="vitales-tile__label">PA</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'PA', 'PAS') ?? '-' }}/{{ valor(reg.detalles, 'PA', 'PAD') ?? '-' }}</strong>
+          </div>
+          <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'SATO2')">
+            <span class="vitales-tile__label">SatO₂</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'SATO2') ?? '-' }} %</strong>
+          </div>
+          <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'FC')">
+            <span class="vitales-tile__label">FC</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'FC') ?? '-' }} lpm</strong>
+          </div>
+          <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'FR')">
+            <span class="vitales-tile__label">FR</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'FR') ?? '-' }} rpm</strong>
+          </div>
+          <div class="vitales-tile">
+            <span class="vitales-tile__label">Peso</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'PESO') ?? '-' }} kg</strong>
+          </div>
+          <div class="vitales-tile">
+            <span class="vitales-tile__label">Talla</span>
+            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'TALLA') ?? '-' }} cm</strong>
+          </div>
+          <div class="vitales-tile" [ngClass]="'vitales-tile--' + imcColorFila(reg)">
+            <span class="vitales-tile__label">IMC</span>
+            <strong class="vitales-tile__val">{{ imcFila(reg) }}</strong>
+          </div>
+        </div>
+      }
+
+      <div class="vitales-strip__actions">
+        <app-button
+          action="view"
+          color="secondary"
+          size="xs"
+          [soloIcono]="true"
+          title="Ver historial y gráfico"
+          (clicked)="abrirModalGrafico()"
+        />
+        @if (registroActivo(); as reg) {
+          <app-button
+            action="edit"
+            color="primary"
+            size="xs"
+            [soloIcono]="true"
+            title="Editar registro actual"
+            [disabled]="!habilitado() || guardando()"
+            (clicked)="editar_registro(reg)"
+          />
+        }
+        <app-button
+          action="create"
+          color="primary"
+          size="xs"
+          [soloIcono]="true"
+          title="Registrar signos vitales"
+          [disabled]="!habilitado()"
+          (clicked)="abrir_modal()"
+        />
+      </div>
+      </div>
+    </div>
+    @if (totalRegistros() > 1) {
+      <div class="d-flex justify-content-end mt-2">
+        <app-pagination
+          size="sm"
+          [page]="paginacionMeta()"
+          [links]="paginacionLinks()"
+          (pageChange)="irAPagina($event)"
+        />
+      </div>
+    }
   </div>
 
   <div class="vitales-grafico-col">
@@ -320,8 +393,19 @@
       <app-container-grafic
         [options]="opcionesGraficoEvolucionModal()"
         [loading]="cargando()"
-        height="480px"
+        height="340px"
       />
+      <div class="mt-3">
+        <app-table
+          size="xs"
+          [scrollHeight]="null"
+          [columns]="columnas"
+          [cellTemplates]="plantillasCelda()"
+          [rows]="historialAscendente()"
+          [loading]="cargando()"
+          emptyMessage="Aún no se han registrado signos vitales en esta atención."
+        />
+      </div>
     </div>
   }
 </app-modal>

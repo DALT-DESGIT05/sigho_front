@@ -16,8 +16,10 @@ import { ButtonComponent } from '../../../../../components/button/button.compone
 import { ContainerGraficComponent } from '../../../../../components/container-grafic/container-grafic.component';
 import { InputGroupComponent } from '../../../../../components/input-group/input-group.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
+import { PaginationComponent } from '../../../../../components/pagination/pagination.component';
 import { ProgressBarsComponent } from '../../../../../components/progress-bars/progress-bars.component';
 import { TableComponent } from '../../../../../components/table/table.component';
+import { Links, PaginationMeta } from '../../../../../interfaces/response.interface';
 import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import {
   ControlVitalHistorial,
@@ -51,6 +53,7 @@ type CampoSignoVital =
     ContainerGraficComponent,
     InputGroupComponent,
     ModalComponent,
+    PaginationComponent,
     ProgressBarsComponent,
     TableComponent,
   ],
@@ -110,6 +113,54 @@ export class SignosVitalesHistorialComponent {
   observaciones = '';
 
   readonly historialAscendente = computed(() => [...this.historial()].reverse());
+  readonly indiceRegistroActivo = signal(0);
+  readonly totalRegistros = computed(() => this.historial().length);
+  readonly registroActivo = computed(() => {
+    const lista = this.historial();
+    if (!lista.length) return null;
+    const idx = Math.min(this.indiceRegistroActivo(), lista.length - 1);
+    return lista[idx] ?? lista[0];
+  });
+
+  readonly paginacionMeta = computed<PaginationMeta | null>(() => {
+    const total = this.totalRegistros();
+    if (!total) return null;
+    const current = Math.min(this.indiceRegistroActivo() + 1, total);
+    return {
+      current_page: current,
+      from: current,
+      last_page: total,
+      links: [],
+      path: '',
+      per_page: 1,
+      to: current,
+      total,
+    };
+  });
+
+  readonly paginacionLinks = computed<Links[]>(() => {
+    const total = this.totalRegistros();
+    if (total <= 1) return [];
+    const current = Math.min(this.indiceRegistroActivo() + 1, total);
+    const links: Links[] = [
+      { url: current > 1 ? String(current - 1) : null, label: '&laquo; Previous', active: false },
+    ];
+    for (let i = 1; i <= total; i++) {
+      links.push({ url: String(i), label: String(i), active: i === current });
+    }
+    links.push({
+      url: current < total ? String(current + 1) : null,
+      label: 'Next &raquo;',
+      active: false,
+    });
+    return links;
+  });
+
+  irAPagina(paginaStr: string): void {
+    const pagina = Number(paginaStr);
+    if (!Number.isFinite(pagina) || pagina < 1 || pagina > this.totalRegistros()) return;
+    this.indiceRegistroActivo.set(pagina - 1);
+  }
 
   readonly opcionesGraficoEvolucion = computed<EChartsOption>(() => {
     const lista = this.historialAscendente();

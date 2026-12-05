@@ -240,3 +240,130 @@
     grid-template-columns: 1fr;
   }
 }
+
+.vitales-strip-card {
+  background: var(--palette-white, #ffffff);
+  border: 1px solid var(--palette-primary-200, #d5e2ee);
+  border-radius: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.vitales-strip__header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.vitales-strip {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.6rem;
+  justify-content: space-between;
+}
+
+.vitales-strip__title {
+  color: var(--palette-primary-fap-text, #002060);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vitales-strip__sub {
+  color: var(--palette-gray-500, #64748b);
+  font-size: 0.7rem;
+}
+
+.vitales-nav {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.vitales-nav__btn {
+  align-items: center;
+  background: var(--palette-gray-100, #f1f5f9);
+  border: 1px solid var(--palette-gray-200, #e2e8f0);
+  border-radius: 0.35rem;
+  color: var(--palette-gray-700, #334155);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 0.65rem;
+  height: 1.45rem;
+  justify-content: center;
+  padding: 0;
+  width: 1.45rem;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.vitales-nav__count {
+  color: var(--palette-gray-700, #334155);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.vitales-tiles {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.vitales-tile {
+  background: var(--palette-gray-50, #f8fafc);
+  border: 1px solid var(--palette-gray-200, #e2e8f0);
+  border-radius: 0.45rem;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 62px;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+
+  &--success {
+    background: var(--palette-emerald-50, #ecfdf5);
+    border-color: var(--palette-emerald-200, #a7f3d0);
+  }
+
+  &--warning {
+    background: var(--palette-amber-50, #fffbeb);
+    border-color: var(--palette-amber-200, #fde68a);
+  }
+
+  &--danger {
+    background: var(--palette-rose-50, #fff1f2);
+    border-color: var(--palette-rose-200, #fecdd3);
+  }
+}
+
+.vitales-tile__label {
+  color: var(--palette-gray-500, #64748b);
+  font-size: 0.66rem;
+  line-height: 1.1;
+}
+
+.vitales-tile__val {
+  color: var(--palette-gray-900, #0f172a);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.vitales-strip__actions {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.35rem;
+}

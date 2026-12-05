@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: space-between;
   background: linear-gradient(135deg, #002b5c 0%, #00447e 60%, #00589d 100%);
-  color: #ffffff;
+  color: var(--palette-white, #ffffff);
   padding: 0.85rem 1.25rem;
   border-radius: 0.5rem;
   box-shadow: 0 4px 14px rgba(0, 36, 79, 0.15);
@@ -272,7 +272,7 @@
     font-size: 1.05rem;
     flex-shrink: 0;
     margin-top: 0.25rem;
-    color: #ffffff;
+    color: var(--palette-white, #ffffff);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 
     &--s {
@@ -314,8 +314,8 @@
 }
 
 .vital-tile {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--palette-gray-50, #f8fafc);
+  border: 1px solid var(--palette-gray-200, #e2e8f0);
   border-radius: 0.45rem;
   padding: 0.5rem 0.35rem;
   display: flex;
@@ -345,7 +345,7 @@
 
   &__label {
     font-size: 0.72rem;
-    color: #64748b;
+    color: var(--palette-gray-500, #64748b);
     font-weight: 600;
     text-transform: uppercase;
   }
@@ -353,14 +353,14 @@
   &__value {
     font-size: 1.1rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--palette-gray-900, #0f172a);
     line-height: 1.25;
     margin: 0.15rem 0;
   }
 
   &__unit {
     font-size: 0.68rem;
-    color: #94a3b8;
+    color: var(--palette-gray-400, #94a3b8);
   }
 }
 
@@ -370,8 +370,8 @@
   justify-content: flex-end;
   gap: 0.75rem;
   padding: 0.85rem 1.25rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--palette-white, #ffffff);
+  border: 1px solid var(--palette-gray-200, #e2e8f0);
   border-radius: 0.5rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   position: static;

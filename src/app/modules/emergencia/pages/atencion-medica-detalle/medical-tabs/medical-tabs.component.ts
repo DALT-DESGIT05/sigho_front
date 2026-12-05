@@ -14,6 +14,8 @@ import {
 import { finalize } from 'rxjs';
 import Swal from 'sweetalert2';
 
+import { ImagenService } from '../../../../../services/imagenologia/imagen.service';
+
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { CheckToggleComponent } from '../../../../../components/check-toggle/check-toggle.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
@@ -44,7 +46,7 @@ import {
   TabHospitalizacionComponent,
   GuardarHospitalizacionPayload,
 } from './tab-hospitalizacion/tab-hospitalizacion.component';
-import { TabEnfermedadComponent } from './tab-enfermedad/tab-enfermedad.component';
+import { TabEnfermedadV2Component, EnfermedadActualV2Payload } from './tab-enfermedad-v2/tab-enfermedad-v2.component';
 import { TabEvaluacionComponent } from './tab-evaluacion/tab-evaluacion.component';
 import { TabRecetaComponent } from './tab-receta/tab-receta.component';
 
@@ -86,6 +88,7 @@ import { UtilService } from '../../../../../services/util.service';
   standalone: true,
   imports: [
     CommonModule,
+    ButtonComponent,
     TabDiagnosticosComponent,
     TabProcedimientosComponent,
     TabApoyoImagenComponent,
@@ -93,7 +96,7 @@ import { UtilService } from '../../../../../services/util.service';
     TabProcedEnfComponent,
     TabInterconsultaComponent,
     TabHospitalizacionComponent,
-    TabEnfermedadComponent,
+    TabEnfermedadV2Component,
     TabEvaluacionComponent,
     TabRecetaComponent,
   ],
@@ -102,6 +105,7 @@ import { UtilService } from '../../../../../services/util.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MedicalTabsComponent {
+  private readonly imagenService = inject(ImagenService);
   private readonly utilService = inject(UtilService);
   private readonly orden_impresion_interconsulta = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_interconsulta',
@@ -325,6 +329,43 @@ export class MedicalTabsComponent {
     this.guardarEnfermedad.emit(event);
   }
 
+  solicitar_guardado_enfermedad_v2(payload: EnfermedadActualV2Payload): void {
+    const tiempo = payload.tiempo_enfermedad_valor
+      ? `${payload.tiempo_enfermedad_valor} ${payload.tiempo_enfermedad_unidad}`.trim()
+      : '';
+    const anamnesisPartes = [
+      payload.sintomas_principales.length > 0
+        ? `Síntomas: ${payload.sintomas_principales.join(', ')}`
+        : '',
+      payload.detalle_adicional,
+    ].filter(Boolean);
+
+    const form = this.formulario();
+    form.motivo_consulta = payload.motivo_consulta;
+    form.tiempo_enfermedad = tiempo;
+    form.anamnesis = anamnesisPartes.join(' | ');
+
+    const listaFunciones = this.funciones_biologicas();
+    for (const item of payload.funciones_biologicas) {
+      const target = listaFunciones.find(
+        (f) => f.nombre.toLowerCase() === item.nombre.toLowerCase(),
+      );
+      if (target) {
+        target.estado_codigo =
+          item.estado === 'CONSERVADO'
+            ? 'CONSER'
+            : item.estado === 'AUMENTADO'
+              ? 'AUMEN'
+              : item.estado === 'DISMINUIDO'
+                ? 'DISMIN'
+                : target.estado_codigo;
+        target.observacion = item.observacion;
+      }
+    }
+
+    this.guardarEnfermedad.emit(new Event('submit'));
+  }
+
   solicitar_guardado_evaluacion(event: Event): void {
     event.preventDefault();
     this.validacion_evaluacion_solicitada.set(true);
@@ -366,6 +407,7 @@ export class MedicalTabsComponent {
     ['enfermedad', 'Enfermedad Actual'],
     ['evaluacion', 'Evaluación'],
     ['diagnosticos', 'Diagnósticos y Procedimiento'],
+    ['ordenes_medicas', 'Órdenes Médicas'],
     ['apoyo', 'Ex. Apoyo Dx.'],
     ['proced_enf', 'Indicaciones'],
     ['laboratorio', 'Laboratorio'],
@@ -377,12 +419,147 @@ export class MedicalTabsComponent {
   readonly sub_pestana_diagnostico = signal<'diagnosticos' | 'procedimientos'>('diagnosticos');
 
   readonly categorias_diagnostico_procedimiento = [
-    { id: 'diagnosticos', nombre: 'Diagnósticos', icono: 'fa-solid fa-stethoscope' },
-    { id: 'procedimientos', nombre: 'Procedimientos', icono: 'fa-solid fa-kit-medical' },
+    { id: 'diagnosticos', nombre: 'Diagnósticos', descripcion: 'CIE-10 y clasificación', icono: 'fa-solid fa-stethoscope' },
+    { id: 'procedimientos', nombre: 'Procedimientos', descripcion: 'Procedimientos médicos', icono: 'fa-solid fa-kit-medical' },
   ] as const;
 
   seleccionar_sub_pestana_diagnostico(id: 'diagnosticos' | 'procedimientos'): void {
     this.sub_pestana_diagnostico.set(id);
+  }
+
+  readonly sub_pestana_ordenes_medicas = signal<
+    'imagenes' | 'laboratorio' | 'cuidados_enfermeria' | 'nutricion' | 'interconsulta' | 'terapia_rehabilitacion'
+  >('imagenes');
+
+  readonly categorias_ordenes_medicas = [
+    { id: 'imagenes', nombre: 'Imágenes', descripcion: 'Dx por imágenes', icono: 'fa-solid fa-x-ray' },
+    { id: 'laboratorio', nombre: 'Laboratorio', descripcion: 'Análisis clínicos', icono: 'fa-solid fa-flask' },
+    { id: 'cuidados_enfermeria', nombre: 'Cuid. Enfermería', descripcion: 'Cuidados enferm.', icono: 'fa-solid fa-user-nurse' },
+    { id: 'nutricion', nombre: 'Nutrición', descripcion: 'Soporte nutricional', icono: 'fa-solid fa-apple-whole' },
+    { id: 'interconsulta', nombre: 'Interconsulta', descripcion: 'Por especialidad', icono: 'fa-solid fa-user-doctor' },
+    { id: 'terapia_rehabilitacion', nombre: 'Terapia y Rehab.', descripcion: 'Fisioterapia y rehab.', icono: 'fa-solid fa-person-walking' },
+  ] as const;
+
+  readonly imagenes_modal_abierto = signal(false);
+  readonly imagenes_categoria_activa = signal<string | null>(null);
+  readonly imagenes_filtro = signal('');
+  readonly servicios_imagenes_catalogo = signal<ServicioImagen[]>([]);
+  readonly cargando_servicios_imagenes = signal(false);
+  readonly imagenes_seleccionadas = signal<
+    Record<string, { servicio: ServicioImagen; prioridad_id: number | null; diagnostico_id: number | null }>
+  >({});
+
+  readonly categorias_imagenes_modal = [
+    { id: 'radiografias', nombre: 'Radiografías', icono: 'fa-solid fa-x-ray', area_codigo: '012' },
+    { id: 'ecografias', nombre: 'Ecografías', icono: 'fa-solid fa-wave-square', area_codigo: '004' },
+    { id: 'tomografias', nombre: 'Tomografías', icono: 'fa-solid fa-brain', area_codigo: '014' },
+    { id: 'resonancias', nombre: 'Resonancias', icono: 'fa-solid fa-magnet', area_codigo: '013' },
+    { id: 'mamografias', nombre: 'Mamografías', icono: 'fa-solid fa-ribbon', area_codigo: '008' },
+  ] as const;
+
+  readonly servicios_imagenes_filtrados = computed(() => {
+    const termino = this.imagenes_filtro().trim().toLowerCase();
+    const catId = this.imagenes_categoria_activa();
+    const areaCodigo = catId
+      ? this.categorias_imagenes_modal.find((c) => c.id === catId)?.area_codigo
+      : undefined;
+
+    return this.servicios_imagenes_catalogo().filter((s) => {
+      if (areaCodigo && s.area_codigo !== areaCodigo) {
+        return false;
+      }
+      if (!termino) {
+        return true;
+      }
+      return s.nombre.toLowerCase().includes(termino) || s.codigo.toLowerCase().includes(termino);
+    });
+  });
+
+  readonly columnas_servicios_imagenes = computed(() => {
+    const lista = this.servicios_imagenes_filtrados();
+    const mitad = Math.ceil(lista.length / 2);
+    return [lista.slice(0, mitad), lista.slice(mitad)] as const;
+  });
+
+  readonly imagenes_seleccionadas_lista = computed(() => Object.values(this.imagenes_seleccionadas()));
+
+  indice_imagen(columnaIndex: number, itemIndex: number): number {
+    if (columnaIndex === 0) return itemIndex;
+    return Math.ceil(this.servicios_imagenes_filtrados().length / 2) + itemIndex;
+  }
+
+  limpiar_imagenes_seleccionadas(): void {
+    this.imagenes_seleccionadas.set({});
+  }
+
+  seleccionar_sub_pestana_ordenes_medicas(
+    id: 'imagenes' | 'laboratorio' | 'cuidados_enfermeria' | 'nutricion' | 'interconsulta' | 'terapia_rehabilitacion',
+  ): void {
+    this.sub_pestana_ordenes_medicas.set(id);
+  }
+
+  abrir_modal_imagenes(): void {
+    this.imagenes_categoria_activa.set(null);
+    this.imagenes_filtro.set('');
+    this.imagenes_modal_abierto.set(true);
+    this.cargar_servicios_imagenes();
+  }
+
+  cerrar_modal_imagenes(): void {
+    this.imagenes_modal_abierto.set(false);
+  }
+
+  seleccionar_categoria_imagenes(id: string | null): void {
+    this.imagenes_categoria_activa.set(id);
+  }
+
+  private cargar_servicios_imagenes(): void {
+    if (this.servicios_imagenes_catalogo().length > 0) {
+      return;
+    }
+    this.cargando_servicios_imagenes.set(true);
+    this.imagenService.buscar_servicios_imagen('').subscribe({
+      next: (res) => {
+        this.servicios_imagenes_catalogo.set(res?.data ?? []);
+        this.cargando_servicios_imagenes.set(false);
+      },
+      error: () => {
+        this.servicios_imagenes_catalogo.set([]);
+        this.cargando_servicios_imagenes.set(false);
+      },
+    });
+  }
+
+  esta_imagen_seleccionada(codigo: string): boolean {
+    return !!this.imagenes_seleccionadas()[codigo];
+  }
+
+  toggle_servicio_imagen(servicio: ServicioImagen): void {
+    const actual = { ...this.imagenes_seleccionadas() };
+    if (actual[servicio.codigo]) {
+      delete actual[servicio.codigo];
+    } else {
+      actual[servicio.codigo] = {
+        servicio,
+        prioridad_id: this.prioridades_orden()[0]?.prioridad_id ?? null,
+        diagnostico_id: this.diagnosticos()[0]?.diagnostico_id ?? null,
+      };
+    }
+    this.imagenes_seleccionadas.set(actual);
+  }
+
+  actualizar_prioridad_imagen(codigo: string, prioridadId: string): void {
+    const actual = { ...this.imagenes_seleccionadas() };
+    if (!actual[codigo]) return;
+    actual[codigo] = { ...actual[codigo], prioridad_id: prioridadId ? Number(prioridadId) : null };
+    this.imagenes_seleccionadas.set(actual);
+  }
+
+  actualizar_diagnostico_imagen(codigo: string, diagnosticoId: string): void {
+    const actual = { ...this.imagenes_seleccionadas() };
+    if (!actual[codigo]) return;
+    actual[codigo] = { ...actual[codigo], diagnostico_id: diagnosticoId ? Number(diagnosticoId) : null };
+    this.imagenes_seleccionadas.set(actual);
   }
 
   seleccionar_pestana(id: string): void {

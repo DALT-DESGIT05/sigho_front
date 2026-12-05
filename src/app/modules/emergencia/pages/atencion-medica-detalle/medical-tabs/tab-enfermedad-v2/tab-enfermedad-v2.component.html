@@ -1,0 +1,154 @@
+<div class="tab-enfermedad-v2">
+  @if (cargando()) {
+    <p class="text-muted mb-0">Consultando enfermedad actual...</p>
+  } @else {
+    <div class="row g-3">
+      <div class="col-12 col-xl-6">
+        <fieldset class="clinical-section-card h-100">
+          <legend>Motivo y cuadro clínico</legend>
+
+          <div class="mb-2">
+            <app-text-area
+              label="Motivo de la consulta"
+              placeholder="Ej.: Dolor abdominal intenso desde ayer"
+              [rows]="2"
+              [maxlength]="200"
+              [value]="motivo_consulta()"
+              [disabled]="!habilitado()"
+              (valueChange)="motivo_consulta.set('' + ($event ?? ''))"
+            />
+          </div>
+
+          <div class="mb-2">
+            <span class="form-label v2-label d-block">Tiempo de enfermedad</span>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <div style="width: 80px;">
+                <app-input-text
+                  size="sm"
+                  type="number"
+                  placeholder="3"
+                  [showLabel]="false"
+                  [value]="tiempo_valor() !== null ? '' + tiempo_valor() : ''"
+                  [disabled]="!habilitado()"
+                  (valueChange)="tiempo_valor.set($event ? +$event : null)"
+                />
+              </div>
+              <div class="v2-chips" role="group" aria-label="Unidad de tiempo de enfermedad">
+                @for (u of unidadesTiempo(); track u) {
+                  <button
+                    type="button"
+                    class="v2-chip"
+                    [class.is-selected]="tiempo_unidad() === u"
+                    [disabled]="!habilitado()"
+                    (click)="tiempo_unidad.set(u)"
+                  >
+                    {{ u }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <span class="form-label v2-label d-block">Síntomas principales</span>
+            <div class="v2-chips">
+              @for (sintoma of sintomasCatalogo(); track sintoma) {
+                <button
+                  type="button"
+                  class="v2-chip"
+                  [class.is-selected]="esta_sintoma_seleccionado(sintoma)"
+                  [disabled]="!habilitado()"
+                  (click)="toggle_sintoma(sintoma)"
+                >
+                  {{ sintoma }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div>
+            <app-text-area
+              label="Detalle adicional (opcional)"
+              placeholder="Detalle adicional (opcional)"
+              [rows]="2"
+              [maxlength]="500"
+              [value]="detalle_adicional()"
+              [disabled]="!habilitado()"
+              (valueChange)="detalle_adicional.set('' + ($event ?? ''))"
+            />
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="col-12 col-xl-6">
+        <fieldset class="clinical-section-card h-100">
+          <legend>Funciones biológicas</legend>
+          @if (mostrarSeleccionarTodos()) {
+            <div class="d-flex justify-content-end mb-2">
+              <button
+                type="button"
+                class="v2-link-btn"
+                [disabled]="!habilitado() || todo_conservado()"
+                (click)="seleccionar_todo_conservado()"
+              >
+                Todo conservado
+              </button>
+            </div>
+          }
+
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th style="width: 24%;">FUNCIÓN</th>
+                  @for (est of estadosFunciones(); track est.codigo) {
+                    <th class="text-center">{{ est.nombre | uppercase }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of funciones(); track item.id) {
+                  <tr>
+                    <td class="fw-medium">{{ item.nombre }}</td>
+                    <td [attr.colspan]="estadosFunciones().length">
+                      <app-estado-clinico
+                        [opciones]="estadosFunciones()"
+                        [valor]="item.estado"
+                        [disabled]="!habilitado()"
+                        [ariaLabel]="item.nombre"
+                        (valorChange)="cambiar_estado_funcion(item.id, $event)"
+                      />
+                    </td>
+                  </tr>
+                  @if (mostrar_detalle(item.estado)) {
+                    <tr>
+                      <td [attr.colspan]="estadosFunciones().length + 1">
+                        <app-input-text
+                          size="sm"
+                          placeholder="Detalle..."
+                          [value]="item.observacion"
+                          [disabled]="!habilitado()"
+                          (valueChange)="cambiar_observacion_funcion(item.id, '' + ($event ?? ''))"
+                        />
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-3">
+      <app-button
+        text="Guardar"
+        action="save"
+        [loading]="guardando()"
+        [disabled]="!habilitado() || guardando()"
+        (clicked)="emitir_guardado()"
+      />
+    </div>
+  }
+</div>

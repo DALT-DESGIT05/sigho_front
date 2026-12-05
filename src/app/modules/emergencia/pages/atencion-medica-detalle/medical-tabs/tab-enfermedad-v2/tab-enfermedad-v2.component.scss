@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.tab-enfermedad-v2 {
+  overflow-x: hidden;
+}
+
+.tab-enfermedad-v2 .row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.v2-label {
+  color: var(--palette-gray-700, #374151);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.v2-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--palette-primary-fap, #003b7a);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.v2-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.v2-chip {
+  background: var(--palette-white, #ffffff);
+  border: 1px solid var(--palette-gray-300, #d1d5db);
+  border-radius: 999px;
+  color: var(--palette-gray-700, #374151);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.7rem;
+  transition: all 0.15s ease;
+
+  &:not(.is-selected):hover:not(:disabled) {
+    border-color: var(--palette-primary-fap, #003b7a);
+    color: var(--palette-primary-fap, #003b7a);
+  }
+
+  &.is-selected {
+    background: var(--palette-primary-fap, #003b7a);
+    border-color: var(--palette-primary-fap, #003b7a);
+    color: var(--palette-white, #ffffff);
+  }
+}

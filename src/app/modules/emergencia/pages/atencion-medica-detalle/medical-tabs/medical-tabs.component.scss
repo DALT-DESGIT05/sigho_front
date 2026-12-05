@@ -1,5 +1,7 @@
 :host {
   display: block;
+  max-width: 100%;
+  min-width: 0;
 }
 .medical-tabs {
   min-width: 0;
@@ -18,8 +20,16 @@
   color: var(--palette-primary-fap-text) !important;
   font-size: 12px;
   min-height: 2.4rem;
-  padding: 0.55rem 0.85rem;
+  padding: 0.55rem 0.65rem;
   white-space: nowrap;
+}
+
+@media (max-width: 1199.98px) {
+  .medical-tabs .nav-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 }
 .medical-tabs .nav-link:hover:not(.active),
 .medical-tabs .nav-link:focus-visible {
@@ -42,17 +52,18 @@
   color: var(--palette-primary-fap) !important;
 }
 // Colores y variables estilo hospi_front para alta legibilidad clínica
-$clinical-blue: #002060;
-$clinical-sky-dark: #337ab7;
-$clinical-sky-light: #bdd7ee;
-$clinical-card-bg: #f4f9fd;
-$clinical-border: #d5e2ee;
-$clinical-input-border: #9fc5e8;
-$clinical-text: #1f2937;
+$clinical-blue: var(--palette-primary-fap-text, #002060);
+$clinical-sky-dark: var(--palette-primary-fap, #337ab7);
+$clinical-sky-light: var(--palette-primary-200, #bdd7ee);
+$clinical-card-bg: var(--palette-info-10, #f4f9fd);
+$clinical-border: var(--palette-primary-200, #d5e2ee);
+$clinical-input-border: var(--palette-primary-300, #9fc5e8);
+$clinical-text: var(--palette-gray-800, #1f2937);
 
 .tab-pane-content {
   display: grid;
-  gap: 1rem;
+  gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 
   input.form-control,
@@ -79,25 +90,6 @@ $clinical-text: #1f2937;
 .tab-pane-content .row {
   margin-left: 0;
   margin-right: 0;
-}
-.clinical-section-card {
-  background: $clinical-card-bg;
-  border: 1px solid $clinical-sky-light;
-  border-radius: 0.7rem;
-  margin: 0 0 1rem;
-  padding: 1.15rem 0.9rem 0.25rem;
-}
-.clinical-section-card > legend {
-  background: $clinical-card-bg;
-  color: $clinical-blue;
-  float: none;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  margin: -1.75rem 0 0.75rem;
-  padding: 0 0.4rem;
-  text-transform: uppercase;
-  width: auto;
 }
 .clinical-section-card--regional {
   padding-bottom: 0.9rem;
@@ -144,8 +136,8 @@ $clinical-text: #1f2937;
   border: 1px solid $clinical-sky-light;
   border-radius: 0.5rem;
   color: $clinical-blue;
-  margin: 0 0 1rem;
-  padding: 0.55rem 0.8rem;
+  margin: 0 0 0.25rem;
+  padding: 0.35rem 0.75rem;
 }
 .evaluation-type-selector strong {
   color: $clinical-blue;
@@ -155,7 +147,9 @@ $clinical-text: #1f2937;
 .prescription-table-card {
   border: 1px solid $clinical-border;
   border-radius: 0.6rem;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 .motivo-consulta .table,
 .clinical-section-card .table,
@@ -1056,7 +1050,7 @@ $clinical-text: #1f2937;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  margin: -1.75rem 0 0.75rem;
+  margin: -1.1rem 0 0.25rem;
   padding: 0 0.4rem;
   text-transform: uppercase;
   width: auto;
@@ -1256,6 +1250,7 @@ $clinical-text: #1f2937;
   cursor: pointer;
   display: flex;
   gap: 0.6rem;
+  height: 100%;
   justify-content: space-between;
   min-height: 52px;
   padding: 0.75rem 0.85rem;
@@ -1458,4 +1453,73 @@ $clinical-text: #1f2937;
     justify-content: flex-start;
     padding-right: 0;
   }
+}
+
+.orden-medica-card {
+  align-items: center;
+  background: var(--palette-info-10, #f0f7ff);
+  border: 1px solid var(--palette-primary-200, #d5e2ee);
+  border-radius: 0.65rem;
+  color: var(--palette-primary-fap-text, #003b7a);
+  cursor: pointer;
+  display: flex;
+  gap: 0.55rem;
+  height: 100%;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  width: 100%;
+
+  &:hover {
+    background: var(--palette-primary-50, #e6f0fa);
+    border-color: var(--palette-primary-fap, #003b7a);
+    box-shadow: 0 3px 10px rgba(0, 59, 122, 0.12);
+  }
+
+  &.is-selected {
+    background: var(--palette-primary-50, #e6f0fa);
+    border-color: var(--palette-primary-fap, #003b7a);
+    box-shadow: 0 3px 12px rgba(0, 59, 122, 0.16);
+  }
+}
+
+.orden-medica-card__icon {
+  align-items: center;
+  color: var(--palette-primary-fap, #003b7a);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  justify-content: center;
+  width: 1.75rem;
+}
+
+.orden-medica-card__divider {
+  align-self: stretch;
+  background: var(--palette-primary-200, #d5e2ee);
+  flex-shrink: 0;
+  width: 1px;
+}
+
+.orden-medica-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.orden-medica-card__title {
+  color: var(--palette-primary-fap-text, #003b7a);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.orden-medica-card__desc {
+  color: var(--palette-gray-600, #4b5563);
+  font-size: 0.68rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

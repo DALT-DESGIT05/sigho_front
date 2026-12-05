@@ -22,12 +22,12 @@
   font-size: 1.1rem;
   font-weight: 600;
   margin: 0;
-  color: #1e293b;
+  color: var(--palette-gray-800, #1e293b);
 }
 
 .laboratory-view-tabs {
   display: flex;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 2px solid var(--palette-gray-200, #e2e8f0);
   gap: 0.5rem;
 }
 
@@ -37,14 +37,14 @@
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #64748b;
+  color: var(--palette-gray-500, #64748b);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   transition: all 0.2s ease;
 
   &:hover {
-    color: #0f172a;
+    color: var(--palette-gray-900, #0f172a);
   }
 
   &.active {
@@ -71,7 +71,7 @@
 }
 
 .laboratory-catalog-modal {
-  background: #ffffff;
+  background: var(--palette-white, #ffffff);
   border-radius: 0.75rem;
   width: 100%;
   max-width: 950px;
@@ -86,12 +86,12 @@
     align-items: center;
     justify-content: space-between;
     padding: 1rem 1.25rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--palette-gray-200, #e2e8f0);
 
     .modal-title {
       font-size: 1.125rem;
       font-weight: 600;
-      color: #0f172a;
+      color: var(--palette-gray-900, #0f172a);
       margin: 0;
     }
   }
@@ -106,8 +106,8 @@
     display: flex;
     align-items: center;
     padding: 0.75rem 1.25rem;
-    border-top: 1px solid #e2e8f0;
-    background-color: #f8fafc;
+    border-top: 1px solid var(--palette-gray-200, #e2e8f0);
+    background-color: var(--palette-gray-50, #f8fafc);
     flex-wrap: wrap;
     gap: 0.75rem;
   }
@@ -122,7 +122,7 @@
 .laboratory-areas-column {
   width: 250px;
   flex-shrink: 0;
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--palette-gray-200, #e2e8f0);
   padding-right: 1rem;
   display: flex;
   flex-direction: column;
@@ -131,7 +131,7 @@
     font-size: 0.8125rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: #64748b;
+    color: var(--palette-gray-500, #64748b);
     margin-bottom: 0.5rem;
     letter-spacing: 0.05em;
   }
@@ -154,13 +154,13 @@
   background: transparent;
   border-radius: 0.375rem;
   font-size: 0.875rem;
-  color: #334155;
+  color: var(--palette-gray-700, #334155);
   text-align: left;
   cursor: pointer;
   transition: all 0.15s ease;
 
   &:hover {
-    background-color: #f1f5f9;
+    background-color: var(--palette-gray-100, #f1f5f9);
   }
 
   &.active {
@@ -190,25 +190,25 @@
   }
 
   .laboratory-area-count {
-    background-color: #f1f5f9;
+    background-color: var(--palette-gray-100, #f1f5f9);
     padding: 0.125rem 0.375rem;
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #64748b;
+    color: var(--palette-gray-500, #64748b);
   }
 }
 
 .clinical-section-card {
-  background: #f4f9fd;
-  border: 1px solid #bdd7ee;
+  background: var(--palette-info-10, #f4f9fd);
+  border: 1px solid var(--palette-primary-200, #bdd7ee);
   border-radius: 0.7rem;
   margin: 0 0 1rem;
   padding: 1.15rem 0.9rem 0.25rem;
 
   > legend {
-    background: #f4f9fd;
-    color: #002060;
+    background: var(--palette-info-10, #f4f9fd);
+    color: var(--palette-primary-fap-text, #002060);
     float: none;
     font-size: 11px;
     font-weight: 600;
@@ -220,18 +220,18 @@
   }
 
   .table-responsive {
-    border: 1px solid #d5e2ee;
+    border: 1px solid var(--palette-primary-200, #d5e2ee);
     border-radius: 0.6rem;
     overflow: hidden;
   }
 
   .table {
-    border-color: #d5e2ee;
+    border-color: var(--palette-primary-200, #d5e2ee);
     margin: 0;
 
     > thead > tr > th {
-      background: #bdd7ee !important;
-      color: #002060 !important;
+      background: var(--palette-primary-200, #bdd7ee) !important;
+      color: var(--palette-primary-fap-text, #002060) !important;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -241,7 +241,7 @@
     }
 
     > tbody > tr > td {
-      border-color: #d5e2ee;
+      border-color: var(--palette-primary-200, #d5e2ee);
       color: #1f2937;
       font-size: 12px;
       padding: 0.5rem 0.7rem;

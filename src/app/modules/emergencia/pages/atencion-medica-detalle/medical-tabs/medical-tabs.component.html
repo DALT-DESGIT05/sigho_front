@@ -19,15 +19,11 @@
   } @else {
     @switch (pestana_activa()) {
       @case ('enfermedad') {
-        <app-tab-enfermedad
-          [detalle]="detalle()"
-          [formulario]="formulario()"
-          [funciones_biologicas]="funciones_biologicas()"
-          [cargando_funciones_biologicas]="cargando_funciones_biologicas()"
+        <app-tab-enfermedad-v2
+          [habilitado]="!!detalle().fecha_hora_llamada_med"
+          [cargando]="cargando_funciones_biologicas()"
           [guardando]="guardando()"
-          [validacion_solicitada]="validacion_enfermedad_solicitada()"
-          (actualizarCampo)="actualizar($event.campo, $event.event)"
-          (solicitarGuardado)="solicitar_guardado_enfermedad($event)"
+          (guardar)="solicitar_guardado_enfermedad_v2($event)"
         />
       }
       @case ('evaluacion') {
@@ -47,17 +43,23 @@
       }
       @case ('diagnosticos') {
         <div class="tab-pane-content">
-          <div class="apoyo-imagen-categorias row g-2 mb-3">
+          <div class="row g-2 mb-3">
             @for (categoria of categorias_diagnostico_procedimiento; track categoria.id) {
-              <div class="col-12 col-sm-6 col-lg-3">
+              <div class="col-12 col-sm-6 col-md-4 col-lg-3">
                 <button
                   type="button"
-                  class="apoyo-imagen-cat-btn"
+                  class="orden-medica-card"
                   [class.is-selected]="sub_pestana_diagnostico() === categoria.id"
                   (click)="seleccionar_sub_pestana_diagnostico(categoria.id)"
                 >
-                  <span class="apoyo-imagen-cat-label">{{ categoria.nombre }}</span>
-                  <i [class]="categoria.icono" aria-hidden="true"></i>
+                  <span class="orden-medica-card__icon">
+                    <i [class]="categoria.icono" aria-hidden="true"></i>
+                  </span>
+                  <span class="orden-medica-card__divider" aria-hidden="true"></span>
+                  <span class="orden-medica-card__content">
+                    <span class="orden-medica-card__title">{{ categoria.nombre }}</span>
+                    <span class="orden-medica-card__desc">{{ categoria.descripcion }}</span>
+                  </span>
                 </button>
               </div>
             }
@@ -80,6 +82,389 @@
               [diagnosticos]="diagnosticos()"
               [habilitado]="!!detalle().fecha_hora_llamada_med"
             />
+          }
+        </div>
+      }
+      @case ('ordenes_medicas') {
+        <div class="tab-pane-content">
+          <div class="row g-2 mb-3">
+            @for (categoria of categorias_ordenes_medicas; track categoria.id) {
+              <div class="col-12 col-sm-6 col-md-4 col-xl">
+                <button
+                  type="button"
+                  class="orden-medica-card"
+                  [class.is-selected]="sub_pestana_ordenes_medicas() === categoria.id"
+                  (click)="seleccionar_sub_pestana_ordenes_medicas(categoria.id)"
+                >
+                  <span class="orden-medica-card__icon">
+                    <i [class]="categoria.icono" aria-hidden="true"></i>
+                  </span>
+                  <span class="orden-medica-card__divider" aria-hidden="true"></span>
+                  <span class="orden-medica-card__content">
+                    <span class="orden-medica-card__title">{{ categoria.nombre }}</span>
+                    <span class="orden-medica-card__desc">{{ categoria.descripcion }}</span>
+                  </span>
+                </button>
+              </div>
+            }
+          </div>
+
+          @if (imagenes_modal_abierto()) {
+            <div class="laboratory-modal-backdrop" role="presentation">
+              <div
+                class="laboratory-catalog-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="imagenes-modal-title"
+              >
+                <div class="modal-header">
+                  <h5 id="imagenes-modal-title" class="modal-title">Órdenes de Imágenes</h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    aria-label="Cerrar"
+                    (click)="cerrar_modal_imagenes()"
+                  ></button>
+                </div>
+                <div class="modal-body">
+                  <div
+                    class="laboratory-catalog-layout"
+                    [class.has-selected-panel]="imagenes_seleccionadas_lista().length > 0"
+                  >
+                    <fieldset class="laboratory-fieldset laboratory-fieldset--areas">
+                      <legend><i class="fa-solid fa-list-check" aria-hidden="true"></i>Categorías</legend>
+                      <nav class="laboratory-area-nav" aria-label="Categorías de imágenes">
+                        <div class="laboratory-area-list">
+                          <button
+                            type="button"
+                            class="laboratory-area-item"
+                            [class.active]="imagenes_categoria_activa() === null"
+                            (click)="seleccionar_categoria_imagenes(null)"
+                          >
+                            <span class="laboratory-area-info">
+                              <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                              <span>Todas las categorías</span>
+                            </span>
+                          </button>
+                          @for (cat of categorias_imagenes_modal; track cat.id) {
+                            <button
+                              type="button"
+                              class="laboratory-area-item"
+                              [class.active]="imagenes_categoria_activa() === cat.id"
+                              (click)="seleccionar_categoria_imagenes(cat.id)"
+                            >
+                              <span class="laboratory-area-info">
+                                <i [class]="cat.icono" aria-hidden="true"></i>
+                                <span>{{ cat.nombre }}</span>
+                              </span>
+                            </button>
+                          }
+                        </div>
+                      </nav>
+                    </fieldset>
+                    <fieldset class="laboratory-fieldset laboratory-fieldset--exams">
+                      <legend><i class="fa-solid fa-x-ray" aria-hidden="true"></i>Exámenes Disponibles</legend>
+                      <div class="laboratory-tab-content">
+                        <div class="laboratory-search mb-3">
+                          <span class="laboratory-search-icon">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                          </span>
+                          <input
+                            type="search"
+                            class="form-control"
+                            placeholder="Buscar examen por código o descripción..."
+                            [value]="imagenes_filtro()"
+                            (input)="imagenes_filtro.set($any($event.target).value)"
+                          />
+                        </div>
+                        @if (servicios_imagenes_filtrados().length === 0) {
+                          <p class="text-muted mb-0">No se encontraron servicios para esta categoría.</p>
+                        } @else {
+                          <div class="row g-3 laboratory-service-columns">
+                            @for (columna of columnas_servicios_imagenes(); track $index; let columna_index = $index) {
+                              <div class="col-12 col-xl-6">
+                                <ul class="list-group">
+                                  @for (servicio of columna; track servicio.codigo; let servicio_index = $index) {
+                                    <li class="list-group-item d-flex align-items-center">
+                                      <span class="me-2">{{ indice_imagen(columna_index, servicio_index) + 1 }}.</span>
+                                      <input
+                                        type="checkbox"
+                                        class="form-check-input me-2 mt-0"
+                                        [checked]="esta_imagen_seleccionada(servicio.codigo)"
+                                        (change)="toggle_servicio_imagen(servicio)"
+                                      />
+                                      <span class="form-check-label">{{ servicio.codigo + ' - ' + servicio.nombre }}</span>
+                                    </li>
+                                  }
+                                </ul>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </fieldset>
+                    @if (imagenes_seleccionadas_lista().length > 0) {
+                      <fieldset class="laboratory-fieldset laboratory-fieldset--selected">
+                        <legend class="d-flex align-items-center justify-content-between">
+                          <span>
+                            <i class="fa-solid fa-clipboard-check text-primary me-1" aria-hidden="true"></i>
+                            Seleccionados ({{ imagenes_seleccionadas_lista().length }})
+                          </span>
+                          <button
+                            type="button"
+                            class="btn btn-link btn-sm text-danger text-decoration-none p-0 fw-normal"
+                            style="font-size: 11px"
+                            title="Quitar todas las selecciones"
+                            (click)="limpiar_imagenes_seleccionadas()"
+                          >
+                            <i class="fa-solid fa-trash-can me-1"></i>Limpiar
+                          </button>
+                        </legend>
+                        <div class="d-flex flex-column gap-2" style="max-height: 62vh; overflow-y: auto;">
+                          @for (sel of imagenes_seleccionadas_lista(); track sel.servicio.codigo) {
+                            <div class="border rounded p-2 d-flex flex-column gap-1 bg-white">
+                              <div class="d-flex align-items-start justify-content-between gap-2">
+                                <span class="small fw-semibold">{{ sel.servicio.codigo }} - {{ sel.servicio.nombre }}</span>
+                                <button
+                                  type="button"
+                                  class="btn-close"
+                                  style="font-size: 0.65rem;"
+                                  aria-label="Quitar"
+                                  (click)="toggle_servicio_imagen(sel.servicio)"
+                                ></button>
+                              </div>
+                              <select
+                                class="form-select form-select-sm"
+                                [value]="sel.prioridad_id ?? ''"
+                                (change)="actualizar_prioridad_imagen(sel.servicio.codigo, $any($event.target).value)"
+                              >
+                                <option value="">Prioridad...</option>
+                                @for (p of prioridades_orden(); track p.prioridad_id) {
+                                  <option [value]="p.prioridad_id">{{ p.nombre }}</option>
+                                }
+                              </select>
+                              <select
+                                class="form-select form-select-sm"
+                                [value]="sel.diagnostico_id ?? ''"
+                                (change)="actualizar_diagnostico_imagen(sel.servicio.codigo, $any($event.target).value)"
+                              >
+                                <option value="">Diagnóstico...</option>
+                                @for (dx of diagnosticos(); track dx.diagnostico_id) {
+                                  <option [value]="dx.diagnostico_id">{{ dx.codigo }} - {{ dx.descripcion }}</option>
+                                }
+                              </select>
+                            </div>
+                          }
+                        </div>
+                      </fieldset>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @switch (sub_pestana_ordenes_medicas()) {
+            @case ('imagenes') {
+              <fieldset class="clinical-section-card">
+                <div class="clinical-list-header">
+                  <div class="clinical-title-actions">
+                    <h3>Órdenes de Imágenes</h3>
+                    <app-button
+                      action="create"
+                      color="primary"
+                      size="sm"
+                      [soloIcono]="true"
+                      title="Agregar orden de imágenes"
+                      (clicked)="abrir_modal_imagenes()"
+                    />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Área</th>
+                        <th>Servicio</th>
+                        <th>Diagnóstico</th>
+                        <th>Prioridad</th>
+                        <th>Contraste</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (ordenes_imagen().length === 0) {
+                        <tr>
+                          <td colspan="5" class="text-center text-muted">No se registran órdenes de imágenes.</td>
+                        </tr>
+                      } @else {
+                        @for (orden of ordenes_imagen(); track orden.imagen_id) {
+                          <tr>
+                            <td>{{ orden.area_nombre || '-' }}</td>
+                            <td>{{ orden.servicio_nombre || orden.servicio_codigo }}</td>
+                            <td>{{ orden.diagnostico_codigo || '-' }}</td>
+                            <td>{{ orden.prioridad_nombre || '-' }}</td>
+                            <td>{{ orden.requiere_contraste ? 'Sí' : 'No' }}</td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </fieldset>
+            }
+            @case ('laboratorio') {
+              <fieldset class="clinical-section-card">
+                <div class="clinical-list-header">
+                  <div class="clinical-title-actions">
+                    <h3>Órdenes de Laboratorio</h3>
+                    <app-button
+                      action="create"
+                      color="primary"
+                      size="sm"
+                      [soloIcono]="true"
+                      title="Agregar orden de laboratorio"
+                      (clicked)="seleccionar_pestana('laboratorio')"
+                    />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Fecha</th>
+                        <th>Área</th>
+                        <th>Examen</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (ordenes_laboratorio().length === 0) {
+                        <tr>
+                          <td colspan="5" class="text-center text-muted">No se registran órdenes de laboratorio.</td>
+                        </tr>
+                      } @else {
+                        @for (orden of ordenes_laboratorio(); track orden.orden_id) {
+                          <tr>
+                            <td>{{ orden.fecha_hora_orden || '-' }}</td>
+                            <td>{{ orden.area_nombre || '-' }}</td>
+                            <td>{{ orden.servicio_nombre || '-' }}</td>
+                            <td>{{ orden.prioridad_nombre || '-' }}</td>
+                            <td>{{ orden.estado_laboratorio_nombre || orden.estado_nombre || '-' }}</td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </fieldset>
+            }
+            @case ('cuidados_enfermeria') {
+              <fieldset class="clinical-section-card">
+                <div class="clinical-list-header">
+                  <div class="clinical-title-actions">
+                    <h3>Órdenes de Cuidados de Enfermería</h3>
+                    <app-button
+                      action="create"
+                      color="primary"
+                      size="sm"
+                      [soloIcono]="true"
+                      title="Agregar cuidado de enfermería"
+                      (clicked)="seleccionar_pestana('proced_enf')"
+                    />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Código</th>
+                        <th>Indicación / Actividad</th>
+                        <th>Prioridad</th>
+                        <th>Indicaciones</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (ordenes_proced_enf().length === 0) {
+                        <tr>
+                          <td colspan="5" class="text-center text-muted">No se registran cuidados de enfermería.</td>
+                        </tr>
+                      } @else {
+                        @for (orden of ordenes_proced_enf(); track orden.procedimiento_id) {
+                          <tr>
+                            <td>{{ orden.servicio_codigo || '-' }}</td>
+                            <td>{{ orden.servicio_nombre || '-' }}</td>
+                            <td>{{ orden.prioridad_nombre || '-' }}</td>
+                            <td>{{ orden.indicaciones || '-' }}</td>
+                            <td>{{ orden.estado_nombre || '-' }}</td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </fieldset>
+            }
+            @case ('interconsulta') {
+              <fieldset class="clinical-section-card">
+                <div class="clinical-list-header">
+                  <div class="clinical-title-actions">
+                    <h3>Órdenes de Interconsulta</h3>
+                    <app-button
+                      action="create"
+                      color="primary"
+                      size="sm"
+                      [soloIcono]="true"
+                      title="Agregar interconsulta"
+                      (clicked)="seleccionar_pestana('interconsulta')"
+                    />
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th>Clase</th>
+                        <th>Área</th>
+                        <th>Especialidad</th>
+                        <th>Qué se solicita</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @if (ordenes_interconsulta().length === 0) {
+                        <tr>
+                          <td colspan="5" class="text-center text-muted">No se registran interconsultas.</td>
+                        </tr>
+                      } @else {
+                        @for (orden of ordenes_interconsulta(); track orden.interconsulta_id) {
+                          <tr>
+                            <td>{{ orden.prioridad_nombre || '-' }}</td>
+                            <td>{{ orden.area_nombre || '-' }}</td>
+                            <td>{{ orden.especialidad_nombre || '-' }}</td>
+                            <td>{{ orden.que_solicita || '-' }}</td>
+                            <td>{{ orden.estado_nombre || '-' }}</td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </fieldset>
+            }
+            @case ('nutricion') {
+              <fieldset class="clinical-section-card">
+                <legend>Órdenes de Nutrición</legend>
+                <p class="text-muted mb-0">No se registran órdenes de nutrición.</p>
+              </fieldset>
+            }
+            @case ('terapia_rehabilitacion') {
+              <fieldset class="clinical-section-card">
+                <legend>Órdenes de Terapia y Rehabilitación</legend>
+                <p class="text-muted mb-0">No se registran órdenes de terapia y rehabilitación.</p>
+              </fieldset>
+            }
           }
         </div>
       }

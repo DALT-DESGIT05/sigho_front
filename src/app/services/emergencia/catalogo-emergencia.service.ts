@@ -49,7 +49,7 @@ export class CatalogoEmergenciaService {
     return this.httpClient
       .get<ResponseInteface<CatalogosEmergencia>>(`${this.baseUrl}v1/catalogos/catalogo/index`, { params })
       .pipe(
-        tap(({ data }) => this.almacenarEnCache(data)),
+        tap(({ data }) => this.almacenarEnCache(data, faltantes)),
         map((response) => ({
           ...response,
           data: this.construirDesdeCache(tablas),
@@ -84,8 +84,21 @@ export class CatalogoEmergenciaService {
     return this.cargandoSignosVitales$;
   }
 
-  private almacenarEnCache(data: Partial<CatalogosEmergencia>): void {
+  private almacenarEnCache(
+    data: Partial<CatalogosEmergencia>,
+    solicitadas?: (keyof CatalogosEmergencia)[],
+  ): void {
     if (!data) return;
+    if (solicitadas && solicitadas.length > 0) {
+      for (const tabla of solicitadas) {
+        const key = tabla as string;
+        const items = data[tabla];
+        if (Array.isArray(items)) {
+          this.catalogoCache.set(key, items);
+        }
+      }
+      return;
+    }
     Object.entries(data).forEach(([key, items]) => {
       if (Array.isArray(items) && items.length > 0) {
         this.catalogoCache.set(key, items);

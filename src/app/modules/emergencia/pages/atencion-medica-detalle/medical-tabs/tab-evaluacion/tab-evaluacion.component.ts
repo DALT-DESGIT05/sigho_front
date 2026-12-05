@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
-import { CheckToggleComponent } from '../../../../../../components/check-toggle/check-toggle.component';
+import { EstadoClinicoComponent, EstadoClinicoOpcion } from '../../../../../../components/estado-clinico/estado-clinico.component';
+import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
 import { RadioComponent } from '../../../../../../components/radio/radio.component';
 import { TextAreaComponent } from '../../../../../../components/text-area/text-area.component';
 import {
@@ -14,12 +15,17 @@ import {
 @Component({
   selector: 'app-tab-evaluacion',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, CheckToggleComponent, RadioComponent, TextAreaComponent],
+  imports: [CommonModule, ButtonComponent, EstadoClinicoComponent, InputTextComponent, RadioComponent, TextAreaComponent],
   templateUrl: './tab-evaluacion.component.html',
   styleUrl: '../medical-tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabEvaluacionComponent {
+  readonly opciones_regional: readonly EstadoClinicoOpcion[] = [
+    { codigo: 'CONSERVADO', nombre: 'Conservado', color: 'success' },
+    { codigo: 'PATOLOGICO', nombre: 'Patológico', color: 'danger' },
+    { codigo: 'NO_EVALUADO', nombre: 'No evaluado', color: 'secondary' },
+  ];
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly formulario = input.required<EvaluacionMedicaData>();
   readonly examenes_regionales = input<readonly ExamenRegional[]>([]);
@@ -40,9 +46,10 @@ export class TabEvaluacionComponent {
   seleccionar_estado_regional(
     examen: ExamenRegional,
     tipo: 'CONSERVADO' | 'PATOLOGICO' | 'NO_EVALUADO',
-    event: Event,
+    event: Event | boolean,
   ): void {
-    const seleccionado = (event.target as HTMLInputElement).checked;
+    const seleccionado =
+      typeof event === 'boolean' ? event : (event.target as HTMLInputElement).checked;
 
     if (!seleccionado) {
       if (examen.estado_tipo === tipo) {

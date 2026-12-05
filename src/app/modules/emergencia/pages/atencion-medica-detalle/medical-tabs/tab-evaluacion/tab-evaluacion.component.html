@@ -68,47 +68,26 @@
               @for (examen of examenes_regionales(); track examen.examen_id) {
                 <tr>
                   <td>{{ examen.nombre }}</td>
-                  <td class="text-center">
-                    <app-check-toggle
-                      color="success"
-                      size="sm"
-                      [showInactiveColor]="false"
-                      [checked]="examen.estado_tipo === 'CONSERVADO'"
+                  <td colspan="3">
+                    <app-estado-clinico
+                      [opciones]="opciones_regional"
+                      [valor]="examen.estado_tipo"
                       [disabled]="!detalle().fecha_hora_llamada_med"
-                      (change)="seleccionar_estado_regional(examen, 'CONSERVADO', $event)"
-                    />
-                  </td>
-                  <td class="text-center">
-                    <app-check-toggle
-                      color="danger"
-                      size="sm"
-                      [showInactiveColor]="false"
-                      [checked]="examen.estado_tipo === 'PATOLOGICO'"
-                      [disabled]="!detalle().fecha_hora_llamada_med"
-                      (change)="seleccionar_estado_regional(examen, 'PATOLOGICO', $event)"
-                    />
-                  </td>
-                  <td class="text-center">
-                    <app-check-toggle
-                      color="secondary"
-                      size="sm"
-                      [showInactiveColor]="false"
-                      [checked]="examen.estado_tipo === 'NO_EVALUADO'"
-                      [disabled]="!detalle().fecha_hora_llamada_med"
-                      (change)="seleccionar_estado_regional(examen, 'NO_EVALUADO', $event)"
+                      [ariaLabel]="examen.nombre"
+                      (valorChange)="seleccionar_estado_regional(examen, $any($event), $any(true))"
                     />
                   </td>
                   <td>
-                    <input
-                      class="form-control"
-                      maxlength="200"
+                    <app-input-text
+                      size="sm"
+                      [maxlength]="200"
                       [value]="examen.observacion ?? ''"
                       [disabled]="
                         !detalle().fecha_hora_llamada_med ||
                         !examen.estado_tipo ||
                         examen.estado_tipo === 'NO_EVALUADO'
                       "
-                      (input)="actualizar_observacion_regional(examen, $event)"
+                      (valueChange)="actualizar_observacion_regional(examen, $any($event))"
                     />
                   </td>
                 </tr>

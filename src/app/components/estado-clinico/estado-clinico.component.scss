@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  flex: 1;
+}
+
+.estado-clinico {
+  border: 1px solid var(--palette-gray-300, #d1d5db);
+  border-radius: 0.45rem;
+  display: grid;
+  overflow: hidden;
+  width: 100%;
+}
+
+.estado-clinico__btn {
+  background: var(--palette-white, #ffffff);
+  border: none;
+  border-right: 1px solid var(--palette-gray-200, #e5e7eb);
+  color: var(--palette-gray-700, #374151);
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:last-child {
+    border-right: none;
+  }
+
+  &.is-active {
+    color: var(--palette-white, #ffffff);
+    font-weight: 600;
+  }
+
+  &.is-active[data-color='primary'] {
+    background: var(--palette-primary-fap, #003b7a);
+  }
+
+  &.is-active[data-color='success'] {
+    background: var(--palette-emerald, #10b981);
+  }
+
+  &.is-active[data-color='warning'] {
+    background: var(--palette-amber, #f59e0b);
+  }
+
+  &.is-active[data-color='danger'] {
+    background: var(--palette-rose, #f43f5e);
+  }
+
+  &.is-active[data-color='secondary'] {
+    background: var(--palette-gray-500, #6b7280);
+  }
+}

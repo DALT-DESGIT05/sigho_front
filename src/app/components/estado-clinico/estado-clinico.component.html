@@ -1,0 +1,19 @@
+<div
+  class="estado-clinico"
+  role="group"
+  [attr.aria-label]="ariaLabel()"
+  [style.grid-template-columns]="'repeat(' + opciones().length + ', 1fr)'"
+>
+  @for (op of opciones(); track op.codigo) {
+    <button
+      type="button"
+      class="estado-clinico__btn"
+      [class.is-active]="valor() === op.codigo"
+      [attr.data-color]="valor() === op.codigo ? (op.color || 'primary') : null"
+      [disabled]="disabled()"
+      (click)="seleccionar(op.codigo)"
+    >
+      {{ op.nombre }}
+    </button>
+  }
+</div>

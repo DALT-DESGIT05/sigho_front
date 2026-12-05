@@ -269,3 +269,75 @@ body:not(.recaptcha-visible) .grecaptcha-badge {
   visibility: hidden;
 }
 
+.clinical-section-card {
+  background: var(--palette-info-10, #f4f9fd);
+  border: 1px solid var(--palette-primary-200, #bdd7ee);
+  border-radius: 0.7rem;
+  margin: 0 0 0.45rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem 0.35rem;
+}
+
+.clinical-section-card > legend {
+  background: var(--palette-info-10, #f4f9fd);
+  color: var(--palette-primary-fap-text, #002060);
+  float: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin: -1.1rem 0 0.25rem;
+  padding: 0 0.4rem;
+  text-transform: uppercase;
+  width: auto;
+}
+
+.clinical-section-card .table-responsive {
+  border: 1px solid var(--palette-primary-200, #d5e2ee);
+  border-radius: 0.6rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.clinical-section-card .table {
+  border-color: var(--palette-primary-200, #d5e2ee);
+  margin: 0;
+  min-width: 32rem;
+}
+
+.clinical-section-card .table > thead > tr > th {
+  background: var(--palette-primary-200, #bdd7ee);
+  color: var(--palette-primary-fap-text, #002060);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.5rem 0.65rem;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.clinical-list-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+
+.clinical-list-header-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.clinical-title-actions {
+  align-items: center;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.clinical-list-header h3 {
+  color: var(--palette-primary-fap);
+  font-size: 1rem;
+  margin: 0;
+}
+

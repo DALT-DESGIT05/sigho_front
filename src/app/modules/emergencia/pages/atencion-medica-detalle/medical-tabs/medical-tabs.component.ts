@@ -114,7 +114,6 @@ export class MedicalTabsComponent {
   private readonly orden_impresion_hospitalizacion = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_hospitalizacion',
   );
-  private readonly proced_enf_modal = viewChild<ModalComponent>('proced_enf_modal');
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly formulario = input.required<EvaluacionMedicaData>();
   readonly evaluacion_registrada = input(false);
@@ -410,7 +409,6 @@ export class MedicalTabsComponent {
     ['diagnosticos', 'Diagnósticos y Procedimiento'],
     ['ordenes_medicas', 'Órdenes Médicas'],
     ['apoyo', 'Ex. Apoyo Dx.'],
-    ['proced_enf', 'Indicaciones'],
     ['interconsulta', 'Interconsulta'],
     ['hospitalizacion', 'Hospitalización'],
     ['receta', 'Receta Medica'],
@@ -419,7 +417,7 @@ export class MedicalTabsComponent {
   readonly sub_pestana_diagnostico = signal<'diagnosticos' | 'procedimientos'>('diagnosticos');
 
   readonly categorias_diagnostico_procedimiento = [
-    { id: 'diagnosticos', nombre: 'Diagnósticos', descripcion: 'CIE-10 y clasificación', icono: 'fa-solid fa-stethoscope' },
+    { id: 'diagnosticos', nombre: 'Diagnósticos', descripcion: 'CIE-10 y clasificación', icono: 'fa-solid fa-clipboard-list' },
     { id: 'procedimientos', nombre: 'Procedimientos', descripcion: 'Procedimientos médicos', icono: 'fa-solid fa-kit-medical' },
   ] as const;
 
@@ -434,8 +432,8 @@ export class MedicalTabsComponent {
   readonly categorias_ordenes_medicas = [
     { id: 'imagenes', nombre: 'Imágenes', descripcion: 'Dx por imágenes', icono: 'fa-solid fa-x-ray' },
     { id: 'laboratorio', nombre: 'Laboratorio', descripcion: 'Análisis clínicos', icono: 'fa-solid fa-flask' },
-    { id: 'cuidados_enfermeria', nombre: 'Cuid. Enfermería', descripcion: 'Cuidados enferm.', icono: 'fa-solid fa-user-nurse' },
-    { id: 'nutricion', nombre: 'Nutrición', descripcion: 'Soporte nutricional', icono: 'fa-solid fa-apple-whole' },
+    { id: 'cuidados_enfermeria', nombre: 'Cuid. / Proc. Enfermería', descripcion: 'Cuidados enferm.', icono: 'fa-solid fa-user-nurse' },
+    { id: 'nutricion', nombre: 'Dieta / Nutrición', descripcion: 'Soporte nutricional', icono: 'fa-solid fa-apple-whole' },
     { id: 'interconsulta', nombre: 'Interconsulta', descripcion: 'Por especialidad', icono: 'fa-solid fa-user-doctor' },
     { id: 'terapia_rehabilitacion', nombre: 'Terapia y Rehab.', descripcion: 'Fisioterapia y rehab.', icono: 'fa-solid fa-person-walking' },
   ] as const;

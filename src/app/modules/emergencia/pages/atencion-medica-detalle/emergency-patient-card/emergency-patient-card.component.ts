@@ -11,7 +11,7 @@ import { InputTextComponent } from '../../../../../components/input-text/input-t
 import { ModalComponent } from '../../../../../components/modal/modal.component';
 import { SummaryCardGroup1Component } from '../../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { PacienteService } from '../../../../../services/pacientes/paciente.service';
-import { resolver_badge_estado_atencion } from '../../../utils/estado-atencion.util';
+import { badge_estado_atencion } from '../../../utils/estado-atencion.util';
 
 @Component({
   selector: 'app-emergency-patient-card',
@@ -42,7 +42,7 @@ export class EmergencyPatientCardComponent {
     if (!codigo && !nombre) {
       return null;
     }
-    return resolver_badge_estado_atencion(codigo, nombre);
+    return badge_estado_atencion(codigo, nombre);
   });
   private readonly paciente_service = inject(PacienteService);
 
@@ -85,6 +85,37 @@ export class EmergencyPatientCardComponent {
   readonly titulo_card_paciente = computed(() => `Paciente (${this.tipo_paciente_texto()})`);
 
   readonly etiqueta_paciente = computed(() => `Paciente ${this.tipo_paciente_texto()}`);
+
+  readonly nombre_paciente_formateado = computed(() => {
+    const pac = this.paciente();
+    const grado = (pac.grado_codigo || pac.grado)?.toUpperCase()?.trim() || null;
+    const situacion = pac.situacion?.toUpperCase()?.trim();
+    const sufijoSituacion = this.es_titular_paciente() && grado && situacion === 'RETIRO' ? '(r)' : null;
+    const partesGrado = [grado, sufijoSituacion].filter(Boolean).join(' ');
+    const nombreBase = (pac.nombre_completo || '').trim();
+
+    if (!nombreBase) {
+      return partesGrado || 'No registrado';
+    }
+    if (partesGrado && grado && !nombreBase.toUpperCase().startsWith(grado)) {
+      return `${partesGrado} ${nombreBase}`;
+    }
+    return nombreBase;
+  });
+
+  readonly nsa_letra = computed(() => {
+    const pac = this.paciente();
+    const nsa = pac.nsa?.trim();
+    if (!nsa) {
+      return null;
+    }
+    const letra = (
+      pac.codigo_parentesco?.trim() || (this.es_titular_paciente() ? 'A' : '')
+    ).toUpperCase();
+    return letra && !nsa.toUpperCase().endsWith(letra)
+      ? `${nsa}${letra}`
+      : nsa.toUpperCase();
+  });
 
   readonly es_titular_paciente = computed(() => {
     const pac = this.paciente();
@@ -207,9 +238,24 @@ export class EmergencyPatientCardComponent {
     return partesGrado ? `${partesGrado} ${nombre}` : nombre;
   });
 
-  readonly tieneAlergiaGrave = computed(() =>
-    this.alergias().some((alergia) => alergia.gravedad_codigo === 'G'),
-  );
+  readonly alergiasOrdenadas = computed<AlergiaPaciente[]>(() => {
+    const pesoGravedad: Record<string, number> = { G: 3, M: 2, L: 1 };
+    return [...this.alergias()].sort(
+      (a, b) =>
+        (pesoGravedad[b.gravedad_codigo?.toUpperCase() ?? ''] ?? 0) -
+        (pesoGravedad[a.gravedad_codigo?.toUpperCase() ?? ''] ?? 0),
+    );
+  });
+  readonly alergiasVisibles = computed(() => this.alergiasOrdenadas().slice(0, 4));
+  readonly alergiasOcultas = computed(() => Math.max(0, this.alergiasOrdenadas().length - 4));
+
+  claseGravedadAlergia(codigo: string | null | undefined): 'grave' | 'moderado' | 'leve' {
+    const norm = codigo?.trim().toUpperCase();
+    if (norm === 'G') return 'grave';
+    if (norm === 'M') return 'moderado';
+    return 'leve';
+  }
+
   readonly resumenAlergias = computed(() =>
     this.alergias()
       .map((alergia) => `${alergia.sustancia_nombre} (${alergia.gravedad_nombre})`)

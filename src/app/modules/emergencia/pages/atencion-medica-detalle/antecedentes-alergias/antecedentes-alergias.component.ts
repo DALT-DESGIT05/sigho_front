@@ -1,7 +1,13 @@
 import { Component, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
-import { finalize } from 'rxjs';
+import { Observable, finalize, of } from 'rxjs';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
+import {
+  AutoCompleteComponent,
+  AutoCompleteDataSource,
+  AutoCompleteLookup,
+} from '../../../../../components/auto-complete/auto-complete.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { InputDateComponent } from '../../../../../components/input-date/input-date.component';
 import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
@@ -105,7 +111,9 @@ function mapear_alergia_a_formulario(alergia: AlergiaPaciente): AlergiaFormValue
   selector: 'app-antecedentes-alergias',
   standalone: true,
   imports: [
+    FormsModule,
     AlertDialogComponent,
+    AutoCompleteComponent,
     ButtonComponent,
     InputDateComponent,
     InputTextComponent,
@@ -187,23 +195,23 @@ export class AntecedentesAlergiasComponent implements OnInit {
   readonly formularioValido = computed(() => this.alergia_form().valid());
 
   readonly columnas: TableColumn<AlergiaPaciente>[] = [
-    { key: 'tipo_nombre', label: 'Tipo' },
-    { key: 'sustancia_nombre', label: 'Sustancia' },
-    { key: 'gravedad_nombre', label: 'Gravedad' },
+    { key: 'tipo_nombre', label: 'TIPO' },
+    { key: 'sustancia_nombre', label: 'SUSTANCIA' },
+    { key: 'gravedad_nombre', label: 'GRAVEDAD' },
     {
       key: 'via_administracion_nombre',
-      label: 'Vía',
+      label: 'VÍA',
       formatter: (valor) => String(valor ?? '-'),
     },
-    { key: 'reaccion', label: 'Reacción', formatter: (valor) => String(valor ?? '-') },
+    { key: 'reaccion', label: 'REACCIÓN', formatter: (valor) => String(valor ?? '-') },
     {
       key: 'fecha_ultima_reaccion',
-      label: 'Última reacción',
+      label: 'ÚLTIMA REACCIÓN',
       formatter: (valor) => String(valor ?? '-'),
     },
     {
       key: 'descripcion_adicional',
-      label: 'Detalle',
+      label: 'DETALLE',
       formatter: (valor) => String(valor ?? '-'),
     },
   ];
@@ -243,6 +251,52 @@ export class AntecedentesAlergiasComponent implements OnInit {
           this.utilService.mostrar_error(error.message ?? 'No se pudieron consultar las alergias.'),
       });
   }
+
+  private normalizarTexto(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  private filtrarLista<T extends { nombre: string }>(
+    lista: readonly T[],
+    termino: string,
+  ): Observable<readonly T[]> {
+    const query = this.normalizarTexto(termino);
+    if (!query) {
+      return of(lista);
+    }
+    return of(lista.filter((item) => this.normalizarTexto(item.nombre).includes(query)));
+  }
+
+  private obtener_por_id<T>(
+    lista: readonly T[],
+    campo: keyof T,
+    valor: unknown,
+  ): Observable<T | null> {
+    const id = Number(valor);
+    return of(lista.find((item) => item[campo] === id) ?? null);
+  }
+
+  readonly buscar_tipos_datasource: AutoCompleteDataSource<AlergiaContexto['tipos'][number]> = (
+    termino,
+  ) => this.filtrarLista(this.contexto().tipos, termino);
+
+  readonly obtener_tipo: AutoCompleteLookup<AlergiaContexto['tipos'][number]> = (valor) =>
+    this.obtener_por_id(this.contexto().tipos, 'tipo_id', valor);
+
+  readonly buscar_sustancias_datasource: AutoCompleteDataSource<
+    AlergiaContexto['sustancias'][number]
+  > = (termino) => this.filtrarLista(this.sustanciasFiltradas(), termino);
+
+  readonly obtener_sustancia: AutoCompleteLookup<
+    AlergiaContexto['sustancias'][number]
+  > = (valor) => this.obtener_por_id(this.contexto().sustancias, 'sustancia_id', valor);
+
+  readonly buscar_vias_datasource: AutoCompleteDataSource<AlergiaContexto['vias'][number]> = (
+    termino,
+  ) => this.filtrarLista(this.contexto().vias, termino);
+
+  readonly obtener_via: AutoCompleteLookup<AlergiaContexto['vias'][number]> = (valor) =>
+    this.obtener_por_id(this.contexto().vias, 'via_administracion_id', valor);
 
   actualizarSeleccion(
     campo: 'tipo_id' | 'sustancia_id' | 'gravedad_id' | 'via_administracion_id',

@@ -1,6 +1,6 @@
 <div class="tab-pane-content examen-medico">
   <div class="evaluation-type-selector d-flex align-items-center gap-3 flex-wrap">
-    <strong>Tipo de evaluación:</strong>
+    <strong>Tipo de Evaluación:</strong>
     <app-radio
       name="tipoExamenRegional"
       label="Estructurado"
@@ -20,7 +20,7 @@
   </div>
 
   <fieldset class="clinical-section-card">
-    <legend>Examen clínico</legend>
+    <legend>Examen Clínico</legend>
     <app-text-area
       [rows]="3"
       [maxlength]="200"
@@ -32,7 +32,7 @@
   </fieldset>
   @if (formulario().tipo_reg_evaluac === 1) {
     <fieldset class="clinical-section-card clinical-section-card--regional">
-      <legend>Examen regional</legend>
+      <legend>Examen Regional</legend>
       <div class="table-responsive">
         <table class="table table-sm table-bordered table-hover align-middle">
           <thead>
@@ -67,7 +67,7 @@
             } @else {
               @for (examen of examenes_regionales(); track examen.examen_id) {
                 <tr>
-                  <td>{{ examen.nombre }}</td>
+                  <td class="fw-medium">{{ examen.nombre }}</td>
                   <td colspan="3">
                     <app-estado-clinico
                       [opciones]="opciones_regional"
@@ -99,7 +99,7 @@
     </fieldset>
   } @else {
     <fieldset class="clinical-section-card">
-      <legend>Examen regional</legend>
+      <legend>Examen Regional</legend>
       <app-text-area
         [rows]="5"
         [maxlength]="200"

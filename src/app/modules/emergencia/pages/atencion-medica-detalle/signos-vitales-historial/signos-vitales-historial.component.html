@@ -2,10 +2,11 @@
   <div class="vitales-tabla-col">
     <div class="vitales-strip-card">
       <div class="vitales-strip__header">
-        <span class="vitales-strip__title">Signos vitales</span>
+        <span class="vitales-strip__title">Signos Vitales</span>
         @if (registroActivo(); as reg) {
           <span class="vitales-strip__sub">
-            {{ reg.origen_nombre || 'Atención' }} · {{ formatearFecha(reg.fecha_hora) }} · {{ formatearHora(reg.fecha_hora) }}
+            <span class="vitales-strip__origin">{{ reg.origen_nombre || 'Atención' }}</span>
+            <span>{{ formatearFecha(reg.fecha_hora) }} · {{ formatearHora(reg.fecha_hora) }} (Última toma de signos vitales)</span>
           </span>
         } @else if (cargando()) {
           <span class="vitales-strip__sub">Cargando signos vitales...</span>
@@ -47,7 +48,9 @@
           </div>
           <div class="vitales-tile" [ngClass]="'vitales-tile--' + imcColorFila(reg)">
             <span class="vitales-tile__label">IMC</span>
-            <strong class="vitales-tile__val">{{ imcFila(reg) }}</strong>
+            <strong class="vitales-tile__val">
+              {{ imcFila(reg) }}{{ imcCategoriaFila(reg) ? ' - ' + imcCategoriaFila(reg) : '' }}
+            </strong>
           </div>
         </div>
       }
@@ -55,8 +58,9 @@
       <div class="vitales-strip__actions">
         <app-button
           action="view"
-          color="secondary"
-          size="xs"
+          color="fap"
+          variant="outline"
+          size="md"
           [soloIcono]="true"
           title="Ver historial y gráfico"
           (clicked)="abrirModalGrafico()"
@@ -64,8 +68,9 @@
         @if (registroActivo(); as reg) {
           <app-button
             action="edit"
-            color="primary"
-            size="xs"
+            color="fap"
+            variant="outline"
+            size="md"
             [soloIcono]="true"
             title="Editar registro actual"
             [disabled]="!habilitado() || guardando()"
@@ -74,8 +79,9 @@
         }
         <app-button
           action="create"
-          color="primary"
-          size="xs"
+          color="fap"
+          variant="outline"
+          size="md"
           [soloIcono]="true"
           title="Registrar signos vitales"
           [disabled]="!habilitado()"

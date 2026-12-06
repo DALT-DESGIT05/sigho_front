@@ -2,7 +2,7 @@
   <section class="clinical-section-card">
     <div class="clinical-list-header">
       <div class="clinical-title-actions">
-        <h3>Diagnósticos registrados</h3>
+        <h3>Diagnósticos Registrados</h3>
         <app-button
           action="create"
           color="primary"
@@ -49,7 +49,7 @@
 
 <app-modal
   #modal
-  [title]="diagnostico_editando() ? 'Editar diagnóstico' : 'Registrar diagnóstico'"
+  [title]="diagnostico_editando() ? 'Editar Diagnóstico' : 'Registrar Diagnóstico'"
   icon="fa-solid fa-notes-medical"
   size="lg"
   customClass="modal-diagnostico"
@@ -68,7 +68,7 @@
             class="btn-close"
             aria-label="Quitar diagnóstico seleccionado"
             [disabled]="!habilitado() || guardando()"
-            (click)="limpiar_formulario()"
+            (click)="quitar_diagnostico_seleccionado()"
           ></button>
         </div>
       } @else {
@@ -85,9 +85,9 @@
         />
       }
     </div>
-    <div class="col-md-6">
+    <div [class]="diagnostico_editando() ? 'col-md-6' : 'col-md-5'">
       <app-select
-        label="Tipo de diagnóstico"
+        label="Tipo de Diagnóstico"
         [requerido]="true"
         placeholder="-- Seleccione --"
         [options]="tiposDiagnosticoOptions()"
@@ -99,7 +99,7 @@
         (selectedValueChange)="actualizar_tipo($event)"
       />
     </div>
-    <div class="col-md-6">
+    <div [class]="diagnostico_editando() ? 'col-md-6' : 'col-md-5'">
       <app-select
         label="Clasificación"
         [requerido]="true"
@@ -113,6 +113,20 @@
         (selectedValueChange)="actualizar_clasificacion($event)"
       />
     </div>
+    @if (!diagnostico_editando()) {
+      <div class="col-md-2 d-flex align-items-end">
+        <app-button
+          texto="Agregar"
+          action="create"
+          color="primary"
+          size="sm"
+          clases="w-100"
+          title="Añadir a la lista"
+          [disabled]="!habilitado() || !formulario_valido() || guardando()"
+          (clicked)="agregar_temporal()"
+        />
+      </div>
+    }
     <div class="col-12">
       <app-text-area
         label="Descripción"
@@ -127,46 +141,26 @@
         cssClass="w-100"
       />
     </div>
-    @if (!diagnostico_editando()) {
-      <div class="col-12 d-flex justify-content-end mt-1">
-        <app-button
-          texto="Agregar"
-          action="create"
-          color="primary"
-          size="sm"
-          title="Añadir a la lista"
-          [disabled]="
-            !habilitado() ||
-            !diagnostico_seleccionado() ||
-            tipo_diagnostico_id() === null ||
-            clasificacion_diagnostico_id() === null ||
-            guardando()
-          "
-          (clicked)="agregar_temporal()"
-        />
-      </div>
-
-      @if (diagnosticos_temporales().length > 0) {
-        <div class="col-12 mt-1">
-          <section class="clinical-section-card clinical-section-card--compact mb-0">
-            <div class="clinical-list-header mb-1">
-              <div class="clinical-title-actions">
-                <h4 class="clinical-list-title mb-0">
-                  Diagnósticos a registrar ({{ diagnosticos_temporales().length }})
-                </h4>
-              </div>
+    @if (!diagnostico_editando() && diagnosticos_temporales().length > 0) {
+      <div class="col-12 mt-1">
+        <section class="clinical-section-card clinical-section-card--compact mb-0">
+          <div class="clinical-list-header mb-1">
+            <div class="clinical-title-actions">
+              <h4 class="clinical-list-title mb-0">
+                Diagnósticos a Registrar ({{ diagnosticos_temporales().length }})
+              </h4>
             </div>
-            <app-table
-              size="xs"
-              [scrollHeight]="'140px'"
-              [columns]="columnasTemporales"
-              [cellTemplates]="plantillasTempCelda()"
-              [rows]="diagnosticos_temporales()"
-              emptyMessage="No se han registrado diagnósticos."
-            />
-          </section>
-        </div>
-      }
+          </div>
+          <app-table
+            size="xs"
+            [scrollHeight]="'140px'"
+            [columns]="columnasTemporales"
+            [cellTemplates]="plantillasTempCelda()"
+            [rows]="diagnosticos_temporales()"
+            emptyMessage="No se han registrado diagnósticos."
+          />
+        </section>
+      </div>
     }
   </div>
 
@@ -212,7 +206,11 @@
         size="sm"
         clases="diagnostico-save-button"
         [loading]="guardando()"
-        [disabled]="!habilitado() || diagnosticos_temporales().length === 0"
+        [disabled]="
+          !habilitado() ||
+          guardando() ||
+          (diagnosticos_temporales().length === 0 && !formulario_valido())
+        "
         (clicked)="guardar()"
       />
     }

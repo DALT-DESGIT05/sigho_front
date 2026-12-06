@@ -1,35 +1,51 @@
 <section class="allergy-history">
   <form class="allergy-form" (submit)="$event.preventDefault(); guardar()">
-    <h4>{{ alergia_editando() === null ? 'Registrar alergia' : 'Editar alergia' }}</h4>
+    <h4>{{ alergia_editando() === null ? 'Registrar Alergia' : 'Editar Alergia' }}</h4>
 
     <div class="allergy-form__grid">
-      <app-select
-        label="Tipo de alérgeno"
-        size="sm"
-        [required]="true"
-        [disabled]="!habilitado()"
-        [apiItems]="contexto().tipos"
-        valueField="tipo_id"
-        labelField="nombre"
-        [selectedValue]="alergia_model().tipo_id"
-        [invalid]="!!error_campo('tipo_id')"
-        [error]="error_campo('tipo_id')"
-        (selectedValueChange)="actualizarSeleccion('tipo_id', $event)"
-      />
+      <div>
+        <app-auto-complete
+          label="Tipo de alérgeno"
+          size="sm"
+          placeholder="Buscar tipo de alérgeno..."
+          [required]="true"
+          [disabled]="!habilitado()"
+          [dataSource]="buscar_tipos_datasource"
+          [obtenerItem]="obtener_tipo"
+          valueKey="tipo_id"
+          labelKey="nombre"
+          [minLength]="0"
+          [debounceTime]="0"
+          [ngModel]="alergia_model().tipo_id"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="actualizarSeleccion('tipo_id', $event)"
+        />
+        @if (error_campo('tipo_id')) {
+          <small class="text-danger d-block mt-1">{{ error_campo('tipo_id') }}</small>
+        }
+      </div>
 
-      <app-select
-        label="Sustancia"
-        size="sm"
-        [required]="true"
-        [disabled]="!habilitado() || alergia_model().tipo_id === null"
-        [apiItems]="sustanciasFiltradas()"
-        valueField="sustancia_id"
-        labelField="nombre"
-        [selectedValue]="alergia_model().sustancia_id"
-        [invalid]="!!error_campo('sustancia_id')"
-        [error]="error_campo('sustancia_id')"
-        (selectedValueChange)="actualizarSeleccion('sustancia_id', $event)"
-      />
+      <div>
+        <app-auto-complete
+          label="Sustancia / Alérgeno"
+          size="sm"
+          placeholder="Buscar sustancia o alérgeno..."
+          [required]="true"
+          [disabled]="!habilitado() || alergia_model().tipo_id === null"
+          [dataSource]="buscar_sustancias_datasource"
+          [obtenerItem]="obtener_sustancia"
+          valueKey="sustancia_id"
+          labelKey="nombre"
+          [minLength]="0"
+          [debounceTime]="0"
+          [ngModel]="alergia_model().sustancia_id"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="actualizarSeleccion('sustancia_id', $event)"
+        />
+        @if (error_campo('sustancia_id')) {
+          <small class="text-danger d-block mt-1">{{ error_campo('sustancia_id') }}</small>
+        }
+      </div>
 
       <app-select
         label="Gravedad"
@@ -45,16 +61,23 @@
         (selectedValueChange)="actualizarSeleccion('gravedad_id', $event)"
       />
 
-      <app-select
-        label="Vía de exposición"
-        size="sm"
-        [disabled]="!habilitado() || contexto().vias.length === 0"
-        [apiItems]="contexto().vias"
-        valueField="via_administracion_id"
-        labelField="nombre"
-        [selectedValue]="alergia_model().via_administracion_id"
-        (selectedValueChange)="actualizarSeleccion('via_administracion_id', $event)"
-      />
+      <div>
+        <app-auto-complete
+          label="Vía de exposición"
+          size="sm"
+          placeholder="Buscar vía de exposición..."
+          [disabled]="!habilitado() || contexto().vias.length === 0"
+          [dataSource]="buscar_vias_datasource"
+          [obtenerItem]="obtener_via"
+          valueKey="via_administracion_id"
+          labelKey="nombre"
+          [minLength]="0"
+          [debounceTime]="0"
+          [ngModel]="alergia_model().via_administracion_id"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="actualizarSeleccion('via_administracion_id', $event)"
+        />
+      </div>
 
       <app-input-text
         label="Reacción producida"
@@ -95,7 +118,7 @@
         <app-text-area
           label="Descripción adicional"
           size="sm"
-          [rows]="2"
+          [rows]="1"
           [disabled]="!habilitado()"
           [maxlength]="500"
           [value]="alergia_model().descripcion_adicional"
@@ -119,7 +142,7 @@
         />
       }
       <app-button
-        [texto]="alergia_editando() === null ? 'Registrar alergia' : 'Actualizar'"
+        texto="Guardar"
         action="save"
         color="primary"
         size="sm"
@@ -131,14 +154,11 @@
   </form>
 
   <header class="allergy-history__header">
-    <div>
-      <h4>Alergias registradas</h4>
-      <p>Estos antecedentes pertenecen al paciente y estarán disponibles en futuras atenciones.</p>
-    </div>
+    <h4>Alergias Registradas</h4>
   </header>
 
   <app-table
-    size="xs"
+    size="sm"
     [scrollHeight]="null"
     [columns]="columnas"
     [rows]="alergias()"

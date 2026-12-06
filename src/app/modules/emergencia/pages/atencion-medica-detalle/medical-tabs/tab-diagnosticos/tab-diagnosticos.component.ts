@@ -129,77 +129,44 @@ export class TabDiagnosticosComponent {
     return plantillas;
   });
 
-  readonly columnasDiagnosticos: TableColumn<Diagnostico>[] = [
-    {
-      key: 'codigo',
-      label: 'CIE-10',
-      formatter: (_val, fila) => fila.codigo || '-',
+  private crearColumnasDiagnostico<
+    T extends {
+      codigo?: string | null;
+      descripcion?: string | null;
+      tipo_nombre?: string | null;
+      clasificacion_nombre?: string | null;
+      observacion?: string | null;
     },
-    {
-      key: 'descripcion',
-      label: 'DIAGNÓSTICO',
-      formatter: (_val, fila) => fila.descripcion || '-',
-    },
-    {
-      key: 'tipo_nombre',
-      label: 'TIPO',
-      formatter: (_val, fila) => fila.tipo_nombre || '-',
-    },
-    {
-      key: 'clasificacion_nombre',
-      label: 'CLASIFICACIÓN',
-      formatter: (_val, fila) => fila.clasificacion_nombre || '-',
-    },
-    {
-      key: 'observacion',
-      label: 'DESCRIPCIÓN',
-      formatter: (_val, fila) => fila.observacion || '-',
-    },
-    {
-      key: 'acciones',
-      label: 'ACCIONES',
-      align: 'center',
-    },
-  ];
+  >(): TableColumn<T>[] {
+    return [
+      { key: 'codigo', label: 'CIE-10', formatter: (_val, fila) => fila.codigo || '-' },
+      { key: 'descripcion', label: 'DIAGNÓSTICO', formatter: (_val, fila) => fila.descripcion || '-' },
+      { key: 'tipo_nombre', label: 'TIPO', formatter: (_val, fila) => fila.tipo_nombre || '-' },
+      {
+        key: 'clasificacion_nombre',
+        label: 'CLASIFICACIÓN',
+        formatter: (_val, fila) => fila.clasificacion_nombre || '-',
+      },
+      { key: 'observacion', label: 'DESCRIPCIÓN', formatter: (_val, fila) => fila.observacion || '-' },
+      { key: 'acciones', label: 'ACCIONES', align: 'center' },
+    ];
+  }
 
-  readonly columnasTemporales: TableColumn<DiagnosticoTemporalItem>[] = [
-    {
-      key: 'codigo',
-      label: 'CIE-10',
-      formatter: (_val, fila) => fila.codigo || '-',
-    },
-    {
-      key: 'descripcion',
-      label: 'DIAGNÓSTICO',
-      formatter: (_val, fila) => fila.descripcion || '-',
-    },
-    {
-      key: 'tipo_nombre',
-      label: 'TIPO',
-      formatter: (_val, fila) => fila.tipo_nombre || '-',
-    },
-    {
-      key: 'clasificacion_nombre',
-      label: 'CLASIFICACIÓN',
-      formatter: (_val, fila) => fila.clasificacion_nombre || '-',
-    },
-    {
-      key: 'observacion',
-      label: 'DESCRIPCIÓN',
-      formatter: (_val, fila) => fila.observacion || '-',
-    },
-    {
-      key: 'acciones',
-      label: 'ACCIONES',
-      align: 'center',
-    },
-  ];
+  readonly columnasDiagnosticos: TableColumn<Diagnostico>[] = this.crearColumnasDiagnostico();
+  readonly columnasTemporales: TableColumn<DiagnosticoTemporalItem>[] =
+    this.crearColumnasDiagnostico();
 
   readonly diagnostico_seleccionado = signal<DiagnosticoCatalogo | null>(null);
   readonly tipo_diagnostico_id = signal<number | null>(null);
   readonly clasificacion_diagnostico_id = signal<number | null>(null);
   readonly observacion_diagnostico = signal<string>('');
   readonly diagnosticos_temporales = signal<DiagnosticoTemporalItem[]>([]);
+  readonly formulario_valido = computed(
+    () =>
+      this.diagnostico_seleccionado() !== null &&
+      this.tipo_diagnostico_id() !== null &&
+      this.clasificacion_diagnostico_id() !== null,
+  );
 
   constructor() {
     effect(() => {
@@ -266,8 +233,16 @@ export class TabDiagnosticosComponent {
       codigo: diagnostico.codigo,
       descripcion: diagnostico.descripcion,
     });
-    this.tipo_diagnostico_id.set(diagnostico.tipo_id);
-    this.clasificacion_diagnostico_id.set(diagnostico.clasificacion_id);
+    this.tipo_diagnostico_id.set(
+      diagnostico.tipo_id !== null && diagnostico.tipo_id !== undefined
+        ? Number(diagnostico.tipo_id)
+        : null,
+    );
+    this.clasificacion_diagnostico_id.set(
+      diagnostico.clasificacion_id !== null && diagnostico.clasificacion_id !== undefined
+        ? Number(diagnostico.clasificacion_id)
+        : null,
+    );
     this.observacion_diagnostico.set(diagnostico.observacion ?? '');
     this.modal()?.open();
   }
@@ -291,6 +266,10 @@ export class TabDiagnosticosComponent {
     });
 
     this.cerrar_modal();
+  }
+
+  quitar_diagnostico_seleccionado(): void {
+    this.diagnostico_seleccionado.set(null);
   }
 
   limpiar_formulario(): void {
@@ -344,19 +323,34 @@ export class TabDiagnosticosComponent {
   }
 
   guardar(): void {
-    const temporales = this.diagnosticos_temporales();
-    if (temporales.length === 0) {
+    const listaParaGuardar: DiagnosticoItemPayload[] = this.diagnosticos_temporales().map((d) => ({
+      cie10_id: d.cie10_id,
+      tipo_id: d.tipo_id,
+      clasificacion_id: d.clasificacion_id,
+      observacion: d.observacion,
+    }));
+
+    const seleccionado = this.diagnostico_seleccionado();
+    const tipoId = this.tipo_diagnostico_id();
+    const clasificacionId = this.clasificacion_diagnostico_id();
+
+    if (seleccionado && tipoId !== null && clasificacionId !== null) {
+      const yaEnLista = listaParaGuardar.some((item) => item.cie10_id === seleccionado.cie10_id);
+      if (!yaEnLista) {
+        listaParaGuardar.push({
+          cie10_id: seleccionado.cie10_id,
+          tipo_id: tipoId,
+          clasificacion_id: clasificacionId,
+          observacion: this.observacion_diagnostico().trim(),
+        });
+      }
+    }
+
+    if (listaParaGuardar.length === 0) {
       return;
     }
 
-    this.guardarDiagnosticos.emit(
-      temporales.map((d) => ({
-        cie10_id: d.cie10_id,
-        tipo_id: d.tipo_id,
-        clasificacion_id: d.clasificacion_id,
-        observacion: d.observacion,
-      })),
-    );
+    this.guardarDiagnosticos.emit(listaParaGuardar);
 
     this.diagnosticos_temporales.set([]);
     this.limpiar_formulario();

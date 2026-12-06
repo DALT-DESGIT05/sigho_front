@@ -2,13 +2,13 @@
   <section class="clinical-section-card">
     <div class="clinical-list-header">
       <div class="clinical-title-actions">
-        <h3>Indicaciones registradas</h3>
+        <h3>Procedimientos de Enfermería</h3>
         <app-button
           action="create"
           color="primary"
           size="sm"
           [soloIcono]="true"
-          title="Registrar indicación"
+          title="Registrar procedimiento de enfermería"
           [disabled]="!detalle().fecha_hora_llamada_med"
           (clicked)="abrir_modal_proced_enf()"
         />
@@ -28,17 +28,17 @@
 
   <section class="clinical-section-card">
     <div class="clinical-list-header">
-      <h3>Otras Indicaciones</h3>
+      <h3>Cuidados de Enfermería</h3>
     </div>
 
     <div class="row g-2">
       <div class="col-12">
         <app-text-area
-          label="Descripción"
+          label="Cuidados de Enfermería"
           size="sm"
           [required]="true"
           [rows]="2"
-          placeholder="Ingrese la descripción de otras indicaciones..."
+          placeholder="Ingrese los cuidados de enfermería..."
           [value]="otra_indicacion_model().descripcion"
           [invalid]="
             (mostrar_errores_otra() || otra_indicacion_form.descripcion().touched()) &&

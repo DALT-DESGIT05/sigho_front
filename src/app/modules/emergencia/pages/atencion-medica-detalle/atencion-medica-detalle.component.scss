@@ -8,13 +8,17 @@
 .medical-attention-detail-page {
   align-content: start;
   display: grid;
-  gap: 0.5rem;
+  gap: 0;
   grid-auto-rows: max-content;
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   padding: 0 0 1.5rem;
   position: relative;
   width: 100%;
+}
+
+.medical-attention-detail-page > app-emergency-patient-card {
+  margin-bottom: 0.5rem;
 }
 
 .medical-attention-detail-page > app-emergency-patient-card,

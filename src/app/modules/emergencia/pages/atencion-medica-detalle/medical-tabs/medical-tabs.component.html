@@ -392,130 +392,31 @@
               </fieldset>
             }
             @case ('cuidados_enfermeria') {
-              <fieldset class="clinical-section-card">
-                <div class="clinical-list-header">
-                  <div class="clinical-title-actions">
-                    <h3>Órdenes de Cuidados de Enfermería</h3>
-                    <app-button
-                      action="create"
-                      color="primary"
-                      size="sm"
-                      [soloIcono]="true"
-                      title="Agregar cuidado de enfermería"
-                      (clicked)="seleccionar_pestana('proced_enf')"
-                    />
-                  </div>
-                </div>
-                <div class="table-responsive">
-                  <table class="table table-sm table-bordered table-hover align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Código</th>
-                        <th>Indicación / Actividad</th>
-                        <th>Prioridad</th>
-                        <th>Indicaciones</th>
-                        <th>Estado</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @if (ordenes_proced_enf().length === 0) {
-                        <tr>
-                          <td colspan="5" class="text-center text-muted">No se registran cuidados de enfermería.</td>
-                        </tr>
-                      } @else {
-                        @for (orden of ordenes_proced_enf(); track orden.procedimiento_id) {
-                          <tr>
-                            <td>{{ orden.servicio_codigo || '-' }}</td>
-                            <td>{{ orden.servicio_nombre || '-' }}</td>
-                            <td>{{ orden.prioridad_nombre || '-' }}</td>
-                            <td>{{ orden.indicaciones || '-' }}</td>
-                            <td>{{ orden.estado_nombre || '-' }}</td>
-                          </tr>
-                        }
-                      }
-                    </tbody>
-                  </table>
-                </div>
-                <app-tab-laboratorio
-                  #tabLaboratorioOrdenes
-                  [soloModal]="true"
-                  [detalle]="detalle()"
-                  [ordenes_laboratorio]="ordenes_laboratorio()"
-                  [catalogo_laboratorio]="catalogo_laboratorio()"
-                  [prioridades_orden]="prioridades_orden()"
-                  [diagnosticos]="diagnosticos()"
-                  [cargando_laboratorio]="cargando_laboratorio()"
-                  [guardando_laboratorio]="guardando_laboratorio()"
-                  [historial_laboratorio]="historial_laboratorio()"
-                  [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
-                  (guardarLaboratorio)="guardarLaboratorio.emit($event)"
-                  (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
-                  (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
-                />
-              </fieldset>
+              <app-tab-proced-enf
+                [detalle]="detalle()"
+                [ordenes_proced_enf]="ordenes_proced_enf()"
+                [catalogo_proced_enf]="catalogo_proced_enf()"
+                [prioridades_orden]="prioridades_orden()"
+                [cargando_proced_enf]="cargando_proced_enf()"
+                [guardando_proced_enf]="guardando_proced_enf()"
+                (guardarProcedEnf)="guardarProcedEnf.emit($event)"
+                (eliminarProcedEnf)="eliminarProcedEnf.emit($event)"
+              />
             }
             @case ('interconsulta') {
-              <fieldset class="clinical-section-card">
-                <div class="clinical-list-header">
-                  <div class="clinical-title-actions">
-                    <h3>Órdenes de Interconsulta</h3>
-                    <app-button
-                      action="create"
-                      color="primary"
-                      size="sm"
-                      [soloIcono]="true"
-                      title="Agregar interconsulta"
-                      (clicked)="seleccionar_pestana('interconsulta')"
-                    />
-                  </div>
-                </div>
-                <div class="table-responsive">
-                  <table class="table table-sm table-bordered table-hover align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th>Clase</th>
-                        <th>Área</th>
-                        <th>Especialidad</th>
-                        <th>Qué se solicita</th>
-                        <th>Estado</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @if (ordenes_interconsulta().length === 0) {
-                        <tr>
-                          <td colspan="5" class="text-center text-muted">No se registran interconsultas.</td>
-                        </tr>
-                      } @else {
-                        @for (orden of ordenes_interconsulta(); track orden.interconsulta_id) {
-                          <tr>
-                            <td>{{ orden.prioridad_nombre || '-' }}</td>
-                            <td>{{ orden.area_nombre || '-' }}</td>
-                            <td>{{ orden.especialidad_nombre || '-' }}</td>
-                            <td>{{ orden.que_solicita || '-' }}</td>
-                            <td>{{ orden.estado_nombre || '-' }}</td>
-                          </tr>
-                        }
-                      }
-                    </tbody>
-                  </table>
-                </div>
-                <app-tab-laboratorio
-                  #tabLaboratorioOrdenes
-                  [soloModal]="true"
-                  [detalle]="detalle()"
-                  [ordenes_laboratorio]="ordenes_laboratorio()"
-                  [catalogo_laboratorio]="catalogo_laboratorio()"
-                  [prioridades_orden]="prioridades_orden()"
-                  [diagnosticos]="diagnosticos()"
-                  [cargando_laboratorio]="cargando_laboratorio()"
-                  [guardando_laboratorio]="guardando_laboratorio()"
-                  [historial_laboratorio]="historial_laboratorio()"
-                  [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
-                  (guardarLaboratorio)="guardarLaboratorio.emit($event)"
-                  (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
-                  (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
-                />
-              </fieldset>
+              <app-tab-interconsulta
+                [detalle]="detalle()"
+                [ordenes_interconsulta]="ordenes_interconsulta()"
+                [areas_interconsulta]="areas_interconsulta()"
+                [especialidades_interconsulta]="especialidades_interconsulta()"
+                [personal_interconsulta]="personal_interconsulta()"
+                [diagnosticos]="diagnosticos()"
+                [prioridades_orden]="prioridades_orden()"
+                [cargando_interconsultas]="cargando_interconsultas()"
+                [guardando_interconsulta]="guardando_interconsulta()"
+                (guardarInterconsulta)="guardarInterconsulta.emit($event)"
+                (eliminarInterconsulta)="eliminarInterconsulta.emit($event)"
+              />
             }
             @case ('nutricion') {
               <fieldset class="clinical-section-card">
@@ -544,18 +445,6 @@
           [pacienteNombre]="detalle().paciente.nombre_completo"
           [pacienteHistoria]="detalle().paciente.numero_historia || '-'"
           (guardarSolicitud)="guardarApoyoImagen.emit($event)"
-        />
-      }
-      @case ('proced_enf') {
-        <app-tab-proced-enf
-          [detalle]="detalle()"
-          [ordenes_proced_enf]="ordenes_proced_enf()"
-          [catalogo_proced_enf]="catalogo_proced_enf()"
-          [prioridades_orden]="prioridades_orden()"
-          [cargando_proced_enf]="cargando_proced_enf()"
-          [guardando_proced_enf]="guardando_proced_enf()"
-          (guardarProcedEnf)="guardarProcedEnf.emit($event)"
-          (eliminarProcedEnf)="eliminarProcedEnf.emit($event)"
         />
       }
       @case ('interconsulta') {

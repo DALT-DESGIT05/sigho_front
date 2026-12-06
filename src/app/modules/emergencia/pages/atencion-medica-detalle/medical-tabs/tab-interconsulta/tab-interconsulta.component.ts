@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from '../../../../../../components/select/select.component';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
+import { ModalComponent } from '../../../../../../components/modal/modal.component';
 import { TableComponent } from '../../../../../../components/table/table.component';
 import { TableCellContext, TableColumn } from '../../../../../../interfaces/util.interface';
 import {
@@ -51,6 +52,7 @@ export interface GuardarInterconsultaPayload {
     CommonModule,
     ButtonComponent,
     BadgeComponent,
+    ModalComponent,
     TableComponent,
     SelectComponent,
     InputTextComponent,
@@ -77,6 +79,7 @@ export class TabInterconsultaComponent {
   readonly guardarInterconsulta = output<GuardarInterconsultaPayload>();
   readonly eliminarInterconsulta = output<number>();
 
+  private readonly modalInterconsulta = viewChild<ModalComponent>('modalInterconsulta');
   private readonly especialidadTpl =
     viewChild<TemplateRef<TableCellContext<OrdenInterconsulta>>>('especialidadTpl');
   private readonly estadoTpl =
@@ -350,7 +353,16 @@ export class TabInterconsultaComponent {
       observaciones,
     });
 
+    this.cerrar_modal_interconsulta();
+  }
+
+  abrir_modal_interconsulta(): void {
     this.limpiar();
+    this.modalInterconsulta()?.open();
+  }
+
+  cerrar_modal_interconsulta(): void {
+    this.cerrar_modal_interconsulta();
   }
 
   limpiar(): void {

@@ -596,6 +596,11 @@ export class SignosVitalesHistorialComponent {
     return valor === '-' ? 'secondary' : imc_status(valor);
   }
 
+  imcCategoriaFila(fila: ControlVitalHistorial): string {
+    const valor = this.imcFila(fila);
+    return valor === '-' ? '' : imc_descripcion(valor);
+  }
+
   imcFila(fila: ControlVitalHistorial): string {
     if (fila.valor_imc) {
       return fila.valor_imc;

@@ -4,13 +4,13 @@
 
 .allergy-history {
   display: grid;
-  gap: 1rem;
+  gap: 0.65rem;
 }
 
 .allergy-history__header h4,
 .allergy-form h4 {
   color: var(--palette-primary-fap-text);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 700;
   margin: 0;
 }
@@ -24,13 +24,13 @@
 .allergy-form {
   border-bottom: 1px solid var(--palette-primary-fap-100);
   display: grid;
-  gap: 0.8rem;
-  padding-bottom: 1rem;
+  gap: 0.55rem;
+  padding-bottom: 0.65rem;
 }
 
 .allergy-form__grid {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.55rem;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
@@ -42,6 +42,19 @@
   display: flex;
   gap: 0.5rem;
   justify-content: flex-end;
+}
+
+:host ::ng-deep app-table .app-table thead th {
+  background: var(--palette-primary-100) !important;
+  color: var(--palette-primary-fap-text, #002060) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:host ::ng-deep app-table .app-table tbody td {
+  font-size: 0.75rem;
 }
 
 @media (max-width: 991.98px) {

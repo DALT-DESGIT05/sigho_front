@@ -1,23 +1,49 @@
 <div class="tab-pane-content interconsulta-pane">
-  <div class="clinical-list-header interconsultation-header">
-    <div>
-      <h3 class="clinical-list-title">Solicitud de interconsulta</h3>
-      <p class="interconsultation-subtitle">
-        Registre el destino y los datos clínicos de la solicitud.
-      </p>
+  <section class="clinical-section-card">
+    <div class="clinical-list-header">
+      <div class="clinical-title-actions">
+        <h3>Órdenes de Interconsulta</h3>
+        <app-button
+          action="create"
+          color="primary"
+          size="sm"
+          [soloIcono]="true"
+          title="Registrar interconsulta"
+          [disabled]="!detalle().fecha_hora_llamada_med"
+          (clicked)="abrir_modal_interconsulta()"
+        />
+      </div>
+      @if (ordenes_interconsulta().length > 0) {
+        <app-button
+          action="print"
+          size="sm"
+          text="Generar orden"
+          title="Generar orden de interconsulta"
+          ariaLabel="Generar orden de interconsulta"
+          (clicked)="imprimir_orden_interconsulta()"
+        />
+      }
     </div>
-    @if (ordenes_interconsulta().length > 0) {
-      <app-button
-        action="print"
-        size="sm"
-        text="Generar orden"
-        title="Generar orden de interconsulta"
-        ariaLabel="Generar orden de interconsulta"
-        (clicked)="imprimir_orden_interconsulta()"
-      />
-    }
-  </div>
-  <div class="interconsultation-form">
+    <app-table
+      size="sm"
+      [scrollHeight]="null"
+      [columns]="columnasOrdenes"
+      [cellTemplates]="plantillasCelda()"
+      [rows]="ordenes_interconsulta()"
+      [loading]="cargando_interconsultas()"
+      emptyMessage="No se han registrado interconsultas."
+    />
+  </section>
+
+  <app-modal
+    #modalInterconsulta
+    title="Registrar Interconsulta"
+    icon="fa-solid fa-user-doctor"
+    size="lg"
+    [showFooter]="true"
+    [footerEstandar]="true"
+  >
+    <div class="interconsultation-form">
     <fieldset class="interconsultation-section">
       <legend>Destino de la interconsulta</legend>
       <div class="interconsultation-destination-grid">
@@ -170,7 +196,9 @@
       </div>
     </fieldset>
 
-    <div class="interconsultation-actions">
+    </div>
+    <div modal-footer>
+      <app-button modal-footer-close action="close" size="sm" (clicked)="cerrar_modal_interconsulta()" />
       <small class="diagnostico-form-status">
         @if (!detalle().fecha_hora_llamada_med) {
           Inicie la atención médica para registrar.
@@ -193,22 +221,7 @@
         (clicked)="guardar()"
       />
     </div>
-  </div>
-
-  <section class="clinical-section-card">
-    <div class="clinical-list-header">
-      <h3>Interconsultas registradas</h3>
-    </div>
-    <app-table
-      size="sm"
-      [scrollHeight]="null"
-      [columns]="columnasOrdenes"
-      [cellTemplates]="plantillasCelda()"
-      [rows]="ordenes_interconsulta()"
-      [loading]="cargando_interconsultas()"
-      emptyMessage="No se han registrado interconsultas."
-    />
-  </section>
+  </app-modal>
 
   <ng-template #especialidadTpl let-fila>
     <span class="interconsultation-specialty-name">{{ fila.especialidad_nombre }}</span>

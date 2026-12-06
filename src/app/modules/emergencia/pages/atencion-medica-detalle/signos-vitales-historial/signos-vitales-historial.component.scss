@@ -1,7 +1,7 @@
 :host {
   display: block;
-  margin: 0 1rem 0.25rem;
-  width: calc(100% - 2rem);
+  margin: 0 0 0.75rem;
+  width: 100%;
 }
 
 .vitales-layout {
@@ -222,7 +222,7 @@
 
 @media (max-width: 991.98px) {
   :host {
-    width: calc(100% - 2rem);
+    width: 100%;
   }
 
   .vitales-layout {
@@ -245,9 +245,12 @@
   background: var(--palette-white, #ffffff);
   border: 1px solid var(--palette-primary-200, #d5e2ee);
   border-radius: 0.65rem;
+  box-sizing: border-box;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.45rem;
+  justify-content: center;
   padding: 0.5rem 0.75rem;
 }
 
@@ -274,8 +277,24 @@
 }
 
 .vitales-strip__sub {
+  align-items: center;
   color: var(--palette-gray-500, #64748b);
+  display: inline-flex;
+  flex-wrap: wrap;
   font-size: 0.7rem;
+  gap: 0.35rem;
+}
+
+.vitales-strip__origin {
+  background: var(--palette-primary-100, #dbeafe);
+  border: 1px solid var(--palette-primary-200, #d5e2ee);
+  border-radius: 999px;
+  color: var(--palette-primary-fap-text, #002060);
+  display: inline-flex;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0.1rem 0.45rem;
 }
 
 .vitales-nav {

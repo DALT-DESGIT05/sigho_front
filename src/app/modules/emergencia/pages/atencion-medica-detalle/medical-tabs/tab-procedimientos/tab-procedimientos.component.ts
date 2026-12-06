@@ -10,10 +10,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { form, min, required } from '@angular/forms/signals';
+import { of } from 'rxjs';
 import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
+import { AutoCompleteComponent } from '../../../../../../components/auto-complete/auto-complete.component';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
+import { LabelComponent } from '../../../../../../components/label/label.component';
 import { ModalComponent } from '../../../../../../components/modal/modal.component';
 import {
   SelectComponent,
@@ -60,9 +63,11 @@ const PROCEDIMIENTO_INICIAL: ProcedimientoFormValue = {
   imports: [
     CommonModule,
     AlertDialogComponent,
+    AutoCompleteComponent,
     BadgeComponent,
     ButtonComponent,
     InputTextComponent,
+    LabelComponent,
     ModalComponent,
     SelectComponent,
     TableComponent,
@@ -131,10 +136,71 @@ export class TabProcedimientosComponent {
     },
   );
 
+  readonly procedimientos_pendientes = signal<ProcedimientoMedicoItem[]>([]);
+  readonly procedimiento_seleccionado = signal<SelectOption | null>(null);
+
+  readonly buscar_procedimiento_datasource = (termino: string) => {
+    const q = termino.trim().toLowerCase();
+    return of(this.catalogo_procedimientos.filter((p) => p.label.toLowerCase().includes(q)));
+  };
+
+  readonly mostrar_procedimiento = (opcion: SelectOption | null): string => opcion?.label ?? '';
+
+  seleccionar_procedimiento(opcion: SelectOption | null): void {
+    this.procedimiento_seleccionado.set(opcion);
+    this.actualizar_select('id_rest_serv_espec', opcion?.value ?? null);
+  }
+
+  limpiar_procedimiento(): void {
+    this.procedimiento_seleccionado.set(null);
+    this.actualizar_select('id_rest_serv_espec', null);
+  }
+
   abrir_modal(): void {
     this.mostrar_errores.set(false);
+    this.procedimiento_seleccionado.set(null);
+    this.procedimientos_pendientes.set([]);
     this.procedimiento_model.set({ ...PROCEDIMIENTO_INICIAL });
     this.modal().open();
+  }
+
+  private construir_item(): ProcedimientoMedicoItem {
+    const m = this.procedimiento_model();
+    const proc_opcion = this.catalogo_procedimientos.find((p) => p.value === m.id_rest_serv_espec);
+    const dx_opcion = this.opciones_diagnostico().find((d) => d.value === m.id_diagnostico);
+    return {
+      id_det_ord_med: this.secuencia_id++,
+      id_diagnostico: m.id_diagnostico,
+      diagnostico_nombre: dx_opcion?.label ?? '-',
+      id_rest_serv_espec: m.id_rest_serv_espec ?? 0,
+      procedimiento_nombre: proc_opcion?.label ?? 'Procedimiento',
+      cantidad: m.cantidad,
+      des_indicaciones: m.des_indicaciones.trim() || '-',
+      observaciones: m.observaciones.trim(),
+      estado_nombre: 'REGISTRADO',
+    };
+  }
+
+  agregar_a_lista(): void {
+    this.mostrar_errores.set(true);
+    if (this.procedimiento_form().invalid()) {
+      return;
+    }
+    const nuevo = this.construir_item();
+    this.procedimientos_pendientes.update((lista) => [...lista, nuevo]);
+    const dx_actual = this.procedimiento_model().id_diagnostico;
+    this.mostrar_errores.set(false);
+    this.procedimiento_seleccionado.set(null);
+    this.procedimiento_model.set({
+      ...PROCEDIMIENTO_INICIAL,
+      id_diagnostico: dx_actual,
+    });
+  }
+
+  quitar_de_lista(id_det_ord_med: number): void {
+    this.procedimientos_pendientes.update((lista) =>
+      lista.filter((item) => item.id_det_ord_med !== id_det_ord_med),
+    );
   }
 
   cerrar_modal(): void {
@@ -171,9 +237,17 @@ export class TabProcedimientosComponent {
       return;
     }
 
-    this.mostrar_errores.set(true);
-    if (this.procedimiento_form().invalid()) {
-      return;
+    const pendientes = this.procedimientos_pendientes();
+    let itemsAGuardar: ProcedimientoMedicoItem[] = [];
+
+    if (pendientes.length > 0) {
+      itemsAGuardar = pendientes;
+    } else {
+      this.mostrar_errores.set(true);
+      if (this.procedimiento_form().invalid()) {
+        return;
+      }
+      itemsAGuardar = [this.construir_item()];
     }
 
     const confirmado = await this.alertaDialog().open({
@@ -188,24 +262,12 @@ export class TabProcedimientosComponent {
       return;
     }
 
-    const m = this.procedimiento_model();
-    const proc_opcion = this.catalogo_procedimientos.find((p) => p.value === m.id_rest_serv_espec);
-    const dx_opcion = this.opciones_diagnostico().find((d) => d.value === m.id_diagnostico);
-
-    const nuevo: ProcedimientoMedicoItem = {
-      id_det_ord_med: this.secuencia_id++,
-      id_diagnostico: m.id_diagnostico,
-      diagnostico_nombre: dx_opcion?.label ?? '-',
-      id_rest_serv_espec: m.id_rest_serv_espec ?? 0,
-      procedimiento_nombre: proc_opcion?.label ?? 'Procedimiento',
-      cantidad: m.cantidad,
-      des_indicaciones: m.des_indicaciones.trim() || '-',
-      observaciones: m.observaciones.trim(),
-      estado_nombre: 'REGISTRADO',
-    };
-
-    this.procedimientos.update((lista) => [nuevo, ...lista]);
-    this.util_service.mostrar_alerta('Procedimiento agregado correctamente.');
+    this.procedimientos.update((lista) => [...itemsAGuardar, ...lista]);
+    this.util_service.mostrar_alerta(
+      itemsAGuardar.length > 1
+        ? `${itemsAGuardar.length} procedimientos agregados correctamente.`
+        : 'Procedimiento agregado correctamente.',
+    );
     this.cerrar_modal();
   }
 

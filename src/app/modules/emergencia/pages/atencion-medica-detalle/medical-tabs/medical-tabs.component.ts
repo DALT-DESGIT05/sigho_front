@@ -54,6 +54,7 @@ import { Farmacia, RecetaMedica } from '../../../../../interfaces/farmacia/medic
 import {
   MotivoHospitalizacion,
   OrdenHospitalizacion,
+  TipoEstanciaHospitalizacion,
 } from '../../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import {
   OrdenImagen,
@@ -147,6 +148,7 @@ export class MedicalTabsComponent {
   readonly guardando_proced_enf = input(false);
   readonly ordenes_hospitalizacion = input<readonly OrdenHospitalizacion[]>([]);
   readonly motivos_hospitalizacion = input<readonly MotivoHospitalizacion[]>([]);
+  readonly tipos_estancia_hospitalizacion = input<readonly TipoEstanciaHospitalizacion[]>([]);
   readonly cargando_hospitalizacion = input(false);
   readonly guardando_hospitalizacion = input(false);
   readonly ordenes_interconsulta = input<readonly OrdenInterconsulta[]>([]);

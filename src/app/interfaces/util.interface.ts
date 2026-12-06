@@ -68,40 +68,40 @@ export interface TableCellContext<T> {
   index: number;
 }
 
-export type TableCellValueResolver<T, TValue> = TValue | ((value: unknown, row: T) => TValue);
+export type TableCellGetter<T, TValue> = TValue | ((value: unknown, row: T) => TValue);
 
 export interface TableBadgeColumn<T> {
-  texto?: TableCellValueResolver<T, string>;
-  clases?: TableCellValueResolver<T, string>;
-  icon?: TableCellValueResolver<T, string>;
-  title?: TableCellValueResolver<T, string>;
+  texto?: TableCellGetter<T, string>;
+  clases?: TableCellGetter<T, string>;
+  icon?: TableCellGetter<T, string>;
+  title?: TableCellGetter<T, string>;
   size?: ComponentSize;
   width?: string;
 }
 /** Renderiza un app-status-circle dentro de cualquier celda de la tabla. */
 export interface TableStatusCircleColumn<T> {
-  clases?: TableCellValueResolver<T, PaletteColor>;
-  title?: TableCellValueResolver<T, string>;
+  clases?: TableCellGetter<T, PaletteColor>;
+  title?: TableCellGetter<T, string>;
   size?: ComponentSize;
 }
 
 /** Renderiza un app-type-indicator-ordenes-medicas dentro de cualquier celda. */
 export interface TableTypeIndicatorOrdenesMedicasColumn<T> {
-  tipo?: TableCellValueResolver<T, string>;
-  texto?: TableCellValueResolver<T, string>;
-  codigoTipo?: TableCellValueResolver<T, string | number | null>;
+  tipo?: TableCellGetter<T, string>;
+  texto?: TableCellGetter<T, string>;
+  codigoTipo?: TableCellGetter<T, string | number | null>;
   size?: ComponentSize;
 }
 /** Renderiza un app-progress-bars dentro de cualquier celda de la tabla. */
 export interface TableProgressBarsColumn<T> {
-  value?: TableCellValueResolver<T, number | string | undefined>;
-  porcentaje?: TableCellValueResolver<T, number | string | undefined>;
-  width?: TableCellValueResolver<T, string | number>;
-  color?: TableCellValueResolver<T, PaletteColor | string>;
-  clases?: TableCellValueResolver<T, string>;
-  clasesBarra?: TableCellValueResolver<T, string>;
-  ariaLabel?: TableCellValueResolver<T, string>;
-  showValue?: TableCellValueResolver<T, boolean>;
+  value?: TableCellGetter<T, number | string | undefined>;
+  porcentaje?: TableCellGetter<T, number | string | undefined>;
+  width?: TableCellGetter<T, string | number>;
+  color?: TableCellGetter<T, PaletteColor | string>;
+  clases?: TableCellGetter<T, string>;
+  clasesBarra?: TableCellGetter<T, string>;
+  ariaLabel?: TableCellGetter<T, string>;
+  showValue?: TableCellGetter<T, boolean>;
   size?: ComponentSize;
 }
 
@@ -117,17 +117,17 @@ export interface TableSelectOption {
 }
 
 export interface TableSelectColumn<T> {
-  options: TableCellValueResolver<T, TableSelectOption[]>;
-  value?: TableCellValueResolver<T, string | number | null>;
+  options: TableCellGetter<T, TableSelectOption[]>;
+  value?: TableCellGetter<T, string | number | null>;
   placeholder?: string;
-  disabled?: TableCellValueResolver<T, boolean>;
+  disabled?: TableCellGetter<T, boolean>;
   size?: ComponentSize;
 }
 
 export interface TableBooleanColumn<T> {
-  value?: TableCellValueResolver<T, boolean>;
-  label?: TableCellValueResolver<T, string>;
-  disabled?: TableCellValueResolver<T, boolean>;
+  value?: TableCellGetter<T, boolean>;
+  label?: TableCellGetter<T, string>;
+  disabled?: TableCellGetter<T, boolean>;
   color?: PaletteColor;
   size?: ComponentSize;
   font_size?: string | number;
@@ -136,26 +136,26 @@ export interface TableBooleanColumn<T> {
 }
 
 export interface TableRadioColumn<T> extends Omit<TableBooleanColumn<T>, 'value'> {
-  value?: TableCellValueResolver<T, string | number | null>;
-  checked?: TableCellValueResolver<T, boolean>;
+  value?: TableCellGetter<T, string | number | null>;
+  checked?: TableCellGetter<T, boolean>;
   name?: string;
 }
 
 /** Renderiza un app-icon-link dentro de cualquier celda de la tabla. */
 export interface TableIconLinkColumn<T> {
-  texto?: TableCellValueResolver<T, string>;
-  href?: TableCellValueResolver<T, string>;
-  icon?: TableCellValueResolver<T, string>;
+  texto?: TableCellGetter<T, string>;
+  href?: TableCellGetter<T, string>;
+  icon?: TableCellGetter<T, string>;
   iconPosition?: 'start' | 'end';
   color?: PaletteColor;
   size?: ComponentSize;
   animation?: 'none' | 'up' | 'down' | 'left' | 'right' | 'scale' | 'rotate';
   target?: '_self' | '_blank' | '_parent' | '_top';
-  rel?: TableCellValueResolver<T, string>;
-  title?: TableCellValueResolver<T, string>;
-  ariaLabel?: TableCellValueResolver<T, string>;
-  disabled?: TableCellValueResolver<T, boolean>;
-  clases?: TableCellValueResolver<T, string>;
+  rel?: TableCellGetter<T, string>;
+  title?: TableCellGetter<T, string>;
+  ariaLabel?: TableCellGetter<T, string>;
+  disabled?: TableCellGetter<T, boolean>;
+  clases?: TableCellGetter<T, string>;
 }
 
 export interface TableColumn<T> {

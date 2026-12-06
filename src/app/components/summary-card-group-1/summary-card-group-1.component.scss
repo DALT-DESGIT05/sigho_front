@@ -18,7 +18,8 @@
 .summary-card-1__body {
   align-items: flex-start;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
   padding: 0.45rem 0.85rem;
 }
 
@@ -103,6 +104,17 @@
     padding: 0.1rem 0.55rem;
   }
 
+  .badge-nsa {
+    background-color: color-mix(in srgb, var(--palette-indigo) 12%, white);
+    border: 1px solid color-mix(in srgb, var(--palette-indigo) 45%, white);
+    border-radius: 999px;
+    color: color-mix(in srgb, var(--palette-indigo) 65%, black);
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0.1rem 0.55rem;
+  }
+
   .badge-situacion {
     background-color: #dcfce7;
     border: 1px solid #86efac;
@@ -183,10 +195,10 @@
 
 .summary-card-1__content {
   display: flex;
+  flex: 1 1 22rem;
   flex-direction: column;
   gap: 0.45rem;
   min-width: 0;
-  width: 100%;
 }
 
 .summary-card-1__icon {

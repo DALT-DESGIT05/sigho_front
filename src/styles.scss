@@ -306,8 +306,8 @@ body:not(.recaptcha-visible) .grecaptcha-badge {
 }
 
 .clinical-section-card .table > thead > tr > th {
-  background: var(--palette-primary-200, #bdd7ee);
-  color: var(--palette-primary-fap-text, #002060);
+  background: var(--palette-primary-100) !important;
+  color: var(--palette-primary-fap-text, #002060) !important;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;

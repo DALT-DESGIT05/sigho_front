@@ -2,13 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, ElementRef, OnInit, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
-import { Observable, of } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 import { LabelComponent } from '../label/label.component';
 
 export type AutoCompleteDataSource<T> = (term: string) => Observable<readonly T[]>;
-export type AutoCompleteValueResolver<T> = (value: unknown) => Observable<T | null>;
+export type AutoCompleteLookup<T> = (value: unknown) => Observable<T | null>;
 
 @Component({
   selector: 'app-auto-complete', standalone: true, imports: [CommonModule, ReactiveFormsModule, LabelComponent],
@@ -29,7 +29,7 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
 
   readonly responsiveFloatingLabel = input(false);
   readonly dataSource = input.required<AutoCompleteDataSource<T>>();
-  readonly resolveValue = input<AutoCompleteValueResolver<T>>();
+  readonly obtenerItem = input<AutoCompleteLookup<T>>();
   readonly valueKey = input<string>();
   readonly labelKey = input('label');
   readonly displayWith = input<(option: T) => string>();
@@ -74,6 +74,7 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
   readonly useFloatingLabel = computed(() => !!this.visibleLabel() && (this.showFloatingLabel() || (this.responsiveFloatingLabel() && this.size() === 'xs')));
   readonly showExternalLabel = computed(() => !!this.visibleLabel() && this.showLabel() && !(this.responsiveFloatingLabel() && this.size() === 'xs'));
   private readonly destroyRef = inject(DestroyRef);
+  private readonly buscarTrigger$ = new Subject<string>();
   private onChange: (value: unknown) => void = () => undefined;
   private onTouched: () => void = () => undefined;
 
@@ -89,17 +90,8 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
   }
 
   ngOnInit(): void {
-    this.searchControl.valueChanges.pipe(
-      debounceTime(this.debounceTime()),
-      distinctUntilChanged(),
-      switchMap((term) => {
-        const cleanTerm = term.trim();
-        this.searchText.set(cleanTerm);
-        this.searchChange.emit(cleanTerm);
-        this.selectedOption.set(null);
-        this.onChange(null);
-        this.hasError.set(false);
-
+    this.buscarTrigger$.pipe(
+      switchMap((cleanTerm) => {
         if (cleanTerm.length < this.minLength()) {
           this.isLoading.set(false);
           return of([] as readonly T[]);
@@ -119,15 +111,29 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
       this.options.set(options);
       this.activeIndex.set(options.length ? 0 : -1);
     });
+
+    this.searchControl.valueChanges.pipe(
+      debounceTime(this.debounceTime()),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((term) => {
+      const cleanTerm = term.trim();
+      this.searchText.set(cleanTerm);
+      this.searchChange.emit(cleanTerm);
+      this.selectedOption.set(null);
+      this.onChange(null);
+      this.hasError.set(false);
+      this.buscarTrigger$.next(cleanTerm);
+    });
   }
 
   writeValue(value: unknown): void {
     if (value === null || value === undefined || value === '') { this.selectedOption.set(null); this.setSearchText(''); return; }
     if (this.isOption(value)) { this.setSelectedOption(value, false); return; }
-    const resolveValue = this.resolveValue();
-    if (!resolveValue) { this.selectedOption.set(null); this.setSearchText(String(value)); return; }
+    const obtenerItem = this.obtenerItem();
+    if (!obtenerItem) { this.selectedOption.set(null); this.setSearchText(String(value)); return; }
     this.isLoading.set(true);
-    resolveValue(value).pipe(finalize(() => this.isLoading.set(false))).subscribe({ next: (option) => { if (option) this.setSelectedOption(option, false); }, error: () => this.hasError.set(true) });
+    obtenerItem(value).pipe(finalize(() => this.isLoading.set(false))).subscribe({ next: (option) => { if (option) this.setSelectedOption(option, false); }, error: () => this.hasError.set(true) });
   }
   registerOnChange(fn: (value: unknown) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }
@@ -138,7 +144,13 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
     this.input_control()?.nativeElement.focus();
     this.open();
   }
-  open(): void { if (!this.isDisabled()) { this.isOpen.set(true); if (!this.searchControl.value && this.minLength() === 0) { this.searchControl.setValue(' '); this.searchControl.setValue(''); } } }
+  open(): void {
+    if (this.isDisabled()) return;
+    this.isOpen.set(true);
+    if (this.minLength() === 0 && !this.searchControl.value.trim()) {
+      this.cargarOpcionesIniciales();
+    }
+  }
   toggle(event: Event): void {
     event.preventDefault();
     if (this.isDisabled()) return;
@@ -146,7 +158,23 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
   }
   close(): void { window.setTimeout(() => { this.isOpen.set(false); this.onTouched(); }, 150); }
   select(option: T): void { this.setSelectedOption(option, true); this.isOpen.set(false); }
-  clear(event?: MouseEvent): void { event?.preventDefault(); event?.stopPropagation(); this.selectedOption.set(null); this.options.set([]); this.setSearchText(''); this.onChange(null); this.cleared.emit(); }
+  clear(event?: MouseEvent): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.selectedOption.set(null);
+    this.options.set([]);
+    this.setSearchText('');
+    this.onChange(null);
+    this.cleared.emit();
+    if (this.minLength() === 0) {
+      this.isOpen.set(true);
+      this.cargarOpcionesIniciales();
+    }
+  }
+  private cargarOpcionesIniciales(): void {
+    this.hasError.set(false);
+    this.buscarTrigger$.next('');
+  }
   onKeydown(event: KeyboardEvent): void {
     const options = this.options(); if (!this.isOpen() || !options.length) return;
     if (event.key === 'ArrowDown') { event.preventDefault(); this.activeIndex.update((index) => Math.min(index + 1, options.length - 1)); }

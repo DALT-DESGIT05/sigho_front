@@ -15,12 +15,16 @@
     <div class="summary-card-1__content">
       @if (itemCabecera(); as cabecera) {
         <div class="summary-card-1__row summary-card-1__header-row">
-          <dt>
-            @if (cabecera.icon) {
-              <i [class]="cabecera.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
-            }
-            {{ cabecera.label }}:
-          </dt>
+          @if (cabecera.icon || cabecera.label) {
+            <dt>
+              @if (cabecera.icon) {
+                <i [class]="cabecera.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+              }
+              @if (cabecera.label) {
+                {{ cabecera.label }}:
+              }
+            </dt>
+          }
           <dd>
             @if (cabecera.badgeClass) {
               <span [class]="cabecera.badgeClass">{{ cabecera.value || '-' }}</span>
@@ -111,5 +115,6 @@
       <ng-content></ng-content>
     </div>
     </div>
+    <ng-content select="[summary-right]"></ng-content>
   </div>
 </section>

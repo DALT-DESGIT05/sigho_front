@@ -215,6 +215,8 @@
     padding: 6px 10px;
   }
   .menu-flotante {
+    pointer-events: none;
+    transform: translateX(-100%);
     width: min(var(--menu-flotante-width), calc(100vw - 1rem));
   }
   .menu-flotante--cerrado {

@@ -106,6 +106,7 @@ import { UtilService } from '../../../../../services/util.service';
 })
 export class MedicalTabsComponent {
   private readonly imagenService = inject(ImagenService);
+  private readonly tab_laboratorio_ordenes = viewChild<TabLaboratorioComponent>('tabLaboratorioOrdenes');
   private readonly utilService = inject(UtilService);
   private readonly orden_impresion_interconsulta = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_interconsulta',
@@ -410,7 +411,6 @@ export class MedicalTabsComponent {
     ['ordenes_medicas', 'Órdenes Médicas'],
     ['apoyo', 'Ex. Apoyo Dx.'],
     ['proced_enf', 'Indicaciones'],
-    ['laboratorio', 'Laboratorio'],
     ['interconsulta', 'Interconsulta'],
     ['hospitalizacion', 'Hospitalización'],
     ['receta', 'Receta Medica'],
@@ -496,6 +496,10 @@ export class MedicalTabsComponent {
     id: 'imagenes' | 'laboratorio' | 'cuidados_enfermeria' | 'nutricion' | 'interconsulta' | 'terapia_rehabilitacion',
   ): void {
     this.sub_pestana_ordenes_medicas.set(id);
+  }
+
+  abrir_modal_laboratorio_ordenes(): void {
+    this.tab_laboratorio_ordenes()?.abrir_modal_laboratorio();
   }
 
   abrir_modal_imagenes(): void {

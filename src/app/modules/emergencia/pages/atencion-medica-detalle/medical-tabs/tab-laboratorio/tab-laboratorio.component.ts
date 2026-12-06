@@ -61,6 +61,7 @@ export class TabLaboratorioComponent {
   readonly catalogo_laboratorio = input<readonly ServicioLaboratorio[]>([]);
   readonly prioridades_orden = input<readonly PrioridadOrdenMedica[]>([]);
   readonly diagnosticos = input<readonly Diagnostico[]>([]);
+  readonly soloModal = input(false);
   readonly cargando_laboratorio = input(false);
   readonly guardando_laboratorio = input(false);
   readonly historial_laboratorio = input<readonly OrdenHistorialLaboratorio[]>([]);

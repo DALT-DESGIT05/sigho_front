@@ -1,4 +1,5 @@
 <div class="tab-pane-content laboratorio-pane">
+  @if (!soloModal()) {
   <div class="clinical-list-header">
     <div class="clinical-title-actions">
       <h3 class="clinical-list-title">Exámenes de laboratorio</h3>
@@ -98,6 +99,7 @@
       </div>
     </div>
   </div>
+  }
 
   @if (laboratorio_modal_abierto()) {
     <div class="laboratory-modal-backdrop" role="presentation">

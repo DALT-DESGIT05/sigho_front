@@ -392,6 +392,12 @@ export class AtencionMedicaDetalleComponent {
         this.cargar_examenes_regionales();
       } else if (pestana === 'diagnosticos') {
         this.cargar_diagnosticos();
+      } else if (pestana === 'ordenes_medicas') {
+        this.cargar_diagnosticos();
+        this.cargar_apoyos_diagnosticos();
+        this.cargar_laboratorio();
+        this.cargar_proced_enf();
+        this.cargar_interconsultas();
       } else if (pestana === 'apoyo') {
         this.cargar_diagnosticos();
         this.cargar_apoyos_diagnosticos();

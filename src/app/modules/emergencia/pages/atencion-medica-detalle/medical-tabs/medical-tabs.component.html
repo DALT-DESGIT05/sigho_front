@@ -310,6 +310,22 @@
                     </tbody>
                   </table>
                 </div>
+                <app-tab-laboratorio
+                  #tabLaboratorioOrdenes
+                  [soloModal]="true"
+                  [detalle]="detalle()"
+                  [ordenes_laboratorio]="ordenes_laboratorio()"
+                  [catalogo_laboratorio]="catalogo_laboratorio()"
+                  [prioridades_orden]="prioridades_orden()"
+                  [diagnosticos]="diagnosticos()"
+                  [cargando_laboratorio]="cargando_laboratorio()"
+                  [guardando_laboratorio]="guardando_laboratorio()"
+                  [historial_laboratorio]="historial_laboratorio()"
+                  [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
+                  (guardarLaboratorio)="guardarLaboratorio.emit($event)"
+                  (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
+                  (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
+                />
               </fieldset>
             }
             @case ('laboratorio') {
@@ -323,7 +339,7 @@
                       size="sm"
                       [soloIcono]="true"
                       title="Agregar orden de laboratorio"
-                      (clicked)="seleccionar_pestana('laboratorio')"
+                      (clicked)="abrir_modal_laboratorio_ordenes()"
                     />
                   </div>
                 </div>
@@ -357,6 +373,22 @@
                     </tbody>
                   </table>
                 </div>
+                <app-tab-laboratorio
+                  #tabLaboratorioOrdenes
+                  [soloModal]="true"
+                  [detalle]="detalle()"
+                  [ordenes_laboratorio]="ordenes_laboratorio()"
+                  [catalogo_laboratorio]="catalogo_laboratorio()"
+                  [prioridades_orden]="prioridades_orden()"
+                  [diagnosticos]="diagnosticos()"
+                  [cargando_laboratorio]="cargando_laboratorio()"
+                  [guardando_laboratorio]="guardando_laboratorio()"
+                  [historial_laboratorio]="historial_laboratorio()"
+                  [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
+                  (guardarLaboratorio)="guardarLaboratorio.emit($event)"
+                  (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
+                  (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
+                />
               </fieldset>
             }
             @case ('cuidados_enfermeria') {
@@ -404,6 +436,22 @@
                     </tbody>
                   </table>
                 </div>
+                <app-tab-laboratorio
+                  #tabLaboratorioOrdenes
+                  [soloModal]="true"
+                  [detalle]="detalle()"
+                  [ordenes_laboratorio]="ordenes_laboratorio()"
+                  [catalogo_laboratorio]="catalogo_laboratorio()"
+                  [prioridades_orden]="prioridades_orden()"
+                  [diagnosticos]="diagnosticos()"
+                  [cargando_laboratorio]="cargando_laboratorio()"
+                  [guardando_laboratorio]="guardando_laboratorio()"
+                  [historial_laboratorio]="historial_laboratorio()"
+                  [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
+                  (guardarLaboratorio)="guardarLaboratorio.emit($event)"
+                  (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
+                  (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
+                />
               </fieldset>
             }
             @case ('interconsulta') {
@@ -451,6 +499,22 @@
                     </tbody>
                   </table>
                 </div>
+                <app-tab-laboratorio
+                  #tabLaboratorioOrdenes
+                  [soloModal]="true"
+                  [detalle]="detalle()"
+                  [ordenes_laboratorio]="ordenes_laboratorio()"
+                  [catalogo_laboratorio]="catalogo_laboratorio()"
+                  [prioridades_orden]="prioridades_orden()"
+                  [diagnosticos]="diagnosticos()"
+                  [cargando_laboratorio]="cargando_laboratorio()"
+                  [guardando_laboratorio]="guardando_laboratorio()"
+                  [historial_laboratorio]="historial_laboratorio()"
+                  [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
+                  (guardarLaboratorio)="guardarLaboratorio.emit($event)"
+                  (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
+                  (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
+                />
               </fieldset>
             }
             @case ('nutricion') {
@@ -480,22 +544,6 @@
           [pacienteNombre]="detalle().paciente.nombre_completo"
           [pacienteHistoria]="detalle().paciente.numero_historia || '-'"
           (guardarSolicitud)="guardarApoyoImagen.emit($event)"
-        />
-      }
-      @case ('laboratorio') {
-        <app-tab-laboratorio
-          [detalle]="detalle()"
-          [ordenes_laboratorio]="ordenes_laboratorio()"
-          [catalogo_laboratorio]="catalogo_laboratorio()"
-          [prioridades_orden]="prioridades_orden()"
-          [diagnosticos]="diagnosticos()"
-          [cargando_laboratorio]="cargando_laboratorio()"
-          [guardando_laboratorio]="guardando_laboratorio()"
-          [historial_laboratorio]="historial_laboratorio()"
-          [cargando_historial_laboratorio]="cargando_historial_laboratorio()"
-          (guardarLaboratorio)="guardarLaboratorio.emit($event)"
-          (eliminarLaboratorio)="eliminarLaboratorio.emit($event)"
-          (cargarHistorialLaboratorio)="cargarHistorialLaboratorio.emit()"
         />
       }
       @case ('proced_enf') {

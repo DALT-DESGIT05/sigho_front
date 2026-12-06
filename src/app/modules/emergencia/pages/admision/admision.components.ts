@@ -478,7 +478,7 @@ export class AdmisionComponents {
       numero_historia: paciente.nsa ?? '',
       apellidos_nombres: this.nombre_completo(paciente),
       parentesco: paciente.parentesco ?? '',
-      sexo: this.resolver_sexo(paciente.sexo),
+      sexo: this.normalizar_sexo(paciente.sexo),
       edad: paciente.edad === null ? '' : String(paciente.edad),
       ind_discapacitado: paciente.ind_discapacitado,
     });
@@ -638,7 +638,7 @@ export class AdmisionComponents {
     }
 
     this.registrando_acompanante.set(true);
-    this.resolver_paciente_id(null)
+    this.obtener_paciente_id(null)
       .pipe(finalize(() => this.registrando_acompanante.set(false)))
       .subscribe({
         next: () => this.acompanante_modal().open(),
@@ -764,7 +764,7 @@ export class AdmisionComponents {
     }
 
     this.guardando.set(true);
-    this.resolver_paciente_id(paciente_id)
+    this.obtener_paciente_id(paciente_id)
       .pipe(
         concatMap((id) => this.triaje_service.crearAtencion(this.crear_solicitud(id), true)),
         finalize(() => this.guardando.set(false)),
@@ -816,7 +816,7 @@ export class AdmisionComponents {
     );
   }
 
-  private resolver_paciente_id(paciente_id: number | null): Observable<number> {
+  private obtener_paciente_id(paciente_id: number | null): Observable<number> {
     if (this.admision_model().paciente_fap) {
       if (paciente_id) {
         return of(paciente_id);
@@ -935,7 +935,7 @@ export class AdmisionComponents {
     return partesGrado ? `${partesGrado} ${nombre}` : nombre;
   }
 
-  private resolver_sexo(sexo: string): string {
+  private normalizar_sexo(sexo: string): string {
     const valor = this.normalizar(sexo);
     if (valor === 'M' || valor === 'MASCULINO') {
       return 'M';

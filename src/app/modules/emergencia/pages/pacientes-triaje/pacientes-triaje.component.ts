@@ -26,7 +26,7 @@ import { CatalogoEmergenciaService } from '../../../../services/emergencia/catal
 import { Paginado } from '../../../../interfaces/response.interface';
 import { TriajeService } from '../../../../services/emergencia/triaje.service';
 import { UtilService } from '../../../../services/util.service';
-import { resolver_badge_estado_triaje } from '../../utils/estado-triaje.util';
+import { badge_estado_triaje } from '../../utils/estado-triaje.util';
 import { formatear_nombre_paciente as formatear_nombre } from '../../utils/nombre-paciente.util';
 import { formatear_nombre_medico } from '../../utils/nombre-medico.util';
 import { etiqueta_sexo } from '../../utils/sexo.util';
@@ -147,17 +147,17 @@ export class PacientesTriajeComponent {
       align: 'center',
       badge: {
         texto: (value, row) =>
-          resolver_badge_estado_triaje(
+          badge_estado_triaje(
             row.estado_codigo,
             value == null ? row.estado_nombre : String(value),
           ).texto,
         clases: (value, row) =>
-          resolver_badge_estado_triaje(
+          badge_estado_triaje(
             row.estado_codigo,
             value == null ? row.estado_nombre : String(value),
           ).clases,
         title: (value, row) =>
-          resolver_badge_estado_triaje(
+          badge_estado_triaje(
             row.estado_codigo,
             value == null ? row.estado_nombre : String(value),
           ).title,

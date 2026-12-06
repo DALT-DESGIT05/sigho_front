@@ -33,7 +33,7 @@ const MAPA_ESTADOS_TRIAJE: Readonly<Record<string, EstadoAtencionVisual>> = {
   },
 };
 
-export function resolver_badge_estado_triaje(
+export function badge_estado_triaje(
   codigo: string | null | undefined,
   nombre?: string | null,
 ): BadgeEstadoAtencion {

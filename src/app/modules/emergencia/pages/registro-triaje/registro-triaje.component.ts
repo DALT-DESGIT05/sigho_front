@@ -40,7 +40,7 @@ import {
   TriajeTicket,
 } from '../../../../interfaces/emergencia/triaje.interface';
 import {
-  estado_desde_maestro as resolver_estado_desde_maestro,
+  estado_desde_maestro,
   imc_descripcion,
   imc_status,
 } from '../../utils/rango-signo-vital.util';
@@ -544,7 +544,7 @@ export class RegistroTriajeComponent implements OnInit {
     effect(() => {
       const actual = this.triaje_model();
       const destinoEspecialidadFinal = this.areaTieneDestinos()
-        ? untracked(() => this.resolver_destino(actual.destinoEspecialidadId))
+        ? untracked(() => this.validar_destino(actual.destinoEspecialidadId))
         : null;
 
       if (actual.destinoEspecialidadId !== destinoEspecialidadFinal) {
@@ -892,7 +892,7 @@ export class RegistroTriajeComponent implements OnInit {
   }
 
   /** Keeps the selected destination while it is still offered; preselects it when the area offers only one. */
-  private resolver_destino(seleccionado: number | null): number | null {
+  private validar_destino(seleccionado: number | null): number | null {
     const opciones = this.destinosConsultorioOptionsVisibles();
     if (seleccionado !== null && opciones.some((opcion) => Number(opcion.value) === Number(seleccionado))) {
       return seleccionado;
@@ -1136,6 +1136,6 @@ export class RegistroTriajeComponent implements OnInit {
   private estado_desde_maestro(codigo: string, rawValue: string): PaletteColor | null {
     const edad = this.detalle_atencion()?.paciente?.edad ?? 30;
 
-    return resolver_estado_desde_maestro(codigo, rawValue, edad, this.parametrosClinicos());
+    return estado_desde_maestro(codigo, rawValue, edad, this.parametrosClinicos());
   }
 }

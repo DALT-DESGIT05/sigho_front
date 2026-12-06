@@ -95,7 +95,7 @@ export const METADATA_SIGNOS_VITALES: Readonly<Record<CampoSignoVital, MetadataS
 /**
  * Resuelve los límites admisibles priorizando el catálogo proveniente de base de datos.
  */
-export function resolver_limites_signo_vital(
+export function limites_signo_vital(
   campo: CampoSignoVital,
   parametrosCatalogo: readonly CatalogoParametroClinico[] = []
 ): LimitesSignoVital | null {
@@ -152,7 +152,7 @@ export function validar_rango_signo_vital(
     return 'Debe ser un número válido.';
   }
 
-  const limites = resolver_limites_signo_vital(campo, parametrosCatalogo);
+  const limites = limites_signo_vital(campo, parametrosCatalogo);
   if (!limites) return 'Configuración clínica no disponible.';
 
   if (num < limites.min || num > limites.max) {
@@ -171,7 +171,7 @@ export function formatear_placeholder_rango(
   campo: CampoSignoVital,
   parametrosCatalogo: readonly CatalogoParametroClinico[] = []
 ): string {
-  const lim = resolver_limites_signo_vital(campo, parametrosCatalogo);
+  const lim = limites_signo_vital(campo, parametrosCatalogo);
   if (!lim) return '';
   const minStr = lim.decimales > 0 ? lim.min.toFixed(lim.decimales) : String(lim.min);
   const maxStr = lim.decimales > 0 ? lim.max.toFixed(lim.decimales) : String(lim.max);
@@ -215,7 +215,7 @@ function a_mayusculas(value: unknown): string {
   return String(value ?? '').trim().toUpperCase();
 }
 
-function resolver_color_alerta_vital(nombre_color: string): PaletteColor | null {
+function color_alerta_vital(nombre_color: string): PaletteColor | null {
   const color = a_mayusculas(nombre_color);
   if (color === 'ROJO') return 'danger';
   if (color === 'VERDE') return 'success';
@@ -446,7 +446,7 @@ export function estado_desde_maestro(
   );
   if (!alerta) return null;
 
-  const color_alerta = resolver_color_alerta_vital(alerta.color ?? '');
+  const color_alerta = color_alerta_vital(alerta.color ?? '');
   if (color_alerta) return color_alerta;
 
   const severidad = a_mayusculas(alerta.severidad ?? '')

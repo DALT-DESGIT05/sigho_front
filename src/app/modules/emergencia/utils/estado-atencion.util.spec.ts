@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { resolver_badge_estado_atencion } from './estado-atencion.util';
+import { badge_estado_atencion } from './estado-atencion.util';
 
-describe('resolver_badge_estado_atencion', () => {
+describe('badge_estado_atencion', () => {
   it.each([
     ['SIAT_01', 'Pendiente de atención', 'amber'],
     ['SIAT_02', 'Llamado a atención', 'primary'],
@@ -18,7 +18,7 @@ describe('resolver_badge_estado_atencion', () => {
     ['ETRI', 'En triaje', 'warning'],
     ['REEV', 'Reevaluación', 'danger'],
   ])('maps %s to badge class %s', (codigo, nombre, clase_esperada) => {
-    const resultado = resolver_badge_estado_atencion(codigo, nombre);
+    const resultado = badge_estado_atencion(codigo, nombre);
 
     expect(resultado.texto).toBe(nombre);
     expect(resultado.clases).toBe(clase_esperada);
@@ -26,13 +26,13 @@ describe('resolver_badge_estado_atencion', () => {
   });
 
   it('normalizes lowercase and whitespace in state codes and falls back safely for unknown codes', () => {
-    expect(resolver_badge_estado_atencion(' siat_04 ', null)).toEqual({
+    expect(badge_estado_atencion(' siat_04 ', null)).toEqual({
       texto: 'En reevaluación',
       clases: 'orange',
       title: 'Paciente requiere una nueva evaluación médica.',
     });
 
-    expect(resolver_badge_estado_atencion('DESCONOCIDO', 'Estado futuro')).toEqual({
+    expect(badge_estado_atencion('DESCONOCIDO', 'Estado futuro')).toEqual({
       texto: 'Estado futuro',
       clases: 'secondary',
       title: '',
@@ -41,7 +41,7 @@ describe('resolver_badge_estado_atencion', () => {
 
   it('uses fallback context when codigo is absent', () => {
     expect(
-      resolver_badge_estado_atencion(null, null, {
+      badge_estado_atencion(null, null, {
         fecha_hora_llamada_med: '2026-11-28 10:00:00',
       }),
     ).toMatchObject({
@@ -50,7 +50,7 @@ describe('resolver_badge_estado_atencion', () => {
     });
 
     expect(
-      resolver_badge_estado_atencion('PRE', 'Preregistrada', {
+      badge_estado_atencion('PRE', 'Preregistrada', {
         estado_seguimiento: 'TRIADO',
       }),
     ).toMatchObject({

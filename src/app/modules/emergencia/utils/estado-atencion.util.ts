@@ -91,7 +91,7 @@ const MAPA_ESTADOS_ATENCION: Readonly<Record<string, EstadoAtencionVisual>> = {
 /**
  * Resuelve la presentación del badge para estados de atención y seguimiento de Emergencia.
  */
-export function resolver_badge_estado_atencion(
+export function badge_estado_atencion(
   codigo: string | null | undefined,
   nombre_fallback?: string | null,
   contexto?: ContextoFallbackEstadoAtencion,

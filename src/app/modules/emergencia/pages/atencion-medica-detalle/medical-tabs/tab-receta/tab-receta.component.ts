@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   TemplateRef,
   computed,
   inject,
@@ -9,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
@@ -49,6 +51,7 @@ import { HistorialRecetasModalComponent } from '../historial-recetas-modal/histo
 })
 export class TabRecetaComponent {
   private readonly utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly recetaService = inject(MedicamentoService);
   private readonly documentoVisor = inject(DocumentoVisorService);
 
@@ -156,7 +159,7 @@ export class TabRecetaComponent {
     this.cargando_farmacias.set(true);
     this.recetaService
       .list_farmacias()
-      .pipe(finalize(() => this.cargando_farmacias.set(false)))
+      .pipe(finalize(() => this.cargando_farmacias.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: { data?: Farmacia[] }) => {
           const farmacias = res.data ?? [];
@@ -197,8 +200,12 @@ export class TabRecetaComponent {
       : null;
 
     this.recetaService
-      .list_receta(this.detalle().atencion_id, Number(cod), fecha)
-      .pipe(finalize(() => this.cargando_receta.set(false)))
+      .list_receta({
+        atencion_id: this.detalle().atencion_id,
+        codigo_farmacia: Number(cod),
+        fecha_atencion: fecha,
+      })
+      .pipe(finalize(() => this.cargando_receta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: { data?: any }) => {
           this.data_receta.set(res.data?.data ?? []);
@@ -219,7 +226,14 @@ export class TabRecetaComponent {
       ? this.detalle().fecha_hora_ingreso.split(' ')[0]
       : null;
 
-    this.recetaService.verificar_receta(this.detalle().atencion_id, Number(cod), fecha).subscribe({
+    this.recetaService
+      .verificar_receta({
+        atencion_id: this.detalle().atencion_id,
+        codigo_farmacia: Number(cod),
+        fecha_atencion: fecha,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (res: { data?: any }) => {
         this.existe_receta_imprimir.set(res.data?.status === 'ok');
       },
@@ -254,7 +268,7 @@ export class TabRecetaComponent {
     });
     if (!confirmado) return;
 
-    this.recetaService.eliminar_medicamento(idtemrec).subscribe({
+    this.recetaService.eliminar_medicamento(idtemrec).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.utilService.mostrar_alerta('Medicamento eliminado correctamente.', 'success');
         this.listar_receta();
@@ -275,13 +289,13 @@ export class TabRecetaComponent {
 
     this.guardando_indicacion.set(true);
     this.recetaService
-      .add_indicacion_general(
-        this.detalle().atencion_id,
-        Number(cod),
-        this.indicaciones_generales(),
-        fecha,
-      )
-      .pipe(finalize(() => this.guardando_indicacion.set(false)))
+      .add_indicacion_general({
+        atencion_id: this.detalle().atencion_id,
+        codigo_farmacia: Number(cod),
+        indicaciones_generales: this.indicaciones_generales(),
+        fecha_atencion: fecha,
+      })
+      .pipe(finalize(() => this.guardando_indicacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.utilService.mostrar_alerta('Indicaciones generales actualizadas.', 'success');
@@ -310,7 +324,7 @@ export class TabRecetaComponent {
     this.generando_receta.set(true);
     this.recetaService
       .insertar_receta(this.detalle().atencion_id)
-      .pipe(finalize(() => this.generando_receta.set(false)))
+      .pipe(finalize(() => this.generando_receta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.utilService.mostrar_alerta('Receta médica generada exitosamente.', 'success');
@@ -333,7 +347,12 @@ export class TabRecetaComponent {
       : null;
 
     this.recetaService
-      .enable_editing_receta(this.detalle().atencion_id, Number(cod), fecha)
+      .enable_editing_receta({
+        atencion_id: this.detalle().atencion_id,
+        codigo_farmacia: Number(cod),
+        fecha_atencion: fecha,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.existe_receta_imprimir.set(false);
@@ -359,7 +378,7 @@ export class TabRecetaComponent {
     this.imprimiendo_receta.set(true);
     this.recetaService
       .imprimir_receta(this.detalle().atencion_id, Number(cod), fecha)
-      .pipe(finalize(() => this.imprimiendo_receta.set(false)))
+      .pipe(finalize(() => this.imprimiendo_receta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (archivo: Blob) => {
           this.documentoVisor.abrir(archivo, `receta_${this.detalle().atencion_id}.pdf`);

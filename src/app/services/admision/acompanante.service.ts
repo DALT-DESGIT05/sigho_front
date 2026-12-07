@@ -4,6 +4,7 @@ import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import {
   AcompananteBusqueda,
+  BuscarAcompananteRequest,
   RegistrarAcompananteRequest,
   RegistrarAcompananteResponse,
 } from '../../interfaces/admision/acompanante.interface';
@@ -17,14 +18,15 @@ export class AcompananteService {
   private readonly httpClient = inject(HttpClient);
 
   buscar(
-    termino: string,
-    tipoAcompanante: 0 | 1,
-    pacienteId: number | null = null,
+    request: BuscarAcompananteRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<AcompananteBusqueda[]>> {
-    const params: Record<string, string | number> = { termino, tipo_acompanante: tipoAcompanante };
-    if (pacienteId !== null) {
-      params['paciente_id'] = pacienteId;
+    const params: Record<string, string | number> = {
+      termino: request.termino,
+      tipo_acompanante: request.tipo_acompanante,
+    };
+    if (request.paciente_id !== undefined && request.paciente_id !== null) {
+      params['paciente_id'] = request.paciente_id;
     }
 
     return this.httpClient

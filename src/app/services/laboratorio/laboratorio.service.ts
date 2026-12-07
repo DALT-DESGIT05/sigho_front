@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, from, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import {
+  GuardarLaboratorioRequest,
   HistorialLaboratorioContexto,
   LaboratorioContexto,
 } from '../../interfaces/laboratorio/laboratorio.interface';
@@ -46,16 +47,13 @@ export class LaboratorioService {
   }
 
   guardar_laboratorio(
-    atencion_id: number,
-    prioridad_id: number,
-    diagnostico_id: number,
-    servicios: string[],
+    request: GuardarLaboratorioRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<LaboratorioContexto>> {
     return this.httpClient
       .post<ResponseInteface<LaboratorioContexto>>(
         `${this.baseUrl}v1/laboratorio/laboratorio/store`,
-        { atencion_id, prioridad_id, diagnostico_id, servicios },
+        request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

@@ -21,7 +21,7 @@ describe('RolGuardiaService', () => {
   afterEach(() => httpTesting.verify());
 
   it('obtiene la matriz mensual de guardias', async () => {
-    const responsePromise = firstValueFrom(service.obtenerMatriz(11, 2026, 64));
+    const responsePromise = firstValueFrom(service.obtenerMatriz({ mes: 11, anio: 2026, id_especialidad: 64 }));
     const httpRequest = httpTesting.expectOne(
       `${environment.baseUrl}v1/emergencia/rol_guardia/matriz?mes=11&anio=2026&id_especialidad=64`,
     );

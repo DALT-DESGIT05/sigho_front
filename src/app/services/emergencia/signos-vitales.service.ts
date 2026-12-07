@@ -3,9 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import {
+  ActualizarSignosVitalesRequest,
+  AnularSignosVitalesRequest,
   ControlVitalHistorial,
+  GuardarSignosVitalesRequest,
   RegistrarSignosVitalesRequest,
-  TriajeDetalleRequest,
 } from '../../interfaces/emergencia/signos-vitales.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
@@ -34,49 +36,54 @@ export class SignosVitalesService {
   }
 
   guardar_signos_vitales(
-    atencion_id: number,
-    detalles: TriajeDetalleRequest[],
-    observaciones: string | null = null,
+    request: GuardarSignosVitalesRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<ControlVitalHistorial[]>> {
-    const request: RegistrarSignosVitalesRequest = { observaciones, detalles };
+    const body: RegistrarSignosVitalesRequest = {
+      observaciones: request.observaciones ?? null,
+      detalles: request.detalles,
+    };
 
     return this.httpClient
       .post<ResponseInteface<ControlVitalHistorial[]>>(
         `${this.baseUrl}v1/emergencia/signos_vitales/store`,
-        { atencion_id, ...request },
+        { atencion_id: request.atencion_id, ...body },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
   actualizar_signos_vitales(
-    atencion_id: number,
-    control_vital_id: number,
-    detalles: TriajeDetalleRequest[],
-    observaciones: string | null = null,
+    request: ActualizarSignosVitalesRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<ControlVitalHistorial[]>> {
     return this.httpClient
       .put<ResponseInteface<ControlVitalHistorial[]>>(
         `${this.baseUrl}v1/emergencia/signos_vitales/update`,
-        { atencion_id, control_vital_id, detalles, observaciones },
+        {
+          atencion_id: request.atencion_id,
+          control_vital_id: request.control_vital_id,
+          detalles: request.detalles,
+          observaciones: request.observaciones ?? null,
+        },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
   anular_signos_vitales(
-    atencion_id: number,
-    control_vital_id: number,
-    motivo: string | null = null,
+    request: AnularSignosVitalesRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<ControlVitalHistorial[]>> {
     return this.httpClient
       .delete<ResponseInteface<ControlVitalHistorial[]>>(
         `${this.baseUrl}v1/emergencia/signos_vitales/destroy`,
         {
-          body: { atencion_id, control_vital_id, motivo },
+          body: {
+            atencion_id: request.atencion_id,
+            control_vital_id: request.control_vital_id,
+            motivo: request.motivo ?? null,
+          },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
         },
       )

@@ -63,3 +63,9 @@ export interface RegistrarAcompananteResponse {
   parentesco: string;
   tipo_acompanante: 0 | 1;
 }
+
+export interface BuscarAcompananteRequest {
+  termino: string;
+  tipo_acompanante: 0 | 1;
+  paciente_id?: number | null;
+}

@@ -3,8 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import {
+  ActualizarDiagnosticoRequest,
   DiagnosticoCatalogo,
   DiagnosticoContexto,
+  GuardarDiagnosticoRequest,
 } from '../../interfaces/emergencia/diagnostico.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
@@ -47,35 +49,26 @@ export class DiagnosticoService {
   }
 
   guardar_diagnostico(
-    atencion_id: number,
-    cie10_id: number,
-    tipo_id: number,
-    clasificacion_id: number,
-    observacion: string,
+    request: GuardarDiagnosticoRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<DiagnosticoContexto>> {
     return this.httpClient
       .post<ResponseInteface<DiagnosticoContexto>>(
         `${this.baseUrl}v1/emergencia/diagnostico/store`,
-        { atencion_id, cie10_id, tipo_id, clasificacion_id, observacion },
+        request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
   actualizar_diagnostico(
-    atencion_id: number,
-    diagnostico_id: number,
-    cie10_id: number,
-    tipo_id: number,
-    clasificacion_id: number,
-    observacion: string,
+    request: ActualizarDiagnosticoRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<DiagnosticoContexto>> {
     return this.httpClient
       .put<ResponseInteface<DiagnosticoContexto>>(
         `${this.baseUrl}v1/emergencia/diagnostico/update`,
-        { atencion_id, diagnostico_id, cie10_id, tipo_id, clasificacion_id, observacion },
+        request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

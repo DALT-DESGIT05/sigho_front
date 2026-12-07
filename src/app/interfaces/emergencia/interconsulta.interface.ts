@@ -56,3 +56,14 @@ export interface InterconsultaContexto {
   personal: PersonalInterconsulta[];
   prioridades: PrioridadOrdenMedica[];
 }
+
+export interface GuardarInterconsultaRequest {
+  atencion_id: number;
+  prioridad_id: number;
+  diagnostico_id: number;
+  especialidad_id: number;
+  area_id: number;
+  programacion_personal_id: number;
+  que_solicita: string;
+  observaciones: string;
+}

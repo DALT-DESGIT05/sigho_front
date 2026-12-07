@@ -4,6 +4,7 @@ import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import {
   ApoyoDiagnosticoContexto,
+  GuardarApoyoImagenRequest,
   ServicioImagen,
 } from '../../interfaces/imagenologia/imagen.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
@@ -52,27 +53,13 @@ export class ImagenService {
   }
 
   guardar_apoyo_imagen(
-    atencion_id: number,
-    prioridad_id: number,
-    diagnostico_id: number,
-    servicio_codigo: string,
-    requiere_contraste: boolean,
-    datos_clinicos: string,
-    observacion: string,
+    request: GuardarApoyoImagenRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<ApoyoDiagnosticoContexto>> {
     return this.httpClient
       .post<ResponseInteface<ApoyoDiagnosticoContexto>>(
         `${this.baseUrl}v1/imagenologia/imagen/store`,
-        {
-          atencion_id,
-          prioridad_id,
-          diagnostico_id,
-          servicio_codigo,
-          requiere_contraste,
-          datos_clinicos,
-          observacion,
-        },
+        request,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

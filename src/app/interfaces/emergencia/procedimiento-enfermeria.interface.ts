@@ -28,3 +28,9 @@ export interface ProcedEnfContexto {
   prioridades: PrioridadOrdenMedica[];
   catalogo: ServicioProcedEnf[];
 }
+
+export interface GuardarProcedimientoEnfermeriaRequest {
+  atencion_id: number;
+  prioridad_id: number;
+  servicios: Array<{ codigo: string; indicaciones?: string | null }>;
+}

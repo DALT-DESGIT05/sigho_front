@@ -58,3 +58,13 @@ export interface RegistrarOrdenImagenRequest {
   datos_clinicos: string;
   observacion?: string | null;
 }
+
+export interface GuardarApoyoImagenRequest {
+  atencion_id: number;
+  prioridad_id: number;
+  diagnostico_id: number;
+  servicio_codigo: string;
+  requiere_contraste: boolean;
+  datos_clinicos: string;
+  observacion: string;
+}

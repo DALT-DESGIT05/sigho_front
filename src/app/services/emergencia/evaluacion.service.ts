@@ -8,6 +8,7 @@ import {
   ExamenRegional,
   ExamenRegionalContexto,
   FuncionBiologica,
+  GuardarEvaluacionRequest,
 } from '../../interfaces/emergencia/evaluacion.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
@@ -70,26 +71,23 @@ export class EvaluacionService {
   }
 
   guardar_evaluacion(
-    atencion_id: number,
-    evaluacion: EvaluacionMedicaData,
-    funciones_biologicas: readonly FuncionBiologica[] = [],
-    examenes_regionales: readonly ExamenRegional[] = [],
+    request: GuardarEvaluacionRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<EvaluacionMedicaResponse>> {
     return this.httpClient
       .post<ResponseInteface<EvaluacionMedicaResponse>>(
         `${this.baseUrl}v1/emergencia/evaluacion/store`,
         {
-          atencion_id,
-          evaluacion,
-          funciones_biologicas: funciones_biologicas.map(
+          atencion_id: request.atencion_id,
+          evaluacion: request.evaluacion,
+          funciones_biologicas: (request.funciones_biologicas ?? []).map(
             ({ funcion_id, estado_codigo, observacion }) => ({
               funcion_id,
               estado_codigo,
               observacion,
             }),
           ),
-          examenes_regionales: examenes_regionales.map(({ examen_id, estado_id, observacion }) => ({
+          examenes_regionales: (request.examenes_regionales ?? []).map(({ examen_id, estado_id, observacion }) => ({
             examen_id,
             estado_id,
             observacion,

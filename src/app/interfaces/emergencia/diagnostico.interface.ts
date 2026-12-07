@@ -30,3 +30,20 @@ export interface DiagnosticoContexto {
   tipos: TipoDiagnostico[];
   clasificaciones: TipoDiagnostico[];
 }
+
+export interface GuardarDiagnosticoRequest {
+  atencion_id: number;
+  cie10_id: number;
+  tipo_id: number;
+  clasificacion_id: number;
+  observacion: string;
+}
+
+export interface ActualizarDiagnosticoRequest {
+  atencion_id: number;
+  diagnostico_id: number;
+  cie10_id: number;
+  tipo_id: number;
+  clasificacion_id: number;
+  observacion: string;
+}

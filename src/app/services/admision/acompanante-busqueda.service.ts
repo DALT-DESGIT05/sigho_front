@@ -18,7 +18,13 @@ export class AcompananteBusquedaService {
     tipoAcompanante: 0 | 1,
     pacienteId: number | null,
   ): Observable<AcompananteOpcion[]> {
-    return this.acompananteService.buscar(termino, tipoAcompanante, pacienteId).pipe(
+    return this.acompananteService
+      .buscar({
+        termino,
+        tipo_acompanante: tipoAcompanante,
+        paciente_id: pacienteId,
+      })
+      .pipe(
       map(({ data }) => data.map((persona) => this.mapear_persona(persona))),
       catchError(() => of([] as AcompananteOpcion[])),
     );

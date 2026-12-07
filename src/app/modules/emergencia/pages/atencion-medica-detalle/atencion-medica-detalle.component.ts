@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, firstValueFrom } from 'rxjs';
 import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../config/constants';
@@ -60,6 +61,11 @@ import { DiagnosticoService } from '../../../../services/emergencia/diagnostico.
 import { EvaluacionService } from '../../../../services/emergencia/evaluacion.service';
 import { AlergiaService } from '../../../../services/emergencia/alergia.service';
 import { HospitalizacionService } from '../../../../services/hospitalizacion/hospitalizacion.service';
+import {
+  ServicioDestinoHospitalizacion,
+  TipoDietaHospitalizacion,
+  TipoEstanciaHospitalizacion,
+} from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { ImagenService } from '../../../../services/imagenologia/imagen.service';
 import { InterconsultaService } from '../../../../services/emergencia/interconsulta.service';
 import { LaboratorioService } from '../../../../services/laboratorio/laboratorio.service';
@@ -97,6 +103,7 @@ import { UtilService } from '../../../../services/util.service';
 })
 export class AtencionMedicaDetalleComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private readonly triajeService = inject(TriajeService);
   private readonly diagnosticoService = inject(DiagnosticoService);
@@ -147,6 +154,9 @@ export class AtencionMedicaDetalleComponent {
   readonly catalogo_proced_enf = signal<ProcedEnfContexto['catalogo']>([]);
   readonly ordenes_hospitalizacion = signal<OrdenHospitalizacion[]>([]);
   readonly motivos_hospitalizacion = signal<MotivoHospitalizacion[]>([]);
+  readonly tipos_estancia_hospitalizacion = signal<TipoEstanciaHospitalizacion[]>([]);
+  readonly servicios_destino_hospitalizacion = signal<ServicioDestinoHospitalizacion[]>([]);
+  readonly tipos_dieta_hospitalizacion = signal<TipoDietaHospitalizacion[]>([]);
   readonly ordenes_interconsulta = signal<OrdenInterconsulta[]>([]);
   readonly areas_interconsulta = signal<AreaInterconsulta[]>([]);
   readonly especialidades_interconsulta = signal<EspecialidadInterconsulta[]>([]);
@@ -409,9 +419,6 @@ export class AtencionMedicaDetalleComponent {
       } else if (pestana === 'hospitalizacion') {
         this.cargar_diagnosticos();
         this.cargar_hospitalizacion();
-      } else if (pestana === 'interconsulta') {
-        this.cargar_diagnosticos();
-        this.cargar_interconsultas();
       } else if (pestana === 'receta') {
         this.cargar_diagnosticos();
       }
@@ -460,6 +467,7 @@ export class AtencionMedicaDetalleComponent {
 
     if (accion === 'reevaluacion') {
       this.cargar_diagnosticos();
+      this.cargar_laboratorio();
       this.vista_principal.set('reevaluacion');
       return;
     }
@@ -531,13 +539,15 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoEvaluacion.set(true);
     this.evaluacionService
       .guardar_evaluacion(
-        this.atencionId,
-        this.evaluacion_form(),
-        this.funciones_biologicas(),
-        [],
+        {
+          atencion_id: this.atencionId,
+          evaluacion: this.evaluacion_form(),
+          funciones_biologicas: this.funciones_biologicas(),
+          examenes_regionales: [],
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoEvaluacion.set(false)))
+      .pipe(finalize(() => this.guardandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.evaluacion.set(data);
@@ -572,13 +582,15 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoEvaluacion.set(true);
     this.evaluacionService
       .guardar_evaluacion(
-        this.atencionId,
-        this.evaluacion_form(),
-        [],
-        this.examenes_regionales(),
+        {
+          atencion_id: this.atencionId,
+          evaluacion: this.evaluacion_form(),
+          funciones_biologicas: [],
+          examenes_regionales: this.examenes_regionales(),
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoEvaluacion.set(false)))
+      .pipe(finalize(() => this.guardandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.evaluacion.set(data);
@@ -613,13 +625,15 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoEvaluacion.set(true);
     this.evaluacionService
       .guardar_evaluacion(
-        this.atencionId,
-        this.evaluacion_form(),
-        this.funciones_biologicas(),
-        this.examenes_regionales(),
+        {
+          atencion_id: this.atencionId,
+          evaluacion: this.evaluacion_form(),
+          funciones_biologicas: this.funciones_biologicas(),
+          examenes_regionales: this.examenes_regionales(),
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoEvaluacion.set(false)))
+      .pipe(finalize(() => this.guardandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.evaluacion.set(data);
@@ -643,7 +657,7 @@ export class AtencionMedicaDetalleComponent {
   }
 
   imprimir_hoja_atencion(): void {
-    this.evaluacionService.descargar_hoja_atencion(this.atencionId, true).subscribe({
+    this.evaluacionService.descargar_hoja_atencion(this.atencionId, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo: Blob) => {
         this.documentoVisor.abrir(archivo, `hoja_atencion_${this.atencionId}.pdf`);
       },
@@ -659,7 +673,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargando.set(true);
     this.triajeService
       .obtener_contexto_medico(this.atencionId)
-      .pipe(finalize(() => this.cargando.set(false)))
+      .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.atencion.set(data);
@@ -687,7 +701,7 @@ export class AtencionMedicaDetalleComponent {
       return;
     }
 
-    this.lesionService.obtener_lesiones(this.atencionId).subscribe({
+    this.lesionService.obtener_lesiones(this.atencionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
         const yaRegistrada = Boolean(data && data.id_atencion_lesion);
         this.tiene_hoja_lesiones.set(yaRegistrada);
@@ -766,7 +780,7 @@ export class AtencionMedicaDetalleComponent {
     this.iniciando_atencion.set(true);
     this.triajeService
       .iniciar_atencion(this.atencionId, true)
-      .pipe(finalize(() => this.iniciando_atencion.set(false)))
+      .pipe(finalize(() => this.iniciando_atencion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.cargar_atencion(),
         error: (error: { message?: string }) =>
@@ -781,7 +795,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoEvaluacion.set(true);
     this.evaluacionService
       .obtener_evaluacion(this.atencionId)
-      .pipe(finalize(() => this.cargandoEvaluacion.set(false)))
+      .pipe(finalize(() => this.cargandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.evaluacion.set(data);
@@ -814,7 +828,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoFuncionesBiologicas.set(true);
     this.evaluacionService
       .obtener_funciones_biologicas(this.atencionId)
-      .pipe(finalize(() => this.cargandoFuncionesBiologicas.set(false)))
+      .pipe(finalize(() => this.cargandoFuncionesBiologicas.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.funciones_biologicas.set(data),
         error: (error: { message?: string }) => {
@@ -833,7 +847,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoExamenesRegionales.set(true);
     this.evaluacionService
       .obtener_examenes_regionales(this.atencionId)
-      .pipe(finalize(() => this.cargandoExamenesRegionales.set(false)))
+      .pipe(finalize(() => this.cargandoExamenesRegionales.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.examenes_regionales.set(data.examenes_regionales);
@@ -859,7 +873,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoDiagnosticos.set(true);
     this.diagnosticoService
       .obtener_diagnosticos(this.atencionId)
-      .pipe(finalize(() => this.cargandoDiagnosticos.set(false)))
+      .pipe(finalize(() => this.cargandoDiagnosticos.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.diagnosticos.set(data.diagnosticos);
@@ -885,7 +899,7 @@ export class AtencionMedicaDetalleComponent {
     this.buscandoDiagnostico.set(true);
     this.diagnosticoService
       .buscar_diagnosticos(termino.trim())
-      .pipe(finalize(() => this.buscandoDiagnostico.set(false)))
+      .pipe(finalize(() => this.buscandoDiagnostico.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.resultados_diagnostico.set(data),
         error: (error: { message?: string }) => {
@@ -902,7 +916,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoApoyosDiagnosticos.set(true);
     this.imagenService
       .obtener_apoyos_diagnosticos(this.atencionId)
-      .pipe(finalize(() => this.cargandoApoyosDiagnosticos.set(false)))
+      .pipe(finalize(() => this.cargandoApoyosDiagnosticos.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.actualizar_apoyos_diagnosticos(data),
         error: (error: { message?: string }) => {
@@ -926,7 +940,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoInterconsultas.set(true);
     this.interconsultaService
       .obtener_interconsultas(this.atencionId)
-      .pipe(finalize(() => this.cargandoInterconsultas.set(false)))
+      .pipe(finalize(() => this.cargandoInterconsultas.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.actualizar_interconsultas(data),
         error: (error: { message?: string }) => {
@@ -953,7 +967,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoLaboratorio.set(true);
     this.laboratorioService
       .obtener_laboratorio(this.atencionId)
-      .pipe(finalize(() => this.cargandoLaboratorio.set(false)))
+      .pipe(finalize(() => this.cargandoLaboratorio.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.actualizar_laboratorio(data),
         error: (error: { message?: string }) => {
@@ -978,7 +992,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoHistorialLaboratorio.set(true);
     this.laboratorioService
       .obtener_historial_laboratorio(this.atencionId)
-      .pipe(finalize(() => this.cargandoHistorialLaboratorio.set(false)))
+      .pipe(finalize(() => this.cargandoHistorialLaboratorio.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.historial_laboratorio.set(data.ordenes),
         error: (error: { message?: string }) => {
@@ -1010,13 +1024,15 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoLaboratorio.set(true);
     this.laboratorioService
       .guardar_laboratorio(
-        this.atencionId,
-        evento.prioridad_id,
-        evento.diagnostico_id,
-        evento.servicios,
+        {
+          atencion_id: this.atencionId,
+          prioridad_id: evento.prioridad_id,
+          diagnostico_id: evento.diagnostico_id,
+          servicios: evento.servicios,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoLaboratorio.set(false)))
+      .pipe(finalize(() => this.guardandoLaboratorio.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_laboratorio(data);
@@ -1046,17 +1062,19 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoInterconsulta.set(true);
     this.interconsultaService
       .guardar_interconsulta(
-        this.atencionId,
-        evento.prioridad_id,
-        evento.diagnostico_id,
-        evento.especialidad_id,
-        evento.area_id,
-        evento.programacion_personal_id,
-        evento.que_solicita,
-        evento.observaciones,
+        {
+          atencion_id: this.atencionId,
+          prioridad_id: evento.prioridad_id,
+          diagnostico_id: evento.diagnostico_id,
+          especialidad_id: evento.especialidad_id,
+          area_id: evento.area_id,
+          programacion_personal_id: evento.programacion_personal_id,
+          que_solicita: evento.que_solicita,
+          observaciones: evento.observaciones,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoInterconsulta.set(false)))
+      .pipe(finalize(() => this.guardandoInterconsulta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_interconsultas(data);
@@ -1083,7 +1101,7 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoInterconsulta.set(true);
     this.interconsultaService
       .eliminar_interconsulta(this.atencionId, interconsulta_id, true)
-      .pipe(finalize(() => this.guardandoInterconsulta.set(false)))
+      .pipe(finalize(() => this.guardandoInterconsulta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_interconsultas(data);
@@ -1110,7 +1128,7 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoLaboratorio.set(true);
     this.laboratorioService
       .eliminar_laboratorio(this.atencionId, laboratorio_id, true)
-      .pipe(finalize(() => this.guardandoLaboratorio.set(false)))
+      .pipe(finalize(() => this.guardandoLaboratorio.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_laboratorio(data);
@@ -1133,7 +1151,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoProcedEnf.set(true);
     this.procedimientoEnfermeriaService
       .obtener_procedimientos_enfermeria(this.atencionId)
-      .pipe(finalize(() => this.cargandoProcedEnf.set(false)))
+      .pipe(finalize(() => this.cargandoProcedEnf.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.actualizar_proced_enf(data),
         error: (error: { message?: string }) => {
@@ -1160,12 +1178,14 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoProcedEnf.set(true);
     this.procedimientoEnfermeriaService
       .guardar_procedimiento_enfermeria(
-        this.atencionId,
-        evento.prioridad_id,
-        evento.servicios,
+        {
+          atencion_id: this.atencionId,
+          prioridad_id: evento.prioridad_id,
+          servicios: evento.servicios,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoProcedEnf.set(false)))
+      .pipe(finalize(() => this.guardandoProcedEnf.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_proced_enf(data);
@@ -1197,7 +1217,7 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoProcedEnf.set(true);
     this.procedimientoEnfermeriaService
       .eliminar_procedimiento_enfermeria(this.atencionId, procedimiento_id, true)
-      .pipe(finalize(() => this.guardandoProcedEnf.set(false)))
+      .pipe(finalize(() => this.guardandoProcedEnf.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_proced_enf(data);
@@ -1220,7 +1240,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoHospitalizacion.set(true);
     this.hospitalizacionService
       .obtener_hospitalizacion(this.atencionId)
-      .pipe(finalize(() => this.cargandoHospitalizacion.set(false)))
+      .pipe(finalize(() => this.cargandoHospitalizacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.actualizar_hospitalizacion(data),
         error: (error: { message?: string }) => {
@@ -1235,11 +1255,20 @@ export class AtencionMedicaDetalleComponent {
   private actualizar_hospitalizacion(data: HospitalizacionContexto): void {
     this.ordenes_hospitalizacion.set(data.ordenes);
     this.motivos_hospitalizacion.set(data.motivos);
+    this.tipos_estancia_hospitalizacion.set(data.tipos_estancia ?? []);
+    this.servicios_destino_hospitalizacion.set(data.servicios_destino ?? []);
+    this.tipos_dieta_hospitalizacion.set(data.tipos_dieta ?? []);
   }
 
   guardar_hospitalizacion(evento: {
-    diagnostico_id: number;
+    diagnostico_ids: number[];
     motivo_id: number;
+    tipo_estancia_id?: number | null;
+    servicio_destino_id?: number | null;
+    estado_clinico?: string | null;
+    tipo_dieta_id?: number | null;
+    tipo_reposo?: string | null;
+    ind_aislamiento?: number | null;
     observacion: string;
   }): void {
     if (this.guardandoHospitalizacion()) return;
@@ -1247,24 +1276,54 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoHospitalizacion.set(true);
     this.hospitalizacionService
       .guardar_hospitalizacion(
-        this.atencionId,
-        evento.diagnostico_id,
-        evento.motivo_id,
-        evento.observacion,
+        {
+          atencion_id: this.atencionId,
+          diagnostico_ids: evento.diagnostico_ids,
+          motivo_id: evento.motivo_id,
+          observacion: evento.observacion,
+          tipo_estancia_id: evento.tipo_estancia_id ?? null,
+          servicio_destino_id: evento.servicio_destino_id ?? null,
+          estado_clinico: evento.estado_clinico ?? null,
+          tipo_dieta_id: evento.tipo_dieta_id ?? null,
+          tipo_reposo: evento.tipo_reposo ?? null,
+          ind_aislamiento: evento.ind_aislamiento ?? null,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoHospitalizacion.set(false)))
+      .pipe(finalize(() => this.guardandoHospitalizacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_hospitalizacion(data);
           this.utilService.mostrar_alerta(
-            'Orden de hospitalización registrada correctamente.',
+            'Borrador de orden de hospitalización guardado correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
           this.utilService.mostrar_error(
-            error.message ?? 'No se pudo registrar la orden de hospitalización.',
+            error.message ?? 'No se pudo guardar el borrador de hospitalización.',
+          ),
+      });
+  }
+
+  emitir_hospitalizacion(): void {
+    if (this.guardandoHospitalizacion()) return;
+
+    this.guardandoHospitalizacion.set(true);
+    this.hospitalizacionService
+      .emitir_hospitalizacion(this.atencionId, true)
+      .pipe(finalize(() => this.guardandoHospitalizacion.set(false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ data }) => {
+          this.actualizar_hospitalizacion(data);
+          this.utilService.mostrar_alerta(
+            'Orden de hospitalización emitida a bandeja correctamente.',
+            'success',
+          );
+        },
+        error: (error: { message?: string }) =>
+          this.utilService.mostrar_error(
+            error.message ?? 'No se pudo emitir la orden de hospitalización.',
           ),
       });
   }
@@ -1285,7 +1344,7 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoHospitalizacion.set(true);
     this.hospitalizacionService
       .eliminar_hospitalizacion(this.atencionId, orden_hospitalizacion_id, true)
-      .pipe(finalize(() => this.guardandoHospitalizacion.set(false)))
+      .pipe(finalize(() => this.guardandoHospitalizacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_hospitalizacion(data);
@@ -1308,7 +1367,7 @@ export class AtencionMedicaDetalleComponent {
     this.cargandoSignosVitales.set(true);
     this.signosVitalesService
       .obtener_signos_vitales(this.atencionId)
-      .pipe(finalize(() => this.cargandoSignosVitales.set(false)))
+      .pipe(finalize(() => this.cargandoSignosVitales.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.signos_vitales.set(data),
         error: (error: { message?: string }) => {
@@ -1321,7 +1380,7 @@ export class AtencionMedicaDetalleComponent {
   }
 
   private cargar_alergias_inicial(): void {
-    this.alergiaService.obtener_alergias(this.atencionId).subscribe({
+    this.alergiaService.obtener_alergias(this.atencionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
         this.alergias.set(data?.alergias ?? []);
       },
@@ -1338,8 +1397,15 @@ export class AtencionMedicaDetalleComponent {
     this.errorGuardadoSignosVitales.set(null);
     this.guardandoSignosVitales.set(true);
     this.signosVitalesService
-      .guardar_signos_vitales(this.atencionId, evento.detalles, evento.observaciones, true)
-      .pipe(finalize(() => this.guardandoSignosVitales.set(false)))
+      .guardar_signos_vitales(
+        {
+          atencion_id: this.atencionId,
+          detalles: evento.detalles,
+          observaciones: evento.observaciones,
+        },
+        true,
+      )
+      .pipe(finalize(() => this.guardandoSignosVitales.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.signos_vitales.set(data);
@@ -1368,13 +1434,15 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoSignosVitales.set(true);
     this.signosVitalesService
       .actualizar_signos_vitales(
-        this.atencionId,
-        evento.control_vital_id,
-        evento.detalles,
-        evento.observaciones,
+        {
+          atencion_id: this.atencionId,
+          control_vital_id: evento.control_vital_id,
+          detalles: evento.detalles,
+          observaciones: evento.observaciones,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoSignosVitales.set(false)))
+      .pipe(finalize(() => this.guardandoSignosVitales.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.signos_vitales.set(data);
@@ -1393,8 +1461,15 @@ export class AtencionMedicaDetalleComponent {
 
     this.guardandoSignosVitales.set(true);
     this.signosVitalesService
-      .anular_signos_vitales(this.atencionId, control.id_control_vital, null, true)
-      .pipe(finalize(() => this.guardandoSignosVitales.set(false)))
+      .anular_signos_vitales(
+        {
+          atencion_id: this.atencionId,
+          control_vital_id: control.id_control_vital,
+          motivo: null,
+        },
+        true,
+      )
+      .pipe(finalize(() => this.guardandoSignosVitales.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.signos_vitales.set(data);
@@ -1416,7 +1491,7 @@ export class AtencionMedicaDetalleComponent {
     this.buscandoServicioImagen.set(true);
     this.imagenService
       .buscar_servicios_imagen(termino.trim())
-      .pipe(finalize(() => this.buscandoServicioImagen.set(false)))
+      .pipe(finalize(() => this.buscandoServicioImagen.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.resultados_servicio_imagen.set(data),
         error: (error: { message?: string }) => {
@@ -1441,16 +1516,18 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoApoyoDiagnostico.set(true);
     this.imagenService
       .guardar_apoyo_imagen(
-        this.atencionId,
-        evento.prioridad_id,
-        evento.diagnostico_id,
-        evento.servicio_codigo,
-        evento.requiere_contraste,
-        evento.datos_clinicos,
-        evento.observacion,
+        {
+          atencion_id: this.atencionId,
+          prioridad_id: evento.prioridad_id,
+          diagnostico_id: evento.diagnostico_id,
+          servicio_codigo: evento.servicio_codigo,
+          requiere_contraste: evento.requiere_contraste,
+          datos_clinicos: evento.datos_clinicos,
+          observacion: evento.observacion,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoApoyoDiagnostico.set(false)))
+      .pipe(finalize(() => this.guardandoApoyoDiagnostico.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.actualizar_apoyos_diagnosticos(data);
@@ -1496,13 +1573,16 @@ export class AtencionMedicaDetalleComponent {
       const item = lista[index];
       this.diagnosticoService
         .guardar_diagnostico(
-          this.atencionId,
-          item.cie10_id,
-          item.tipo_id,
-          item.clasificacion_id,
-          item.observacion,
+          {
+            atencion_id: this.atencionId,
+            cie10_id: item.cie10_id,
+            tipo_id: item.tipo_id,
+            clasificacion_id: item.clasificacion_id,
+            observacion: item.observacion,
+          },
           index === 0,
         )
+        .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: ({ data }) => {
             this.diagnosticos.set(data.diagnosticos);
@@ -1543,15 +1623,17 @@ export class AtencionMedicaDetalleComponent {
 
     this.diagnosticoService
       .actualizar_diagnostico(
-        this.atencionId,
-        payload.diagnostico_id,
-        payload.cie10_id,
-        payload.tipo_id,
-        payload.clasificacion_id,
-        payload.observacion,
+        {
+          atencion_id: this.atencionId,
+          diagnostico_id: payload.diagnostico_id,
+          cie10_id: payload.cie10_id,
+          tipo_id: payload.tipo_id,
+          clasificacion_id: payload.clasificacion_id,
+          observacion: payload.observacion,
+        },
         true,
       )
-      .pipe(finalize(() => this.guardandoDiagnostico.set(false)))
+      .pipe(finalize(() => this.guardandoDiagnostico.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.diagnosticos.set(data.diagnosticos);
@@ -1581,7 +1663,7 @@ export class AtencionMedicaDetalleComponent {
     this.guardandoDiagnostico.set(true);
     this.diagnosticoService
       .eliminar_diagnostico(this.atencionId, diagnostico_id, true)
-      .pipe(finalize(() => this.guardandoDiagnostico.set(false)))
+      .pipe(finalize(() => this.guardandoDiagnostico.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.diagnosticos.set(data.diagnosticos);
@@ -1638,7 +1720,7 @@ export class AtencionMedicaDetalleComponent {
         ind_act_fisica: evento.actividad_fisica,
         descanso_medico: evento.descanso_medico,
       })
-      .pipe(finalize(() => this.guardandoAlta.set(false)))
+      .pipe(finalize(() => this.guardandoAlta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.modalAlta()?.close();
@@ -1656,7 +1738,7 @@ export class AtencionMedicaDetalleComponent {
     const atencionId = this.atencionId;
     if (!atencionId) return;
 
-    this.descansoMedicoService.descargar_pdf_descanso(atencionId, descansoId, true).subscribe({
+    this.descansoMedicoService.descargar_pdf_descanso(atencionId, descansoId, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo: Blob) => {
         this.documentoVisor.abrir(archivo, `descanso_medico_${atencionId}.pdf`);
       },
@@ -1724,7 +1806,7 @@ export class AtencionMedicaDetalleComponent {
     const atencionId = this.atencionId;
     if (!atencionId) return;
 
-    this.cierreAtencionService.obtener_cierre_atencion(atencionId, true).subscribe({
+    this.cierreAtencionService.obtener_cierre_atencion(atencionId, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
         if (!data.puede_cerrar) {
           void this.alertaDialog().open({

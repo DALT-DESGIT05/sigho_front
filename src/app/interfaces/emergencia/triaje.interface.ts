@@ -258,6 +258,12 @@ export interface RegistrarTriajeResponse {
   ticket: TriajeTicket;
 }
 
+export interface SeguimientoPaginadoTriajeRequest {
+  filtros: FiltrosSeguimientoTriaje;
+  page?: number;
+  per_page?: number;
+}
+
 export * from './alergia.interface';
 export * from './cierre-atencion.interface';
 export * from './descanso-medico.interface';

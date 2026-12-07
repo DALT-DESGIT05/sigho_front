@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   inject,
@@ -11,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import Swal from 'sweetalert2';
 
@@ -54,6 +56,8 @@ import { Farmacia, RecetaMedica } from '../../../../../interfaces/farmacia/medic
 import {
   MotivoHospitalizacion,
   OrdenHospitalizacion,
+  ServicioDestinoHospitalizacion,
+  TipoDietaHospitalizacion,
   TipoEstanciaHospitalizacion,
 } from '../../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import {
@@ -107,7 +111,9 @@ import { UtilService } from '../../../../../services/util.service';
 })
 export class MedicalTabsComponent {
   private readonly imagenService = inject(ImagenService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly tab_laboratorio_ordenes = viewChild<TabLaboratorioComponent>('tabLaboratorioOrdenes');
+  private readonly tab_diagnosticos_modal = viewChild<TabDiagnosticosComponent>('tabDiagnosticosModal');
   private readonly utilService = inject(UtilService);
   private readonly orden_impresion_interconsulta = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_interconsulta',
@@ -115,6 +121,10 @@ export class MedicalTabsComponent {
   private readonly orden_impresion_hospitalizacion = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_hospitalizacion',
   );
+  readonly abrirModalDiagnostico = () => {
+    this.tab_diagnosticos_modal()?.abrir_modal();
+  };
+
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly formulario = input.required<EvaluacionMedicaData>();
   readonly evaluacion_registrada = input(false);
@@ -149,6 +159,8 @@ export class MedicalTabsComponent {
   readonly ordenes_hospitalizacion = input<readonly OrdenHospitalizacion[]>([]);
   readonly motivos_hospitalizacion = input<readonly MotivoHospitalizacion[]>([]);
   readonly tipos_estancia_hospitalizacion = input<readonly TipoEstanciaHospitalizacion[]>([]);
+  readonly servicios_destino_hospitalizacion = input<readonly ServicioDestinoHospitalizacion[]>([]);
+  readonly tipos_dieta_hospitalizacion = input<readonly TipoDietaHospitalizacion[]>([]);
   readonly cargando_hospitalizacion = input(false);
   readonly guardando_hospitalizacion = input(false);
   readonly ordenes_interconsulta = input<readonly OrdenInterconsulta[]>([]);
@@ -189,11 +201,8 @@ export class MedicalTabsComponent {
     servicios: Array<{ codigo: string; indicaciones?: string | null }>;
   }>();
   readonly eliminarProcedEnf = output<number>();
-  readonly guardarHospitalizacion = output<{
-    diagnostico_id: number;
-    motivo_id: number;
-    observacion: string;
-  }>();
+  readonly guardarHospitalizacion = output<GuardarHospitalizacionPayload>();
+  readonly emitirHospitalizacion = output<void>();
   readonly eliminarHospitalizacion = output<number>();
   readonly eliminarInterconsulta = output<number>();
   readonly guardarInterconsulta = output<{
@@ -411,7 +420,6 @@ export class MedicalTabsComponent {
     ['diagnosticos', 'Diagnósticos y Procedimiento'],
     ['ordenes_medicas', 'Órdenes Médicas'],
     ['apoyo', 'Ex. Apoyo Dx.'],
-    ['interconsulta', 'Interconsulta'],
     ['hospitalizacion', 'Hospitalización'],
     ['receta', 'Receta Medica'],
   ] as const;
@@ -522,7 +530,7 @@ export class MedicalTabsComponent {
       return;
     }
     this.cargando_servicios_imagenes.set(true);
-    this.imagenService.buscar_servicios_imagen('').subscribe({
+    this.imagenService.buscar_servicios_imagen('').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.servicios_imagenes_catalogo.set(res?.data ?? []);
         this.cargando_servicios_imagenes.set(false);

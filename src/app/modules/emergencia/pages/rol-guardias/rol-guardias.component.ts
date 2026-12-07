@@ -2,12 +2,14 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { LabelComponent } from '../../../../components/label/label.component';
@@ -59,6 +61,7 @@ const MESES: { value: number; label: string }[] = [
 export class RolGuardiasComponent implements OnInit {
   private readonly rolGuardiaService = inject(RolGuardiaService);
   private readonly utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly modalEdicion = viewChild<ModalComponent>('modalEdicion');
 
@@ -158,7 +161,7 @@ export class RolGuardiasComponent implements OnInit {
   }
 
   cargarCatalogos(): void {
-    this.rolGuardiaService.obtenerTurnos().subscribe({
+    this.rolGuardiaService.obtenerTurnos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resp) => {
         if (resp.status && resp.data) {
           this.turnosCatalogo.set(resp.data);
@@ -169,7 +172,7 @@ export class RolGuardiasComponent implements OnInit {
       },
     });
 
-    this.rolGuardiaService.obtenerEspecialidades().subscribe({
+    this.rolGuardiaService.obtenerEspecialidades().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resp) => {
         if (resp.status && resp.data) {
           this.especialidades.set(resp.data);
@@ -185,11 +188,14 @@ export class RolGuardiasComponent implements OnInit {
     this.cargando.set(true);
     this.rolGuardiaService
       .obtenerMatriz(
-        this.mesSeleccionado(),
-        this.anioSeleccionado(),
-        this.especialidadSeleccionada(),
+        {
+          mes: this.mesSeleccionado(),
+          anio: this.anioSeleccionado(),
+          id_especialidad: this.especialidadSeleccionada(),
+        },
         true,
       )
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resp) => {
           this.cargando.set(false);
@@ -273,7 +279,7 @@ export class RolGuardiasComponent implements OnInit {
       id_horario_turno: idHorarioTurno,
     };
 
-    this.rolGuardiaService.guardarCelda(request).subscribe({
+    this.rolGuardiaService.guardarCelda(request).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (resp) => {
         this.guardando.set(false);
         this.guardandoKey.set(null);

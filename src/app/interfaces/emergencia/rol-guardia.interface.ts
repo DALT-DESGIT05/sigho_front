@@ -63,3 +63,9 @@ export interface GuardarCeldaGuardiaResponse {
   turno_codigo: string | null;
   total_horas: number;
 }
+
+export interface ObtenerMatrizGuardiaRequest {
+  mes: number;
+  anio: number;
+  id_especialidad?: number | null;
+}

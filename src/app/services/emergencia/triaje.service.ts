@@ -10,6 +10,7 @@ import {
   RegistrarTriajeRequest,
   RegistrarTriajeResponse,
   PersonalProgramadoEmergencia,
+  SeguimientoPaginadoTriajeRequest,
   SeguimientoTriaje,
   TriajeTicket,
 } from '../../interfaces/emergencia/triaje.interface';
@@ -103,11 +104,11 @@ export class TriajeService {
   }
 
   seguimiento_paginado(
-    filtros: FiltrosSeguimientoTriaje,
+    request: SeguimientoPaginadoTriajeRequest,
     mostrar_loading = false,
-    page = 1,
-    per_page = 25,
   ): Observable<ResponseInteface<Paginado<SeguimientoTriaje>>> {
+    const page = request.page ?? 1;
+    const per_page = request.per_page ?? 25;
     let params = new HttpParams().set('page', page).set('per_page', per_page);
     for (const campo of [
       'documento',
@@ -116,7 +117,7 @@ export class TriajeService {
       'prioridad',
       'personal',
     ] as const) {
-      const valor = filtros[campo]?.trim();
+      const valor = request.filtros[campo]?.trim();
       if (valor) {
         params = params.set(campo, valor);
       }

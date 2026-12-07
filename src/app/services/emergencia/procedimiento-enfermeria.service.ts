@@ -2,7 +2,10 @@ import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
-import { ProcedEnfContexto } from '../../interfaces/emergencia/procedimiento-enfermeria.interface';
+import {
+  GuardarProcedimientoEnfermeriaRequest,
+  ProcedEnfContexto,
+} from '../../interfaces/emergencia/procedimiento-enfermeria.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 import { procesar_error } from '../../utils/http_error.util';
@@ -30,18 +33,16 @@ export class ProcedimientoEnfermeriaService {
   }
 
   guardar_procedimiento_enfermeria(
-    atencion_id: number,
-    prioridad_id: number,
-    servicios: Array<{ codigo: string; indicaciones?: string | null }>,
+    request: GuardarProcedimientoEnfermeriaRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<ProcedEnfContexto>> {
     return this.httpClient
       .post<ResponseInteface<ProcedEnfContexto>>(
         `${this.baseUrl}v1/emergencia/procedimiento_enfermeria/store`,
         {
-          atencion_id,
-          prioridad_id,
-          servicios: servicios.map((s) => ({
+          atencion_id: request.atencion_id,
+          prioridad_id: request.prioridad_id,
+          servicios: request.servicios.map((s) => ({
             codigo: s.codigo,
             indicaciones: s.indicaciones?.trim() || null,
           })),

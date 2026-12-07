@@ -6,6 +6,7 @@ import {
   EspecialidadGuardiaCatalogo,
   GuardarCeldaGuardiaRequest,
   GuardarCeldaGuardiaResponse,
+  ObtenerMatrizGuardiaRequest,
   RolGuardiaMatriz,
   TurnoGuardiaCatalogo,
 } from '../../interfaces/emergencia/rol-guardia.interface';
@@ -19,17 +20,15 @@ export class RolGuardiaService {
   private readonly httpClient = inject(HttpClient);
 
   obtenerMatriz(
-    mes: number,
-    anio: number,
-    idEspecialidad?: number | null,
+    request: ObtenerMatrizGuardiaRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<RolGuardiaMatriz>> {
     let params = new HttpParams()
-      .set('mes', mes.toString())
-      .set('anio', anio.toString());
+      .set('mes', request.mes.toString())
+      .set('anio', request.anio.toString());
 
-    if (idEspecialidad !== undefined && idEspecialidad !== null) {
-      params = params.set('id_especialidad', idEspecialidad.toString());
+    if (request.id_especialidad !== undefined && request.id_especialidad !== null) {
+      params = params.set('id_especialidad', request.id_especialidad.toString());
     }
 
     return this.httpClient

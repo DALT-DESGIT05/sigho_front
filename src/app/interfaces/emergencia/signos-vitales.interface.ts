@@ -29,3 +29,22 @@ export interface RegistrarSignosVitalesRequest {
   observaciones: string | null;
   detalles: TriajeDetalleRequest[];
 }
+
+export interface GuardarSignosVitalesRequest {
+  atencion_id: number;
+  detalles: TriajeDetalleRequest[];
+  observaciones?: string | null;
+}
+
+export interface ActualizarSignosVitalesRequest {
+  atencion_id: number;
+  control_vital_id: number;
+  detalles: TriajeDetalleRequest[];
+  observaciones?: string | null;
+}
+
+export interface AnularSignosVitalesRequest {
+  atencion_id: number;
+  control_vital_id: number;
+  motivo?: string | null;
+}

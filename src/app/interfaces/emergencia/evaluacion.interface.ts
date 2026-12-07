@@ -48,3 +48,10 @@ export interface ExamenRegionalContexto {
   estados: EstadoExamenRegional[];
   examenes_regionales: ExamenRegional[];
 }
+
+export interface GuardarEvaluacionRequest {
+  atencion_id: number;
+  evaluacion: EvaluacionMedicaData;
+  funciones_biologicas?: readonly FuncionBiologica[];
+  examenes_regionales?: readonly ExamenRegional[];
+}

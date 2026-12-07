@@ -4,16 +4,20 @@ import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 import {
+  AddIndicacionGeneralRequest,
   Dosis,
   Farmacia,
   Frecuencia,
+  GetPrescriptionsInfoQuery,
   HistorialReceta,
   HistorialRecetaDetalle,
   Medicamento,
   PayloadStoreMedicamento,
   PayloadUpdateMedicamento,
+  RecetaAtencionQuery,
   RecetaMedicaMedicamento,
   RecetaResponse,
+  StoreRecetaFromPreviousRequest,
   ViaAdministracion,
 } from '../../interfaces/farmacia/medicamento.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
@@ -83,18 +87,16 @@ export class MedicamentoService {
   }
 
   list_receta(
-    atencion_id: number | string,
-    codigo_farmacia: number,
-    fecha_atencion?: string | null,
+    query: RecetaAtencionQuery,
     mostrar_loading = false,
   ): Observable<ResponseInteface<RecetaResponse>> {
     const url = `${this.baseUrl}v1/farmacia/medicamento/list_receta`;
     return this.httpClient
       .get<ResponseInteface<RecetaResponse>>(url, {
         params: {
-          codigo_cita: atencion_id.toString(),
-          codigo_farmacia: codigo_farmacia.toString(),
-          ...(fecha_atencion ? { fecha_cita: fecha_atencion } : {}),
+          codigo_cita: query.atencion_id.toString(),
+          codigo_farmacia: query.codigo_farmacia.toString(),
+          ...(query.fecha_atencion ? { fecha_cita: query.fecha_atencion } : {}),
         },
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -194,18 +196,16 @@ export class MedicamentoService {
   }
 
   verificar_receta(
-    atencion_id: number | string,
-    codigo_farmacia: number,
-    fecha_atencion?: string | null,
+    query: RecetaAtencionQuery,
     mostrar_loading = false,
   ): Observable<ResponseInteface<any>> {
     const url = `${this.baseUrl}v1/farmacia/medicamento/verificar_receta`;
     return this.httpClient
       .get<ResponseInteface<any>>(url, {
         params: {
-          codigo_cita: atencion_id.toString(),
-          codigo_farmacia: codigo_farmacia.toString(),
-          ...(fecha_atencion ? { fecha_cita: fecha_atencion } : {}),
+          codigo_cita: query.atencion_id.toString(),
+          codigo_farmacia: query.codigo_farmacia.toString(),
+          ...(query.fecha_atencion ? { fecha_cita: query.fecha_atencion } : {}),
         },
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -213,9 +213,7 @@ export class MedicamentoService {
   }
 
   enable_editing_receta(
-    atencion_id: number | string,
-    codigo_farmacia: number,
-    fecha_atencion?: string | null,
+    query: RecetaAtencionQuery,
     mostrar_loading = false,
   ): Observable<ResponseInteface<any>> {
     const url = `${this.baseUrl}v1/farmacia/medicamento/enable_editing_receta`;
@@ -223,9 +221,9 @@ export class MedicamentoService {
       .put<ResponseInteface<any>>(
         url,
         {
-          codigo_cita: atencion_id.toString(),
-          codigo_farmacia,
-          ...(fecha_atencion ? { fecha_cita: fecha_atencion } : {}),
+          codigo_cita: query.atencion_id.toString(),
+          codigo_farmacia: query.codigo_farmacia,
+          ...(query.fecha_atencion ? { fecha_cita: query.fecha_atencion } : {}),
         },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -233,10 +231,7 @@ export class MedicamentoService {
   }
 
   add_indicacion_general(
-    atencion_id: number | string,
-    codigo_farmacia: number,
-    indicaciones_generales: string,
-    fecha_atencion?: string | null,
+    request: AddIndicacionGeneralRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<any>> {
     const url = `${this.baseUrl}v1/farmacia/medicamento/add_indicacion_general`;
@@ -244,10 +239,10 @@ export class MedicamentoService {
       .post<ResponseInteface<any>>(
         url,
         {
-          codigo_cita: atencion_id.toString(),
-          codigo_farmacia,
-          indicaciones_generales,
-          ...(fecha_atencion ? { fecha_cita: fecha_atencion } : {}),
+          codigo_cita: request.atencion_id.toString(),
+          codigo_farmacia: request.codigo_farmacia,
+          indicaciones_generales: request.indicaciones_generales,
+          ...(request.fecha_atencion ? { fecha_cita: request.fecha_atencion } : {}),
         },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -272,18 +267,16 @@ export class MedicamentoService {
   }
 
   get_prescriptions_info(
-    codigo_receta_atencion: string,
-    codigo_farmacia: number,
-    fecha_atencion?: string | null,
+    query: GetPrescriptionsInfoQuery,
     mostrar_loading = false,
   ): Observable<ResponseInteface<HistorialRecetaDetalle[]>> {
     const url = `${this.baseUrl}v1/farmacia/medicamento/get_prescriptions_info`;
     return this.httpClient
       .get<ResponseInteface<HistorialRecetaDetalle[]>>(url, {
         params: {
-          codigo_cita: codigo_receta_atencion,
-          codigo_farmacia: codigo_farmacia.toString(),
-          ...(fecha_atencion ? { fecha_cita: fecha_atencion } : {}),
+          codigo_cita: query.codigo_receta_atencion,
+          codigo_farmacia: query.codigo_farmacia.toString(),
+          ...(query.fecha_atencion ? { fecha_cita: query.fecha_atencion } : {}),
         },
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
@@ -291,9 +284,7 @@ export class MedicamentoService {
   }
 
   store_receta_from_previous(
-    codigo_receta: number,
-    atencion_id: number | string,
-    codigo_farmacia: number,
+    request: StoreRecetaFromPreviousRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<any>> {
     const url = `${this.baseUrl}v1/farmacia/medicamento/store_receta_from_previous`;
@@ -301,9 +292,9 @@ export class MedicamentoService {
       .put<ResponseInteface<any>>(
         url,
         {
-          codigo_receta,
-          codigo_cita: atencion_id.toString(),
-          codigo_farmacia,
+          codigo_receta: request.codigo_receta,
+          codigo_cita: request.atencion_id.toString(),
+          codigo_farmacia: request.codigo_farmacia,
         },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )

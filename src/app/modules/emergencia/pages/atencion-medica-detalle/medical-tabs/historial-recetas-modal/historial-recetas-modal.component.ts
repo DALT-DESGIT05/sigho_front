@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { finalize } from 'rxjs';
 import { UtilService } from '../../../../../../services/util.service';
@@ -19,6 +20,7 @@ import { MedicamentoService } from '../../../../../../services/farmacia/medicame
   selector: 'app-historial-recetas-modal',
   standalone: true,
   imports: [AlertDialogComponent, ModalComponent, ButtonComponent, SelectComponent, TableComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './historial-recetas-modal.component.html',
   styleUrl: './historial-recetas-modal.component.scss',
 })
@@ -34,6 +36,7 @@ export class HistorialRecetasModalComponent {
   private readonly recetaService = inject(MedicamentoService);
   private readonly utilService = inject(UtilService);
   private readonly datePipe = new DatePipe('en-US');
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly data_historial_receta = signal<HistorialReceta[]>([]);
   readonly data_historial_receta_detalle = signal<HistorialRecetaDetalle[]>([]);
@@ -109,7 +112,7 @@ export class HistorialRecetasModalComponent {
     this.cargando.set(true);
     this.recetaService
       .list_prescriptions_previous(this.atencion_id(), this.codigo_farmacia())
-      .pipe(finalize(() => this.cargando.set(false)))
+      .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => this.data_historial_receta.set(res.data ?? []),
         error: () => this.data_historial_receta.set([]),
@@ -132,7 +135,12 @@ export class HistorialRecetasModalComponent {
     const fecha = item.fecaten ? new Date(item.fecaten).toISOString().split('T')[0] : null;
 
     this.recetaService
-      .get_prescriptions_info(item.numregis?.toString() ?? '', this.codigo_farmacia(), fecha)
+      .get_prescriptions_info({
+        codigo_receta_atencion: item.numregis?.toString() ?? '',
+        codigo_farmacia: this.codigo_farmacia(),
+        fecha_atencion: fecha,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => this.data_historial_receta_detalle.set(res.data ?? []),
         error: () => this.data_historial_receta_detalle.set([]),
@@ -154,12 +162,12 @@ export class HistorialRecetasModalComponent {
 
     this.cargando.set(true);
     this.recetaService
-      .store_receta_from_previous(
-        this.codigo_receta_seleccionada,
-        this.atencion_id(),
-        this.codigo_farmacia(),
-      )
-      .pipe(finalize(() => this.cargando.set(false)))
+      .store_receta_from_previous({
+        codigo_receta: this.codigo_receta_seleccionada,
+        atencion_id: this.atencion_id(),
+        codigo_farmacia: this.codigo_farmacia(),
+      })
+      .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.utilService.mostrar_alerta(res?.message ?? 'Receta importada exitosamente.', 'success');

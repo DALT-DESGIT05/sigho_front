@@ -59,3 +59,10 @@ export interface OrdenHistorialLaboratorio {
 export interface HistorialLaboratorioContexto {
   ordenes: OrdenHistorialLaboratorio[];
 }
+
+export interface GuardarLaboratorioRequest {
+  atencion_id: number;
+  prioridad_id: number;
+  diagnostico_id: number;
+  servicios: string[];
+}

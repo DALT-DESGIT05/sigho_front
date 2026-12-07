@@ -112,3 +112,28 @@ export interface PayloadStoreMedicamento {
 export interface PayloadUpdateMedicamento extends PayloadStoreMedicamento {
   idtemrec?: number;
 }
+
+export interface RecetaAtencionQuery {
+  atencion_id: number | string;
+  codigo_farmacia: number;
+  fecha_atencion?: string | null;
+}
+
+export interface AddIndicacionGeneralRequest {
+  atencion_id: number | string;
+  codigo_farmacia: number;
+  indicaciones_generales: string;
+  fecha_atencion?: string | null;
+}
+
+export interface GetPrescriptionsInfoQuery {
+  codigo_receta_atencion: string;
+  codigo_farmacia: number;
+  fecha_atencion?: string | null;
+}
+
+export interface StoreRecetaFromPreviousRequest {
+  codigo_receta: number;
+  atencion_id: number | string;
+  codigo_farmacia: number;
+}

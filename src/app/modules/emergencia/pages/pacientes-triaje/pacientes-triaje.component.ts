@@ -210,10 +210,12 @@ export class PacientesTriajeComponent {
         debounceTime(300),
         switchMap(() =>
           this.triajeService.seguimiento_paginado(
-            this.filtros_model(),
+            {
+              filtros: this.filtros_model(),
+              page: this.paginaActual(),
+              per_page: 25,
+            },
             false,
-            this.paginaActual(),
-            25,
           ),
         ),
         takeUntilDestroyed(),

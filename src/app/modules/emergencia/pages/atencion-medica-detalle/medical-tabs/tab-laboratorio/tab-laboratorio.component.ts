@@ -193,9 +193,15 @@ export class TabLaboratorioComponent {
     this.servicios_laboratorio_seleccionados.set(preseleccionados);
     this.laboratorio_area_activa.set(null);
     this.laboratorio_filtro.set('');
-    this.prioridad_laboratorio_id.set(null);
+    this.prioridad_laboratorio_id.set(this.obtener_prioridad_por_defecto());
     this.diagnostico_laboratorio_id.set(null);
     this.laboratorio_modal_abierto.set(true);
+  }
+
+  private obtener_prioridad_por_defecto(): number | null {
+    const muy_urgente = this.prioridades_orden().find((prioridad) => prioridad.codigo === 'MUR');
+
+    return muy_urgente?.prioridad_id ?? null;
   }
 
   cerrar_modal_laboratorio(): void {

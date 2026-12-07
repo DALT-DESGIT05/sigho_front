@@ -237,8 +237,14 @@ export class TabProcedEnfComponent {
     this.servicios_proced_enf_seleccionados.set(iniciales);
     this.proced_enf_area_activa.set(null);
     this.proced_enf_filtro.set('');
-    this.prioridad_proced_enf_id.set(null);
+    this.prioridad_proced_enf_id.set(this.obtener_prioridad_por_defecto());
     this.proced_enf_modal_abierto.set(true);
+  }
+
+  private obtener_prioridad_por_defecto(): number | null {
+    const muy_urgente = this.prioridades_orden().find((prioridad) => prioridad.codigo === 'MUR');
+
+    return muy_urgente?.prioridad_id ?? null;
   }
 
   cerrar_modal_proced_enf(): void {

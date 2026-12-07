@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export interface StepperStep {
   label: string;
@@ -8,6 +8,7 @@ export interface StepperStep {
   selector: 'app-stepper',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.scss',
 })

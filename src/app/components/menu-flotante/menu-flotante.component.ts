@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { SidebarService } from '../../services/sidebar.service';
 import { RouterLink } from '@angular/router';
 import { MenuFlotanteOption } from './menu-flotante-option.interface';
@@ -7,6 +7,7 @@ import { MenuFlotanteOption } from './menu-flotante-option.interface';
   selector: 'app-menu-flotante',
   standalone: true,
   imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './menu-flotante.component.html',
   styleUrl: './menu-flotante.component.scss',
 })

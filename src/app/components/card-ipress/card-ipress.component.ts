@@ -1,12 +1,13 @@
 import { ImagenPipe } from '../../pipes/imagen.pipe';
 
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-card-ipress',
   standalone: true,
   imports: [ImagenPipe, RouterLink, RouterLinkActive],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card-ipress.component.html',
   styleUrl: './card-ipress.component.scss',
 })

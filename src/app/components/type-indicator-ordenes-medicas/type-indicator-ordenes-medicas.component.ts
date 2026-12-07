@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ComponentSize } from '../../interfaces/util.interface';
 
 export const TIPO_ORDEN_PROCEDIMIENTO = '1';
@@ -8,6 +8,7 @@ export const TIPOS_ORDEN_IMAGENES = ['3', '4', '5', '6', '7'] as const;
 @Component({
   selector: 'app-type-indicator-ordenes-medicas',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './type-indicator-ordenes-medicas.component.html',
   styleUrl: './type-indicator-ordenes-medicas.component.scss',
 })

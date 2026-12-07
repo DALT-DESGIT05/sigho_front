@@ -1,4 +1,4 @@
-import { Component, computed, effect, forwardRef, input, model, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, input, model, output, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ComponentSize, PaletteColor, TableColumnAlignment } from '../../interfaces/util.interface';
 import { LabelComponent } from '../label/label.component';
@@ -9,6 +9,7 @@ let nextInputGroupId = 0;
   selector: 'app-input-group',
   standalone: true,
   imports: [LabelComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './input-group.component.html',
   styleUrl: './input-group.component.scss',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => InputGroupComponent), multi: true }],

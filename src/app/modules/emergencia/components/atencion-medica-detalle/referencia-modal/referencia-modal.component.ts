@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, maxLength, required } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
@@ -91,6 +93,7 @@ export class ReferenciaModalComponent {
   private readonly modal = viewChild.required<ModalComponent>('modal');
   private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
   private readonly referencia_service = inject(ReferenciaService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly util_service = inject(UtilService);
 
   readonly guardada = output<ReferenciaResponse>();
@@ -209,7 +212,7 @@ export class ReferenciaModalComponent {
     this.cargando.set(true);
     this.referencia_service
       .obtener_contexto(atencion_id)
-      .pipe(finalize(() => this.cargando.set(false)))
+      .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.contexto.set(data);
@@ -348,7 +351,7 @@ export class ReferenciaModalComponent {
     this.guardando.set(true);
     this.referencia_service
       .guardar_referencia(payload)
-      .pipe(finalize(() => this.guardando.set(false)))
+      .pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.referencia_id.set(data.id_referencia);
@@ -382,7 +385,7 @@ export class ReferenciaModalComponent {
     this.enviando.set(true);
     this.referencia_service
       .enviar_referencia(id)
-      .pipe(finalize(() => this.enviando.set(false)))
+      .pipe(finalize(() => this.enviando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.util_service.mostrar_alerta(message ?? 'Referencia enviada correctamente.');

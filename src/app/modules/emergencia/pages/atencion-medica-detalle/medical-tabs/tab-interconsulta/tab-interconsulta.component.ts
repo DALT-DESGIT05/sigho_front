@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   TemplateRef,
   computed,
   inject,
@@ -10,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
@@ -63,6 +65,7 @@ export interface GuardarInterconsultaPayload {
 })
 export class TabInterconsultaComponent {
   private readonly interconsultaService = inject(InterconsultaService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly utilService = inject(UtilService);
   private readonly documentoVisor = inject(DocumentoVisorService);
 
@@ -387,7 +390,7 @@ export class TabInterconsultaComponent {
       return;
     }
 
-    this.interconsultaService.descargar_reporte_pdf(atencionId, interconsulta_id, true).subscribe({
+    this.interconsultaService.descargar_reporte_pdf(atencionId, interconsulta_id, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo: Blob) => {
         this.documentoVisor.abrir(archivo, `orden_interconsulta_${atencionId}.pdf`);
       },

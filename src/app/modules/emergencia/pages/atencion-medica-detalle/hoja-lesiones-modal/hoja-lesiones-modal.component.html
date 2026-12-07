@@ -299,7 +299,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      @for (agresor of lista_agresores(); track $index) {
+                      @for (agresor of lista_agresores(); track agresor) {
                         <tr>
                           <td class="ps-2 fw-semibold text-primary">{{ nombre_agresor(agresor) }}</td>
                           <td>{{ agresor.movil_agresion_nombre || 'No especificado' }}</td>
@@ -416,7 +416,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (lesion of lista_lesiones(); track $index) {
+                    @for (lesion of lista_lesiones(); track lesion) {
                       <tr>
                         <td class="ps-2 fw-semibold text-primary">
                           {{ lesion.region_corporal_nombre || 'No especificada' }}

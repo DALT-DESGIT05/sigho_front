@@ -1,9 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 
 @Component({
   selector: 'app-label',
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './label.component.html',
   styleUrl: './label.component.scss'
 })
@@ -29,6 +30,7 @@ export class LabelComponent {
       info: 'var(--palette-info-text)',
       purple: 'var(--palette-purple-text)',
       fuchsia: 'var(--palette-fuchsia-text)',
+      indigo: 'var(--palette-indigo)',
       fap: 'var(--palette-primary-fap-900)',
     };
 

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   input,
@@ -9,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 
@@ -73,6 +75,7 @@ import { UtilService } from '../../../../../services/util.service';
 })
 export class HojaLesionesModalComponent {
   private readonly lesionService = inject(LesionService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly catalogoEmergenciaService = inject(CatalogoEmergenciaService);
   private readonly personaBusquedaService = inject(AcompananteBusquedaService);
   private readonly utilService = inject(UtilService);
@@ -310,7 +313,7 @@ export class HojaLesionesModalComponent {
     this.cargando_catalogos_persona.set(true);
     this.catalogoEmergenciaService
       .obtenerCatalogos(['tipos_documento', 'sexos'])
-      .pipe(finalize(() => this.cargando_catalogos_persona.set(false)))
+      .pipe(finalize(() => this.cargando_catalogos_persona.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.tipos_documento.set(data.tipos_documento ?? []);
@@ -328,7 +331,7 @@ export class HojaLesionesModalComponent {
     this.cargando_catalogos.set(true);
     this.lesionService
       .obtener_catalogos()
-      .pipe(finalize(() => this.cargando_catalogos.set(false)))
+      .pipe(finalize(() => this.cargando_catalogos.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           if (res.data) {
@@ -345,7 +348,7 @@ export class HojaLesionesModalComponent {
     this.cargando_datos.set(true);
     this.lesionService
       .obtener_lesiones(atencionId)
-      .pipe(finalize(() => this.cargando_datos.set(false)))
+      .pipe(finalize(() => this.cargando_datos.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           const reg = res.data;
@@ -666,7 +669,7 @@ export class HojaLesionesModalComponent {
     this.guardando.set(true);
     this.lesionService
       .guardar_lesiones(atencionId, payload, true)
-      .pipe(finalize(() => this.guardando.set(false)))
+      .pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.utilService.mostrar_alerta(

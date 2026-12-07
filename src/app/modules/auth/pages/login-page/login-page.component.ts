@@ -1,5 +1,6 @@
 import { ImagenPipe } from '../../../../pipes/imagen.pipe';
-import { Component, inject, ViewChild, CUSTOM_ELEMENTS_SCHEMA, signal, OnDestroy, OnInit, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { Component, DestroyRef, inject, ViewChild, CUSTOM_ELEMENTS_SCHEMA, signal, OnDestroy, OnInit, ViewChildren, QueryList, ElementRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, email, form, minLength, required } from '@angular/forms/signals';
 import { LoginService } from '../../../../services/auth/login.service';
 import Swal from 'sweetalert2/dist/sweetalert2.esm.all.js';
@@ -49,6 +50,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   private readonly menuService = inject(MenuService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   error_usuario: string | null = null;
   error_contrasena: string | null = null;
   error_usuario_rest: string | null = null;
@@ -92,7 +94,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
 
     document.body.classList.add('recaptcha-visible');
 
-    this.route.queryParams.subscribe(({ reason }) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ reason }) => {
       if (reason === 'session_expired') {
         Swal.fire({
           title: 'Sesión caducada',
@@ -192,6 +194,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
     this.loginRequestInFlight = true;
 
     this.login_service.login(usuario, contrasena, recuerdame, recaptchaToken)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (success) => {
           this.loginRequestInFlight = false;
@@ -228,7 +231,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   }
 
   private redirectAfterLogin(): void {
-    this.menuService.loadMenu().subscribe({
+    this.menuService.loadMenu().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (menu) => {
         this.router.navigateByUrl(this.menuService.getFirstMenuLink(menu) ?? '/');
       },
@@ -264,6 +267,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
 
   listar_dominios() {
     this.mail_service.list_dominios()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (data) => {
           this.data_lista_dominios.set(data);
@@ -313,6 +317,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
     this.resetRequestInFlight = true;
 
     this.mail_service.validar_correo(usuario, correo, dominio, ip_usuario, recaptchaToken)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
           this.resetRequestInFlight = false;
@@ -404,6 +409,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
       finalize(() => {
         this.estado = false;
       }),
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (response) => {
         Swal.fire({
@@ -441,6 +447,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
 
   two_fa_enable() {
     this.login_service.two_fa_enable()
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (resp: any) => {
           this.qrcode_url = resp.data.qrcode_url;
@@ -546,6 +553,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
       finalize(() => {
         this.isLoadingOtp = false;
       }),
+      takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (resp) => {
         Swal.fire({

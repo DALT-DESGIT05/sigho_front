@@ -1,5 +1,6 @@
 import { ImagenPipe } from '../../../pipes/imagen.pipe';
-import { Component, computed, inject, OnInit, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, OnInit, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   RouterModule,
   RouterOutlet,
@@ -38,6 +39,7 @@ export class DashboardLayoutComponent implements OnInit {
   private menuService = inject(MenuService);
   private sidebarService = inject(SidebarService);
   private utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   isSidebarOpen = false;
   isSidebarCollapsed = false;
@@ -83,7 +85,8 @@ export class DashboardLayoutComponent implements OnInit {
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        map(() => this.buildNavigationState())
+        map(() => this.buildNavigationState()),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(({ title, breadcrumbs }) => {
         this.pageTitle = title;
@@ -115,7 +118,7 @@ export class DashboardLayoutComponent implements OnInit {
 
   logout(): void {
     this.closeProfileMenu();
-    this.login_service.logout().subscribe({
+    this.login_service.logout().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.utilService.mostrar_alerta('Se cerró la sesión correctamente', 'success', 1500);
       },
@@ -275,7 +278,7 @@ export class DashboardLayoutComponent implements OnInit {
   cargarMenu(): void {
     this.isMenuLoading = true;
 
-    this.menuService.loadMenu().subscribe({
+    this.menuService.loadMenu().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (menu) => {
 
         this.menuItems = this.sanitizarEnlacesMenu(mergeLocalFeatureMenu(menu));

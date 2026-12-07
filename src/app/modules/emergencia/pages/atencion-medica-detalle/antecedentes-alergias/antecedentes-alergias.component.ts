@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { Observable, finalize, of } from 'rxjs';
@@ -121,10 +122,12 @@ function mapear_alergia_a_formulario(alergia: AlergiaPaciente): AlergiaFormValue
     TableComponent,
     TextAreaComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './antecedentes-alergias.component.html',
   styleUrl: './antecedentes-alergias.component.scss',
 })
 export class AntecedentesAlergiasComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
   readonly atencionId = input.required<number>();
   readonly habilitado = input(false);
   readonly alergiasChange = output<AlergiaPaciente[]>();
@@ -244,7 +247,7 @@ export class AntecedentesAlergiasComponent implements OnInit {
     this.cargando.set(true);
     this.alergiaService
       .obtener_alergias(this.atencionId())
-      .pipe(finalize(() => this.cargando.set(false)))
+      .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => this.establecerContexto(data),
         error: (error: { message?: string }) =>
@@ -366,7 +369,7 @@ export class AntecedentesAlergiasComponent implements OnInit {
         ? this.alergiaService.guardar_alergia(request)
         : this.alergiaService.actualizar_alergia({ ...request, alergia_id: alergiaId });
 
-    operacion.pipe(finalize(() => this.guardando.set(false))).subscribe({
+    operacion.pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data, message }) => {
         this.establecerContexto(data);
         this.cancelar_edicion();
@@ -420,7 +423,7 @@ export class AntecedentesAlergiasComponent implements OnInit {
     this.guardando.set(true);
     this.alergiaService
       .eliminar_alergia(this.atencionId(), alergia.alergia_id)
-      .pipe(finalize(() => this.guardando.set(false)))
+      .pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.establecerContexto(data);

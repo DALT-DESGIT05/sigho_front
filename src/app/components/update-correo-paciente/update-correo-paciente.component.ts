@@ -1,4 +1,5 @@
-import { Component, inject, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, FormField, required } from '@angular/forms/signals';
 import { PacienteService } from '../../services/pacientes/paciente.service';
 import { UtilService } from '../../services/util.service';
@@ -10,6 +11,7 @@ import { ModalComponent } from '../modal/modal.component';
 @Component({
   selector: 'app-update-correo-paciente', standalone: true,
   imports: [FormField, AlertDialogComponent, ButtonComponent, ModalComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './update-correo-paciente.component.html', styleUrl: './update-correo-paciente.component.scss',
 })
 export class UpdateCorreoPacienteComponent {
@@ -19,6 +21,7 @@ export class UpdateCorreoPacienteComponent {
   private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
   private readonly paciente_service = inject(PacienteService);
   private readonly util_service = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly correo_model = signal({ correo: '' });
   readonly correo_form = form(this.correo_model, (schema) => {
@@ -70,7 +73,7 @@ export class UpdateCorreoPacienteComponent {
       persona_id: this.formulario.persona_id,
       celular: this.formulario.celular_actual,
       correo_electronico: correo,
-    }).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.isSaving.set(false);
         this.isCompleted.set(true);

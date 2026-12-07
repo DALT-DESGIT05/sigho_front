@@ -1,4 +1,5 @@
-import { Component, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { email, form, required } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
 import {
@@ -51,6 +52,7 @@ const ACOMPANANTE_INICIAL: AcompananteFormValue = {
     ModalComponent,
     SelectComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './acompanante-modal.component.html',
   styleUrl: './acompanante-modal.component.scss',
 })
@@ -58,6 +60,7 @@ export class AcompananteModalComponent {
   private readonly acompananteService = inject(AcompananteService);
   private readonly acompananteBusquedaService = inject(AcompananteBusquedaService);
   private readonly utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly pacienteId = input<number | null>(null);
   readonly separateFromParent = input(false);
@@ -226,7 +229,7 @@ export class AcompananteModalComponent {
     this.guardando.set(true);
     this.acompananteService
       .registrar(request, true)
-      .pipe(finalize(() => this.guardando.set(false)))
+      .pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.registrado.emit(data);

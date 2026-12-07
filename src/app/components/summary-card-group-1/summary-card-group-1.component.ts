@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export interface SummaryCardGroup1Item {
   label: string;
@@ -19,6 +19,7 @@ export interface SummaryCardGroup1Item {
   selector: 'app-summary-card-group-1',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './summary-card-group-1.component.html',
   styleUrl: './summary-card-group-1.component.scss',
 })

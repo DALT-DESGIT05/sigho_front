@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, FormField, required } from '@angular/forms/signals';
 import {
   AlergiaPaciente,
@@ -24,6 +25,7 @@ import { badge_estado_atencion } from '../../../utils/estado-atencion.util';
     ModalComponent,
     SummaryCardGroup1Component,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './emergency-patient-card.component.html',
   styleUrl: './emergency-patient-card.component.scss',
 })
@@ -36,6 +38,7 @@ export class EmergencyPatientCardComponent {
   readonly unificarEdadSexo = input(false);
   readonly idEvaluacion = input<number | string | null>(null);
   readonly editarAlergias = output<void>();
+  private readonly destroyRef = inject(DestroyRef);
   readonly badge_estado_atencion = computed(() => {
     const codigo = this.estadoCodigo();
     const nombre = this.estadoNombre();
@@ -334,7 +337,7 @@ export class EmergencyPatientCardComponent {
     };
 
     this.guardando_contacto.set(true);
-    this.paciente_service.actualizarContacto(request).subscribe({
+    this.paciente_service.actualizarContacto(request).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
         this.guardando_contacto.set(false);
         this.celular_override.set(data.celular);

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   Component,
+  DestroyRef,
   TemplateRef,
   computed,
   effect,
@@ -10,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EChartsOption } from 'echarts';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
@@ -63,6 +65,7 @@ type CampoSignoVital =
 export class SignosVitalesHistorialComponent {
   private readonly catalogoEmergenciaService = inject(CatalogoEmergenciaService);
   private readonly utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly historial = input<ControlVitalHistorial[]>([]);
   readonly edad = input<number | null>(null);
@@ -546,7 +549,7 @@ export class SignosVitalesHistorialComponent {
   ];
 
   constructor() {
-    this.catalogoEmergenciaService.obtenerSignosVitales().subscribe({
+    this.catalogoEmergenciaService.obtenerSignosVitales().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => this.parametrosClinicos.set(data.parametros),
       error: (error: { message?: string }) => {
         this.utilService.mostrar_error(

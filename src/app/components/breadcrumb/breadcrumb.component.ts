@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 
@@ -22,6 +22,7 @@ export type BreadcrumbVariant = 'default' | 'resumen';
   selector: 'app-breadcrumb',
   standalone: true,
   imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './breadcrumb.component.html',
   styleUrl: './breadcrumb.component.scss'
 })

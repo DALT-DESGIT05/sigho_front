@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   TemplateRef,
   computed,
@@ -11,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
@@ -52,6 +54,7 @@ export interface GuardarLaboratorioPayload {
 })
 export class TabLaboratorioComponent {
   private readonly laboratorioService = inject(LaboratorioService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly utilService = inject(UtilService);
   private readonly documentoVisor = inject(DocumentoVisorService);
   private readonly orden_impresion = viewChild<ElementRef<HTMLElement>>('orden_impresion');
@@ -326,7 +329,7 @@ export class TabLaboratorioComponent {
       return;
     }
 
-    this.laboratorioService.descargar_reporte_pdf(atencionId, true).subscribe({
+    this.laboratorioService.descargar_reporte_pdf(atencionId, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo: Blob) => {
         this.documentoVisor.abrir(archivo, `orden_laboratorio_${atencionId}.pdf`);
       },

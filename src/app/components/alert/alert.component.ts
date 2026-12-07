@@ -1,4 +1,4 @@
-﻿import { Component, computed, effect, input, output, signal } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 
@@ -6,6 +6,7 @@ import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
   selector: 'app-alert',
   standalone: true,
   imports: [ButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss',
 })

@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   output,
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, maxLength, required } from '@angular/forms/signals';
 import { finalize } from 'rxjs';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
@@ -82,6 +84,7 @@ export class ContrareferenciaModalComponent {
   private readonly modal = viewChild.required<ModalComponent>('modal');
   private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
   private readonly contrareferencia_service = inject(ContrareferenciaService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly util_service = inject(UtilService);
 
   readonly guardada = output<ContrareferenciaResponse>();
@@ -187,7 +190,7 @@ export class ContrareferenciaModalComponent {
     this.cargando.set(true);
     this.contrareferencia_service
       .obtener_contexto(referencia_id)
-      .pipe(finalize(() => this.cargando.set(false)))
+      .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.contexto.set(data);
@@ -263,7 +266,7 @@ export class ContrareferenciaModalComponent {
     this.guardando.set(true);
     this.contrareferencia_service
       .guardar_contrareferencia(payload)
-      .pipe(finalize(() => this.guardando.set(false)))
+      .pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.contraref_id.set(data.id_contraref);
@@ -297,7 +300,7 @@ export class ContrareferenciaModalComponent {
     this.enviando.set(true);
     this.contrareferencia_service
       .enviar_contrareferencia(id)
-      .pipe(finalize(() => this.enviando.set(false)))
+      .pipe(finalize(() => this.enviando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.util_service.mostrar_alerta(message ?? 'Contrareferencia enviada correctamente.');

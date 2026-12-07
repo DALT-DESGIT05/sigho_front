@@ -1,10 +1,11 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 
 @Component({
   selector: 'app-input-filter',
   standalone: true,
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './input-filter.component.html',
   styleUrl: './input-filter.component.scss'
 })

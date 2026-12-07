@@ -2,7 +2,8 @@ import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { ImagenPipe } from '../../pipes/imagen.pipe';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnDestroy, TemplateRef, ViewContainerRef, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnDestroy, TemplateRef, ViewContainerRef, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { ComponentSize, PaletteColor } from '../../interfaces/util.interface';
 import { LabelComponent } from '../label/label.component';
@@ -11,8 +12,9 @@ export type SelectValue = string | number | null;
 export interface SelectOption { value: SelectValue; label: string; detail?: string; count?: number; icon?: string; image?: string; tone?: PaletteColor; disabled?: boolean; }
 export interface SelectChangeEvent { value: SelectValue; option: SelectOption | null; }
 
-@Component({ selector: 'app-select', imports: [ImagenPipe, CommonModule, LabelComponent], templateUrl: './select.component.html', styleUrl: './select.component.scss', providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true }], host: { '(document:click)': 'closeWhenClickingOutside($event.target)' } })
+@Component({ selector: 'app-select', imports: [ImagenPipe, CommonModule, LabelComponent], changeDetection: ChangeDetectionStrategy.OnPush, templateUrl: './select.component.html', styleUrl: './select.component.scss', providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SelectComponent), multi: true }], host: { '(document:click)': 'closeWhenClickingOutside($event.target)' } })
 export class SelectComponent implements ControlValueAccessor, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
   readonly label = input(''); readonly title = input(''); readonly nombre = input(''); readonly helpText = input(''); readonly error = input(''); readonly id = input('');
   readonly required = input(false); readonly requerido = input(false); readonly invalid = input(false); readonly touched = input<boolean | null>(null); readonly dirty = input<boolean | null>(null); readonly ariaLabel = input(''); readonly color = input<PaletteColor>('primary');
    readonly showLabel = input(true);
@@ -121,7 +123,7 @@ export class SelectComponent implements ControlValueAccessor, OnDestroy {
       backdropClass: 'cdk-overlay-transparent-backdrop',
     });
 
-    this.overlayRef.backdropClick().subscribe(() => this.closeOverlay());
+    this.overlayRef.backdropClick().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.closeOverlay());
     this.overlayRef.attach(new TemplatePortal(template, this.vcr));
     this.isOpen.set(true);
   }

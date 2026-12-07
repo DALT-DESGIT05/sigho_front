@@ -1,5 +1,5 @@
 import { ImagenPipe } from '../../pipes/imagen.pipe';
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonComponent } from '../button/button.component';
 import { ImageLazyComponent, TipoImagenLazy } from '../image-lazy/image-lazy.component';
 
@@ -7,6 +7,7 @@ import { ImageLazyComponent, TipoImagenLazy } from '../image-lazy/image-lazy.com
   selector: 'app-card-persona',
   standalone: true,
   imports: [ImagenPipe, ButtonComponent, ImageLazyComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card-persona.component.html',
   styleUrl: './card-persona.component.scss',
 })

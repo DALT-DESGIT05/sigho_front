@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   OnInit,
   computed,
   effect,
@@ -11,6 +12,7 @@ import {
   viewChild,
   type WritableSignal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -130,6 +132,7 @@ interface VitalSignField {
 })
 export class RegistroTriajeComponent implements OnInit {
   private readonly activated_route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly catalogoEmergenciaService = inject(CatalogoEmergenciaService);
   private readonly triajeService = inject(TriajeService);
   private readonly evaluadorClinico = inject(TriajeEvaluadorClinicoService);
@@ -306,7 +309,7 @@ export class RegistroTriajeComponent implements OnInit {
 
     this.triajeService
       .medicos_programados_triaje(especialidadId)
-      .pipe(finalize(() => this.cargandoMedicos.set(false)))
+      .pipe(finalize(() => this.cargandoMedicos.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           const lista = data ?? [];
@@ -457,6 +460,7 @@ export class RegistroTriajeComponent implements OnInit {
         'destinos_consultorio',
         'niveles_triaje',
       ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
         this.condicionLlegadaOptions.set(data.condiciones_llegada);
@@ -482,7 +486,7 @@ export class RegistroTriajeComponent implements OnInit {
       },
     });
 
-    this.catalogoEmergenciaService.obtenerSignosVitales().subscribe({
+    this.catalogoEmergenciaService.obtenerSignosVitales().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => this.parametrosClinicos.set(data.parametros),
       error: (error: { message?: string }) => {
         this.utilService.mostrar_error(
@@ -577,7 +581,7 @@ export class RegistroTriajeComponent implements OnInit {
     this.atencion_id_resuelta = atencion_id;
     this.triajeService
       .obtener_contexto_medico(atencion_id)
-      .pipe(finalize(() => this.cargando_detalle.set(false)))
+      .pipe(finalize(() => this.cargando_detalle.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
           this.detalle_atencion.set(data);
@@ -842,7 +846,7 @@ export class RegistroTriajeComponent implements OnInit {
     this.guardando.set(true);
     this.triajeService
       .registrar(request, true)
-      .pipe(finalize(() => this.guardando.set(false)))
+      .pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data, message }) => {
           this.registroGuardado.set(true);

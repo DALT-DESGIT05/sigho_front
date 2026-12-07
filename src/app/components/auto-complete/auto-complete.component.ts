@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, ElementRef, OnInit, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, effect, forwardRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { Observable, Subject, of } from 'rxjs';
@@ -12,6 +12,7 @@ export type AutoCompleteLookup<T> = (value: unknown) => Observable<T | null>;
 
 @Component({
   selector: 'app-auto-complete', standalone: true, imports: [CommonModule, ReactiveFormsModule, LabelComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auto-complete.component.html', styleUrl: './auto-complete.component.scss',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AutoCompleteComponent), multi: true }],
 })
@@ -133,7 +134,7 @@ export class AutoCompleteComponent<T extends object = any> implements ControlVal
     const obtenerItem = this.obtenerItem();
     if (!obtenerItem) { this.selectedOption.set(null); this.setSearchText(String(value)); return; }
     this.isLoading.set(true);
-    obtenerItem(value).pipe(finalize(() => this.isLoading.set(false))).subscribe({ next: (option) => { if (option) this.setSelectedOption(option, false); }, error: () => this.hasError.set(true) });
+    obtenerItem(value).pipe(finalize(() => this.isLoading.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({ next: (option) => { if (option) this.setSelectedOption(option, false); }, error: () => this.hasError.set(true) });
   }
   registerOnChange(fn: (value: unknown) => void): void { this.onChange = fn; }
   registerOnTouched(fn: () => void): void { this.onTouched = fn; }

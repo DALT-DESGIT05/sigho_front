@@ -1,4 +1,5 @@
-import { Component, effect, inject, input, output, signal,viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AfiliadoService } from '../../services/citas/afiliado.service';
 import { Ficha_afiliado } from '../../interfaces/citas/afiliado.interface';
 import { PatientIdentityComponent } from '../patient-identity/patient-identity.component';
@@ -13,12 +14,14 @@ import { ModalComponent } from '../modal/modal.component';
   selector: 'app-ficha-afiliado',
   standalone: true,
   imports: [PatientIdentityComponent, SummaryCardComponent, SummaryCardGroupComponent, ButtonComponent, ModalComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ficha-afiliado.component.html',
   styleUrl: './ficha-afiliado.component.scss'
 })
 export class FichaAfiliadoComponent {
 
   private readonly afiliadoService = inject(AfiliadoService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly modalFicha = viewChild.required<ModalComponent>('modalFicha');
 
   cod_afiliado = input.required<string>();
@@ -45,6 +48,7 @@ export class FichaAfiliadoComponent {
     this.ficha.set(null);
     this.afiliadoService
       .ficha_afiliado(codigo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
           this.ficha.set(response.data);

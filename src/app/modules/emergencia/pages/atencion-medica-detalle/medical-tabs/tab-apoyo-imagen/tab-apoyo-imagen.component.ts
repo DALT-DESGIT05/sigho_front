@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   TemplateRef,
   computed,
@@ -11,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, map } from 'rxjs';
 import { AutoCompleteComponent } from '../../../../../../components/auto-complete/auto-complete.component';
 import { BadgeComponent } from '../../../../../../components/badge/badge.component';
@@ -70,6 +72,7 @@ export interface GuardarApoyoImagenPayload {
 })
 export class TabApoyoImagenComponent {
   private readonly imagenService = inject(ImagenService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly utilService = inject(UtilService);
   private readonly documentoVisor = inject(DocumentoVisorService);
 
@@ -300,7 +303,7 @@ export class TabApoyoImagenComponent {
       return;
     }
 
-    this.imagenService.descargar_reporte_pdf(atencionId, imagen_id, true).subscribe({
+    this.imagenService.descargar_reporte_pdf(atencionId, imagen_id, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo: Blob) => {
         this.documentoVisor.abrir(archivo, `orden_imagenes_${atencionId}.pdf`);
       },

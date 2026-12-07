@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DateTime } from 'luxon';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { CheckToggleComponent } from '../../../../../components/check-toggle/check-toggle.component';
@@ -65,6 +66,7 @@ export class AltaPacienteComponent implements OnInit {
   private readonly altaPacienteService = inject(AltaPacienteService);
   private readonly dateService = inject(DateService);
   private readonly utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly formulario = input.required<EvaluacionMedicaData>();
@@ -228,7 +230,7 @@ export class AltaPacienteComponent implements OnInit {
   }
 
   cargar_catalogos_alta(): void {
-    this.altaPacienteService.catalogos(this.detalle().atencion_id).subscribe({
+    this.altaPacienteService.catalogos(this.detalle().atencion_id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
         this.tiposAlta.set(data.tipos_alta ?? []);
         this.destinosEgreso.set(data.destinos ?? []);
@@ -261,7 +263,7 @@ export class AltaPacienteComponent implements OnInit {
     if (!atencionId) return;
 
     this.cargandoDescanso.set(true);
-    this.descansoMedicoService.obtener_descansos(atencionId).subscribe({
+    this.descansoMedicoService.obtener_descansos(atencionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
         this.tiposDescanso.set(data?.tipos ?? []);
         this.excepcionesDisponibles.set(data?.excepciones ?? []);

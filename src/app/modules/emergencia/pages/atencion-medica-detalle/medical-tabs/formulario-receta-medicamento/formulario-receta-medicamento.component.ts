@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { finalize, map, Observable } from 'rxjs';
 import { ModalComponent } from '../../../../../../components/modal/modal.component';
@@ -43,6 +44,7 @@ export class FormularioRecetaMedicamentoComponent {
 
   private readonly recetaService = inject(MedicamentoService);
   private readonly utilService = inject(UtilService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly data_frecuencia = signal<Frecuencia[]>([]);
   readonly data_dosis = signal<Dosis[]>([]);
@@ -105,19 +107,19 @@ export class FormularioRecetaMedicamentoComponent {
 
   cargar_posologia(): void {
     if (this.data_frecuencia().length === 0) {
-      this.recetaService.list_frecuencia().subscribe({
+      this.recetaService.list_frecuencia().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res) => this.data_frecuencia.set(res.data ?? []),
       });
     }
 
     if (this.data_dosis().length === 0) {
-      this.recetaService.list_dosis().subscribe({
+      this.recetaService.list_dosis().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res) => this.data_dosis.set(res.data ?? []),
       });
     }
 
     if (this.data_via_administracion().length === 0) {
-      this.recetaService.list_via_administracion().subscribe({
+      this.recetaService.list_via_administracion().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res) => this.data_via_administracion.set(res.data ?? []),
       });
     }
@@ -127,7 +129,7 @@ export class FormularioRecetaMedicamentoComponent {
     this.cargando_edicion.set(true);
     this.recetaService
       .get_receta_medicamento(idtemrec)
-      .pipe(finalize(() => this.cargando_edicion.set(false)))
+      .pipe(finalize(() => this.cargando_edicion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           const item = res.data;
@@ -199,7 +201,7 @@ export class FormularioRecetaMedicamentoComponent {
       ? this.recetaService.update_medicamento(this.idtemrec_edicion(), payload)
       : this.recetaService.store_medicamento(payload);
 
-    peticion.pipe(finalize(() => this.guardando.set(false))).subscribe({
+    peticion.pipe(finalize(() => this.guardando.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.utilService.mostrar_alerta(
           this.modo_edicion()

@@ -1,0 +1,320 @@
+<section class="repsex-history">
+  <form class="repsex-form" (submit)="$event.preventDefault(); guardar()">
+    <h4>
+      {{
+        antecedente_editando() === null
+          ? 'Registrar Antecedente Reproductivo y Sexual'
+          : 'Editar Antecedente Reproductivo y Sexual'
+      }}
+    </h4>
+
+    <div class="repsex-form__grid">
+      <app-select
+        label="Ciclo menstrual"
+        size="sm"
+        [required]="true"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().ciclos"
+        valueField="id_ciclo"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_ciclo"
+        [invalid]="!!error_campo('id_ciclo')"
+        [error]="error_campo('id_ciclo')"
+        (selectedValueChange)="actualizar_select('id_ciclo', $event)"
+      />
+
+      <app-select
+        label="Orientación sexual"
+        size="sm"
+        [required]="true"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().orientaciones"
+        valueField="id_orien_sex"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_orien_sex"
+        [invalid]="!!error_campo('id_orien_sex')"
+        [error]="error_campo('id_orien_sex')"
+        (selectedValueChange)="actualizar_select('id_orien_sex', $event)"
+      />
+
+      <app-input-date
+        label="FUR"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [max]="fecha_maxima_hoy"
+        [value]="formulario_model().fur"
+        (valueChange)="actualizar_texto('fur', $event)"
+      />
+
+      <app-input-text
+        label="Duración ciclo (días)"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().dur_ciclo"
+        (valueChange)="actualizar_texto('dur_ciclo', $event)"
+      />
+
+      <app-input-text
+        label="Duración menstruación (días)"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().dur_mes"
+        (valueChange)="actualizar_texto('dur_mes', $event)"
+      />
+
+      <app-input-text
+        label="Gestas"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().gestas"
+        (valueChange)="actualizar_texto('gestas', $event)"
+      />
+
+      <app-input-text
+        label="Partos"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().partos"
+        (valueChange)="actualizar_texto('partos', $event)"
+      />
+
+      <app-input-text
+        label="Abortos"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().abortos"
+        (valueChange)="actualizar_texto('abortos', $event)"
+      />
+
+      <app-input-text
+        label="Hijos vivos"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().hijos_vivos"
+        (valueChange)="actualizar_texto('hijos_vivos', $event)"
+      />
+
+      <app-input-date
+        label="Último parto / aborto"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [max]="fecha_maxima_hoy"
+        [value]="formulario_model().ult_par_abor"
+        (valueChange)="actualizar_texto('ult_par_abor', $event)"
+      />
+
+      <app-select
+        label="Método anticonceptivo"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().metodos_anticonceptivos"
+        valueField="id_met_anticon"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_met_anticon"
+        (selectedValueChange)="actualizar_select('id_met_anticon', $event)"
+      />
+
+      <app-input-text
+        label="Tiempo uso método (meses)"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().tiempo_uso_met"
+        (valueChange)="actualizar_texto('tiempo_uso_met', $event)"
+      />
+
+      <app-select
+        label="Resultado PAP"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().resultados_pap"
+        valueField="id_resul_pap"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_resul_pap"
+        (selectedValueChange)="actualizar_select('id_resul_pap', $event)"
+      />
+
+      <app-input-date
+        label="Fecha último PAP"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [max]="fecha_maxima_hoy"
+        [value]="formulario_model().fecha_ult_pap"
+        (valueChange)="actualizar_texto('fecha_ult_pap', $event)"
+      />
+
+      <app-select
+        label="Resultado mamografía"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().resultados_mamografia"
+        valueField="id_resul_mamograf"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_resul_mamograf"
+        (selectedValueChange)="actualizar_select('id_resul_mamograf', $event)"
+      />
+
+      <app-input-text
+        label="Inicio vida sexual (edad)"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().ini_vida_sex"
+        (valueChange)="actualizar_texto('ini_vida_sex', $event)"
+      />
+
+      <app-input-text
+        label="N.° parejas sexuales"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().parejas_sex"
+        (valueChange)="actualizar_texto('parejas_sex', $event)"
+      />
+
+      <div class="repsex-form__checks repsex-form__span-3">
+        <label class="form-check-label d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input mt-0"
+            [disabled]="!habilitado() || guardando()"
+            [checked]="formulario_model().desea_embarazo"
+            (change)="actualizar_booleano('desea_embarazo', $any($event.target).checked)"
+          />
+          <span>Desea embarazo</span>
+        </label>
+
+        <label class="form-check-label d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input mt-0"
+            [disabled]="!habilitado() || guardando()"
+            [checked]="formulario_model().acti_sex_actual"
+            (change)="actualizar_booleano('acti_sex_actual', $any($event.target).checked)"
+          />
+          <span>Actividad sexual actual</span>
+        </label>
+
+        <label class="form-check-label d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input mt-0"
+            [disabled]="!habilitado() || guardando()"
+            [checked]="formulario_model().uso_preservativo"
+            (change)="actualizar_booleano('uso_preservativo', $any($event.target).checked)"
+          />
+          <span>Usa preservativo</span>
+        </label>
+
+        <label class="form-check-label d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input mt-0"
+            [disabled]="!habilitado() || guardando()"
+            [checked]="formulario_model().ets"
+            (change)="actualizar_booleano('ets', $any($event.target).checked)"
+          />
+          <span>Antecedente ETS</span>
+        </label>
+      </div>
+
+      <div class="repsex-form__span-2">
+        <app-text-area
+          label="Observación ginecológica"
+          size="sm"
+          [rows]="1"
+          [maxlength]="200"
+          [disabled]="!habilitado() || guardando()"
+          [value]="formulario_model().obs_ginecologica"
+          [invalid]="!!error_campo('obs_ginecologica')"
+          [error]="error_campo('obs_ginecologica')"
+          (valueChange)="actualizar_texto('obs_ginecologica', $event)"
+        />
+      </div>
+
+      <div class="repsex-form__span-2">
+        <app-text-area
+          label="Observaciones sexuales"
+          size="sm"
+          [rows]="1"
+          [maxlength]="200"
+          [disabled]="!habilitado() || guardando()"
+          [value]="formulario_model().obs_sexuales"
+          [invalid]="!!error_campo('obs_sexuales')"
+          [error]="error_campo('obs_sexuales')"
+          (valueChange)="actualizar_texto('obs_sexuales', $event)"
+        />
+      </div>
+
+      <div class="repsex-form__full">
+        <app-text-area
+          label="Comentario"
+          size="sm"
+          [rows]="1"
+          [maxlength]="100"
+          [disabled]="!habilitado() || guardando()"
+          [value]="formulario_model().comentario"
+          [invalid]="!!error_campo('comentario')"
+          [error]="error_campo('comentario')"
+          (valueChange)="actualizar_texto('comentario', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="repsex-form__actions">
+      @if (antecedente_editando() !== null) {
+        <app-button
+          texto="Cancelar"
+          action="cancel"
+          variant="outline"
+          color="secondary"
+          size="sm"
+          [disabled]="guardando()"
+          (clicked)="cancelar_edicion()"
+        />
+      }
+      <app-button
+        texto="Guardar"
+        action="save"
+        color="primary"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [loading]="guardando()"
+        (clicked)="guardar()"
+      />
+    </div>
+  </form>
+
+  <header class="repsex-history__header">
+    <h4>Antecedentes Reproductivos y Sexuales Registrados</h4>
+  </header>
+
+  <app-table
+    size="sm"
+    [scrollHeight]="null"
+    [columns]="columnas"
+    [rows]="registros()"
+    [actions]="acciones"
+    actionsLabel=""
+    [loading]="cargando()"
+    emptyMessage="No hay antecedentes reproductivos/sexuales registrados para este paciente."
+    (action)="manejar_accion($event)"
+  />
+</section>
+
+<app-alert-dialog #alertaDialog />

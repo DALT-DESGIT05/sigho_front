@@ -1,0 +1,140 @@
+<section class="family-history">
+  <form class="family-form" (submit)="$event.preventDefault(); guardar()">
+    <h4>
+      {{
+        antecedente_editando() === null
+          ? 'Registrar Antecedente Familiar'
+          : 'Editar Antecedente Familiar'
+      }}
+    </h4>
+
+    <div class="family-form__grid">
+      <app-select
+        label="Parentesco"
+        size="sm"
+        [required]="true"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().parentescos"
+        valueField="id_parentesco"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_parentesco"
+        [invalid]="!!error_campo('id_parentesco')"
+        [error]="error_campo('id_parentesco')"
+        (selectedValueChange)="actualizar_parentesco($event)"
+      />
+
+      <div class="family-form__cie10">
+        @if (diagnostico_seleccionado()) {
+          <app-label texto="Diagnóstico CIE-10" [required]="true" color="primary" />
+          <div class="selected-cie10">
+            <strong>{{ diagnostico_seleccionado()!.codigo }}</strong>
+            <span>{{ diagnostico_seleccionado()!.descripcion }}</span>
+            <button
+              type="button"
+              class="btn-close"
+              aria-label="Quitar diagnóstico seleccionado"
+              [disabled]="!habilitado() || guardando()"
+              (click)="quitar_diagnostico_seleccionado()"
+            ></button>
+          </div>
+        } @else {
+          <app-auto-complete
+            label="Diagnóstico CIE-10"
+            size="sm"
+            placeholder="Escriba código o descripción..."
+            [required]="true"
+            [disabled]="!habilitado() || guardando()"
+            [dataSource]="buscar_diagnostico_datasource"
+            [displayWith]="mostrar_diagnostico"
+            [minLength]="2"
+            [debounceTime]="400"
+            (optionSelected)="seleccionar_diagnostico($event)"
+          />
+        }
+        @if (error_campo('id_cie10')) {
+          <small class="text-danger d-block mt-1">{{ error_campo('id_cie10') }}</small>
+        }
+      </div>
+
+      <app-input-text
+        label="Edad del familiar"
+        type="number"
+        size="sm"
+        placeholder="Ej. 55"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().edad_fam"
+        [invalid]="!!error_campo('edad_fam')"
+        [error]="error_campo('edad_fam')"
+        (valueChange)="actualizar_texto('edad_fam', $event)"
+      />
+
+      <div class="family-form__checkbox">
+        <label class="form-check-label d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input mt-0"
+            [disabled]="!habilitado() || guardando()"
+            [checked]="formulario_model().ind_antc_siginf"
+            (change)="actualizar_significativo($any($event.target).checked)"
+          />
+          <span>Antecedente significativo</span>
+        </label>
+      </div>
+
+      <div class="family-form__full">
+        <app-text-area
+          label="Comentario"
+          size="sm"
+          [rows]="2"
+          placeholder="Observaciones adicionales..."
+          [disabled]="!habilitado() || guardando()"
+          [value]="formulario_model().comentario"
+          [invalid]="!!error_campo('comentario')"
+          [error]="error_campo('comentario')"
+          (valueChange)="actualizar_texto('comentario', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="family-form__actions">
+      @if (antecedente_editando() !== null) {
+        <app-button
+          texto="Cancelar"
+          action="cancel"
+          variant="outline"
+          color="secondary"
+          size="sm"
+          [disabled]="guardando()"
+          (clicked)="cancelar_edicion()"
+        />
+      }
+      <app-button
+        texto="Guardar"
+        action="save"
+        color="primary"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [loading]="guardando()"
+        (clicked)="guardar()"
+      />
+    </div>
+  </form>
+
+  <header class="family-history__header">
+    <h4>Antecedentes Familiares Registrados</h4>
+  </header>
+
+  <app-table
+    size="sm"
+    [scrollHeight]="null"
+    [columns]="columnas"
+    [rows]="antecedentes()"
+    [actions]="acciones"
+    actionsLabel=""
+    [loading]="cargando()"
+    emptyMessage="No hay antecedentes familiares registrados para este paciente."
+    (action)="manejar_accion($event)"
+  />
+</section>
+
+<app-alert-dialog #alertaDialog />

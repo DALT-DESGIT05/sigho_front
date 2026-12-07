@@ -1,0 +1,129 @@
+<section class="habit-history">
+  <form class="habit-form" (submit)="$event.preventDefault(); guardar()">
+    <h4>
+      {{
+        antecedente_editando() === null
+          ? 'Registrar Hábito / Psicosocial'
+          : 'Editar Hábito / Psicosocial'
+      }}
+    </h4>
+
+    <div class="habit-form__grid">
+      <app-select
+        label="Hábito"
+        size="sm"
+        [required]="true"
+        [disabled]="!habilitado() || guardando()"
+        [apiItems]="contexto().habitos"
+        valueField="id_habitos"
+        labelField="nombre"
+        [selectedValue]="formulario_model().id_habitos"
+        [invalid]="!!error_campo('id_habitos')"
+        [error]="error_campo('id_habitos')"
+        (selectedValueChange)="actualizar_habito($event)"
+      />
+
+      <app-input-text
+        label="Tiempo de consumo (años)"
+        type="number"
+        size="sm"
+        [allowNegative]="false"
+        placeholder="Ej. 5"
+        [disabled]="!habilitado() || guardando()"
+        [value]="formulario_model().tiempo_consumo"
+        [invalid]="!!error_campo('tiempo_consumo')"
+        [error]="error_campo('tiempo_consumo')"
+        (valueChange)="actualizar_texto('tiempo_consumo', $event)"
+      />
+
+      <app-input-date
+        label="Fecha de inicio"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [max]="fecha_maxima_hoy"
+        [value]="formulario_model().fecha_inicio_consu"
+        (valueChange)="actualizar_texto('fecha_inicio_consu', $event)"
+      />
+
+      <app-input-date
+        label="Fecha de término"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [max]="fecha_maxima_hoy"
+        [value]="formulario_model().fecha_termino_cons"
+        [invalid]="!!error_campo('fecha_termino_cons')"
+        [error]="error_campo('fecha_termino_cons')"
+        (valueChange)="actualizar_texto('fecha_termino_cons', $event)"
+      />
+
+      <div class="habit-form__checkbox">
+        <label class="form-check-label d-flex align-items-center gap-2">
+          <input
+            type="checkbox"
+            class="form-check-input mt-0"
+            [disabled]="!habilitado() || guardando()"
+            [checked]="formulario_model().ind_act_realiza"
+            (change)="actualizar_actual($any($event.target).checked)"
+          />
+          <span>Actualmente lo realiza</span>
+        </label>
+      </div>
+
+      <div class="habit-form__observacion">
+        <app-text-area
+          label="Observación"
+          size="sm"
+          [rows]="1"
+          [maxlength]="100"
+          placeholder="Observaciones adicionales..."
+          [disabled]="!habilitado() || guardando()"
+          [value]="formulario_model().observacion"
+          [invalid]="!!error_campo('observacion')"
+          [error]="error_campo('observacion')"
+          (valueChange)="actualizar_texto('observacion', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="habit-form__actions">
+      @if (antecedente_editando() !== null) {
+        <app-button
+          texto="Cancelar"
+          action="cancel"
+          variant="outline"
+          color="secondary"
+          size="sm"
+          [disabled]="guardando()"
+          (clicked)="cancelar_edicion()"
+        />
+      }
+      <app-button
+        texto="Guardar"
+        action="save"
+        color="primary"
+        size="sm"
+        [disabled]="!habilitado() || guardando()"
+        [loading]="guardando()"
+        (clicked)="guardar()"
+      />
+    </div>
+  </form>
+
+  <header class="habit-history__header">
+    <h4>Hábitos Registrados</h4>
+  </header>
+
+  <app-table
+    size="sm"
+    [scrollHeight]="null"
+    [columns]="columnas"
+    [rows]="habitos_registrados()"
+    [actions]="acciones"
+    actionsLabel=""
+    [loading]="cargando()"
+    emptyMessage="No hay hábitos registrados para este paciente."
+    (action)="manejar_accion($event)"
+  />
+</section>
+
+<app-alert-dialog #alertaDialog />

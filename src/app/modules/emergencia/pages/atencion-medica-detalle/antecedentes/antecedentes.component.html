@@ -1,18 +1,74 @@
 <app-modal
   #modal
-  title="Antecedentes Alérgicos"
-  icon="fa-solid fa-hand-dots"
+  title="Antecedentes del Paciente"
+  icon="fa-solid fa-notes-medical"
   size="xl"
   [scrollable]="true"
   (closed)="cerrar()"
 >
+  <div class="antecedentes__tabs" role="tablist">
+    <button
+      type="button"
+      class="antecedentes__tab"
+      [class.is-active]="tabActivo() === 'alergias'"
+      (click)="cambiarTab('alergias')"
+    >
+      <i class="fa-solid fa-hand-dots"></i>
+      <span>Alergias</span>
+    </button>
+    <button
+      type="button"
+      class="antecedentes__tab"
+      [class.is-active]="tabActivo() === 'familiares'"
+      (click)="cambiarTab('familiares')"
+    >
+      <i class="fa-solid fa-people-roof"></i>
+      <span>Antecedentes Familiares</span>
+    </button>
+    <button
+      type="button"
+      class="antecedentes__tab"
+      [class.is-active]="tabActivo() === 'habitos'"
+      (click)="cambiarTab('habitos')"
+    >
+      <i class="fa-solid fa-heart-pulse"></i>
+      <span>Hábitos</span>
+    </button>
+    <button
+      type="button"
+      class="antecedentes__tab"
+      [class.is-active]="tabActivo() === 'sexuales'"
+      (click)="cambiarTab('sexuales')"
+    >
+      <i class="fa-solid fa-venus-mars"></i>
+      <span>Reproductivos / Sexuales</span>
+    </button>
+  </div>
+
   <div class="antecedentes__contenido">
     @if (modalAbierto()) {
-      <app-antecedentes-alergias
-        [atencionId]="atencionId()"
-        [habilitado]="habilitado()"
-        (alergiasChange)="alergiasChange.emit($event)"
-      />
+      @if (tabActivo() === 'alergias') {
+        <app-antecedentes-alergias
+          [atencionId]="atencionId()"
+          [habilitado]="habilitado()"
+          (alergiasChange)="alergiasChange.emit($event)"
+        />
+      } @else if (tabActivo() === 'familiares') {
+        <app-antecedentes-familiares
+          [atencionId]="atencionId()"
+          [habilitado]="habilitado()"
+        />
+      } @else if (tabActivo() === 'habitos') {
+        <app-antecedentes-habitos
+          [atencionId]="atencionId()"
+          [habilitado]="habilitado()"
+        />
+      } @else {
+        <app-antecedentes-sexuales
+          [atencionId]="atencionId()"
+          [habilitado]="habilitado()"
+        />
+      }
     }
   </div>
 </app-modal>

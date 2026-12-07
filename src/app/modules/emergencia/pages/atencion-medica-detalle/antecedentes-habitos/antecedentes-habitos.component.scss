@@ -1,0 +1,69 @@
+:host {
+  display: block;
+}
+
+.habit-history {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.habit-history__header h4,
+.habit-form h4 {
+  color: var(--palette-primary-fap-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.habit-form {
+  border-bottom: 1px solid var(--palette-primary-fap-100);
+  display: grid;
+  gap: 0.55rem;
+  padding-bottom: 0.65rem;
+}
+
+.habit-form__grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.habit-form__checkbox {
+  align-items: center;
+  display: flex;
+  font-size: 0.78rem;
+  padding-top: 0.5rem;
+}
+
+.habit-form__observacion {
+  grid-column: span 3;
+}
+
+.habit-form__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+:host ::ng-deep app-table .app-table thead th {
+  background: var(--palette-primary-100) !important;
+  color: var(--palette-primary-fap-text, #002060) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:host ::ng-deep app-table .app-table tbody td {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 991.98px) {
+  .habit-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .habit-form__observacion {
+    grid-column: span 2;
+  }
+}

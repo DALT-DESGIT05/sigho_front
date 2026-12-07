@@ -1,0 +1,80 @@
+:host {
+  display: block;
+}
+
+.repsex-history {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.repsex-history__header h4,
+.repsex-form h4 {
+  color: var(--palette-primary-fap-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.repsex-form {
+  border-bottom: 1px solid var(--palette-primary-fap-100);
+  display: grid;
+  gap: 0.55rem;
+  padding-bottom: 0.65rem;
+}
+
+.repsex-form__grid {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.repsex-form__checks {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  gap: 1rem;
+  padding-top: 0.35rem;
+}
+
+.repsex-form__span-2 {
+  grid-column: span 2;
+}
+
+.repsex-form__span-3 {
+  grid-column: span 3;
+}
+
+.repsex-form__full {
+  grid-column: 1 / -1;
+}
+
+.repsex-form__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+:host ::ng-deep app-table .app-table thead th {
+  background: var(--palette-primary-100) !important;
+  color: var(--palette-primary-fap-text, #002060) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+:host ::ng-deep app-table .app-table tbody td {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 991.98px) {
+  .repsex-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .repsex-form__span-2,
+  .repsex-form__span-3 {
+    grid-column: span 2;
+  }
+}

@@ -1,42 +1,72 @@
 <div class="tab-pane-content hospitalizacion-pane">
-  <div class="clinical-list-header hospitalization-header">
-    <div>
-      <h3 class="clinical-list-title">Orden de hospitalización</h3>
-      <p class="hospitalization-subtitle">
-        Registre el diagnóstico y motivo de la hospitalización.
-      </p>
+  <section class="clinical-section-card">
+    <div class="clinical-list-header">
+      <div class="clinical-title-actions d-flex align-items-center justify-content-between w-100">
+        <h3>Orden de Hospitalización</h3>
+        @if (orden_hospitalizacion_actual()) {
+          @if (orden_emitida()) {
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+              <i class="fa-solid fa-paper-plane me-1"></i>
+              Emitida en bandeja
+            </span>
+          } @else {
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+              <i class="fa-solid fa-pen-to-square me-1"></i>
+              Borrador guardado
+            </span>
+          }
+        }
+      </div>
     </div>
-    @if (orden_hospitalizacion_actual()) {
-      <app-button
-        action="print"
-        size="sm"
-        text="Generar orden"
-        title="Generar orden de hospitalización"
-        ariaLabel="Generar orden de hospitalización"
-        (clicked)="imprimir_orden_hospitalizacion()"
-      />
-    }
-  </div>
-  <div class="hospitalization-form">
-    <fieldset class="hospitalization-section">
-      <legend>Diagnóstico de hospitalización <span class="text-danger">*</span></legend>
-      <app-select
-        id="hospitalizacion-diagnostico"
-        [requerido]="true"
-        placeholder="-- Seleccione diagnóstico --"
-        [options]="diagnosticosOptions()"
-        [showEmptyOption]="true"
-        emptyOptionLabel="-- Seleccione diagnóstico --"
-        size="md"
-        [disabled]="!detalle().fecha_hora_llamada_med"
-        [selectedValue]="diagnostico_hospitalizacion_id()"
-        (selectedValueChange)="actualizar_diagnostico($event)"
-      />
-    </fieldset>
+    <div class="hospitalization-form">
+    <div class="row g-3">
+      <div class="col-12 col-lg-5">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Tipo de hospitalización <span class="text-danger">*</span></legend>
+          <div class="hospitalization-choices">
+            @for (tipo of tipos_estancia_opciones(); track tipo.tipo_estancia_id) {
+              <label
+                class="hospitalization-choice"
+                [class.hospitalization-choice--selected]="
+                  tipo_estancia_id() === tipo.tipo_estancia_id
+                "
+              >
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="tipo_estancia_id() === tipo.tipo_estancia_id"
+                  [disabled]="formulario_bloqueado()"
+                  (change)="seleccionar_tipo_estancia(tipo.tipo_estancia_id)"
+                />
+                <span>{{ tipo.nombre }}</span>
+                <i class="fa fa-check" aria-hidden="true"></i>
+              </label>
+            }
+          </div>
+        </fieldset>
+      </div>
+      <div class="col-12 col-lg-7">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Servicio de destino <span class="text-danger">*</span></legend>
+          <app-select
+            id="hospitalizacion-servicio-destino"
+            [requerido]="true"
+            placeholder="-- Seleccione servicio de destino --"
+            [options]="serviciosDestinoOptions()"
+            [showEmptyOption]="true"
+            emptyOptionLabel="-- Seleccione servicio de destino --"
+            size="sm"
+            [disabled]="formulario_bloqueado()"
+            [selectedValue]="servicio_destino_id()"
+            (selectedValueChange)="actualizar_servicio_destino($event)"
+          />
+        </fieldset>
+      </div>
+    </div>
 
     <fieldset class="hospitalization-section">
       <legend>Motivo de hospitalización <span class="text-danger">*</span></legend>
-      <div class="hospitalization-choices">
+      <div class="hospitalization-choices hospitalization-choices--inline">
         @for (motivo of motivos_hospitalizacion(); track motivo.motivo_id) {
           <label
             class="hospitalization-choice"
@@ -48,7 +78,7 @@
               type="checkbox"
               class="form-check-input"
               [checked]="motivo_hospitalizacion_id() === motivo.motivo_id"
-              [disabled]="!detalle().fecha_hora_llamada_med"
+              [disabled]="formulario_bloqueado()"
               (change)="seleccionar_motivo(motivo.motivo_id)"
             />
             <span>{{ motivo.nombre }}</span>
@@ -59,46 +89,368 @@
     </fieldset>
 
     <fieldset class="hospitalization-section">
-      <legend>Información clínica</legend>
+      <legend>Diagnóstico de hospitalización <span class="text-danger">*</span></legend>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="hospitalization-dx-select">
+          <app-select
+            id="hospitalizacion-diagnostico"
+            [requerido]="diagnosticos_hospitalizacion_ids().length === 0"
+            placeholder="-- Agregar diagnóstico --"
+            [options]="diagnosticosOptions()"
+            [showEmptyOption]="true"
+            emptyOptionLabel="-- Agregar diagnóstico --"
+            size="sm"
+            [disabled]="formulario_bloqueado()"
+            [selectedValue]="diagnostico_selector_id()"
+            (selectedValueChange)="actualizar_diagnostico($event)"
+          />
+        </div>
+        <app-button
+          texto="Otro Dx"
+          icon="fa-solid fa-plus"
+          color="indigo"
+          size="sm"
+          title="Registrar nuevo diagnóstico"
+          ariaLabel="Registrar nuevo diagnóstico"
+          [disabled]="formulario_bloqueado()"
+          (clicked)="abrirModalDiagnostico.emit()"
+        />
+      </div>
+      @if (diagnosticosSeleccionados().length > 0) {
+        <div class="hospitalization-dx-tags">
+          @for (dx of diagnosticosSeleccionados(); track dx.diagnostico_id) {
+            <span
+              class="hospitalization-dx-tag"
+              [class.hospitalization-dx-tag--secondary]="
+                dx.clasificacion_codigo?.toUpperCase() !== 'PRI' &&
+                dx.clasificacion_nombre?.trim().toUpperCase() !== 'PRINCIPAL'
+              "
+            >
+              <strong>{{ dx.codigo }}</strong>
+              <span>{{ dx.descripcion }}</span>
+              @if (dx.clasificacion_nombre) {
+                <small>({{ dx.clasificacion_nombre }})</small>
+              }
+              <button
+                type="button"
+                class="btn-close"
+                aria-label="Quitar diagnóstico"
+                [disabled]="formulario_bloqueado()"
+                (click)="quitar_diagnostico(dx.diagnostico_id)"
+              ></button>
+            </span>
+          }
+        </div>
+      }
+    </fieldset>
+
+    <fieldset class="hospitalization-section">
+      <legend>Información clínica <span class="text-danger">*</span></legend>
       <app-input-text
         id="hospitalizacion-observacion"
         label="Observación"
-        size="md"
+        [showLabel]="false"
+        [requerido]="true"
+        size="sm"
         [maxlength]="200"
-        placeholder="Observación opcional..."
+        placeholder="Ingrese información clínica..."
         [value]="observacion_hospitalizacion()"
-        [disabled]="!detalle().fecha_hora_llamada_med"
+        [disabled]="formulario_bloqueado()"
         (valueChange)="actualizar_observacion($event)"
       />
     </fieldset>
 
+    <div class="row g-3">
+      <div class="col-12 col-md-6 col-lg-3">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Estado general <span class="text-danger">*</span></legend>
+          <app-auto-complete
+            size="sm"
+            placeholder="Buscar estado..."
+            [required]="true"
+            [disabled]="formulario_bloqueado()"
+            [dataSource]="buscar_estados_datasource"
+            [obtenerItem]="obtener_estado"
+            valueKey="value"
+            labelKey="label"
+            [minLength]="0"
+            [debounceTime]="0"
+            [ngModel]="estado_clinico_hospitalizacion()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="actualizar_estado_clinico($event)"
+          />
+        </fieldset>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Dieta <span class="text-danger">*</span></legend>
+          <app-auto-complete
+            size="sm"
+            placeholder="Buscar dieta..."
+            [required]="true"
+            [disabled]="formulario_bloqueado()"
+            [dataSource]="buscar_dietas_datasource"
+            [obtenerItem]="obtener_dieta"
+            valueKey="value"
+            labelKey="label"
+            [minLength]="0"
+            [debounceTime]="0"
+            [ngModel]="dieta_hospitalizacion()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="actualizar_dieta($event)"
+          />
+        </fieldset>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Reposo</legend>
+          <app-auto-complete
+            size="sm"
+            placeholder="Buscar reposo..."
+            [disabled]="formulario_bloqueado()"
+            [dataSource]="buscar_reposos_datasource"
+            [obtenerItem]="obtener_reposo"
+            valueKey="value"
+            labelKey="label"
+            [minLength]="0"
+            [debounceTime]="0"
+            [ngModel]="reposo_hospitalizacion()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="actualizar_reposo($event)"
+          />
+        </fieldset>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Aislamiento <span class="text-danger">*</span></legend>
+          <div class="hospitalization-choices">
+            @for (opcion of aislamientos_hospitalizacion; track opcion.value) {
+              <label
+                class="hospitalization-choice"
+                [class.hospitalization-choice--selected]="
+                  aislamiento_hospitalizacion() === opcion.value
+                "
+              >
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="aislamiento_hospitalizacion() === opcion.value"
+                  [disabled]="formulario_bloqueado()"
+                  (change)="seleccionar_aislamiento(opcion.value)"
+                />
+                <span>{{ opcion.label }}</span>
+                <i class="fa fa-check" aria-hidden="true"></i>
+              </label>
+            }
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <!-- <fieldset class="hospitalization-section hospitalization-section--compact">
+      <legend>Indicaciones complementarias</legend>
+      <div class="d-flex flex-wrap gap-2">
+        <app-button
+          texto="Agregar Tratamiento"
+          icon="fa-solid fa-plus"
+          color="indigo"
+          size="sm"
+          [disabled]="formulario_bloqueado()"
+        />
+        <app-button
+          texto="Solicitar Exámenes Auxiliares"
+          icon="fa-solid fa-plus"
+          color="indigo"
+          size="sm"
+          [disabled]="formulario_bloqueado()"
+        />
+      </div>
+    </fieldset> -->
+
     <div class="hospitalization-actions gap-2">
       @if (orden_hospitalizacion_actual()) {
         <app-button
-          texto="Eliminar orden"
-          action="delete"
+          texto="Anular"
+          icon="fa-solid fa-ban"
           color="danger"
+          variant="outline"
           size="sm"
-          [loading]="guardando_hospitalizacion()"
-          [disabled]="!detalle().fecha_hora_llamada_med"
-          (clicked)="eliminar()"
+          [loading]="guardando_hospitalizacion() && accion_en_curso() === 'anular'"
+          [disabled]="!detalle().fecha_hora_llamada_med || guardando_hospitalizacion()"
+          (clicked)="anular()"
+        />
+        <app-button
+          action="print"
+          size="sm"
+          text="Imprimir"
+          title="Imprimir orden de hospitalización"
+          ariaLabel="Imprimir orden de hospitalización"
+          [disabled]="guardando_hospitalizacion()"
+          (clicked)="imprimir_orden_hospitalizacion()"
+        />
+        @if (!orden_emitida()) {
+          <app-button
+            texto="Emitir orden"
+            icon="fa-solid fa-paper-plane"
+            color="success"
+            size="sm"
+            [loading]="guardando_hospitalizacion() && accion_en_curso() === 'emitir'"
+            [disabled]="
+              !detalle().fecha_hora_llamada_med ||
+              guardando_hospitalizacion() ||
+              tiene_cambios_sin_guardar()
+            "
+            [title]="
+              tiene_cambios_sin_guardar()
+                ? 'Guarde el borrador antes de emitir la orden'
+                : 'Revisar y emitir orden a bandeja'
+            "
+            (clicked)="abrir_modal_confirmacion_emision()"
+          />
+        }
+      }
+      @if (!orden_emitida()) {
+        <app-button
+          texto="Guardar Borrador"
+          action="save"
+          color="primary"
+          size="sm"
+          [loading]="guardando_hospitalizacion() && accion_en_curso() === 'guardar'"
+          [disabled]="
+            !detalle().fecha_hora_llamada_med ||
+            guardando_hospitalizacion() ||
+            tipo_estancia_id() === null ||
+            servicio_destino_id() === null ||
+            motivo_hospitalizacion_id() === null ||
+            diagnosticos_hospitalizacion_ids().length === 0 ||
+            estado_clinico_hospitalizacion() === null ||
+            dieta_hospitalizacion() === null ||
+            aislamiento_hospitalizacion() === null ||
+            !observacion_hospitalizacion().trim()
+          "
+          (clicked)="guardar()"
         />
       }
-      <app-button
-        texto="Guardar"
-        action="save"
-        color="primary"
-        size="sm"
-        [loading]="guardando_hospitalizacion()"
-        [disabled]="
-          !detalle().fecha_hora_llamada_med ||
-          diagnostico_hospitalizacion_id() === null ||
-          motivo_hospitalizacion_id() === null
-        "
-        (clicked)="guardar()"
-      />
     </div>
-  </div>
+    </div>
+  </section>
+
+  <app-modal
+    #modal_confirmacion_emision
+    titulo="Confirmar emisión de orden de hospitalización"
+    icon="fa-solid fa-file-medical"
+    size="lg"
+    [centered]="true"
+    [scrollable]="true"
+    [keyboard]="false"
+    [ignoreBackdropClick]="true"
+  >
+    <div class="d-flex flex-column gap-2" style="font-size: 0.78rem;">
+      <div class="d-flex flex-column gap-1 pb-2 border-bottom">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="fw-bold" style="font-size: 0.85rem; color: #0052cc;">
+            {{ nombre_paciente_modal() }}
+          </span>
+          <span class="badge rounded-pill" style="background-color: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe; font-size: 0.7rem;">
+            HC: {{ detalle().paciente.numero_historia || '-' }}
+          </span>
+          @if (detalle().paciente.parentesco) {
+            <span class="badge rounded-pill" style="background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 0.7rem;">
+              {{ detalle().paciente.parentesco }}
+            </span>
+          }
+          @if (detalle().paciente.situacion) {
+            <span class="badge rounded-pill" style="background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; font-size: 0.7rem;">
+              {{ detalle().paciente.situacion }}
+            </span>
+          }
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-3" style="font-size: 0.75rem; color: #374151;">
+          <span>
+            <i class="fa-solid fa-user-clock text-primary me-1" aria-hidden="true"></i>
+            <strong>Edad:</strong> {{ detalle().paciente.edad ?? '-' }} años - {{ detalle().paciente.sexo || '-' }}
+          </span>
+          <span>
+            <strong>Doc:</strong> {{ detalle().paciente.numero_documento || '-' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-6">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Tipo de hospitalización</div>
+          <div class="fw-semibold" style="color: #111827;">{{ nombre_tipo_estancia_actual() }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Servicio de destino</div>
+          <div class="fw-semibold" style="color: #111827;">{{ nombre_servicio_destino_actual() }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Motivo de hospitalización</div>
+          <div class="fw-semibold" style="color: #111827;">{{ nombre_motivo_actual() }}</div>
+        </div>
+        <div class="col-md-6">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Estado general</div>
+          <div class="fw-semibold" style="color: #111827;">{{ estado_clinico_hospitalizacion() || '-' }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Dieta</div>
+          <div class="fw-semibold" style="color: #111827;">{{ nombre_dieta_actual() }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Reposo</div>
+          <div class="fw-semibold" style="color: #111827;">{{ reposo_hospitalizacion() || '-' }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Aislamiento</div>
+          <div class="fw-semibold" style="color: #111827;">{{ nombre_aislamiento_actual() }}</div>
+        </div>
+        <div class="col-12">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Diagnósticos</div>
+          <ul class="mb-0 ps-3" style="color: #111827;">
+            @for (dx of diagnosticosSeleccionados(); track dx.diagnostico_id) {
+              <li>
+                <strong>{{ dx.codigo }}</strong> — {{ dx.descripcion }}
+                @if (dx.clasificacion_nombre || dx.clasificacion_codigo) {
+                  <span
+                    class="badge ms-1"
+                    [style.background-color]="es_diagnostico_principal(dx) ? '#dbeafe' : '#f3f4f6'"
+                    [style.color]="es_diagnostico_principal(dx) ? '#1e40af' : '#374151'"
+                    style="font-size: 0.68rem;"
+                  >
+                    {{ dx.clasificacion_nombre || (es_diagnostico_principal(dx) ? 'Principal' : 'Secundario') }}
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+        <div class="col-12">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Información clínica</div>
+          <div class="fw-semibold" style="color: #111827;">{{ observacion_hospitalizacion().trim() || '-' }}</div>
+        </div>
+      </div>
+    </div>
+    <div modal-footer class="d-flex justify-content-between align-items-center w-100">
+      <app-button
+        color="danger"
+        size="sm"
+        icon="fa-solid fa-xmark"
+        texto="Cerrar"
+        (clicked)="cerrar_modal_confirmacion_emision()"
+      />
+      <div class="d-flex gap-2 ms-auto">
+        <app-button
+          texto="Emitir"
+          icon="fa-solid fa-paper-plane"
+          color="success"
+          size="sm"
+          [loading]="guardando_hospitalizacion() && accion_en_curso() === 'emitir'"
+          (clicked)="confirmar_emision()"
+        />
+      </div>
+    </div>
+  </app-modal>
 
   <div class="hospitalizacion-print-area" aria-hidden="true">
     <div #orden_impresion_hospitalizacion class="laboratory-print-document">
@@ -119,7 +471,7 @@
           </tr>
         </thead>
         <tbody>
-          @if (orden_hospitalizacion_actual(); as orden) {
+          @for (orden of ordenes_hospitalizacion(); track orden.orden_hospitalizacion_id) {
             <tr>
               <td>{{ orden.diagnostico_codigo }} - {{ orden.diagnostico_nombre }}</td>
               <td>{{ orden.motivo_nombre }}</td>
@@ -131,3 +483,5 @@
     </div>
   </div>
 </div>
+
+<app-alert-dialog #alertaDialog />

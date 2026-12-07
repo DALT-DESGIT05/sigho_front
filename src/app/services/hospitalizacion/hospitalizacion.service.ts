@@ -2,7 +2,10 @@ import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
-import { HospitalizacionContexto } from '../../interfaces/hospitalizacion/hospitalizacion.interface';
+import {
+  GuardarHospitalizacionRequest,
+  HospitalizacionContexto,
+} from '../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 import { procesar_error } from '../../utils/http_error.util';
@@ -28,16 +31,40 @@ export class HospitalizacionService {
   }
 
   guardar_hospitalizacion(
-    atencion_id: number,
-    diagnostico_id: number,
-    motivo_id: number,
-    observacion: string,
+    request: GuardarHospitalizacionRequest,
     mostrar_loading = false,
   ): Observable<ResponseInteface<HospitalizacionContexto>> {
     return this.httpClient
       .post<ResponseInteface<HospitalizacionContexto>>(
         `${this.baseUrl}v1/hospitalizacion/hospitalizacion/store`,
-        { atencion_id, diagnostico_id, motivo_id, observacion },
+        {
+          atencion_id: request.atencion_id,
+          diagnostico_id: request.diagnostico_ids[0],
+          diagnostico_ids: request.diagnostico_ids,
+          motivo_id: request.motivo_id,
+          observacion: request.observacion,
+          ...(request.tipo_estancia_id !== null && request.tipo_estancia_id !== undefined
+            ? { tipo_estancia_id: request.tipo_estancia_id }
+            : {}),
+          servicio_destino_id: request.servicio_destino_id ?? null,
+          estado_clinico: request.estado_clinico ?? null,
+          tipo_dieta_id: request.tipo_dieta_id ?? null,
+          tipo_reposo: request.tipo_reposo ?? null,
+          ind_aislamiento: request.ind_aislamiento ?? null,
+        },
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  emitir_hospitalizacion(
+    atencion_id: number,
+    mostrar_loading = true,
+  ): Observable<ResponseInteface<HospitalizacionContexto>> {
+    return this.httpClient
+      .post<ResponseInteface<HospitalizacionContexto>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/emitir`,
+        { atencion_id },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

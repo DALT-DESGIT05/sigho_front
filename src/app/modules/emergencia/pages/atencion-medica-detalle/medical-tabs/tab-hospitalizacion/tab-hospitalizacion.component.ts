@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -12,9 +13,15 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { Observable, of } from 'rxjs';
+import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
+import { AutoCompleteComponent, AutoCompleteDataSource, AutoCompleteLookup } from '../../../../../../components/auto-complete/auto-complete.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
+import { ModalComponent } from '../../../../../../components/modal/modal.component';
 import {
   SelectComponent,
   SelectOption,
@@ -27,79 +34,309 @@ import {
 import {
   MotivoHospitalizacion,
   OrdenHospitalizacion,
+  ServicioDestinoHospitalizacion,
+  TipoDietaHospitalizacion,
+  TipoEstanciaHospitalizacion,
 } from '../../../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { HospitalizacionService } from '../../../../../../services/hospitalizacion/hospitalizacion.service';
 import { UtilService } from '../../../../../../services/util.service';
+import { formatear_nombre_paciente } from '../../../../utils/nombre-paciente.util';
 
 export interface GuardarHospitalizacionPayload {
-  diagnostico_id: number;
+  diagnostico_ids: number[];
   motivo_id: number;
+  tipo_estancia_id: number | null;
+  servicio_destino_id: number | null;
+  estado_clinico: string | null;
+  tipo_dieta_id: number | null;
+  tipo_reposo: string | null;
+  ind_aislamiento: number | null;
   observacion: string;
 }
+
+const TIPOS_ESTANCIA_FALLBACK: readonly TipoEstanciaHospitalizacion[] = [
+  { tipo_estancia_id: 1, codigo: 'PISO', nombre: 'Hospitalización a Piso' },
+  { tipo_estancia_id: 2, codigo: 'OBSERVACION', nombre: 'Sala de Observación' },
+];
 
 @Component({
   selector: 'app-tab-hospitalizacion',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, SelectComponent, InputTextComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    AlertDialogComponent,
+    AutoCompleteComponent,
+    ButtonComponent,
+    SelectComponent,
+    InputTextComponent,
+    ModalComponent,
+  ],
   templateUrl: './tab-hospitalizacion.component.html',
   styleUrl: '../medical-tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabHospitalizacionComponent {
   private readonly hospitalizacionService = inject(HospitalizacionService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly utilService = inject(UtilService);
   private readonly documentoVisor = inject(DocumentoVisorService);
   private readonly orden_impresion_hospitalizacion = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_hospitalizacion',
   );
+  private readonly modal_confirmacion_emision = viewChild<ModalComponent>(
+    'modal_confirmacion_emision',
+  );
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
 
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly ordenes_hospitalizacion = input<readonly OrdenHospitalizacion[]>([]);
   readonly motivos_hospitalizacion = input<readonly MotivoHospitalizacion[]>([]);
+  readonly tipos_estancia = input<readonly TipoEstanciaHospitalizacion[]>([]);
+  readonly servicios_destino = input<readonly ServicioDestinoHospitalizacion[]>([]);
+  readonly tipos_dieta = input<readonly TipoDietaHospitalizacion[]>([]);
   readonly diagnosticos = input<readonly Diagnostico[]>([]);
   readonly cargando_hospitalizacion = input(false);
   readonly guardando_hospitalizacion = input(false);
 
   readonly guardarHospitalizacion = output<GuardarHospitalizacionPayload>();
+  readonly emitirHospitalizacion = output<void>();
   readonly eliminarHospitalizacion = output<number>();
+  readonly abrirModalDiagnostico = output<void>();
 
   readonly orden_hospitalizacion_actual = computed<OrdenHospitalizacion | null>(
     () => this.ordenes_hospitalizacion()[0] ?? null,
   );
 
-  readonly diagnostico_hospitalizacion_id = signal<number | null>(null);
+  readonly orden_emitida = computed<boolean>(
+    () => Boolean(this.orden_hospitalizacion_actual()?.emitida),
+  );
+
+  readonly accion_en_curso = signal<'guardar' | 'emitir' | 'anular' | null>(null);
+
+  readonly formulario_bloqueado = computed<boolean>(
+    () => !this.detalle().fecha_hora_llamada_med || this.orden_emitida(),
+  );
+
+  readonly tiene_cambios_sin_guardar = computed<boolean>(() => {
+    const orden = this.orden_hospitalizacion_actual();
+    if (!orden) return false;
+
+    const dxActuales = [...this.diagnosticos_hospitalizacion_ids()].sort((a, b) => a - b);
+    const dxGuardados = Array.from(
+      new Set(this.ordenes_hospitalizacion().map((item) => item.diagnostico_id)),
+    ).sort((a, b) => a - b);
+
+    return (
+      (this.tipo_estancia_id() ?? null) !== (orden.tipo_estancia_id ?? null) ||
+      (this.servicio_destino_id() ?? null) !== (orden.servicio_destino_id ?? null) ||
+      (this.motivo_hospitalizacion_id() ?? null) !== orden.motivo_id ||
+      (this.estado_clinico_hospitalizacion() ?? null) !== (orden.estado_clinico ?? null) ||
+      (this.dieta_hospitalizacion() ?? null) !== (orden.tipo_dieta_id ?? null) ||
+      (this.reposo_hospitalizacion() ?? null) !== (orden.tipo_reposo ?? null) ||
+      (this.aislamiento_hospitalizacion() ?? null) !== (orden.ind_aislamiento ?? null) ||
+      this.observacion_hospitalizacion().trim() !== (orden.observacion ?? '').trim() ||
+      dxActuales.length !== dxGuardados.length ||
+      dxActuales.some((id, idx) => id !== dxGuardados[idx])
+    );
+  });
+
+  readonly nombre_paciente_modal = computed<string>(() =>
+    formatear_nombre_paciente(this.detalle().paciente),
+  );
+
+  readonly nombre_tipo_estancia_actual = computed<string>(
+    () =>
+      this.tipos_estancia_opciones().find((t) => t.tipo_estancia_id === this.tipo_estancia_id())
+        ?.nombre ?? '-',
+  );
+
+  readonly nombre_servicio_destino_actual = computed<string>(
+    () =>
+      this.servicios_destino().find((s) => s.servicio_id === this.servicio_destino_id())?.nombre ??
+      '-',
+  );
+
+  readonly nombre_motivo_actual = computed<string>(
+    () =>
+      this.motivos_hospitalizacion().find((m) => m.motivo_id === this.motivo_hospitalizacion_id())
+        ?.nombre ?? '-',
+  );
+
+  readonly nombre_dieta_actual = computed<string>(
+    () =>
+      this.tipos_dieta().find((d) => d.tipo_dieta_id === this.dieta_hospitalizacion())?.nombre ??
+      '-',
+  );
+
+  readonly nombre_aislamiento_actual = computed<string>(() => {
+    const val = this.aislamiento_hospitalizacion();
+    if (val === 1) return 'Sí';
+    if (val === 0) return 'No';
+    return '-';
+  });
+
+  readonly tipos_estancia_opciones = computed<readonly TipoEstanciaHospitalizacion[]>(() =>
+    this.tipos_estancia().length > 0 ? this.tipos_estancia() : TIPOS_ESTANCIA_FALLBACK,
+  );
+
+  readonly estados_clinicos_hospitalizacion: SelectOption[] = [
+    { value: 'Estable', label: 'Estable' },
+    { value: 'Regular', label: 'Regular' },
+    { value: 'Grave', label: 'Grave' },
+    { value: 'Crítico', label: 'Crítico' },
+  ];
+
+  readonly dietas_hospitalizacion = computed<SelectOption[]>(() =>
+    this.tipos_dieta().map((d) => ({
+      value: d.tipo_dieta_id,
+      label: d.nombre,
+    })),
+  );
+
+  readonly reposos_hospitalizacion: SelectOption[] = [
+    { value: 'Relativo', label: 'Relativo' },
+    { value: 'Absoluto', label: 'Absoluto' },
+    { value: 'Deambulación asistida', label: 'Deambulación asistida' },
+  ];
+
+  readonly aislamientos_hospitalizacion: SelectOption[] = [
+    { value: 1, label: 'Sí' },
+    { value: 0, label: 'No' },
+  ];
+
+  readonly tipo_estancia_id = signal<number | null>(null);
+  readonly servicio_destino_id = signal<number | null>(null);
+  readonly estado_clinico_hospitalizacion = signal<string | null>(null);
+  readonly dieta_hospitalizacion = signal<number | null>(null);
+  readonly reposo_hospitalizacion = signal<string | null>(null);
+  readonly aislamiento_hospitalizacion = signal<number | null>(null);
+  readonly diagnosticos_hospitalizacion_ids = signal<number[]>([]);
+  readonly diagnostico_selector_id = signal<number | null>(null);
   readonly motivo_hospitalizacion_id = signal<number | null>(null);
   readonly observacion_hospitalizacion = signal('');
+
+  seleccionar_tipo_estancia(id: number): void {
+    this.tipo_estancia_id.set(id);
+    const actual = this.servicio_destino_id();
+    if (actual !== null) {
+      const sigueValido = this.servicios_destino().some(
+        (s) => s.servicio_id === actual && (s.tipo_estancia_id == null || s.tipo_estancia_id === id),
+      );
+      if (!sigueValido) {
+        this.servicio_destino_id.set(null);
+      }
+    }
+  }
+
+  actualizar_servicio_destino(value: SelectValue): void {
+    this.servicio_destino_id.set(this.parsear_numero(value));
+  }
+
+  actualizar_estado_clinico(value: SelectValue): void {
+    this.estado_clinico_hospitalizacion.set(value ? String(value) : null);
+  }
+
+  actualizar_dieta(value: SelectValue): void {
+    this.dieta_hospitalizacion.set(this.parsear_numero(value));
+  }
+
+  actualizar_reposo(value: SelectValue): void {
+    this.reposo_hospitalizacion.set(value ? String(value) : null);
+  }
+
+  private parsear_numero(value: SelectValue): number | null {
+    return value !== null && value !== undefined && value !== '' ? Number(value) : null;
+  }
+
+  private normalizar_texto(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
+  private filtrar_opciones(
+    lista: readonly SelectOption[],
+    termino: string,
+  ): Observable<readonly SelectOption[]> {
+    const query = this.normalizar_texto(termino);
+    if (!query) {
+      return of(lista);
+    }
+    return of(lista.filter((item) => this.normalizar_texto(item.label).includes(query)));
+  }
+
+  private obtener_opcion_por_valor(
+    lista: readonly SelectOption[],
+    valor: unknown,
+  ): Observable<SelectOption | null> {
+    if (valor === null || valor === undefined || valor === '') {
+      return of(null);
+    }
+    return of(lista.find((item) => String(item.value) === String(valor)) ?? null);
+  }
+
+  readonly buscar_estados_datasource: AutoCompleteDataSource<SelectOption> = (termino) =>
+    this.filtrar_opciones(this.estados_clinicos_hospitalizacion, termino);
+
+  readonly obtener_estado: AutoCompleteLookup<SelectOption> = (valor) =>
+    this.obtener_opcion_por_valor(this.estados_clinicos_hospitalizacion, valor);
+
+  readonly buscar_dietas_datasource: AutoCompleteDataSource<SelectOption> = (termino) =>
+    this.filtrar_opciones(this.dietas_hospitalizacion(), termino);
+
+  readonly obtener_dieta: AutoCompleteLookup<SelectOption> = (valor) =>
+    this.obtener_opcion_por_valor(this.dietas_hospitalizacion(), valor);
+
+  readonly buscar_reposos_datasource: AutoCompleteDataSource<SelectOption> = (termino) =>
+    this.filtrar_opciones(this.reposos_hospitalizacion, termino);
+
+  readonly obtener_reposo: AutoCompleteLookup<SelectOption> = (valor) =>
+    this.obtener_opcion_por_valor(this.reposos_hospitalizacion, valor);
+
+  seleccionar_aislamiento(value: SelectValue): void {
+    const numero = this.parsear_numero(value);
+    this.aislamiento_hospitalizacion.update((actual) => (actual === numero ? null : numero));
+  }
 
   readonly diagnostico_principal = computed<Diagnostico | null>(() => {
     const list = this.diagnosticos();
     if (list.length === 0) return null;
+    return list.find((d) => this.es_diagnostico_principal(d)) ?? list[0] ?? null;
+  });
+
+  readonly serviciosDestinoOptions = computed<SelectOption[]>(() => {
+    const tipoId = this.tipo_estancia_id();
+    return this.servicios_destino()
+      .filter((s) => tipoId === null || s.tipo_estancia_id == null || s.tipo_estancia_id === tipoId)
+      .map((s) => ({
+        value: s.servicio_id,
+        label: s.nombre,
+      }));
+  });
+
+  es_diagnostico_principal(diagnostico: Diagnostico): boolean {
     return (
-      list.find(
-        (d) =>
-          d.clasificacion_codigo?.toUpperCase() === 'PRI' ||
-          d.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL',
-      ) ??
-      list[0] ??
-      null
+      diagnostico.clasificacion_codigo?.toUpperCase() === 'PRI' ||
+      diagnostico.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL'
     );
+  }
+
+  readonly diagnosticosSeleccionados = computed<Diagnostico[]>(() => {
+    const ids = this.diagnosticos_hospitalizacion_ids();
+    const map = new Map(this.diagnosticos().map((d) => [d.diagnostico_id, d]));
+    return ids
+      .map((id) => map.get(id))
+      .filter((d): d is Diagnostico => d !== undefined)
+      .sort((a, b) => Number(this.es_diagnostico_principal(b)) - Number(this.es_diagnostico_principal(a)));
   });
 
   readonly diagnosticosOptions = computed<SelectOption[]>(() => {
-    const list = [...this.diagnosticos()];
-    list.sort((a, b) => {
-      const aEsPrincipal =
-        a.clasificacion_codigo?.toUpperCase() === 'PRI' ||
-        a.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL';
-      const bEsPrincipal =
-        b.clasificacion_codigo?.toUpperCase() === 'PRI' ||
-        b.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL';
-      if (aEsPrincipal && !bEsPrincipal) return -1;
-      if (!aEsPrincipal && bEsPrincipal) return 1;
-      return 0;
-    });
+    const seleccionados = new Set(this.diagnosticos_hospitalizacion_ids());
+    const list = this.diagnosticos()
+      .filter((d) => !seleccionados.has(d.diagnostico_id))
+      .sort((a, b) => Number(this.es_diagnostico_principal(b)) - Number(this.es_diagnostico_principal(a)));
 
     return list.map((d) => {
+      const esPrincipal = this.es_diagnostico_principal(d);
       const tag = d.clasificacion_nombre?.trim()
         ? ` (${d.clasificacion_nombre.trim()})`
         : d.clasificacion_codigo === 'PRI'
@@ -108,26 +345,53 @@ export class TabHospitalizacionComponent {
       return {
         value: d.diagnostico_id,
         label: `${d.codigo} - ${d.descripcion}${tag}`,
+        tone: esPrincipal ? 'primary' : 'secondary',
       };
     });
   });
 
   constructor() {
     effect(() => {
-      const orden = this.orden_hospitalizacion_actual();
+      const ordenes = this.ordenes_hospitalizacion();
+      const orden = ordenes[0] ?? null;
       untracked(() => {
         if (orden) {
-          this.diagnostico_hospitalizacion_id.set(orden.diagnostico_id);
+          this.tipo_estancia_id.set(
+            orden.tipo_estancia_id ?? this.tipos_estancia_opciones()[0]?.tipo_estancia_id ?? null,
+          );
+          this.servicio_destino_id.set(
+            orden.servicio_destino_id ?? this.servicio_destino_id() ?? null,
+          );
+          this.diagnosticos_hospitalizacion_ids.set(
+            Array.from(new Set(ordenes.map((item) => item.diagnostico_id))),
+          );
+          this.diagnostico_selector_id.set(null);
           this.motivo_hospitalizacion_id.set(orden.motivo_id);
+          this.estado_clinico_hospitalizacion.set(orden.estado_clinico ?? null);
+          this.dieta_hospitalizacion.set(orden.tipo_dieta_id ?? null);
+          this.reposo_hospitalizacion.set(orden.tipo_reposo ?? null);
+          this.aislamiento_hospitalizacion.set(orden.ind_aislamiento ?? null);
           this.observacion_hospitalizacion.set(orden.observacion ?? '');
         } else {
+          this.tipo_estancia_id.set(this.tipos_estancia_opciones()[0]?.tipo_estancia_id ?? null);
+          this.servicio_destino_id.set(null);
           this.motivo_hospitalizacion_id.set(null);
+          this.estado_clinico_hospitalizacion.set(null);
+          this.dieta_hospitalizacion.set(null);
+          this.reposo_hospitalizacion.set(null);
+          this.aislamiento_hospitalizacion.set(null);
           this.observacion_hospitalizacion.set('');
-          this.diagnostico_hospitalizacion_id.set(
-            this.diagnostico_principal()?.diagnostico_id ?? null,
-          );
+          const principalId = this.diagnostico_principal()?.diagnostico_id ?? null;
+          this.diagnosticos_hospitalizacion_ids.set(principalId !== null ? [principalId] : []);
+          this.diagnostico_selector_id.set(null);
         }
       });
+    });
+
+    effect(() => {
+      if (!this.guardando_hospitalizacion()) {
+        untracked(() => this.accion_en_curso.set(null));
+      }
     });
 
     effect(() => {
@@ -135,17 +399,32 @@ export class TabHospitalizacionComponent {
       untracked(() => {
         if (
           !this.orden_hospitalizacion_actual() &&
-          this.diagnostico_hospitalizacion_id() === null &&
+          this.diagnosticos_hospitalizacion_ids().length === 0 &&
           principal
         ) {
-          this.diagnostico_hospitalizacion_id.set(principal.diagnostico_id);
+          this.diagnosticos_hospitalizacion_ids.set([principal.diagnostico_id]);
         }
       });
     });
   }
 
   actualizar_diagnostico(value: SelectValue): void {
-    this.diagnostico_hospitalizacion_id.set(value ? Number(value) : null);
+    const id = value ? Number(value) : null;
+    if (id === null) {
+      this.diagnostico_selector_id.set(null);
+      return;
+    }
+
+    this.diagnosticos_hospitalizacion_ids.update((actual) =>
+      actual.includes(id) ? actual : [...actual, id],
+    );
+    this.diagnostico_selector_id.set(null);
+  }
+
+  quitar_diagnostico(diagnostico_id: number): void {
+    this.diagnosticos_hospitalizacion_ids.update((actual) =>
+      actual.filter((id) => id !== diagnostico_id),
+    );
   }
 
   actualizar_observacion(value: string | number | null | undefined): void {
@@ -159,32 +438,91 @@ export class TabHospitalizacionComponent {
   }
 
   guardar(): void {
-    const diagnostico_id = this.diagnostico_hospitalizacion_id();
+    const diagnostico_ids = this.diagnosticos_hospitalizacion_ids();
     const motivo_id = this.motivo_hospitalizacion_id();
+    const tipo_estancia_id = this.tipo_estancia_id();
+    const servicio_destino_id = this.servicio_destino_id();
+    const estado_clinico = this.estado_clinico_hospitalizacion();
+    const tipo_dieta_id = this.dieta_hospitalizacion();
+    const ind_aislamiento = this.aislamiento_hospitalizacion();
+    const observacion = this.observacion_hospitalizacion().trim();
 
-    if (diagnostico_id === null || motivo_id === null) {
+    if (
+      diagnostico_ids.length === 0 ||
+      motivo_id === null ||
+      tipo_estancia_id === null ||
+      servicio_destino_id === null ||
+      estado_clinico === null ||
+      tipo_dieta_id === null ||
+      ind_aislamiento === null ||
+      !observacion
+    ) {
       return;
     }
 
+    this.accion_en_curso.set('guardar');
     this.guardarHospitalizacion.emit({
-      diagnostico_id,
+      diagnostico_ids,
       motivo_id,
-      observacion: this.observacion_hospitalizacion().trim(),
+      tipo_estancia_id,
+      servicio_destino_id,
+      estado_clinico,
+      tipo_dieta_id,
+      tipo_reposo: this.reposo_hospitalizacion(),
+      ind_aislamiento,
+      observacion,
     });
   }
 
-  eliminar(): void {
+  abrir_modal_confirmacion_emision(): void {
+    if (!this.orden_hospitalizacion_actual() || this.orden_emitida() || this.tiene_cambios_sin_guardar()) {
+      return;
+    }
+    this.modal_confirmacion_emision()?.open();
+  }
+
+  cerrar_modal_confirmacion_emision(): void {
+    this.modal_confirmacion_emision()?.close();
+  }
+
+  confirmar_emision(): void {
+    if (!this.orden_hospitalizacion_actual() || this.orden_emitida()) {
+      return;
+    }
+    this.accion_en_curso.set('emitir');
+    this.modal_confirmacion_emision()?.close();
+    this.emitirHospitalizacion.emit();
+  }
+
+  async anular(): Promise<void> {
     const orden = this.orden_hospitalizacion_actual();
-    if (orden) {
+    if (!orden || this.guardando_hospitalizacion()) {
+      return;
+    }
+
+    const confirmado = await this.alertaDialog().open({
+      tipo: 'warning',
+      titulo: '¿Anular orden de hospitalización?',
+      mensaje: '¿Está seguro de anular la orden de hospitalización registrada?',
+      texto_confirmar: 'Sí, anular',
+      texto_cancelar: 'Cancelar',
+      mostrar_cancelar: true,
+    });
+
+    if (confirmado) {
+      this.accion_en_curso.set('anular');
+      this.servicio_destino_id.set(null);
       this.eliminarHospitalizacion.emit(orden.orden_hospitalizacion_id);
     }
   }
 
   limpiar(): void {
-    this.diagnostico_hospitalizacion_id.set(
-      this.diagnostico_principal()?.diagnostico_id ?? null,
-    );
+    const principalId = this.diagnostico_principal()?.diagnostico_id ?? null;
+    this.diagnosticos_hospitalizacion_ids.set(principalId !== null ? [principalId] : []);
+    this.diagnostico_selector_id.set(null);
     this.motivo_hospitalizacion_id.set(null);
+    this.dieta_hospitalizacion.set(null);
+    this.aislamiento_hospitalizacion.set(null);
     this.observacion_hospitalizacion.set('');
   }
 
@@ -198,7 +536,7 @@ export class TabHospitalizacionComponent {
       return;
     }
 
-    this.hospitalizacionService.descargar_reporte_pdf(atencionId, true).subscribe({
+    this.hospitalizacionService.descargar_reporte_pdf(atencionId, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (archivo: Blob) => {
         this.documentoVisor.abrir(archivo, `orden_hospitalizacion_${atencionId}.pdf`);
       },

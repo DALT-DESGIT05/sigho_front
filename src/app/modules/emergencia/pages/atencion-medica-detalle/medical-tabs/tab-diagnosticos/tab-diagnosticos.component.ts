@@ -79,6 +79,7 @@ export class TabDiagnosticosComponent {
   habilitado = input<boolean>(false);
   cargando = input<boolean>(false);
   guardando = input<boolean>(false);
+  soloModal = input<boolean>(false);
 
   eliminar = output<number>();
   guardarDiagnosticos = output<DiagnosticoItemPayload[]>();

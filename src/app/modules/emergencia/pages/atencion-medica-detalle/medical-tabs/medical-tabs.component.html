@@ -447,32 +447,21 @@
           (guardarSolicitud)="guardarApoyoImagen.emit($event)"
         />
       }
-      @case ('interconsulta') {
-        <app-tab-interconsulta
-          [detalle]="detalle()"
-          [ordenes_interconsulta]="ordenes_interconsulta()"
-          [areas_interconsulta]="areas_interconsulta()"
-          [especialidades_interconsulta]="especialidades_interconsulta()"
-          [personal_interconsulta]="personal_interconsulta()"
-          [diagnosticos]="diagnosticos()"
-          [prioridades_orden]="prioridades_orden()"
-          [cargando_interconsultas]="cargando_interconsultas()"
-          [guardando_interconsulta]="guardando_interconsulta()"
-          (guardarInterconsulta)="guardarInterconsulta.emit($event)"
-          (eliminarInterconsulta)="eliminarInterconsulta.emit($event)"
-        />
-      }
       @case ('hospitalizacion') {
         <app-tab-hospitalizacion
           [detalle]="detalle()"
           [ordenes_hospitalizacion]="ordenes_hospitalizacion()"
           [motivos_hospitalizacion]="motivos_hospitalizacion()"
           [tipos_estancia]="tipos_estancia_hospitalizacion()"
+          [servicios_destino]="servicios_destino_hospitalizacion()"
+          [tipos_dieta]="tipos_dieta_hospitalizacion()"
           [diagnosticos]="diagnosticos()"
           [cargando_hospitalizacion]="cargando_hospitalizacion()"
           [guardando_hospitalizacion]="guardando_hospitalizacion()"
           (guardarHospitalizacion)="guardarHospitalizacion.emit($event)"
+          (emitirHospitalizacion)="emitirHospitalizacion.emit()"
           (eliminarHospitalizacion)="eliminarHospitalizacion.emit($event)"
+          (abrirModalDiagnostico)="abrirModalDiagnostico()"
         />
       }
       @case ('receta') {
@@ -481,3 +470,17 @@
     }
   }
 </div>
+
+<app-tab-diagnosticos
+  #tabDiagnosticosModal
+  [soloModal]="true"
+  [diagnosticos]="diagnosticos()"
+  [tipos_diagnostico]="tipos_diagnostico()"
+  [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
+  [habilitado]="!!detalle().fecha_hora_llamada_med"
+  [cargando]="cargando_diagnosticos()"
+  [guardando]="guardando_diagnostico()"
+  (eliminar)="eliminarDiagnostico.emit($event)"
+  (guardarDiagnosticos)="guardarDiagnostico.emit($event)"
+  (actualizarDiagnostico)="actualizarDiagnostico.emit($event)"
+/>

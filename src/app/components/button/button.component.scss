@@ -48,6 +48,7 @@
 .app-button--solid.app-button--info { background: var(--palette-info-600); border-color: var(--palette-info-600); color: var(--palette-white); }
 .app-button--solid.app-button--purple { background: var(--palette-purple); border-color: var(--palette-purple); color: var(---palette-white); }
 .app-button--solid.app-button--fuchsia { background: var(--palette-fuchsia); border-color: var(--palette-fuchsia); color: var(---palette-white); }
+.app-button--solid.app-button--indigo { background: var(--palette-indigo, #6366f1); border-color: var(--palette-indigo, #6366f1); color: var(--palette-white); }
 
 .app-button--solid.app-button--primary:hover:not(:disabled),
 .app-button--solid.app-button--fap:hover:not(:disabled) { background: var(--palette-primary-fap-hover); border-color: var(--palette-primary-fap-hover); }
@@ -58,6 +59,7 @@
 .app-button--solid.app-button--info:hover:not(:disabled) { background: var(--palette-info-700); border-color: var(--palette-info-700); }
 .app-button--solid.app-button--purple:hover:not(:disabled) { background: var(--palette-purple-700); border-color: var(--palette-purple-700); }
 .app-button--solid.app-button--fuchsia:hover:not(:disabled) { background: var(--palette-fuchsia-700); border-color: var(--palette-fuchsia-700); }
+.app-button--solid.app-button--indigo:hover:not(:disabled) { background: var(--palette-indigo-700, #4338ca); border-color: var(--palette-indigo-700, #4338ca); }
 
 .app-button--outline { background: transparent; }
 .app-button--outline.app-button--primary,
@@ -69,6 +71,7 @@
 .app-button--outline.app-button--info { border-color: var(--palette-info); color: var(--palette-info) !important; }
 .app-button--outline.app-button--purple { border-color: var(--palette-purple); color: var(--palette-purple) !important; }
 .app-button--outline.app-button--fuchsia { border-color: var(--palette-fuchsia); color: var(--palette-fuchsia) !important; }
+.app-button--outline.app-button--indigo { border-color: var(--palette-indigo, #6366f1); color: var(--palette-indigo, #6366f1) !important; }
 
 .app-button--outline:hover:not(:disabled) { color: var(--palette-white) !important; }
 .app-button--outline.app-button--primary:hover:not(:disabled),

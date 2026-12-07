@@ -1,30 +1,32 @@
-<div class="tab-pane-content diagnosticos-pane">
-  <section class="clinical-section-card">
-    <div class="clinical-list-header">
-      <div class="clinical-title-actions">
-        <h3>Diagnósticos Registrados</h3>
-        <app-button
-          action="create"
-          color="primary"
-          size="sm"
-          [soloIcono]="true"
-          title="Registrar diagnóstico"
-          [disabled]="!habilitado()"
-          (clicked)="abrir_modal()"
-        />
+@if (!soloModal()) {
+  <div class="tab-pane-content diagnosticos-pane">
+    <section class="clinical-section-card">
+      <div class="clinical-list-header">
+        <div class="clinical-title-actions">
+          <h3>Diagnósticos Registrados</h3>
+          <app-button
+            action="create"
+            color="primary"
+            size="sm"
+            [soloIcono]="true"
+            title="Registrar diagnóstico"
+            [disabled]="!habilitado()"
+            (clicked)="abrir_modal()"
+          />
+        </div>
       </div>
-    </div>
-    <app-table
-      size="sm"
-      [scrollHeight]="null"
-      [columns]="columnasDiagnosticos"
-      [cellTemplates]="plantillasCelda()"
-      [rows]="diagnosticos()"
-      [loading]="cargando()"
-      emptyMessage="No se han registrado diagnósticos."
-    />
-  </section>
-</div>
+      <app-table
+        size="sm"
+        [scrollHeight]="null"
+        [columns]="columnasDiagnosticos"
+        [cellTemplates]="plantillasCelda()"
+        [rows]="diagnosticos()"
+        [loading]="cargando()"
+        emptyMessage="No se han registrado diagnósticos."
+      />
+    </section>
+  </div>
+}
 
 <ng-template #accionesTpl let-fila>
   <div class="d-flex justify-content-center gap-1">

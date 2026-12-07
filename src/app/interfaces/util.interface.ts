@@ -7,6 +7,7 @@
   | 'info'
   | 'purple'
   | 'fuchsia'
+  | 'indigo'
   | 'fap';
 
 export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg';

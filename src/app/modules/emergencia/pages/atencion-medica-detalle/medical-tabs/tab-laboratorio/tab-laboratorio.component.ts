@@ -194,7 +194,7 @@ export class TabLaboratorioComponent {
     this.laboratorio_area_activa.set(null);
     this.laboratorio_filtro.set('');
     this.prioridad_laboratorio_id.set(this.obtener_prioridad_por_defecto());
-    this.diagnostico_laboratorio_id.set(null);
+    this.diagnostico_laboratorio_id.set(this.obtener_diagnostico_por_defecto());
     this.laboratorio_modal_abierto.set(true);
   }
 
@@ -202,6 +202,12 @@ export class TabLaboratorioComponent {
     const muy_urgente = this.prioridades_orden().find((prioridad) => prioridad.codigo === 'MUR');
 
     return muy_urgente?.prioridad_id ?? null;
+  }
+
+  private obtener_diagnostico_por_defecto(): number | null {
+    const principal = this.diagnosticos().find((diagnostico) => diagnostico.clasificacion_codigo === 'PRI');
+
+    return principal?.diagnostico_id ?? null;
   }
 
   cerrar_modal_laboratorio(): void {
@@ -297,7 +303,9 @@ export class TabLaboratorioComponent {
   readonly diagnosticosOptions = computed<SelectOption[]>(() => {
     return this.diagnosticos().map((d) => ({
       value: d.diagnostico_id,
-      label: `${d.codigo} - ${d.descripcion}`,
+      label: d.clasificacion_nombre
+        ? `${d.clasificacion_nombre} · ${d.codigo} - ${d.descripcion}`
+        : `${d.codigo} - ${d.descripcion}`,
     }));
   });
 

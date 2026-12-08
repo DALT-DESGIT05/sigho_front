@@ -277,7 +277,9 @@ export class TabInterconsultaComponent {
   readonly diagnosticosOptions = computed<SelectOption[]>(() => {
     return this.diagnosticos().map((d) => ({
       value: d.diagnostico_id,
-      label: `${d.codigo} - ${d.descripcion}`,
+      label: d.clasificacion_nombre
+        ? `${d.clasificacion_nombre} · ${d.codigo} - ${d.descripcion}`
+        : `${d.codigo} - ${d.descripcion}`,
     }));
   });
 
@@ -361,7 +363,14 @@ export class TabInterconsultaComponent {
 
   abrir_modal_interconsulta(): void {
     this.limpiar();
+    this.diagnostico_interconsulta_id.set(this.obtener_diagnostico_por_defecto());
     this.modalInterconsulta()?.open();
+  }
+
+  private obtener_diagnostico_por_defecto(): number | null {
+    const principal = this.diagnosticos().find((diagnostico) => diagnostico.clasificacion_codigo === 'PRI');
+
+    return principal?.diagnostico_id ?? null;
   }
 
   cerrar_modal_interconsulta(): void {

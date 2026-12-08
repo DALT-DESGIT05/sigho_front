@@ -554,7 +554,7 @@ export class MedicalTabsComponent {
       actual[servicio.codigo] = {
         servicio,
         prioridad_id: this.obtener_prioridad_por_defecto(),
-        diagnostico_id: this.diagnosticos()[0]?.diagnostico_id ?? null,
+        diagnostico_id: this.obtener_diagnostico_por_defecto(),
       };
     }
     this.imagenes_seleccionadas.set(actual);
@@ -564,6 +564,12 @@ export class MedicalTabsComponent {
     const muy_urgente = this.prioridades_orden().find((prioridad) => prioridad.codigo === 'MUR');
 
     return muy_urgente?.prioridad_id ?? null;
+  }
+
+  private obtener_diagnostico_por_defecto(): number | null {
+    const principal = this.diagnosticos().find((diagnostico) => diagnostico.clasificacion_codigo === 'PRI');
+
+    return (principal ?? this.diagnosticos()[0])?.diagnostico_id ?? null;
   }
 
   actualizar_prioridad_imagen(codigo: string, prioridadId: string): void {

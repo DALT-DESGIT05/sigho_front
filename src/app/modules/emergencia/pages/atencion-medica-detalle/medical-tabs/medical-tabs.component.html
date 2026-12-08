@@ -240,7 +240,7 @@
                               >
                                 <option value="">Prioridad...</option>
                                 @for (p of prioridades_orden(); track p.prioridad_id) {
-                                  <option [value]="p.prioridad_id">{{ p.nombre }}</option>
+                                  <option [value]="p.prioridad_id" [selected]="p.prioridad_id === sel.prioridad_id">{{ p.nombre }}</option>
                                 }
                               </select>
                               <select
@@ -250,7 +250,7 @@
                               >
                                 <option value="">Diagnóstico...</option>
                                 @for (dx of diagnosticos(); track dx.diagnostico_id) {
-                                  <option [value]="dx.diagnostico_id">{{ dx.codigo }} - {{ dx.descripcion }}</option>
+                                  <option [value]="dx.diagnostico_id" [selected]="dx.diagnostico_id === sel.diagnostico_id">{{ dx.codigo }} - {{ dx.descripcion }}</option>
                                 }
                               </select>
                             </div>

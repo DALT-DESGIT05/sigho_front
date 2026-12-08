@@ -639,6 +639,11 @@ $clinical-text: var(--palette-gray-800, #1f2937);
     }
   }
 
+  .laboratory-selected-remove {
+    transform: scale(0.85);
+    transform-origin: center;
+  }
+
   .laboratory-selected-note {
     background: #f0f7ff;
     border: 1px solid #cce3f8;

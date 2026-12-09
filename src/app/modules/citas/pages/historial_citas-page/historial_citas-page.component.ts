@@ -1,189 +1,226 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { TableComponent } from '../../../../components/table/table.component';
-import { SelectComponent, SelectOption } from '../../../../components/select/select.component';
-import { TableRowAction } from '../../../../interfaces/util.interface';
+import { PaginationComponent } from '../../../../components/pagination/pagination.component';
+import { CitaService } from '../../../../services/citas/cita.service';
+import { HistorialCita } from '../../../../interfaces/citas/cita.inteface';
+import {Links,PaginationMeta} from '../../../../interfaces/response.interface';
+import {TableColumn,TableRowAction,TableActionEvent} from '../../../../interfaces/util.interface';
+import { ModalComprobanteCitaComponent } from '../../components/historial-citas-page/modal-comprobante-cita/modal-comprobante-cita.component';
 
 @Component({
   selector: 'app-historial-citas-page',
   standalone: true,
   imports:[
-            CardGeneralComponent,TableComponent,SelectComponent,
+            CardGeneralComponent,ModalComprobanteCitaComponent,
+            TableComponent,
+            PaginationComponent
           ],
   templateUrl: './historial_citas-page.component.html',
   styleUrl: './historial_citas-page.component.scss'
 })
-export class HistorialCitasPage {
+export class HistorialCitasPage implements OnInit {
 
-  // Opciones temporales de consultorios
-  readonly consultorios = signal<SelectOption[]>([
-    { value: 1, label: 'GASTROENTEROLOGÍA' },
-    { value: 2, label: 'ENDOCRINOLOGÍA' },
-    { value: 3, label: 'HEMATOLOGÍA' },
-    { value: 4, label: 'TRAUMATOLOGÍA' },
-    { value: 5, label: 'NEUMOLOGÍA' }
-  ]);
-
-  // Opciones temporales de actividades médicas
-  readonly actividades = signal<SelectOption[]>([
-    { value: 1, label: 'CONSULTA MÉDICA' },
-    { value: 2, label: 'EXÁMENES' },
-    { value: 3, label: 'PROCEDIMIENTOS' }
-  ]);
-
-  // Datos ficticios para la tabla
-  readonly citas = signal([
-    {
-      id: 1,
-      numero: 1,
-      fecha: '21/12/2026',
-      ipress: 'HOSPI',
-      paciente: 'PÉREZ GARCÍA MARÍA',
-      especialidad: 'GASTROENTEROLOGÍA',
-      medico: 'Dr. RAMÍREZ TORRES Juan',
-      actividad_medica: 'CONSULTA MÉDICA',
-      hora: '10:00:00',
-      situacion: 'Reservada',
-      pago: 'Coberturado'
-    },
-    {
-      id: 2,
-      numero: 2,
-      fecha: '24/11/2026',
-      ipress: 'HOSPI',
-      paciente: 'LÓPEZ RAMOS ANA',
-      especialidad: 'ENDOCRINOLOGÍA',
-      medico: 'Dra. FLORES CASTRO Rosa',
-      actividad_medica: 'CONSULTA MÉDICA',
-      hora: '10:00:00',
-      situacion: 'Atendida',
-      pago: 'Pagado'
-    },
-    {
-      id: 3,
-      numero: 3,
-      fecha: '18/11/2026',
-      ipress: 'HOSPI',
-      paciente: 'PÉREZ GARCÍA MARÍA',
-      especialidad: 'SIN CONSULTORIO',
-      medico: 'SIN MÉDICO',
-      actividad_medica: 'EXÁMENES',
-      hora: '00:00:00',
-      situacion: 'Reservada',
-      pago: 'Coberturado'
-    },
-    {
-      id: 4,
-      numero: 4,
-      fecha: '11/11/2026',
-      ipress: 'HOSPI',
-      paciente: 'LÓPEZ RAMOS ANA',
-      especialidad: 'HEMATOLOGÍA',
-      medico: 'Dra. TORRES VARGAS Lucía',
-      actividad_medica: 'CONSULTA MÉDICA',
-      hora: '10:20:00',
-      situacion: 'Atendida',
-      pago: 'Pagado'
-    },
-    {
-      id: 5,
-      numero: 5,
-      fecha: '10/11/2026',
-      ipress: 'HOSPI',
-      paciente: 'PÉREZ GARCÍA MARÍA',
-      especialidad: 'TRAUMATOLOGÍA',
-      medico: 'Dr. DÍAZ RAMOS José',
-      actividad_medica: 'CONSULTA MÉDICA',
-      hora: '14:50:00',
-      situacion: 'Cita en proceso',
-      pago: 'Coberturado'
-    }
-  ]);
-
-  // Columnas de la tabla
-  readonly columnasCitas = [
-    { key: 'numero', label: 'N.º', align: 'center' as const },
-    { key: 'fecha', label: 'FECHA', align: 'center' as const },
-    { key: 'ipress', label: 'IPRESS', align: 'center' as const },
-    { key: 'paciente', label: 'PACIENTE' },
-    { key: 'especialidad', label: 'ESPECIALIDAD' },
-    { key: 'medico', label: 'MÉDICO' },
-    { key: 'actividad_medica', label: 'ACTIVIDAD' },
-    { key: 'hora', label: 'HORA', align: 'center' as const },
-    {
-      key: 'situacion',
-      label: 'SITUACIÓN',
-      align: 'center' as const,
-      badge: {
-        clases: (value: unknown) => this.colorSituacion(String(value)),
-        size: 'sm' as const,
-        width: '120px'
-      }
-    },
-    {
-      key: 'pago',
-      label: 'PAGO',
-      align: 'center' as const,
-      badge: {
-        clases: (value: unknown) => this.colorPago(String(value)),
-        size: 'sm' as const,
-        width: '120px'
-      }
-    }
-  ];
-
-  // Colores según la situación de la cita
-  colorSituacion(situacion: string): string {
-    switch (situacion) {
-      case 'Reservada':
-        return 'warning';
-
-      case 'Atendida':
-        return 'success';
-
-      case 'Cita en proceso':
-        return 'info';
-
-      default:
-        return 'secondary';
-    }
-  }
-
-  // Colores según el estado de pago
-  colorPago(pago: string): string {
-    switch (pago) {
-      case 'Coberturado':
-        return 'warning';
-
-      case 'Pagado':
-        return 'success';
-
-      default:
-        return 'secondary';
-    }
-  }
-
-  isVisible(rowAction: TableRowAction<TableComponent>, row: TableComponent): boolean {
-    return rowAction.visible ? rowAction.visible(row) : true;
-  }
-
-  readonly accionesCitas = [
+  private readonly citaService = inject(CitaService);
+  readonly citas = signal<HistorialCita[]>([]);
+  readonly links = signal<Links[]>([]);
+  readonly meta = signal<PaginationMeta | null>(null);
+  readonly paginaActual = signal(1);
+  readonly porPagina = signal(25);
+  readonly cargando = signal(false);
+  readonly errorConsulta = signal('');
+  readonly procesandoPdf = signal(false);
+  readonly citasTabla = computed(() => {const inicio = (this.paginaActual() - 1) * this.porPagina();return this.citas().map((cita, index) => ({ ...cita, numero: inicio + index + 1})); });
+  private readonly modalComprobante =viewChild.required(ModalComprobanteCitaComponent);
+  readonly accionesCitas: TableRowAction<ReturnType<typeof this.citasTabla>[number]>[] = [
     {
       id: 'imprimir',
       icon: 'fa-solid fa-print',
-      color: 'primary' as const,
-      variant: 'outline' as const,
+      color: 'primary',
+      variant: 'outline',
       iconOnly: true,
       title: 'Imprimir cita',
-      visible: (row: { situacion: string }) =>
-        row.situacion === 'Reservada'
+      visible: row => row.situacion_id === 173,
+      disabled: () => this.procesandoPdf()
     }
   ];
 
-  onAccionCita(event: { action: string; row: object }): void {
+
+  ngOnInit(): void {
+    void this.listarHistorial();
+  }
+
+  /** Consulta el historial de citas desde el backend. */
+  async listarHistorial(pagina: number = 1): Promise<void> {
+
+    if (this.cargando()) return;
+
+    this.cargando.set(true);
+    this.errorConsulta.set('');
+
+    try {
+
+      const { data } = await firstValueFrom(this.citaService.list_historial(pagina, this.porPagina(), true ) );
+      this.citas.set(data.items);
+      this.links.set(data.links);
+      this.meta.set(data.meta);
+      this.paginaActual.set(data.meta.current_page);
+      this.porPagina.set(data.meta.per_page);
+
+    } catch (error) {
+
+      console.error('Error al consultar el historial:', error);
+
+      this.errorConsulta.set( 'No se pudo consultar el historial de citas. Inténtelo nuevamente.');
+
+    } finally {
+
+      this.cargando.set(false);
+
+    }
+  }
+
+  /** Cambia la página del historial. */
+  cambiarPagina(url: string): void {
+
+    if (this.cargando()) return;
+
+    try {
+
+      const pagina = Number( new URL(url).searchParams.get('page'));
+
+      if (!Number.isInteger(pagina) || pagina < 1) return;
+      if (pagina === this.paginaActual()) return;
+
+      const ultimaPagina = this.meta()?.last_page;
+
+      if (ultimaPagina !== undefined && pagina > ultimaPagina) return;
+
+      void this.listarHistorial(pagina);
+
+    } catch {
+
+      this.errorConsulta.set('No se pudo obtener la página solicitada.');
+
+    }
+  }
+
+  // Columnas de la tabla
+  readonly columnasCitas: TableColumn<ReturnType<typeof this.citasTabla>[number] >[] = [
+    {
+      key: 'numero',
+      label: 'N.º',
+      align: 'center'
+    },
+    {
+      key: 'fecha',
+      label: 'FECHA',
+      align: 'center',
+      formatter: value => this.formatearFecha(value)
+    },
+    {
+      key: 'ipress',
+      label: 'IPRESS',
+      align: 'center'
+    },
+    {
+      key: 'paciente',
+      label: 'PACIENTE'
+    },
+    {
+      key: 'especialidad',
+      label: 'ESPECIALIDAD'
+    },
+    {
+      key: 'medico',
+      label: 'MÉDICO'
+    },
+    {
+      key: 'actividad',
+      label: 'ACTIVIDAD'
+    },
+    {
+      key: 'hora',
+      label: 'HORA',
+      align: 'center',
+      icon: 'fa-regular fa-clock'
+    },
+    {
+      key: 'situacion',
+      label: 'SITUACIÓN',
+      align: 'center',
+      badge: {
+        clases: (_value, row) =>
+          this.colorSituacion(row.situacion_id),
+        size: 'sm',
+        width: '120px'
+      }
+    }
+  ];
+
+  /** Formatea la fecha recibida desde el backend. */
+  private formatearFecha(value: unknown): string {
+
+    if (!value) return '-';
+
+    const [anio, mes, dia] = String(value).split('-');
+
+    return `${dia}/${mes}/${anio}`;
+  }
+
+  /** Determina el color según el código de situación. */
+  colorSituacion(situacion: number | null): string {
+
+    switch (situacion) {
+
+      case 173:
+        return 'warning';
+
+      case 174:
+        return 'danger';
+
+      default:
+        return 'secondary';
+    }
+  }
+
+
+  /** Gestiona las acciones de una cita. */
+  onAccionCita(event: TableActionEvent<ReturnType<typeof this.citasTabla>[number]> ): void {
 
     if (event.action !== 'imprimir') return;
 
-    console.log('Cita seleccionada para imprimir:', event.row);
+    void this.obtenerComprobanteCita(event.row.cita);
+
   }
+
+  /** Obtiene el comprobante PDF de la cita seleccionada. */
+  async obtenerComprobanteCita(cita: number): Promise<void> {
+
+    if (this.procesandoPdf()) return;
+
+    this.procesandoPdf.set(true);
+    this.errorConsulta.set('');
+
+    try {
+
+      const archivo = await firstValueFrom(this.citaService.pdf_cita(cita, true));
+      this.modalComprobante().abrir(archivo,true);
+
+    } catch (error) {
+
+      console.error('Error al obtener el comprobante:', error);
+
+      this.errorConsulta.set( 'No se pudo obtener el comprobante de la cita.');
+
+    } finally {
+
+      this.procesandoPdf.set(false);
+
+    }
+
+  }
+
+
 }

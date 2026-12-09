@@ -14,6 +14,7 @@ import { ButtonComponent } from '../../../../../components/button/button.compone
 export class ComprobanteCitasComponent {
   readonly archivo = input<Blob | null>(null);
   readonly titulo = input('CITA MÉDICA');
+  readonly mostrarNuevaReserva = input(true);
   readonly cerrar = output<void>();
 
   readonly nuevaReserva = output<void>();

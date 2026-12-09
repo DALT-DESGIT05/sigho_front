@@ -1,0 +1,31 @@
+<app-modal
+  #modal
+  titulo="Comprobante de cita"
+  icon="fa-solid fa-file-pdf"
+  size="xl"
+  [centered]="true"
+  [scrollable]="true"
+  [showFooter]="true"
+  [ignoreBackdropClick]="true"
+  [footerEstandar]="true"
+  (closed)="limpiar()">
+
+  <app-document-viewer
+    modo="integrado"
+    altura="700px"
+    [documento]="documento()"
+  />
+
+   <!-- FOOTER -->
+  <div modal-footer class="d-flex justify-content-end w-100">
+    <app-button modal-footer-close
+      texto="Cerrar"
+      color="danger"
+      icon="fa-solid fa-xmark"
+      (clicked)="cerrar()">
+    </app-button>
+
+  </div>
+
+
+</app-modal>

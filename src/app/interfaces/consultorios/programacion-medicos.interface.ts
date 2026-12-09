@@ -1,49 +1,54 @@
 // Registrar programación médica
 export interface StoreProgramacionMedico {
   persona: number;
-  especialidad: number;
   fecha_inicio: string;
   fecha_fin: string;
   turno: number;
-  actividad_medica_ipress: number;
+  actividad_medica_especialidad: number;
   hora_inicio: string;
   hora_fin: string;
+  ipress_programacion: number;
 }
 
 // Filtros para consultar programaciones por mes
 export interface FiltrosProgramacionMedicoMes {
   persona: number;
-  especialidad: number;
+  upss_especialidad: number;
   mes: number;
   anio: number;
 }
 
-// Respuesta de Laravel
-// Respuesta de Laravel
+// Respuesta de Laravel: listado mensual de programaciones
 export interface ProgramacionMedicoMes {
   codigo_programacion_medico: number;
   fecha: string;
-  hora_inicio: string | null;
+  hora_inicio: string;
   hora_fin: string | null;
-  cant_cupos: number;
-  intervalo: number;
-  actividad_medica_ipress: number;
-  actividad_medica_descripcion: string | null; // NUEVO
+  cant_cupos: number | null;
+  cant_reservado: number | null;
+  cant_reservado_adi: number | null;
+  canti_adi: number | null;
+  intervalo: number | null;
+  actividad_medica_especialidad: number;
+  actividad_medica_descripcion: string | null;
   turno: number;
-  turno_descripcion: string | null; // NUEVO
+  turno_descripcion: string | null;
   publicado: number;
+  cod_ipress_ejecucion: number;
+  ipress_ejecucion_sigla: string | null;
 }
 
+// Modelo de presentación para la tabla
 export interface ProgramacionMedico {
   id: number;
   fecha: string;
   turno: string;
   actividad_medica: string;
+  ipress: string;
   hora_inicio: string;
   hora_termino: string;
-  cupos: number;
-  reservados: number | string;
-  adicionales: number | string;
+  reservados: string;
+  adicionales: string;
   disponibles: number | string;
 }
 
@@ -63,4 +68,26 @@ export interface ProgramacionMedicoInternet {
   intervalo: number;
   turno_descripcion: string;
   atenciones: AtencionProgramacionMedico[];
+}
+
+export interface DatosModalProgramacion {
+  codigo_upss_especialidad: number;
+  nombre_upss: string;
+  codigo_especialidad: number;
+  nombre_especialidad: string;
+  codigo_medico: number;
+  nombre_medico: string;
+  fecha_inicio: string;
+  fecha_termino: string;
+}
+export interface FiltrosHorasProgramacionMedico {
+  persona: number;
+  upss_especialidad: number;
+  hor_mes: number;
+  hor_anio: number;
+}
+
+export interface HorasProgramacionMedico {
+  cant_horas: string;
+  cant_minutos: number;
 }

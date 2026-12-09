@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+// ==========================================
+// TABLA
+// ==========================================
+
+.anulacion-citas__tabla {
+  width: 100%;
+  min-width: 0;
+}
+
+// ==========================================
+// PAGINACIÓN
+// ==========================================
+
+.anulacion-citas__paginacion {
+  padding: .75rem .5rem .25rem;
+  margin-top: .5rem;
+
+  border-top: 1px solid var(--palette-gray-200);
+}
+
+// ==========================================
+// MENSAJE DE ERROR
+// ==========================================
+
+.anulacion-citas__error {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+
+  padding: .75rem;
+  margin-bottom: .75rem;
+
+  font-size: .85rem;
+
+  color: var(--palette-danger-700);
+  background-color: var(--palette-danger-50);
+
+  border: 1px solid var(--palette-danger-200);
+  border-radius: .5rem;
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 576px) {
+
+  .anulacion-citas__paginacion {
+    padding: .5rem .25rem;
+  }
+
+}

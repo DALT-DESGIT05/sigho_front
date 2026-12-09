@@ -439,7 +439,9 @@
                 [hora_inicio]="programacionSeleccionada()?.hora_inicio ?? ''"
                 [hora_fin]="programacionSeleccionada()?.hora_fin ?? ''"
                 [horarios]="horariosProgramacion()"
-                (horario_seleccionado)="confirmarHorarioReserva($event)"/>
+                (horario_seleccionado)="confirmarHorarioReserva($event)"
+                [procesando]="procesandoReserva()"
+                [hora_cargando]="horaCargando()"/>
 
       }
 

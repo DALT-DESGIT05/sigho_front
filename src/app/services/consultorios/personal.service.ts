@@ -29,16 +29,20 @@ export class PersonalService {
   }
 
   /** Lista los médicos disponibles para la reserva de citas por internet. */
-  list_medicos_by_especialidad_for_internet( actividad_medica_ipress: number,especialidad: number, mostrar_loading = false ) {
+  list_medicos_by_especialidad_for_internet(especialidad: number,actividad_medica: number, ipress: number, mostrar_loading = false) {
     const url = this.baseUrl + 'v1/personal/personal/list_medicos_by_especialidad_for_internet';
 
     return this.httpClient.get<ResponseInteface<Array<MedicoInternet>>>(url, {
-      params: { actividad_medica_ipress, especialidad },
+      params: { especialidad, actividad_medica, ipress },
       context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
     }).pipe(
       map(({ message, data }) => ({ message, data })),
       catchError((error) => {
-        const data_error = { data: error.error, status: error.status };
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
         return throwError(() => data_error);
       })
     );

@@ -50,14 +50,14 @@ export class EspecialidadService {
       })
     );
   }
+
   /** Lista las especialidades disponibles para la reserva de citas por internet. */
-  /** Lista las especialidades disponibles para la reserva de citas por internet. */
-  list_especialidad_for_internet( persona: number, actividad_medica_ipress: number,ipress: number, mostrar_loading = false ) {
+  list_especialidad_for_internet( persona: number,actividad_medica: number,ipress: number, mostrar_loading = false ) {
     const url = this.baseUrl + 'v1/consultorio/especialidad/list_especialidad_for_internet';
 
     const params = new HttpParams()
       .set('persona', persona)
-      .set('actividad_medica_ipress', actividad_medica_ipress)
+      .set('actividad_medica', actividad_medica)
       .set('ipress', ipress);
 
     return this.httpClient.get<ResponseInteface<Array<EspecialidadInternet>>>(url, {

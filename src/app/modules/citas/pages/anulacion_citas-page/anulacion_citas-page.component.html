@@ -2,19 +2,56 @@
   titulo="Anulación de Citas"
   bodyClass="p-2">
 
+  <!-- Error de consulta -->
+  @if (errorConsulta()) {
+
+    <div class="anulacion-citas__error" role="alert">
+
+      <i class="fa-solid fa-circle-exclamation"></i>
+
+      <span>{{ errorConsulta() }}</span>
+
+    </div>
+
+  }
+
+  <!-- Tabla de citas anulables -->
   <div class="anulacion-citas__tabla">
 
     <app-table
       [columns]="columnasCitas"
-      [rows]="citas()"
+      [rows]="citasTabla()"
       [actions]="accionesCitas"
+      actionsLabel="ACCIONES"
       scrollHeight="auto"
       size="sm"
       emptyMessage="No se encontraron citas disponibles para anular."
-      (action)="onAccionCita($event)">
-    </app-table>
+      (action)="onAccionCita($event)"
+    />
 
   </div>
 
+  <!-- Paginación -->
+  @if (meta(); as paginacion) {
+
+    @if (paginacion.total > 0) {
+
+      <div class="anulacion-citas__paginacion">
+
+        <app-pagination
+          [links]="links()"
+          [page]="paginacion"
+          size="sm"
+          (pageChange)="cambiarPagina($event)"
+        />
+
+      </div>
+
+    }
+
+  }
+
 </app-card-general>
-<app-alert-dialog #alertaAnulacion></app-alert-dialog>
+
+<!-- Confirmación de anulación -->
+<app-alert-dialog #alertaAnulacion />

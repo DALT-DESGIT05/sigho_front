@@ -57,3 +57,10 @@ export interface PaginationMeta {
   to: number | null;
   total: number;
 }
+
+/** Estructura de respuesta con paginación mediante items, links y meta. */
+export interface PaginadoResource<T> {
+  items: T[];
+  links: Links[];
+  meta: PaginationMeta;
+}

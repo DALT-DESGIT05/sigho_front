@@ -13,20 +13,15 @@ import { AlertDialogComponent } from '../../../../../components/alert-dialog/ale
 import { TurnoService } from '../../../../../services/consultorios/turno.service';
 import { Turno } from '../../../../../interfaces/consultorios/turno.interface';
 import { ActividadMedicaService } from '../../../../../services/consultorios/actividad-medica.service';
-import { EspecialidadService } from '../../../../../services/consultorios/especialidad.service';
 import { firstValueFrom } from 'rxjs';
 
-import { StoreProgramacionMedico } from '../../../../../interfaces/consultorios/programacion-medicos.interface';
+import { StoreProgramacionMedico,DatosModalProgramacion } from '../../../../../interfaces/consultorios/programacion-medicos.interface';
 import { ProgramacionMedicosService } from '../../../../../services/consultorios/programacion-medicos.service';
+import { IpressService } from '../../../../../services/admision/ipress.service';
+import { Ipress } from '../../../../../interfaces/citas/ipres_reserva.interface';
+import { ActividadMedicaProgramacion } from '../../../../../interfaces/consultorios/actividad-medica.interface';
 
-export interface DatosModalProgramacion {
-  codigo_especialidad: number;
-  nombre_especialidad: string;
-  codigo_medico: number;
-  nombre_medico: string;
-  fecha_inicio: string;
-  fecha_termino: string;
-}
+
 
 @Component({
   selector: 'app-modal-programacion',
@@ -51,7 +46,7 @@ export class ModalProgramacionComponent {
   private readonly actividadMedicaService = inject(ActividadMedicaService);
   readonly actividadesMedicas = signal<SelectOption[]>([]);
   readonly cargandoActividadesMedicas = signal(false);
-  private readonly EspecialidadService = inject(EspecialidadService);
+  readonly actividadesMedicasData = signal<ActividadMedicaProgramacion[]>([]);
   private readonly programacionMedicosService =inject(ProgramacionMedicosService);
   readonly guardandoProgramacion = signal(false);
   readonly programacionRegistrada = output<void>();
@@ -59,22 +54,27 @@ export class ModalProgramacionComponent {
   readonly fechaMinimaTermino = signal('');
   readonly fechaMaximaTermino = signal('');
   readonly intervaloAtencion = signal<number | null>(null);
-  readonly cargandoIntervalo = signal(false);
-  private solicitudIntervalo = 0;
   readonly horaMinimaTurno = signal('');
   readonly horaMaximaTurno = signal('');
+  private readonly ipressService = inject(IpressService);
+  readonly ipressData = signal<Ipress[]>([]);
+  readonly ipressOpciones = signal<SelectOption[]>([]);
+  readonly cargandoIpress = signal(false);
 
 
 
   readonly registroForm = this.fb.group({
+    ipress_programacion: [null as number | null, Validators.required],
     fecha_inicio: ['', Validators.required],
     fecha_termino: ['', Validators.required],
     actividad_medica: [null as number | null, Validators.required],
     turno: [null as number | null, Validators.required],
     hora_inicio: ['', Validators.required],
     hora_termino: ['', Validators.required],
-    cupos: [0, Validators.min(1)]
+    cupos: [0]
   });
+
+
 
   constructor() {
     this.registroForm.controls.turno.valueChanges.subscribe(
@@ -112,9 +112,7 @@ export class ModalProgramacionComponent {
   }
 
   abrir(datos: DatosModalProgramacion): void {
-    ++this.solicitudIntervalo;
     this.intervaloAtencion.set(null);
-    this.cargandoIntervalo.set(false);
     this.datosProgramacion.set(datos);
     this.horaMinimaTurno.set('');
     this.horaMaximaTurno.set('');
@@ -133,9 +131,19 @@ export class ModalProgramacionComponent {
 
     this.fechaMinimaTermino.set(fechaInicio);
     this.fechaMaximaTermino.set(fechaTermino);
-    this.registroForm.reset({ fecha_inicio: fechaInicio,fecha_termino: fechaTermino, actividad_medica: null, turno: null, hora_inicio: '', hora_termino: '',cupos: 0}, { emitEvent: false });
+    this.registroForm.reset({
+      ipress_programacion: null,
+      fecha_inicio: fechaInicio,
+      fecha_termino: fechaTermino,
+      actividad_medica: null,
+      turno: null,
+      hora_inicio: '',
+      hora_termino: '',
+      cupos: 0
+    }, { emitEvent: false });
 
     this.modalProgramacion()?.open();
+    this.cargarIpress();
     this.cargarTurnos();
     this.cargarActividadesMedicas();
 
@@ -214,21 +222,43 @@ export class ModalProgramacionComponent {
     this.registroForm.patchValue({ hora_inicio: horaInicio, hora_termino: horaTermino});
   }
 
+  obtenerErrorHorario(): string | null {
+
+    const { hora_inicio, hora_termino } = this.registroForm.getRawValue();
+
+    const horaMinima = this.horaMinimaTurno();
+    const horaMaxima = this.horaMaximaTurno();
+
+    if (!hora_inicio || !hora_termino || !horaMinima || !horaMaxima) {
+      return null;
+    }
+
+    if (hora_inicio < horaMinima || hora_inicio > horaMaxima) {
+      return 'La hora de inicio está fuera del rango del turno seleccionado.';
+    }
+
+    if (hora_termino < horaMinima || hora_termino > horaMaxima) {
+      return 'La hora de término está fuera del rango del turno seleccionado.';
+    }
+
+    if (hora_inicio >= hora_termino) {
+      return 'La hora de inicio debe ser menor que la hora de término.';
+    }
+
+    return null;
+  }
+
   private calcularCupos(): void {
+
     const { hora_inicio, hora_termino } = this.registroForm.getRawValue();
     const duracion = this.intervaloAtencion() ?? 0;
     const horaMinima = this.horaMinimaTurno();
     const horaMaxima = this.horaMaximaTurno();
 
-    // Validar que exista un intervalo y horarios
-    if (!duracion || !hora_inicio || !hora_termino || !horaMinima ||!horaMaxima) {
-      this.registroForm.controls.cupos.setValue(0, { emitEvent: false });
-      return;
-    }
-
-    // Validar que las horas estén dentro del turno
-    if (hora_inicio < horaMinima ||hora_termino > horaMaxima ||hora_inicio >= hora_termino) {
-      this.registroForm.controls.cupos.setValue(0, { emitEvent: false });
+    // Validar intervalo y horarios
+    if (!duracion ||!hora_inicio || !hora_termino ||!horaMinima ||!horaMaxima ||
+      this.obtenerErrorHorario()) {
+      this.registroForm.controls.cupos.setValue(0, { emitEvent: false});
       return;
     }
 
@@ -243,24 +273,32 @@ export class ModalProgramacionComponent {
   }
 
   puedeGuardarProgramacion(): boolean {
+
     const datos = this.registroForm.getRawValue();
 
+    if (this.guardandoProgramacion()) return false;
     if (this.registroForm.invalid) return false;
     if (!datos.fecha_inicio || !datos.fecha_termino) return false;
+    if (datos.fecha_inicio < this.fechaMinimaInicio()) return false;
     if (datos.fecha_inicio > datos.fecha_termino) return false;
     if (!datos.hora_inicio || !datos.hora_termino) return false;
-    if (datos.hora_inicio >= datos.hora_termino) return false;
+    if (!this.horaMinimaTurno() || !this.horaMaximaTurno()) return false;
 
-    // Validar límites del turno seleccionado
-    const horaMinima = this.horaMinimaTurno();
-    const horaMaxima = this.horaMaximaTurno();
+    // Validar horario del turno
+    if (this.obtenerErrorHorario()) return false;
 
-    if (!horaMinima || !horaMaxima) return false;
-    if (datos.hora_inicio < horaMinima) return false;
-    if (datos.hora_termino > horaMaxima) return false;
-    if (this.cargandoIntervalo() || (this.intervaloAtencion() ?? 0) <= 0) {return false;}
+    // Validar que la actividad exista en el catálogo
+    const actividad = this.actividadesMedicasData().find(item => item.codigo_actividad_medica_especialidad === datos.actividad_medica);
 
-    return (datos.cupos ?? 0) > 0;
+    if (!actividad) return false;
+
+    // Validar cupos únicamente cuando exista intervalo
+    if (actividad.intervalo > 0) {
+      return (datos.cupos ?? 0) > 0;
+    }
+
+    // Las actividades sin intervalo no requieren cupos
+    return true;
   }
 
   async guardarProgramacion(): Promise<void> {
@@ -269,46 +307,48 @@ export class ModalProgramacionComponent {
     if (this.guardandoProgramacion()) return;
 
     // Validar formulario
-    if (!this.puedeGuardarProgramacion()) {
-      this.registroForm.markAllAsTouched();
+    if (!this.puedeGuardarProgramacion()) { this.registroForm.markAllAsTouched();
       return;
     }
 
     const datos = this.registroForm.getRawValue();
     const seleccion = this.datosProgramacion();
 
-    if (!seleccion || datos.actividad_medica == null || datos.turno == null) {
+    if (!seleccion ||datos.actividad_medica == null ||datos.turno == null ||datos.ipress_programacion == null) {
       return;
     }
 
     // Preparar los datos para Laravel
     const payload: StoreProgramacionMedico = {
       persona: seleccion.codigo_medico,
-      especialidad: seleccion.codigo_especialidad,
       fecha_inicio: datos.fecha_inicio ?? '',
       fecha_fin: datos.fecha_termino ?? '',
       turno: datos.turno,
-      actividad_medica_ipress: datos.actividad_medica,
+      actividad_medica_especialidad: datos.actividad_medica,
       hora_inicio: datos.hora_inicio ?? '',
-      hora_fin: datos.hora_termino ?? ''
+      hora_fin: datos.hora_termino ?? '',
+      ipress_programacion: datos.ipress_programacion
     };
 
     // Iniciar guardado
     this.guardandoProgramacion.set(true);
 
     try {
-      await firstValueFrom(this.programacionMedicosService.store_prog_medico(payload, true));
 
-      // Cerrar únicamente cuando Laravel confirme el registro
-        this.cerrarModalProgramacion();
+      const { message } = await firstValueFrom(this.programacionMedicosService.store_prog_medico(payload, true)
+      );
+
+      // Cerrar cuando Laravel confirme el registro
+      this.cerrarModalProgramacion();
+
       // Notificar al padre para actualizar la tabla
-        this.programacionRegistrada.emit();
+      this.programacionRegistrada.emit();
 
       await this.alertaProgramacion()?.open({
         tipo: 'success',
         diseno: 'centrado',
         titulo: 'Programación registrada',
-        mensaje: 'La programación médica se registró correctamente.',
+        mensaje: message || 'La programación médica se registró correctamente.',
         texto_confirmar: 'Aceptar',
         cerrar_fuera: false,
         cerrar_escape: false,
@@ -316,86 +356,120 @@ export class ModalProgramacionComponent {
       });
 
     } catch (error: any) {
+
       console.error('Error al registrar programación médica:', error);
 
-      const errorFecha = error?.data?.errors?.fecha_inicio;
-
-      const esErrorFecha = Array.isArray(errorFecha)
-        && errorFecha.some((mensaje: string) =>
-          mensaje.includes('today')
-        );
+      const errores = error?.data?.errors;
+      const errorValidacion = errores ? Object.values(errores).flat().find( mensaje => typeof mensaje === 'string') : null;
+      const mensajeBackend = error?.data?.message;
+      const mensaje =typeof errorValidacion === 'string'
+          ? errorValidacion
+          : typeof mensajeBackend === 'string' && error?.status < 500
+            ? mensajeBackend
+            : 'No se pudo registrar la programación médica. Intente nuevamente.';
 
       await this.alertaProgramacion()?.open({
         tipo: 'error',
         diseno: 'centrado',
-        titulo: esErrorFecha ? 'Fecha de programación no permitida': 'Error al registrar',
-        mensaje: esErrorFecha
-          ? 'No se pueden registrar programaciones en fechas anteriores al día de hoy. Seleccione una fecha válida para continuar.'
-          : 'El médico ya tiene una programación registrada en la fecha y horario seleccionados.',
-
+        titulo: 'Error al registrar',
+        mensaje,
         texto_confirmar: 'Aceptar',
         cerrar_fuera: false,
         cerrar_escape: false,
-        imagen:'icono_de_no_aceptacion'
+        imagen: 'icono_de_no_aceptacion'
       });
-    }   finally {
-          this.guardandoProgramacion.set(false);
-        }
+
+    } finally {
+
+      this.guardandoProgramacion.set(false);
+
+    }
   }
 
   cargarActividadesMedicas(): void {
+
+    const codigo_upss_especialidad =this.datosProgramacion()?.codigo_upss_especialidad;
+    this.actividadesMedicasData.set([]);
+    this.actividadesMedicas.set([]);
+    this.cargandoActividadesMedicas.set(false);
+
+    if (codigo_upss_especialidad == null) return;
+
     this.cargandoActividadesMedicas.set(true);
-    this.actividadMedicaService.list_actmed_by_ipress(true).subscribe({
-      next: ({ data }) => {
-        this.actividadesMedicas.set(
-          data.map(actividad => ({value: actividad.codigo_actividad_medica_ipress,label: actividad.nombre_actividad_medica}))
-        );
+    this.actividadMedicaService.list_actmed_for_programing(codigo_upss_especialidad, true)
+      .subscribe({
 
-        this.cargandoActividadesMedicas.set(false);
-      },
-      error: (error) => {
-        console.error('Error al cargar actividades médicas:', error);
+        next: ({ data }) => {
 
-        this.actividadesMedicas.set([]);
-        this.cargandoActividadesMedicas.set(false);
-      }
+          this.actividadesMedicasData.set(data);
+          this.actividadesMedicas.set(
+            data.map(actividad => ({
+              value: actividad.codigo_actividad_medica_especialidad,
+              label: actividad.nombre_actividad_medica
+            }))
+          );
+
+          this.cargandoActividadesMedicas.set(false);
+        },
+
+        error: (error) => {
+
+          console.error('Error al cargar actividades médicas:', error);
+
+          this.actividadesMedicasData.set([]);
+          this.actividadesMedicas.set([]);
+          this.cargandoActividadesMedicas.set(false);
+        }
     });
   }
 
 
   private cambiarActividadMedica(codigo_actividad: number | null): void {
-    const solicitud_actual = ++this.solicitudIntervalo;
 
     this.intervaloAtencion.set(null);
-    this.cargandoIntervalo.set(false);
     this.registroForm.controls.cupos.setValue(0, { emitEvent: false });
 
-    const especialidad = this.datosProgramacion()?.codigo_especialidad;
+    if (codigo_actividad == null) return;
 
-    if (codigo_actividad === null || especialidad == null) return;
+    const actividad = this.actividadesMedicasData().find(item => item.codigo_actividad_medica_especialidad === codigo_actividad);
 
-    this.cargandoIntervalo.set(true);
+    if (!actividad) return;
 
-    this.EspecialidadService.find_interval(
-      codigo_actividad,
-      especialidad
-    ).subscribe({
+    this.intervaloAtencion.set(actividad.intervalo > 0 ? actividad.intervalo : null);
+    this.calcularCupos();
+  }
+
+  cargarIpress(): void {
+    this.ipressData.set([]);
+    this.ipressOpciones.set([]);
+    this.cargandoIpress.set(true);
+
+    this.ipressService.list_publicacion(true).subscribe({
       next: ({ data }) => {
-        if (solicitud_actual !== this.solicitudIntervalo) return;
 
-        this.intervaloAtencion.set(data.intervalo);
-        this.cargandoIntervalo.set(false);
-        this.calcularCupos();
+        this.ipressData.set(data);
+
+        this.ipressOpciones.set(
+          data.map(ipress => ({
+            value: ipress.codigo_ipress,
+            label: ipress.nombre
+          }))
+        );
+
+        // Seleccionar Hospital Central FAP por defecto
+        const ipressPredeterminada = data.find(ipress => ipress.codigo_ipress === 721 );
+        this.registroForm.controls.ipress_programacion.setValue(ipressPredeterminada?.codigo_ipress ?? null);
+        this.cargandoIpress.set(false);
       },
-      error: (error) => {
-        if (solicitud_actual !== this.solicitudIntervalo) return;
 
-        console.error('Error al obtener intervalo:', error);
-        this.intervaloAtencion.set(null);
-        this.cargandoIntervalo.set(false);
-        this.registroForm.controls.cupos.setValue(0, { emitEvent: false });
+      error: (error) => {
+        console.error('Error al cargar IPRESS:', error);
+
+        this.ipressData.set([]);
+        this.ipressOpciones.set([]);
+        this.cargandoIpress.set(false);
       }
-  });
-}
+    });
+  }
 
 }

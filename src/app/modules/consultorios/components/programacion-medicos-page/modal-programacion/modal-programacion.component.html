@@ -17,10 +17,15 @@
 
       <div class="row g-3">
 
-        <!-- INFORMACIÓN DEL MÉDICO -->
+        <!-- INFORMACIÓN DE LA PROGRAMACIÓN -->
         <div class="col-12">
           <div class="programacion-medicos__info">
             <div class="row g-2">
+
+              <div class="col-12">
+                <app-label texto="UPSS"></app-label>
+                <div>{{ datosProgramacion()?.nombre_upss }}</div>
+              </div>
 
               <div class="col-6">
                 <app-label texto="Especialidad"></app-label>
@@ -36,8 +41,18 @@
           </div>
         </div>
 
-        <div class="row g-3">
-          <!-- FECHA INICIO -->
+        <!-- IPRESS DE EJECUCIÓN -->
+        <div class="col-12">
+          <app-select
+            label="IPRESS de Ejecución"
+            [required]="true"
+            [placeholder]="cargandoIpress()? 'Cargando IPRESS...': '-- Seleccione IPRESS --'"
+            [options]="ipressOpciones()"
+            formControlName="ipress_programacion"
+          />
+        </div>
+
+        <!-- FECHA INICIO -->
           <div class="col-6">
             <app-input-date
               label="Fecha Inicio"
@@ -59,7 +74,6 @@
               [required]="true"
             />
           </div>
-        </div>
 
         <!-- ACTIVIDAD MÉDICA -->
         <div class="col-12">
@@ -76,16 +90,11 @@
           <div class="col-12 col-md-6">
             <app-input-text
               label="Intervalo de Atención"
-              [value]="intervaloAtencion() !== null
-                ? intervaloAtencion() + ' minutos'
-                : ''"
+              [value]="intervaloAtencion() !== null? intervaloAtencion() + ' minutos' : registroForm.controls.actividad_medica.value !== null? 'No aplica': ''"
               [readonly]="true"
-              [placeholder]="cargandoIntervalo()
-                ? 'Consultando intervalo...'
-                : 'Sin intervalo configurado'"
+              placeholder="Seleccione una actividad"
             />
           </div>
-
         <!-- TURNO -->
         <div class="col-12 col-md-6">
           <app-select
@@ -125,14 +134,39 @@
               <app-label texto="Cupos"></app-label>
 
               <div class="mt-2">
-                <span class="badge programacion-medicos__cupos">
-                  {{ registroForm.controls.cupos.value }}
-                </span>
+                @if (
+                  registroForm.controls.actividad_medica.value !== null && intervaloAtencion() === null)
+                {
+                  <span class="text-muted small">No aplica</span>
+                } @else {
+                  <span class="badge programacion-medicos__cupos">
+                    {{ registroForm.controls.cupos.value }}
+                  </span>
+                }
               </div>
             </div>
 
           </div>
         </div>
+
+        <!-- VALIDACIÓN DEL HORARIO -->
+          @if (obtenerErrorHorario(); as errorHorario) {
+            <div class="col-12 mt-2">
+              <div class="programacion-medicos__error-horario">
+
+                <i class="fa-solid fa-circle-exclamation"></i>
+
+                <div>
+                  <div>{{ errorHorario }}</div>
+
+                  <div class="programacion-medicos__rango-turno">
+                    Horario permitido: {{ horaMinimaTurno() }} - {{ horaMaximaTurno() }}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          }
 
       </div>
     </form>

@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { SelectComponent, SelectOption } from '../../../../components/select/select.component';
@@ -10,15 +10,13 @@ import { EspecialidadService } from '../../../../services/consultorios/especiali
 import { PersonalService } from '../../../../services/consultorios/personal.service';
 import { ModalProgramacionComponent } from '../../components/programacion-medicos-page/modal-programacion/modal-programacion.component';
 import { ProgramacionMedicosService } from '../../../../services/consultorios/programacion-medicos.service';
-import { ProgramacionMedicoMes, StoreProgramacionMedico,FiltrosProgramacionMedicoMes,ProgramacionMedico, } from '../../../../interfaces/consultorios/programacion-medicos.interface';
-import { forkJoin, firstValueFrom } from 'rxjs';
-import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
-import { catchError, map, throwError } from 'rxjs';
+import { ProgramacionMedicoMes, ProgramacionMedico} from '../../../../interfaces/consultorios/programacion-medicos.interface';
+import { forkJoin, firstValueFrom, of, catchError } from 'rxjs';
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
-import { BadgeComponent } from '../../../../components/badge/badge.component';
 import { UpssService } from '../../../../services/consultorios/upss.service';
 import { Upss } from '../../../../interfaces/consultorios/upss.interface';
 import { Especialidad } from '../../../../interfaces/consultorios/especialidad.interface';
+import { BadgeComponent } from '../../../../components/badge/badge.component';
 
 
 @Component({
@@ -27,6 +25,7 @@ import { Especialidad } from '../../../../interfaces/consultorios/especialidad.i
   imports:[
             ReactiveFormsModule,CardGeneralComponent, SelectComponent,InputDateComponent,ButtonComponent, TableComponent, ModalProgramacionComponent,AlertDialogComponent,
             BadgeComponent
+
 
           ],
   templateUrl: './programacion-medicos-page.component.html',
@@ -50,30 +49,38 @@ export class ProgramacionMedicosPage implements OnInit {
   readonly unidadesProductoras = signal<Upss[]>([]);
   readonly upssSeleccionada = signal<Upss | null>(null);
   readonly cargandoUpss = signal(false);
-
-
-
+  readonly upssOpciones = computed<SelectOption[]>(() =>this.unidadesProductoras().map(upss => ({value: upss.codigo_ipress_upss,label: upss.nombre })));
+  private solicitudEspecialidades = 0;
   readonly cargandoProgramaciones = signal(false);
   private solicitudProgramaciones = 0;
   readonly medicos = signal<SelectOption[]>([]);
   readonly cargandoMedicos = signal(false);
   private solicitudMedicos = 0;
-  readonly totalMinutosMes = signal(0);
+  readonly totalMinutosMes = signal<number | null>(null);
   readonly fechaMinimaTermino = signal('');
   readonly fechaMaximaTermino = signal('');
-
-
   readonly filtrosForm = this.fb.group({
-    especialidad: [null as number | null, Validators.required],
-    medico: [{ value: null as number | null, disabled: true },Validators.required],
+    upss: [{ value: null as number | null, disabled: true }, Validators.required],
+    especialidad: [{ value: null as number | null, disabled: true }, Validators.required],
+    medico: [{ value: null as number | null, disabled: true }, Validators.required],
     fecha_inicio: ['', Validators.required],
     fecha_termino: ['', Validators.required]
   });
 
   constructor() {
-    this.filtrosForm.controls.especialidad.valueChanges.subscribe(codigo_especialidad => this.cambiarEspecialidad(codigo_especialidad) );
-    this.filtrosForm.valueChanges.subscribe(() => {this.consultaRealizada.set(false);this.programaciones.set([]);this.totalMinutosMes.set(0);});
+
+    this.filtrosForm.controls.upss.valueChanges.subscribe(codigo_ipress_upss => this.cambiarUpss(codigo_ipress_upss));
+    this.filtrosForm.controls.especialidad.valueChanges.subscribe(codigo_especialidad => this.cambiarEspecialidad(codigo_especialidad));
+    this.filtrosForm.valueChanges.subscribe(() => { ++this.solicitudProgramaciones;
+
+      this.consultaRealizada.set(false);
+      this.programaciones.set([]);
+      this.totalMinutosMes.set(null);
+      this.cargandoProgramaciones.set(false);
+    });
+
     this.filtrosForm.controls.fecha_inicio.valueChanges.subscribe(fechaInicio => {
+
       const controlFechaTermino = this.filtrosForm.controls.fecha_termino;
 
       if (!fechaInicio) {
@@ -89,7 +96,6 @@ export class ProgramacionMedicosPage implements OnInit {
 
       this.fechaMinimaTermino.set(fechaInicio);
       this.fechaMaximaTermino.set(fechaTermino);
-
       controlFechaTermino.setValue(fechaTermino);
     });
   }
@@ -99,48 +105,48 @@ export class ProgramacionMedicosPage implements OnInit {
   }
 
   cargarUpss(): void {
+
+    const controlUpss = this.filtrosForm.controls.upss;
+    controlUpss.disable({ emitEvent: false });
+    controlUpss.reset(null, { emitEvent: false });
+    this.cambiarUpss(null);
+    this.unidadesProductoras.set([]);
     this.cargandoUpss.set(true);
     this.upssService.list_upss_for_programing(true).subscribe({
+
       next: ({ data }) => {
-        this.unidadesProductoras.set(data);
-        const upss = data.find(item => item.sigla === 'CEXT') ?? null;
-        this.upssSeleccionada.set(upss);
+
+        const unidades = data.filter( upss => upss.codigo_ipress_upss > 0 );
+        this.unidadesProductoras.set(unidades);
         this.cargandoUpss.set(false);
 
-        if (!upss) {
-          this.especialidadesData.set([]); // NUEVO
-          this.especialidades.set([]);
-          console.warn('La IPRESS no tiene configurada Consulta Externa.');
-          return;
-        }
+        if (!unidades.length) return;
 
-        if (!upss.codigo_ipress_upss) {
-          this.especialidadesData.set([]); // NUEVO
-          this.especialidades.set([]);
-          console.warn('No se encontró el identificador de IPRESS-UPSS.');
-          return;
-        }
+        controlUpss.enable({ emitEvent: false });
 
-        this.cargarEspecialidades(upss.codigo_ipress_upss);
       },
+
       error: (error) => {
+
         console.error('Error al cargar UPSS:', error);
 
         this.unidadesProductoras.set([]);
-        this.upssSeleccionada.set(null);
-        this.especialidadesData.set([]); // NUEVO
-        this.especialidades.set([]);
         this.cargandoUpss.set(false);
       }
     });
   }
 
   cargarEspecialidades(ipress_unidad_productora: number): void {
-    this.cargandoEspecialidades.set(true);
 
+    const solicitudActual = ++this.solicitudEspecialidades;
+    const controlEspecialidad =this.filtrosForm.controls.especialidad;
+    this.cargandoEspecialidades.set(true);
     this.especialidadService.list_especialidad_by_enfermera(ipress_unidad_productora)
       .subscribe({
+
         next: ({ data }) => {
+
+          if (solicitudActual !== this.solicitudEspecialidades) return;
 
           this.especialidadesData.set(data);
           this.especialidades.set(
@@ -150,9 +156,17 @@ export class ProgramacionMedicosPage implements OnInit {
             }))
           );
 
+          if (data.length > 0) {
+            controlEspecialidad.enable({ emitEvent: false });
+          }
+
           this.cargandoEspecialidades.set(false);
         },
+
         error: (error) => {
+
+          if (solicitudActual !== this.solicitudEspecialidades) return;
+
           console.error('Error al cargar especialidades:', error);
 
           this.especialidadesData.set([]);
@@ -162,20 +176,40 @@ export class ProgramacionMedicosPage implements OnInit {
       });
   }
 
+  cambiarUpss(codigo_ipress_upss: number | null): void {
+
+    ++this.solicitudEspecialidades;
+    ++this.solicitudProgramaciones;
+    const controlEspecialidad = this.filtrosForm.controls.especialidad;
+    controlEspecialidad.reset(null, { emitEvent: false });
+    controlEspecialidad.disable({ emitEvent: false });
+    this.especialidadesData.set([]);
+    this.especialidades.set([]);
+    this.cargandoEspecialidades.set(false);
+    this.cambiarEspecialidad(null);
+    this.programaciones.set([]);
+    this.consultaRealizada.set(false);
+    this.totalMinutosMes.set(null);
+    this.cargandoProgramaciones.set(false);
+    const upss = this.unidadesProductoras().find( item => item.codigo_ipress_upss === codigo_ipress_upss) ?? null;
+    this.upssSeleccionada.set(upss);
+
+    if (!upss) return;
+
+    this.cargarEspecialidades(upss.codigo_ipress_upss);
+  }
+
   cambiarEspecialidad(codigo_especialidad: number | null): void {
     const solicitud_actual = ++this.solicitudMedicos;
     const controlMedico = this.filtrosForm.controls.medico;
-
     controlMedico.reset(null, { emitEvent: false });
     controlMedico.disable({ emitEvent: false });
-
     this.medicos.set([]);
     this.cargandoMedicos.set(false);
 
     if (codigo_especialidad === null) return;
 
     this.cargandoMedicos.set(true);
-
     this.personalService.find_medico_by_especialidad(codigo_especialidad, true)
     .subscribe({
       next: ({ data }) => {
@@ -211,83 +245,136 @@ export class ProgramacionMedicosPage implements OnInit {
   }
 
   consultar(): void {
+
     if (this.filtrosForm.invalid) {
       this.filtrosForm.markAllAsTouched();
       this.programaciones.set([]);
       this.consultaRealizada.set(false);
+      this.totalMinutosMes.set(null);
       return;
     }
 
     const filtros = this.filtrosForm.getRawValue();
+    const especialidad = this.obtenerEspecialidadSeleccionada();
 
     if (
+      filtros.upss == null ||
       filtros.medico == null ||
       filtros.especialidad == null ||
+      !especialidad?.codigo_upss_especialidad ||
       !filtros.fecha_inicio ||
       !filtros.fecha_termino ||
       filtros.fecha_inicio > filtros.fecha_termino
     ) {
       this.programaciones.set([]);
       this.consultaRealizada.set(false);
+      this.totalMinutosMes.set(null);
       return;
     }
 
     const solicitudActual = ++this.solicitudProgramaciones;
+
     const fechaInicio = filtros.fecha_inicio;
     const fechaFin = filtros.fecha_termino;
     const medico = filtros.medico;
-    const [anioInicio, mesInicio] = fechaInicio.split('-').map(Number);
+    const codigo_upss_especialidad =especialidad.codigo_upss_especialidad;
+    const [anioInicio, mesInicio] =fechaInicio.split('-').map(Number);
     const [anioFin, mesFin] = fechaFin.split('-').map(Number);
-    const consultas = []; let anio = anioInicio;let mes = mesInicio;
+    const consultas = [];
 
-    while (anio < anioFin || (anio === anioFin && mes <= mesFin)) {
+    let anio = anioInicio;
+    let mes = mesInicio;
+
+    // CONSULTAR PROGRAMACIONES DEL PERÍODO
+
+    while ( anio < anioFin ||(anio === anioFin && mes <= mesFin)) {
+
       consultas.push(
         this.programacionMedicosService.list_prog_medico_by_mes(
           {
             persona: medico,
-            especialidad: filtros.especialidad,
+            upss_especialidad: codigo_upss_especialidad,
             mes,
             anio
           },
           true
         )
       );
+
       mes++;
 
-      if (mes > 12) { mes = 1; anio++;}
+      if (mes > 12) {
+        mes = 1;
+        anio++;
+      }
     }
+
+    // CONSULTAR HORAS ACUMULADAS DEL MES
+
+    const consultaHoras =
+      this.programacionMedicosService
+        .find_cant_horas_prog_medico_by_periodo(
+          {
+            persona: medico,
+            upss_especialidad: codigo_upss_especialidad,
+            hor_mes: mesInicio,
+            hor_anio: anioInicio
+          },
+          true
+        ).pipe(
+          catchError(error => {
+            console.error(
+              'Error al consultar horas programadas:',
+              error
+            );
+
+            return of(null);
+          })
+        );
+
+    // REINICIAR RESULTADOS
 
     this.cargandoProgramaciones.set(true);
     this.consultaRealizada.set(false);
     this.programaciones.set([]);
+    this.totalMinutosMes.set(null);
 
-    forkJoin(consultas).subscribe({
-      next: (respuestas) => {
-        if (solicitudActual !== this.solicitudProgramaciones) return;
+    // EJECUTAR CONSULTAS EN PARALELO
 
-        const todosLosRegistros = respuestas.flatMap(respuesta => respuesta.data );
+    forkJoin({
+      programaciones: forkJoin(consultas),
+      horas: consultaHoras
+    }).subscribe({
 
-        // Consolidado del mes correspondiente a la fecha inicial
-        const minutosMes = todosLosRegistros
-          .filter(item => item.fecha.startsWith(`${anioInicio}-${String(mesInicio).padStart(2, '0')}`))
-          .reduce( (total, item) =>total + Number(item.cant_cupos) * Number(item.intervalo),0);
+      next: ({ programaciones, horas }) => {
 
-        this.totalMinutosMes.set(minutosMes);
+        if (
+          solicitudActual !== this.solicitudProgramaciones
+        ) return;
 
-        // La tabla sigue respetando el rango de fechas
-        const registros = todosLosRegistros.filter(item => item.fecha >= fechaInicio && item.fecha <= fechaFin);
-
-        this.programaciones.set( registros.map(item => this.adaptarProgramacion(item)));
+        const todosLosRegistros = programaciones.flatMap(respuesta => respuesta.data);
+        const registros = todosLosRegistros.filter(item =>item.fecha >= fechaInicio && item.fecha <= fechaFin);
+        this.programaciones.set(registros.map(item => this.adaptarProgramacion(item)));
+        this.totalMinutosMes.set(horas?.data?.cant_minutos ?? null);
         this.consultaRealizada.set(true);
         this.cargandoProgramaciones.set(false);
       },
-      error: (error) => {
-        if (solicitudActual !== this.solicitudProgramaciones) return;
 
-        console.error('Error al consultar programaciones:', error);
+      error: (error) => {
+
+        if (
+          solicitudActual !== this.solicitudProgramaciones
+        ) return;
+
+        console.error(
+          'Error al consultar programaciones:',
+          error
+        );
+
         this.programaciones.set([]);
         this.consultaRealizada.set(false);
         this.cargandoProgramaciones.set(false);
+        this.totalMinutosMes.set(null);
       }
     });
   }
@@ -297,6 +384,9 @@ export class ProgramacionMedicosPage implements OnInit {
 
     return this.medicos().find(medico => String(medico.value) === String(codigo_medico))?.label ?? '';
   }
+  obtenerNombreUpss(): string {
+    return this.upssSeleccionada()?.nombre ?? '';
+  }
 
   obtenerNombreEspecialidad(): string {
     const codigo_especialidad =this.filtrosForm.controls.especialidad.value;
@@ -304,19 +394,24 @@ export class ProgramacionMedicosPage implements OnInit {
     return this.especialidades().find( especialidad => String(especialidad.value) === String(codigo_especialidad))?.label ?? '';
   }
 
-  abrirModalProgramacion(): void {
+ abrirModalProgramacion(): void {
     if (!this.consultaRealizada()) return;
 
     const filtros = this.filtrosForm.getRawValue();
+    const especialidad = this.obtenerEspecialidadSeleccionada();
 
     if (
-      filtros.especialidad === null ||
-      filtros.medico === null ||
+      filtros.upss == null ||
+      filtros.especialidad == null ||
+      filtros.medico == null ||
+      especialidad?.codigo_upss_especialidad == null ||
       !filtros.fecha_inicio ||
       !filtros.fecha_termino
     ) return;
 
     this.modalProgramacionHijo()?.abrir({
+      codigo_upss_especialidad: especialidad.codigo_upss_especialidad,
+      nombre_upss: this.obtenerNombreUpss(),
       codigo_especialidad: filtros.especialidad,
       nombre_especialidad: this.obtenerNombreEspecialidad(),
       codigo_medico: filtros.medico,
@@ -327,9 +422,26 @@ export class ProgramacionMedicosPage implements OnInit {
   }
 
   readonly columnasProgramacion = [
-    { key: 'fecha', label: 'FECHA', align: 'center' as const },
-    { key: 'turno', label: 'TURNO', align: 'center' as const },
-    { key: 'actividad_medica', label: 'ACTIVIDAD MÉDICA', align: 'center' as const },
+    {
+      key: 'fecha',
+      label: 'FECHA',
+      align: 'center' as const
+    },
+    {
+      key: 'turno',
+      label: 'TURNO',
+      align: 'center' as const
+    },
+    {
+      key: 'actividad_medica',
+      label: 'ACTIVIDAD MÉDICA',
+      align: 'center' as const
+    },
+    {
+      key: 'ipress',
+      label: 'IPRESS',
+      align: 'center' as const
+    },
     {
       key: 'hora_inicio',
       label: 'HORA INICIO',
@@ -343,31 +455,33 @@ export class ProgramacionMedicosPage implements OnInit {
       icon: 'fa-regular fa-clock'
     },
     {
-      key: 'cupos',
-      label: 'CUPOS',
-      align: 'center' as const,
-      badge: { clases: 'primary', size: 'sm' as const }
-    },
-    {
       key: 'reservados',
       label: 'RESERVADOS',
       align: 'center' as const,
-      badge: { clases: 'warning', size: 'sm' as const }
+      badge: {
+        clases: 'primary',
+        size: 'sm' as const
+      }
     },
     {
       key: 'adicionales',
       label: 'ADICIONALES',
       align: 'center' as const,
-      badge: { clases: 'warning', size: 'sm' as const }
+      badge: {
+        clases: 'warning',
+        size: 'sm' as const
+      }
     },
     {
       key: 'disponibles',
       label: 'DISPONIBLES',
       align: 'center' as const,
-      badge: { clases: 'success', size: 'sm' as const }
+      badge: {
+        clases: 'success',
+        size: 'sm' as const
+      }
     }
   ];
-
   readonly accionesProgramacion = [
     {
       id: 'eliminar',
@@ -452,25 +566,28 @@ export class ProgramacionMedicosPage implements OnInit {
 
 
 
-  private adaptarProgramacion(
-    item: ProgramacionMedicoMes
-  ): ProgramacionMedico {
+  private adaptarProgramacion(item: ProgramacionMedicoMes): ProgramacionMedico {
+
     return {
       id: item.codigo_programacion_medico,
       fecha: this.formatearFecha(item.fecha),
-
-      // Mostrar descripciones en lugar de códigos
-      turno: item.turno_descripcion
-        ?.replace(/^\d+\s*-\s*/, '')
-        .replace(/\s*\(\s*\d+\s*h\s*\)/gi, '')
-        .trim() ?? String(item.turno),
-      actividad_medica: item.actividad_medica_descripcion ?? String(item.actividad_medica_ipress),
+      turno: item.turno_descripcion ?.replace(/^\d+\s*-\s*/, '').replace(/\s*\(\s*\d+\s*h\s*\)/gi, '') .trim() ?? String(item.turno),
+      actividad_medica: item.actividad_medica_descripcion?? String(item.actividad_medica_especialidad),
+      ipress: item.ipress_ejecucion_sigla?? String(item.cod_ipress_ejecucion),
       hora_inicio: item.hora_inicio ?? '',
       hora_termino: item.hora_fin ?? '',
-      cupos: item.cant_cupos,
-      reservados: '—',
-      adicionales: '—',
-      disponibles: '—'
+      reservados:
+        item.cant_reservado != null && item.cant_cupos != null
+          ? `${item.cant_reservado}/${item.cant_cupos}`
+          : '—',
+      adicionales:
+        item.cant_reservado_adi != null && item.canti_adi != null
+          ? `${item.cant_reservado_adi}/${item.canti_adi}`
+          : '—',
+      disponibles:
+        item.cant_cupos != null && item.cant_reservado != null
+          ? Math.max(0, item.cant_cupos - item.cant_reservado)
+          : '—'
     };
   }
 
@@ -483,12 +600,19 @@ export class ProgramacionMedicosPage implements OnInit {
   }
 
   totalHorasMes(): string {
+
     const minutos = this.totalMinutosMes();
+
+    if (minutos === null) {
+      return '—';
+    }
+
     const horas = Math.floor(minutos / 60);
     const minutosRestantes = minutos % 60;
 
     return `${horas} h ${minutosRestantes} min`;
   }
+
   mesConsulta(): string {
     const fechaInicio = this.filtrosForm.get('fecha_inicio')?.value;
 
@@ -503,5 +627,13 @@ export class ProgramacionMedicosPage implements OnInit {
     ];
 
     return `${meses[Number(mes) - 1]} ${anio}`;
+  }
+
+  private obtenerEspecialidadSeleccionada(): Especialidad | null {
+
+    const codigo_especialidad =this.filtrosForm.controls.especialidad.value;
+
+    return this.especialidadesData().find(
+      especialidad => especialidad.codigo_especialidad === codigo_especialidad) ?? null;
   }
 }

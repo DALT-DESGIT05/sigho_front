@@ -30,6 +30,10 @@ import { ProgramacionMedicosService } from '../../../../services/consultorios/pr
 import { ProgramacionMedicoInternet } from '../../../../interfaces/consultorios/programacion-medicos.interface';
 import { ActividadMedicaInternet } from '../../../../interfaces/consultorios/actividad-medica.interface';
 import { ActividadMedicaService } from '../../../../services/consultorios/actividad-medica.service';
+import { IpressService } from '../../../../services/admision/ipress.service';
+import { CitaService } from '../../../../services/citas/cita.service';
+import { firstValueFrom } from 'rxjs';
+import { StoreCita } from '../../../../interfaces/citas/cita.inteface';
 
 @Component({
   imports:[ImagenPipe, TabsComponent, AlertComponent,LabelComponent,CardPersonaComponent,CardComponent,CardIpressComponent,BreadcrumbComponent,InputFilterComponent,
@@ -48,11 +52,15 @@ export class ReservaCitasPageComponent implements OnInit {
   private readonly paciente_service = inject(PacienteService);
   private readonly actividad_medica_service = inject(ActividadMedicaService);
   readonly actividadesMedicas = signal<ActividadMedicaInternet[]>([]);
+  private readonly ipress_service = inject(IpressService);
   private readonly especialidad_service = inject(EspecialidadService);
   private readonly personal_service = inject(PersonalService);
-  private readonly programacion_medicos_service = inject(ProgramacionMedicosService);
+  private readonly cita_service = inject(CitaService);
   readonly programacionesMedico = signal<ProgramacionMedicoInternet[]>([]);
   readonly afiliados = signal<AfiliadoReserva[]>([]);
+  readonly codigoCita = signal<number | null>(null);
+  readonly procesandoReserva = signal(false);
+  readonly horaCargando = signal<string>('');
 
 
 
@@ -109,6 +117,34 @@ export class ReservaCitasPageComponent implements OnInit {
       error: (error) => {
         this.actividadesMedicas.set([]);
         console.error('Error al obtener las actividades médicas:', error);
+      }
+    });
+  }
+
+  /** Lista las IPRESS activas y publicadas. */
+  listarIpress(): void { this.ipress.set([]);
+
+    this.ipress_service.list_publicacion(true).subscribe({
+      next: ({ data }) => {
+
+        const ipress = data.map(sede => {
+
+          // Buscar la imagen correspondiente a la IPRESS.
+          const referencia = this.catalogoImagenesIpress.find(item => item.codigo === sede.codigo_ipress);
+
+          return {
+            codigo: sede.codigo_ipress,
+            nombre: sede.nombre,
+            imagen: referencia?.imagen ?? ''
+          };
+        });
+
+        this.ipress.set(ipress);
+      },
+
+      error: (error) => {
+        this.ipress.set([]);
+        console.error('Error al obtener las IPRESS:', error);
       }
     });
   }
@@ -177,34 +213,14 @@ export class ReservaCitasPageComponent implements OnInit {
 
 
 
-    /** Datos temporales de IPRESS.
-   * Pendiente de integración con el endpoint correspondiente.
-   */
-  private readonly ipressDisponibles = signal<IpressReserva[]>([
-    {
-      codigo: 721,
-      nombre: 'HOSPITAL CENTRAL FAP',
-      imagen: 'hospital_central_fap',
-      codigo_actividad_medica: 41,
-      codigo_actividad_medica_ipress: 1
-    },
-    {
-      codigo: 721,
-      nombre: 'HOSPITAL CENTRAL FAP',
-      imagen: 'hospital_central_fap',
-      codigo_actividad_medica: 48,
-      codigo_actividad_medica_ipress: 16
-    }
-  ]);
+  /** Catálogo de imágenes asociado a los códigos de IPRESS. */
+  private readonly catalogoImagenesIpress = [
+    { codigo: 721, imagen: 'hospital_central_fap' },
+    { codigo: 823, imagen: '823' }
+  ];
 
-  /** Filtra las IPRESS según el tipo de atención seleccionado. */
-  readonly ipress = computed<IpressReserva[]>(() => {
-    const codigo = this.codigoActividadMedica();
-
-    return this.ipressDisponibles().filter(
-      sede => sede.codigo_actividad_medica === codigo
-    );
-  });
+  /** IPRESS publicadas devueltas por el backend. */
+  readonly ipress = signal<IpressReserva[]>([]);
 
 
 
@@ -237,30 +253,30 @@ export class ReservaCitasPageComponent implements OnInit {
     this.avanzarPaso();
   }
 
-  /** Lista los médicos según la IPRESS y especialidad seleccionada. */
+  /** Lista los médicos según la IPRESS, actividad médica y especialidad seleccionada. */
   listarMedicos(): void {
     const ipress = this.ipressSeleccionada();
     const especialidad = this.especialidadSeleccionada();
+    const codigoActividadMedica = this.codigoActividadMedica();
 
     this.medicos.set([]);
 
-    if (!ipress || !especialidad) {
+    if (!ipress || !especialidad || codigoActividadMedica === null) {
       return;
     }
 
-    this.personal_service.list_medicos_by_especialidad_for_internet( ipress.codigo_actividad_medica_ipress,Number(especialidad.codigo), true
-    ).subscribe({
+    this.personal_service.list_medicos_by_especialidad_for_internet(Number(especialidad.codigo), codigoActividadMedica, ipress.codigo,true).subscribe({
       next: ({ data }) => {
 
         const medicos = data.map((medico: MedicoInternet) => ({
-
           codigo: String(medico.codigo_persona),
           nombreCompleto: [
             medico.apellido_paterno.trim().toLocaleUpperCase('es'),
-            medico.apellido_materno.trim().toLocaleUpperCase('es'),
-            this.formatearNombres(medico.nombres)
-          ].filter(Boolean).join(' '),cmp: '', especialidad: especialidad.nombre,fotoUrl: null
+            medico.apellido_materno.trim().toLocaleUpperCase('es'), this.formatearNombres(medico.nombres)].filter(Boolean).join(' '),
 
+          cmp: '',
+          especialidad: especialidad.nombre,
+          fotoUrl: null
         }));
 
         this.medicos.set(medicos);
@@ -273,19 +289,25 @@ export class ReservaCitasPageComponent implements OnInit {
     });
   }
 
-  /** Consulta las programaciones del médico seleccionado. */
-  listarProgramacionesMedico(): void {
-    const medico = this.medicoSeleccionado();
 
+  listarProgramacionesMedico(): void {
+
+    const medico = this.medicoSeleccionado();
+    const ipress = this.ipressSeleccionada();
+    const especialidad = this.especialidadSeleccionada();
+    const codigoActividadMedica = this.codigoActividadMedica();
+
+    // Limpiar las programaciones de la selección anterior.
     this.programacionesMedico.set([]);
 
-    if (!medico) {
+    if (!medico || !ipress || !especialidad || codigoActividadMedica === null) {
       return;
     }
 
-    this.programacion_medicos_service.list_prog_by_medico( Number(medico.codigo),true
+    this.cita_service.list_prog_by_medico(Number(medico.codigo),ipress.codigo,codigoActividadMedica, Number(especialidad.codigo),true
     ).subscribe({
       next: ({ data }) => {
+
         this.programacionesMedico.set(data);
 
         console.log('Programaciones del médico:', data);
@@ -315,7 +337,9 @@ export class ReservaCitasPageComponent implements OnInit {
 
 
   readonly pasos = computed<TabItem[]>(() => {
+
     const habilitado = this.pasoHabilitado();
+    const citaRegistrada = this.codigoCita() !== null;
 
     return [
       { id: '1', label: 'Afiliado' },
@@ -325,9 +349,13 @@ export class ReservaCitasPageComponent implements OnInit {
       { id: '5', label: 'Médico' },
       { id: '6', label: 'Fecha' },
       { id: '7', label: 'Impresión' },
-    ].map((paso, index) => ({...paso,disabled: index + 1 > habilitado,}));
+    ].map((paso, index) => ({
+      ...paso,
+      disabled: citaRegistrada
+        ? paso.id !== '7'
+        : index + 1 > habilitado,
+    }));
   });
-
 
   readonly pasosCompletados = computed(() =>
     Array.from({ length: this.pasoActual() - 1 },(_, index) => String(index + 1))
@@ -335,11 +363,15 @@ export class ReservaCitasPageComponent implements OnInit {
 
 
   seleccionarPaso(id: string): void {
+
     const paso = Number(id);
 
-    if (
-      !Number.isInteger(paso) || paso < 1 ||paso > this.pasoHabilitado()
-    ) {
+    // Impedir regresar a pasos anteriores si la cita ya fue registrada.
+    if (this.codigoCita() !== null && paso !== 7) {
+      return;
+    }
+
+    if (!Number.isInteger(paso) ||paso < 1 ||paso > this.pasoHabilitado() ) {
       return;
     }
 
@@ -417,6 +449,7 @@ export class ReservaCitasPageComponent implements OnInit {
     this.busquedaEspecialidad.set('');
     this.comprobantePdf.set(null);
     this.pasoHabilitado.set(2);
+    this.listarIpress();
     this.avanzarPaso();
   }
 
@@ -452,32 +485,31 @@ export class ReservaCitasPageComponent implements OnInit {
   });
 
   /** Catálogo de imágenes asociado a los códigos reales de especialidades. */
-  private readonly catalogoImagenesEspecialidades = [
-    { codigo: '4', nombre: 'CARDIOLOGÍA', imagen: 'cardiologia' },
-    { codigo: '5', nombre: 'CIRUGÍA GENERAL', imagen: 'cirugia_general' },
-    { codigo: '6', nombre: 'CIRUGÍA PLÁSTICA', imagen: 'cirugia_plastica' },
-    { codigo: '7', nombre: 'UROLOGÍA', imagen: 'urologia' },
-    { codigo: '8', nombre: 'OTORRINOLARINGOLOGÍA - CIRUGÍA DE CABEZA Y CUELLO', imagen: 'otorrinolaringologia' },
-    { codigo: '10', nombre: 'OFTALMOLOGÍA', imagen: 'oftalmologia' },
-    { codigo: '11', nombre: 'GASTROENTEROLOGÍA', imagen: 'gastroenterologia' },
-    { codigo: '13', nombre: 'MEDICINA INTERNA', imagen: 'medicina_interna' },
-    { codigo: '14', nombre: 'PSICOLOGÍA', imagen: 'psicologia' },
-    { codigo: '15', nombre: 'PSIQUIATRÍA', imagen: 'psiquiatria' },
-    { codigo: '16', nombre: 'NEUMOLOGÍA', imagen: 'neumologia' },
-    { codigo: '17', nombre: 'NEUROLOGÍA', imagen: 'neurologia' },
-    { codigo: '18', nombre: 'CIRUGÍA TÓRAX Y CARDIOVASCULAR', imagen: 'cirugia_torax_y_cardiovascular' },
-    { codigo: '19', nombre: 'DERMATOLOGÍA', imagen: 'dermatologia' },
-    { codigo: '20', nombre: 'MEDICINA FÍSICA Y REHABILITACIÓN', imagen: 'medicina_fisica_y_rehabilitacion' },
-    { codigo: '22', nombre: 'REUMATOLOGÍA', imagen: 'reumatologia' },
-    { codigo: '23', nombre: 'TRAUMATOLOGÍA', imagen: 'traumatologia' },
-    { codigo: '24', nombre: 'NEFROLOGÍA', imagen: 'nefrologia' },
-    { codigo: '26', nombre: 'ENDOCRINOLOGÍA', imagen: 'endocrinologia' },
-    { codigo: '46', nombre: 'ONCOLOGÍA', imagen: 'oncologia' },
-    { codigo: '48', nombre: 'HEMATOLOGÍA', imagen: 'hematologia' },
-    { codigo: '63', nombre: 'LABORATORIO', imagen: 'laboratorio' },
-    { codigo: '67', nombre: 'INFECTOLOGÍA', imagen: 'infectologia' }
-  ];
-
+private readonly catalogoImagenesEspecialidades = [
+  { codigo: '2', nombre: 'CARDIOLOGÍA', imagen: 'cardiologia' },
+  { codigo: '34', nombre: 'CIRUGÍA GENERAL', imagen: 'cirugia_general' },
+  { codigo: '37', nombre: 'CIRUGÍA PLÁSTICA', imagen: 'cirugia_plastica' },
+  { codigo: '31', nombre: 'UROLOGÍA', imagen: 'urologia' },
+  { codigo: '30', nombre: 'OTORRINOLARINGOLOGÍA', imagen: 'otorrinolaringologia' },
+  { codigo: '29', nombre: 'OFTALMOLOGÍA', imagen: 'oftalmologia' },
+  { codigo: '6', nombre: 'GASTROENTEROLOGÍA', imagen: 'gastroenterologia' },
+  { codigo: '15', nombre: 'MEDICINA INTERNA', imagen: 'medicina_interna' },
+  { codigo: '54', nombre: 'PSICOLOGÍA', imagen: 'psicologia' },
+  { codigo: '25', nombre: 'PSIQUIATRÍA', imagen: 'psiquiatria' },
+  { codigo: '18', nombre: 'NEUMOLOGÍA', imagen: 'neumologia' },
+  { codigo: '19', nombre: 'NEUROLOGÍA', imagen: 'neurologia' },
+  { codigo: '32', nombre: 'CIRUGÍA CARDIOVASCULAR', imagen: 'cirugia_torax_y_cardiovascular' },
+  { codigo: '33', nombre: 'CIRUGÍA DE TÓRAX', imagen: 'cirugia_torax_y_cardiovascular' },
+  { codigo: '4', nombre: 'DERMATOLOGÍA', imagen: 'dermatologia' },
+  { codigo: '13', nombre: 'MEDICINA FÍSICA Y REHABILITACIÓN', imagen: 'medicina_fisica_y_rehabilitacion' },
+  { codigo: '26', nombre: 'REUMATOLOGÍA', imagen: 'reumatologia' },
+  { codigo: '27', nombre: 'TRAUMATOLOGÍA', imagen: 'traumatologia' },
+  { codigo: '16', nombre: 'NEFROLOGÍA', imagen: 'nefrologia' },
+  { codigo: '5', nombre: 'ENDOCRINOLOGÍA', imagen: 'endocrinologia' },
+  { codigo: '23', nombre: 'ONCOLOGÍA MÉDICA', imagen: 'oncologia' },
+  { codigo: '10', nombre: 'HEMATOLOGÍA', imagen: 'hematologia' },
+  { codigo: '11', nombre: 'INFECTOLOGÍA', imagen: 'infectologia' }
+];
   /** Especialidades disponibles devueltas por el backend. */
   readonly especialidades = signal<{codigo: string;nombre: string; imagen: string;}[]>([]);
 
@@ -628,8 +660,10 @@ export class ReservaCitasPageComponent implements OnInit {
     this.modalHorarios()?.abrir();
   }
 
+  /** Confirma y registra la cita seleccionada. */
   async confirmarHorarioReserva(horario: Horario_grid_item): Promise<void> {
-    if (!horario.disponible) {
+
+    if (!horario.disponible || this.procesandoReserva() || this.codigoCita() !== null) {
       return;
     }
 
@@ -640,47 +674,85 @@ export class ReservaCitasPageComponent implements OnInit {
     const medico = this.medicoSeleccionado();
     const programacion = this.programacionSeleccionada();
 
-    if ( !afiliado || !tipoAtencion ||!ipress ||!especialidad ||!medico || !programacion ||!programacion.disponible) {
+    if ( !afiliado ||!tipoAtencion || !ipress || !especialidad || !medico ||!programacion ||!programacion.disponible
+    ) {
       return;
     }
 
-    const confirmado = await this.alertDialog()?.open({
-      tipo: 'confirm',
-      variante: 'reserva-cita',
-      diseno: 'centrado',
-      titulo: '¿Estás seguro de reservar la cita?',
-      mensaje: 'Verifica los datos de tu cita antes de confirmar.',
-      imagen: 'doctor_citas',
-      ancho: '440px',
-      texto_confirmar: 'Sí, estoy seguro',
-      texto_cancelar: 'No',
-      detalles: [
-        { etiqueta: 'AFILIADO', valor: afiliado.nombreCompleto },
-        { etiqueta: 'TIPO DE ATENCIÓN', valor: tipoAtencion },
-        { etiqueta: 'IPRESS', valor: ipress.nombre },
-        { etiqueta: 'ESPECIALIDAD', valor: especialidad.nombre },
-        { etiqueta: 'MÉDICO', valor: medico.nombreCompleto },
-        { etiqueta: 'DÍA', valor: programacion.fecha },
-        { etiqueta: 'TURNO', valor: programacion.turno },
-        { etiqueta: 'HORA', valor: horario.hora }
-      ]
-    });
+    this.procesandoReserva.set(true);
 
-    if (!confirmado) {
+    try {
+
+      // Confirmar los datos de la reserva.
+      const confirmado = await this.alertDialog()?.open({
+        tipo: 'confirm',
+        variante: 'reserva-cita',
+        diseno: 'centrado',
+        titulo: '¿Estás seguro de reservar la cita?',
+        mensaje: 'Verifica los datos de tu cita antes de confirmar.',
+        imagen: 'doctor_citas',
+        ancho: '440px',
+        texto_confirmar: 'Sí, estoy seguro',
+        texto_cancelar: 'No',
+        detalles: [
+          { etiqueta: 'AFILIADO', valor: afiliado.nombreCompleto },
+          { etiqueta: 'TIPO DE ATENCIÓN', valor: tipoAtencion },
+          { etiqueta: 'IPRESS', valor: ipress.nombre },
+          { etiqueta: 'ESPECIALIDAD', valor: especialidad.nombre },
+          { etiqueta: 'MÉDICO', valor: medico.nombreCompleto },
+          { etiqueta: 'DÍA', valor: programacion.fecha },
+          { etiqueta: 'TURNO', valor: programacion.turno },
+          { etiqueta: 'HORA', valor: horario.hora }
+        ]
+      });
+
+      if (!confirmado) {
+        return;
+      }
+
+      this.horaCargando.set(horario.hora);
+
+      // Preparar los datos requeridos por Laravel.
+      const datos: StoreCita = {
+        persona: Number(afiliado.codigo),
+        programacion_personal: programacion.codigo_programacion_medico,
+        hora_cita: horario.hora
+      };
+
+      // Registrar la cita en el backend.
+      const { data } = await firstValueFrom(
+        this.cita_service.store_cita(datos, true)
+      );
+
+      // Guardar el identificador de la cita registrada.
+      this.codigoCita.set(data);
+
+    } catch (error: any) {
+
+      console.error('Error al registrar la cita:', error);
+
+      await this.alertDialog()?.open({
+        tipo: 'error',
+        diseno: 'centrado',
+        titulo: 'No se pudo completar la reserva',
+        mensaje: error?.data?.message || 'Ocurrió un error al registrar la cita. Inténtelo nuevamente.',
+        texto_confirmar: 'Entendido',
+        mostrar_cancelar: false,
+        ancho: '440px'
+      });
+
       return;
+
+    } finally {
+
+      this.procesandoReserva.set(false);
+      this.horaCargando.set('');
     }
 
-    // SIMULACIÓN: pendiente de integración con el backend.
-    // Cuando se implemente el registro real, este cierre
-    // debe ejecutarse únicamente después de una respuesta exitosa.
-
-    // Cerrar el modal de horarios.
+    // Cerrar el modal después del registro exitoso.
     this.modalHorarios()?.cerrar();
 
-    // Avanzar al paso 7 después de cerrar la alerta de éxito.
-    this.avanzarPaso();
-
-    // Mostrar la alerta de reserva exitosa.
+    // Mostrar la confirmación de la reserva.
     await this.alertDialog()?.open({
       tipo: 'success',
       variante: 'reserva-exitosa',
@@ -703,32 +775,75 @@ export class ReservaCitasPageComponent implements OnInit {
       }
     });
 
-      // Avanzar al paso 7 después de cerrar la alerta de éxito.
-      this.avanzarPaso();
-    }
-    cerrarReserva(): void {
-      this.router.navigate(['/citas/menu_reservas']);
-    }
-    iniciarNuevaReserva(): void {
-      // Limpiar las selecciones anteriores
-      this.afiliadoSeleccionado.set(null);
-      this.tipoAtencionSeleccionado.set(null);
-      this.ipressSeleccionada.set(null);
-      this.especialidadSeleccionada.set(null);
-      this.medicoSeleccionado.set(null);
+    // Avanzar al paso de impresión.
+    this.avanzarPaso();
+    // Obtener el comprobante de la cita registrada.
+    await this.obtenerComprobanteCita();
+  }
 
-      // Limpiar búsqueda y programación
-      this.busquedaEspecialidad.set('');
-      this.programacionSeleccionada.set(null);
-      this.horariosProgramacion.set([]);
+  /** Obtiene el comprobante PDF de la cita registrada. */
+  async obtenerComprobanteCita(): Promise<void> {
 
-      // Limpiar comprobante
-      this.comprobantePdf.set(null);
+    const codigo = this.codigoCita();
 
-      // Reiniciar el asistente
-      this.pasoHabilitado.set(1);
-      this.pasoActual.set(1);
+    if (codigo === null) {
+      return;
     }
+
+    this.comprobantePdf.set(null);
+
+    try {
+
+      const archivo = await firstValueFrom(this.cita_service.pdf_cita(codigo, true));
+      this.comprobantePdf.set(archivo);
+
+    } catch (error) {
+
+      console.error('Error al obtener el comprobante:', error);
+
+      await this.alertDialog()?.open({
+        tipo: 'warning',
+        diseno: 'centrado',
+        titulo: 'Comprobante no disponible',
+        mensaje: 'Su cita fue registrada correctamente, pero no se pudo obtener el comprobante.',
+        texto_confirmar: 'Entendido',
+        mostrar_cancelar: false,
+        ancho: '440px'
+      });
+    }
+  }
+  cerrarReserva(): void {
+    this.router.navigate(['/citas/menu_reservas']);
+  }
+
+    /** Reinicia el proceso de reserva de citas. */
+  iniciarNuevaReserva(): void {
+
+    // Limpiar las selecciones anteriores.
+    this.afiliadoSeleccionado.set(null);
+    this.tipoAtencionSeleccionado.set(null);
+    this.ipressSeleccionada.set(null);
+    this.especialidadSeleccionada.set(null);
+    this.medicoSeleccionado.set(null);
+
+    // Limpiar búsqueda y programación.
+    this.busquedaEspecialidad.set('');
+    this.programacionSeleccionada.set(null);
+    this.programacionesMedico.set([]);
+    this.horariosProgramacion.set([]);
+
+    // Limpiar los datos de la reserva.
+    this.codigoCita.set(null);
+    this.procesandoReserva.set(false);
+    this.horaCargando.set('');
+
+    // Limpiar comprobante.
+    this.comprobantePdf.set(null);
+
+    // Reiniciar el asistente.
+    this.pasoHabilitado.set(1);
+    this.pasoActual.set(1);
+  }
 
 
 

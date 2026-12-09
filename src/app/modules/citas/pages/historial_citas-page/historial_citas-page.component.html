@@ -2,35 +2,20 @@
   titulo="Historial de Citas"
   bodyClass="p-2">
 
-  <!-- Filtros -->
-  <div class="historial-citas__filtros">
-
-    <app-select
-      label="Consultorio"
-      size="sm"
-      placeholder="-- SELECCIONAR --"
-      [options]="consultorios()"
-      [showEmptyOption]="true"
-      emptyOptionLabel="-- SELECCIONAR --"
-    />
-
-    <app-select
-      label="Actividad"
-      size="sm"
-      placeholder="-- SELECCIONAR --"
-      [options]="actividades()"
-      [showEmptyOption]="true"
-      emptyOptionLabel="-- SELECCIONAR --"
-    />
-
-  </div>
+  <!-- Error de consulta -->
+  @if (errorConsulta()) {
+    <div class="historial-citas__error" role="alert">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ errorConsulta() }}</span>
+    </div>
+  }
 
   <!-- Tabla de historial -->
   <div class="historial-citas__tabla">
 
     <app-table
       [columns]="columnasCitas"
-      [rows]="citas()"
+      [rows]="citasTabla()"
       [actions]="accionesCitas"
       actionsLabel="ACCIONES"
       scrollHeight="auto"
@@ -41,4 +26,25 @@
 
   </div>
 
+  <!-- Paginación -->
+  @if (meta(); as paginacion) {
+    @if (paginacion.total > 0) {
+
+      <div class="historial-citas__paginacion">
+
+        <app-pagination
+          [links]="links()"
+          [page]="paginacion"
+          size="sm"
+          (pageChange)="cambiarPagina($event)"
+        />
+
+      </div>
+
+    }
+  }
+
 </app-card-general>
+
+<!-- Modal de comprobante de cita -->
+<app-modal-comprobante-cita />

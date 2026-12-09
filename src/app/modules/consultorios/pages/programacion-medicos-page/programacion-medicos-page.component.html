@@ -1,4 +1,3 @@
-
 <app-card-general
   class="programacion-medicos__filtros"
   titulo="Datos de Consulta"
@@ -10,8 +9,20 @@
 
     <div class="row g-2">
 
+      <!-- UPSS -->
+      <div class="col-12 col-md-6 col-xl">
+        <app-select
+          label="UPSS"
+          placeholder="-- Seleccione UPSS --"
+          size="xs"
+          [required]="true"
+          [options]="upssOpciones()"
+          formControlName="upss"
+        />
+      </div>
+
       <!-- ESPECIALIDADES -->
-      <div class="col-12 col-md-6 col-xl-3">
+      <div class="col-12 col-md-6 col-xl">
         <app-select
           label="ESPECIALIDADES"
           placeholder="-- Seleccione especialidad --"
@@ -23,7 +34,7 @@
       </div>
 
       <!-- MÉDICOS -->
-      <div class="col-12 col-md-6 col-xl-3">
+      <div class="col-12 col-md-6 col-xl">
         <app-select
           label="MÉDICOS"
           placeholder="-- Seleccione médico --"
@@ -35,7 +46,7 @@
       </div>
 
       <!-- FECHA INICIO -->
-      <div class="col-12 col-md-6 col-xl-3">
+      <div class="col-12 col-md-6 col-xl-2">
         <app-input-date
           label="FECHA INICIO"
           type="date"
@@ -47,7 +58,7 @@
       </div>
 
       <!-- FECHA TÉRMINO -->
-      <div class="col-12 col-md-6 col-xl-3">
+      <div class="col-12 col-md-6 col-xl-2">
         <app-input-date
           label="FECHA TÉRMINO"
           type="date"
@@ -62,26 +73,26 @@
         <div class="col-12 mt-2">
           <div class="row align-items-center">
 
-          <div class="col-12 col-md">
-            @if (consultaRealizada()) {
-              <app-badge
-                class="programacion-medicos__badge-horas"
-                [texto]="'HORAS PROGRAMADAS DE ' + mesConsulta() + ':'"
-                [valor]="totalHorasMes()"
-                variante="texto-valor"
-                clases="primary"
-                icon="fa-regular fa-clock"
-                size="md"
-              />
-            }
-          </div>
+            <div class="col-12 col-md">
+              @if (consultaRealizada()) {
+                <app-badge
+                  class="programacion-medicos__badge-horas"
+                  [texto]="'HORAS PROGRAMADAS DE ' + mesConsulta() + ':'"
+                  [valor]="totalHorasMes()"
+                  variante="texto-valor"
+                  clases="primary"
+                  icon="fa-regular fa-clock"
+                  size="md"
+                />
+              }
+            </div>
 
-          <div class="col-12 col-md-auto ms-md-auto pt-3 pt-md-0 text-start text-md-end">
-            <app-button
-              accion="search"
-              type="submit"
-            />
-          </div>
+            <div class="col-12 col-md-auto ms-md-auto pt-3 pt-md-0 text-start text-md-end">
+              <app-button
+                accion="search"
+                type="submit"
+              />
+            </div>
 
           </div>
         </div>

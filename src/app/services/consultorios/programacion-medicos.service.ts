@@ -5,7 +5,7 @@ import { catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
-import { StoreProgramacionMedico, ProgramacionMedicoMes,FiltrosProgramacionMedicoMes, ProgramacionMedicoInternet, } from '../../interfaces/consultorios/programacion-medicos.interface';
+import { StoreProgramacionMedico, ProgramacionMedicoMes,FiltrosProgramacionMedicoMes, ProgramacionMedicoInternet, FiltrosHorasProgramacionMedico, HorasProgramacionMedico, } from '../../interfaces/consultorios/programacion-medicos.interface';
 
 
 @Injectable({
@@ -29,15 +29,12 @@ export class ProgramacionMedicosService {
     );
   }
 
-  list_prog_medico_by_mes(
-    filtros: FiltrosProgramacionMedicoMes,
-    mostrar_loading = false
-  ) {
+  list_prog_medico_by_mes(filtros: FiltrosProgramacionMedicoMes, mostrar_loading = false ) {
     const url = this.baseUrl +'v1/consultorio/programacion_medicos/list_prog_medico_by_mes';
 
     const params = new HttpParams()
       .set('persona', filtros.persona)
-      .set('especialidad', filtros.especialidad)
+      .set('upss_especialidad', filtros.upss_especialidad)
       .set('mes', filtros.mes)
       .set('anio', filtros.anio);
 
@@ -46,6 +43,37 @@ export class ProgramacionMedicosService {
       {
         params,
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+      }
+    ).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
+  }
+  /** Obtiene las horas programadas del médico por período. */
+  find_cant_horas_prog_medico_by_periodo(filtros: FiltrosHorasProgramacionMedico, mostrar_loading = false ) {
+    const url = this.baseUrl + 'v1/consultorio/programacion_medicos/find_cant_horas_prog_medico_by_periodo';
+
+    const params = new HttpParams()
+      .set('persona', filtros.persona)
+      .set('upss_especialidad', filtros.upss_especialidad)
+      .set('hor_mes', filtros.hor_mes)
+      .set('hor_anio', filtros.hor_anio);
+
+    return this.httpClient.get<ResponseInteface<HorasProgramacionMedico>>(
+      url,
+      {
+        params,
+        context: new HttpContext().set(
+          MOSTRAR_LOADING,
+          mostrar_loading
+        ),
       }
     ).pipe(
       map(({ message, data }) => ({ message, data })),

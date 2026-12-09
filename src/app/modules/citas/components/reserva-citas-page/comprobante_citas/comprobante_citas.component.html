@@ -7,19 +7,25 @@
   />
 
   <footer class="comprobante-citas__footer">
-  <app-button
-    text="Cerrar"
-    icon="fa-solid fa-xmark"
-    color="danger"
-    (clicked)="cerrarComprobante()"
-  />
 
-  <app-button
-    text="Nueva reserva"
-    icon="fa-solid fa-plus"
-    color="primary"
-    (clicked)="iniciarNuevaReserva()"
-  />
-</footer>
+    <app-button
+      text="Cerrar"
+      icon="fa-solid fa-xmark"
+      color="danger"
+      (clicked)="cerrarComprobante()"
+    />
+
+    @if (mostrarNuevaReserva()) {
+
+      <app-button
+        text="Nueva reserva"
+        icon="fa-solid fa-plus"
+        color="primary"
+        (clicked)="iniciarNuevaReserva()"
+      />
+
+    }
+
+  </footer>
 
 </section>

@@ -1,0 +1,245 @@
+<app-card-general
+  class="publicacion-programaciones__filtros"
+  titulo="Datos de Consulta"
+  bodyClass="py-2 px-3">
+
+  <form
+    [formGroup]="filtrosForm"
+    (ngSubmit)="consultar()">
+
+    <div class="row g-2">
+
+      <!-- IPRESS -->
+      <div class="col-12 col-md-6 col-xl">
+        <app-select
+          label="IPRESS"
+          placeholder="-- Seleccione IPRESS --"
+          size="xs"
+          [required]="true"
+          [options]="ipressOpciones()"
+          formControlName="ipress"
+        />
+      </div>
+
+      <!-- UPSS -->
+      <div class="col-12 col-md-6 col-xl">
+        <app-select
+          label="UPSS"
+          placeholder="-- Seleccione UPSS --"
+          size="xs"
+          [required]="true"
+          [options]="upssOpciones()"
+          formControlName="upss"
+        />
+      </div>
+
+      <!-- ESPECIALIDADES -->
+      <div class="col-12 col-md-6 col-xl">
+        <app-select
+          label="ESPECIALIDADES"
+          placeholder="-- Seleccione especialidad --"
+          size="xs"
+          [required]="true"
+          [options]="especialidades()"
+          formControlName="especialidad"
+        />
+      </div>
+
+      <!-- MÉDICOS -->
+      <div class="col-12 col-md-6 col-xl">
+        <app-select
+          label="MÉDICOS"
+          placeholder="-- Seleccione médico --"
+          size="xs"
+          [required]="true"
+          [options]="medicos()"
+          formControlName="medico"
+        />
+      </div>
+
+      <!-- FECHA INICIO -->
+      <div class="col-12 col-md-6 col-xl-2">
+        <app-input-date
+          label="FECHA INICIO"
+          type="date"
+          size="xs"
+          [required]="true"
+          [fechaCompacta]="true"
+          formControlName="fecha_inicio"
+        />
+      </div>
+
+      <!-- FECHA TÉRMINO -->
+      <div class="col-12 col-md-6 col-xl-2">
+        <app-input-date
+          label="FECHA TÉRMINO"
+          type="date"
+          size="xs"
+          [required]="true"
+          [fechaCompacta]="true"
+          [min]="fechaMinimaTermino()"
+          [max]="fechaMaximaTermino()"
+          formControlName="fecha_termino"
+        />
+      </div>
+
+      <!-- ESTADO Y BOTÓN CONSULTAR -->
+      <div class="col-12 mt-2">
+
+        <div class="row align-items-end g-2">
+
+          <div class="col-12 col-md-3 col-xl-2">
+
+            <app-select
+              label="ESTADO"
+              placeholder="-- Seleccione estado --"
+              size="xs"
+              [options]="estadosOpciones"
+              formControlName="estado"
+            />
+
+          </div>
+
+          <div class="col-12 col-md-auto ms-md-auto text-start text-md-end">
+
+            <app-button
+              accion="search"
+              type="submit"
+              [disabled]="procesandoPublicacion() || cargandoProgramaciones()"
+            />
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- ERROR DE CONSULTA -->
+      @if (errorConsulta()) {
+
+        <div class="col-12">
+
+          <app-alert
+            [texto]="errorConsulta()"
+            color="danger"
+            size="sm"
+            rounded="sm"
+          />
+
+        </div>
+
+      }
+
+    </div>
+
+  </form>
+
+</app-card-general>
+
+<!-- RESULTADOS -->
+<div class="mt-3">
+
+  <app-card-general
+    titulo="Publicación de Programaciones Médicas"
+    bodyClass="p-2">
+
+    @if (consultaRealizada()) {
+
+      <div class="publicacion-programaciones__barra">
+
+        <!-- CONTADORES DE REGISTROS -->
+        <app-contador-registros
+          [contadores]="contadoresPublicacion()"
+          size="sm"
+          separacion="1rem"
+        />
+
+        <!-- ACCIONES DE SELECCIÓN MÚLTIPLE -->
+        <app-acciones-seleccion-multiple
+          [cantidad]="totalSeleccionadas()"
+          [acciones]="accionesPublicacion()"
+          [procesando]="procesandoPublicacion()"
+          [disabled]="cargandoProgramaciones()"
+          texto_singular="seleccionada"
+          texto_plural="seleccionadas"
+          alineacion="end"
+          size="sm"
+          (accion)="onAccionPublicacion($event)"
+        />
+
+      </div>
+
+      <!-- ADVERTENCIA DE SELECCIÓN MIXTA -->
+      @if (seleccionMixta()) {
+
+        <app-alert
+          class="mb-2"
+          texto="Seleccione programaciones de un mismo estado para realizar la operación."
+          color="warning"
+          size="sm"
+          rounded="sm"
+        />
+
+      }
+
+    }
+
+    <!-- PLANTILLA DE HORARIO -->
+    <ng-template #horarioTemplate let-row>
+
+      <span class="d-inline-flex align-items-center gap-2 text-nowrap">
+
+        <i
+          class="fa-regular fa-clock text-primary"
+          aria-hidden="true">
+        </i>
+
+        {{ row.horario }}
+
+      </span>
+
+    </ng-template>
+
+    <!-- PLANTILLA DE ESTADO -->
+    <ng-template #estadoTemplate let-row>
+
+      <app-status-circle
+        [clases]="row.publicado === 1 ? 'success' : 'warning'"
+        [texto]="row.publicado === 1 ? 'Publicado' : 'Pendiente'"
+        [colorearTexto]="true"
+        size="sm"
+      />
+
+    </ng-template>
+
+    <!-- TABLA DE PROGRAMACIONES -->
+    <div class="publicacion-programaciones__tabla">
+
+      <app-table
+        [columns]="columnasProgramacion"
+        [rows]="programacionesFiltradas()"
+        [cellTemplates]="{
+          horario: horarioTemplate,
+          publicado: estadoTemplate
+        }"
+        [loading]="cargandoProgramaciones()"
+        selectionMode="checkbox"
+        selectionKey="id"
+        selectionSize="sm"
+        [selectedKeys]="seleccionados()"
+        [selectionDisabled]="procesandoPublicacion()"
+        [showSelectAll]="true"
+        scrollHeight="auto"
+        size="sm"
+        emptyMessage="No se encontraron programaciones médicas."
+        (selectionChange)="onSeleccionChange($event)"
+      />
+
+    </div>
+
+  </app-card-general>
+
+</div>
+
+<!-- CONFIRMACIÓN Y RESULTADO DE OPERACIONES -->
+<app-alert-dialog #alertaPublicacion />

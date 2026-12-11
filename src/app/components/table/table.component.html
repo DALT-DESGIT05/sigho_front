@@ -12,10 +12,13 @@
                 </ng-container>
               } @else if (selectionMode() === 'checkbox' && showSelectAll()) {
                 <app-check
-                  ariaLabel="Seleccionar filas visibles"
-                  [checked]="allVisibleSelected()"
-                  (checkedChange)="toggleAllVisible($any($event))">
-                </app-check>
+                ariaLabel="Seleccionar filas visibles"
+                [checked]="allVisibleSelected()"
+                [indeterminate]="someVisibleSelected()"
+                [disabled]="selectionBlocked() || tableRows().length === 0"
+                [size]="selectionSize()"
+                (checkedChange)="toggleAllVisible($event)"
+              />
               }
             </th>
           }
@@ -55,8 +58,10 @@
                   <app-check
                     ariaLabel="Seleccionar fila"
                     [checked]="isSelected(row)"
-                    (checkedChange)="toggleSelection(row, $any($event))">
-                  </app-check>
+                    [disabled]="selectionBlocked()"
+                    [size]="selectionSize()"
+                    (checkedChange)="toggleSelection(row, $event)"
+                  />
                 } @else if (selectionMode() === 'radio') {
                   <app-radio
                     name="table-row-selection"

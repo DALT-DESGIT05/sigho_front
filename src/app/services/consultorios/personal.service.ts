@@ -47,4 +47,23 @@ export class PersonalService {
       })
     );
   }
+
+  find_medico_by_especialidad_ipress(especialidad: number,ipress: number,mostrar_loading = false) {
+    const url = this.baseUrl + 'v1/personal/personal/find_medico_by_especialidad_ipress';
+
+    return this.httpClient.get<ResponseInteface<Array<Medico>>>(url, {
+      params: { especialidad, ipress },
+      context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
+  }
 }

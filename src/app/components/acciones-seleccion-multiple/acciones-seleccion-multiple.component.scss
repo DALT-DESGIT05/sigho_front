@@ -1,0 +1,17 @@
+:host { display: block; }
+
+.acciones-seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.acciones-seleccion--start { justify-content: flex-start; }
+.acciones-seleccion--center { justify-content: center; }
+.acciones-seleccion--end { justify-content: flex-end; }
+
+.acciones-seleccion__contador {
+  color: var(--palette-secondary-text);
+  font-size: .75rem;
+}

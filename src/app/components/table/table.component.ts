@@ -46,6 +46,9 @@ export class TableComponent<T extends object = object> {
   readonly selectionKey = input('id');
   readonly selectedKeys = input<Array<string | number>>([]);
 
+  readonly selectionDisabled = input(false);
+  readonly selectionSize = input<ComponentSize>('md');
+
   readonly highlightedRowKey = input<string | number | null>(null);
 
   readonly selectionHeaderTemplate = input<TemplateRef<TableSelectionTemplateContext<T>>>();
@@ -303,10 +306,30 @@ progressWidth(column: TableColumn<T>, row: T): string | number {
       && this.rowSelectionKey(row) === String(this.highlightedRowKey());
   }
 
-  readonly allVisibleSelected = computed(() => this.tableRows().length > 0 && this.tableRows().every(row => this.isSelected(row)));
+  readonly allVisibleSelected = computed(() =>
+    this.tableRows().length > 0 &&
+    this.tableRows().every(row => this.isSelected(row))
+  );
+
+  // Selección parcial de filas visibles
+  readonly someVisibleSelected = computed(() =>
+    this.tableRows().some(row => this.isSelected(row)) &&
+    !this.allVisibleSelected()
+  );
+
+  // Bloqueo temporal de selección
+  readonly selectionBlocked = computed(() =>
+    this.selectionDisabled() || this.loading()
+  );
 
   toggleSelection(row: T, selected?: boolean | Event): void {
+
+    if (this.selectionBlocked()) {
+      return;
+    }
+
     const key = this.rowSelectionKey(row);
+
     if (!key) {
       return;
     }
@@ -314,24 +337,53 @@ progressWidth(column: TableColumn<T>, row: T): string | number {
     const shouldSelect = selected === undefined
       ? !this.selectedKeySet().has(key)
       : this.resolveCheckedValue(selected);
+
     if (shouldSelect) {
-      this.selectedKeySet.update(keys => this.selectionMode() === 'radio' ? new Set([key]) : new Set(keys).add(key));
+
+      this.selectedKeySet.update(keys =>
+        this.selectionMode() === 'radio'
+          ? new Set([key])
+          : new Set(keys).add(key)
+      );
+
     } else {
-      this.selectedKeySet.update(keys => { const next = new Set(keys); next.delete(key); return next; });
+
+      this.selectedKeySet.update(keys => {
+        const next = new Set(keys);
+        next.delete(key);
+        return next;
+      });
+
     }
+
     this.emitSelection(row, shouldSelect);
   }
 
   toggleAllVisible(selected: boolean | Event): void {
+
+    if (this.selectionBlocked() || this.tableRows().length === 0) {
+      return;
+    }
+
     const shouldSelect = this.resolveCheckedValue(selected);
+
     const nextKeys = new Set(this.selectedKeySet());
+
     this.tableRows().forEach(row => {
+
       const key = this.rowSelectionKey(row);
+
       if (key) {
-        shouldSelect ? nextKeys.add(key) : nextKeys.delete(key);
+        shouldSelect
+          ? nextKeys.add(key)
+          : nextKeys.delete(key);
       }
+
     });
-    this.selectedKeySet.set(nextKeys); this.emitSelection();
+
+    this.selectedKeySet.set(nextKeys);
+
+    this.emitSelection();
   }
 
   private emitSelection(row?: T, selected?: boolean): void {

@@ -1,9 +1,38 @@
-<span
-  class="status-dot"
-  [class]="clases()"
-  [class.status-dot--xs]="size() === 'xs'"
-  [class.status-dot--sm]="size() === 'sm'"
-  [class.status-dot--md]="size() === 'md'"
-  [class.status-dot--lg]="size() === 'lg'"
-  [title]="title()">
-</span>
+@if (texto()) {
+
+  <span
+    class="status-content"
+    [class]="'status-content--' + size()"
+    [title]="title()">
+
+    <ng-container [ngTemplateOutlet]="circulo" />
+
+    <span
+      class="status-text"
+      [class]="colorearTexto() ? 'status-text--' + clases() : ''">
+
+      {{ texto() }}
+
+    </span>
+
+  </span>
+
+} @else {
+
+  <ng-container [ngTemplateOutlet]="circulo" />
+
+}
+
+<ng-template #circulo>
+
+  <span
+    class="status-dot"
+    [class]="clases()"
+    [class.status-dot--xs]="size() === 'xs'"
+    [class.status-dot--sm]="size() === 'sm'"
+    [class.status-dot--md]="size() === 'md'"
+    [class.status-dot--lg]="size() === 'lg'"
+    [title]="title()">
+  </span>
+
+</ng-template>

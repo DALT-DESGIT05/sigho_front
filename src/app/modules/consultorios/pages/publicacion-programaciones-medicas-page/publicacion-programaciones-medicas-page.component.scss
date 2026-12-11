@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+// ==========================================
+// FILTROS
+// ==========================================
+
+.publicacion-programaciones__filtros {
+  position: relative;
+  z-index: 3;
+}
+
+:host ::ng-deep
+.publicacion-programaciones__filtros > .app-card-general {
+  overflow: visible;
+}
+
+// ==========================================
+// TABLA
+// ==========================================
+
+.publicacion-programaciones__tabla {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+// ==========================================
+// BARRA SUPERIOR
+// ==========================================
+
+.publicacion-programaciones__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+
+  padding: .35rem .5rem .75rem;
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 767.98px) {
+
+  .publicacion-programaciones__barra {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .65rem;
+  }
+
+}

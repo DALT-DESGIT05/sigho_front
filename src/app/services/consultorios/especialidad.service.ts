@@ -72,4 +72,24 @@ export class EspecialidadService {
     );
   }
 
+  list_especialidad_by_ipress_upss(ipress: number,ipress_unidad_productora: number,mostrar_loading = false) {
+    const url = this.baseUrl + 'v1/consultorio/especialidad/list_especialidad_by_ipress_upss';
+    const params = new HttpParams().set('ipress', ipress).set('ipress_unidad_productora', ipress_unidad_productora);
+
+    return this.httpClient.get<ResponseInteface<Array<Especialidad>>>(url, {
+      params,
+      context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
+  }
+
 }

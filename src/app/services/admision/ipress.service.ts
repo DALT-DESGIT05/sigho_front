@@ -34,4 +34,22 @@ export class IpressService {
     );
   }
 
+  list_actmed(mostrar_loading = false) {
+
+    const url = this.baseUrl + 'v1/admision/ipress/list_actmed';
+
+    return this.httpClient.get<ResponseInteface<Ipress[]>>(url, {context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
+  }
+
 }

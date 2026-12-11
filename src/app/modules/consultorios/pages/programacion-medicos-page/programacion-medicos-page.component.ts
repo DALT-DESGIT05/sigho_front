@@ -16,7 +16,6 @@ import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-
 import { UpssService } from '../../../../services/consultorios/upss.service';
 import { Upss } from '../../../../interfaces/consultorios/upss.interface';
 import { Especialidad } from '../../../../interfaces/consultorios/especialidad.interface';
-import { BadgeComponent } from '../../../../components/badge/badge.component';
 
 
 @Component({
@@ -24,7 +23,6 @@ import { BadgeComponent } from '../../../../components/badge/badge.component';
   standalone: true,
   imports:[
             ReactiveFormsModule,CardGeneralComponent, SelectComponent,InputDateComponent,ButtonComponent, TableComponent, ModalProgramacionComponent,AlertDialogComponent,
-            BadgeComponent
 
 
           ],

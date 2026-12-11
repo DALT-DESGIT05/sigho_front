@@ -1,0 +1,25 @@
+@if (mostrar_barra()) {
+  <div class="acciones-seleccion" [class]="'acciones-seleccion--' + alineacion()">
+    @if (mostrar_contador()) {
+      <span class="acciones-seleccion__contador">
+        <strong>{{ cantidad() }}</strong> {{ cantidad() === 1 ? texto_singular() : texto_plural() }}
+      </span>
+    }
+    @for (item of acciones_visibles(); track item.id) {
+      <app-button
+        [action]="item.action ?? null"
+        [texto]="item.label"
+        [icon]="item.icon ?? ''"
+        [color]="item.color"
+        [variant]="item.variant ?? 'solid'"
+        [outlineHover]="item.outlineHover ?? 'fill'"
+        [size]="size()"
+        [disabled]="disabled() || procesando() || !!item.disabled|| !!item.loading"
+        [loading]="!!item.loading"
+        [title]="item.title ?? ''"
+        [iconOnly]="!!item.iconOnly"
+        (clicked)="seleccionar_accion(item)"
+      />
+    }
+  </div>
+}

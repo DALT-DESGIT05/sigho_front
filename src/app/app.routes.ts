@@ -13,6 +13,13 @@ export const routes: Routes = [
     loadChildren: () => import('./modules/home/home.routes').then((m) => m.homeRoutes),
   },
   {
+    path: 'dashboard',
+    component: DashboardLayoutComponent,
+    canActivate: [isAuthenticatedGuard],
+    canActivateChild: [isAuthenticatedGuard],
+    loadChildren: () =>import('./modules/dashboard/dashboard.routes').then((m) => m.dashboardRoutes),
+  },
+  {
     path: 'citas',
     component: DashboardLayoutComponent,
     canActivate: [isAuthenticatedGuard],

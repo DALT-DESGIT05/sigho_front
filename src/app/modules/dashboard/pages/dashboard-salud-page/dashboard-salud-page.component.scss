@@ -1,0 +1,157 @@
+:host {
+  display: block;
+
+  --palette-primary-fap: #38658c;
+}
+
+// ==========================================
+// DASHBOARD DE SALUD
+// ==========================================
+
+.dashboard-salud {
+  display: flex;
+  flex-direction: column;
+
+  gap: 1.25rem;
+  width: 100%;
+
+  padding: .75rem;
+}
+
+// ==========================================
+// ALERT INFORMATIVO DEL DASHBOARD
+// ==========================================
+
+.dashboard-salud__encabezado {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+}
+
+.dashboard-salud__alert {
+  --palette-warning-100: #faf5e9;
+  --palette-warning-200: #e9dfc8;
+  --palette-warning-text: #786747;
+
+  display: block;
+  flex-shrink: 0;
+  width: fit-content;
+  margin-left: auto;
+
+  background-color: #faf5e9;
+  border-radius: 10px;
+}
+
+.dashboard-salud__titulo {
+  margin: 0;
+
+  color: var(--palette-primary-fap);
+
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.dashboard-salud__descripcion {
+  margin: 0;
+
+  color: var(--palette-gray-600);
+
+  font-size: .85rem;
+  font-weight: 400;
+}
+
+// ==========================================
+// DISTRIBUCIÓN DE TARJETAS
+// ==========================================
+
+.dashboard-salud__grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 1.25rem;
+  width: 100%;
+
+  align-items: stretch;
+
+  app-card {
+    position: relative;
+    display: block;
+
+    min-width: 0;
+    height: 100%;
+
+    transform: translateY(0) scale(1);
+
+    transition: transform .25s ease;
+
+    &:hover {
+      z-index: 2;
+
+      transform: translateY(-4px) scale(1.005);
+    }
+
+    &:active {
+      transform: translateY(-1px) scale(1);
+    }
+  }
+}
+
+// ==========================================
+// ACCESIBILIDAD
+// ==========================================
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-salud__grid app-card {
+    transition: none;
+
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+// ==========================================
+// RESPONSIVE - ESCRITORIO MEDIANO
+// ==========================================
+
+@media (max-width: 1399.98px) {
+  .dashboard-salud__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// ==========================================
+// RESPONSIVE - TABLET
+// ==========================================
+
+@media (max-width: 991.98px) {
+  .dashboard-salud__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+// ==========================================
+// RESPONSIVE - MÓVIL
+// ==========================================
+
+@media (max-width: 575.98px) {
+  .dashboard-salud {
+    padding: .5rem;
+    gap: 1rem;
+  }
+
+  .dashboard-salud__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+
+  .dashboard-salud__titulo {
+    font-size: 1.15rem;
+  }
+}

@@ -41,3 +41,45 @@
   padding: 8px 12px;
   width: fit-content;
 }
+.programacion-medicos__horas {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  font-size: .8rem;
+  color: var(--palette-primary-fap);
+
+  i {
+    font-size: .85rem;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+}
+// .programacion-medicos__horas {
+//   display: inline-flex;
+//   align-items: center;
+//   flex-wrap: wrap;
+//   gap: .4rem;
+
+//   font-size: .8rem;
+//   color: var(--palette-primary-fap);
+
+//   background: transparent;
+//   border: none;
+//   border-radius: 0;
+//   box-shadow: none;
+//   padding: 0;
+//   margin: 0;
+//   width: auto;
+//   min-width: 0;
+
+//   i {
+//     font-size: .85rem;
+//   }
+
+//   strong {
+//     font-weight: 700;
+//   }
+// }

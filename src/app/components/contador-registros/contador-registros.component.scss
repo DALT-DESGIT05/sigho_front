@@ -1,0 +1,32 @@
+:host { display: block; }
+
+.contadores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: .875rem;
+}
+
+.contadores--xs { font-size: .6rem; }
+.contadores--sm { font-size: .75rem; }
+.contadores--lg { font-size: 1rem; }
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  font-weight: 400;
+}
+
+.contador__circulo { display: inline-flex; align-items: center; }
+.contador--primary { color: var(--palette-primary-text); }
+.contador--danger { color: var(--palette-danger-text); }
+.contador--success { color: var(--palette-success-text); }
+.contador--warning { color: var(--palette-warning-text); }
+.contador--secondary { color: var(--palette-secondary-text); }
+.contador--info { color: var(--palette-info-text); }
+.contador--purple { color: var(--palette-purple-text); }
+.contador--fuchsia { color: var(--palette-fuchsia-text); }
+.contador--indigo { color: var(--palette-indigo); }
+.contador--fap { color: var(--palette-primary-fap-text); }
+

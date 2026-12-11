@@ -1,3 +1,7 @@
+// ==========================================
+// CÍRCULO DE ESTADO
+// ==========================================
+
 .status-dot {
   display: inline-block;
   width: 14px;
@@ -6,9 +10,33 @@
   border-radius: 50%;
 }
 
-.status-dot--sm { width: 10px; height: 10px; }
-.status-dot--xs { width: 7px; height: 7px; }
-.status-dot--lg { width: 18px; height: 18px; }
+// ==========================================
+// TAMAÑOS DEL CÍRCULO
+// ==========================================
+
+.status-dot--xs {
+  width: 7px;
+  height: 7px;
+}
+
+.status-dot--sm {
+  width: 10px;
+  height: 10px;
+}
+
+.status-dot--md {
+  width: 14px;
+  height: 14px;
+}
+
+.status-dot--lg {
+  width: 18px;
+  height: 18px;
+}
+
+// ==========================================
+// COLORES INSTITUCIONALES
+// ==========================================
 
 .primary {
   background-color: var(--palette-primary);
@@ -49,5 +77,97 @@
   background-color: var(--palette-fuchsia);
   border-color: var(--palette-fuchsia-600);
 }
-.status-dot--md { width: 14px; height: 14px; }
 
+.indigo {
+  background-color: var(--palette-indigo);
+  border-color: var(--palette-indigo);
+}
+
+.fap {
+  background-color: var(--palette-primary-fap);
+  border-color: var(--palette-primary-fap-600);
+}
+
+// ==========================================
+// CONTENEDOR CON TEXTO OPCIONAL
+// ==========================================
+
+.status-content {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  vertical-align: middle;
+}
+
+.status-content .status-dot {
+  flex-shrink: 0;
+}
+
+.status-text {
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+// ==========================================
+// TAMAÑOS DEL TEXTO
+// ==========================================
+
+.status-content--xs {
+  font-size: .6rem;
+}
+
+.status-content--sm {
+  font-size: .75rem;
+}
+
+.status-content--md {
+  font-size: .875rem;
+}
+
+.status-content--lg {
+  font-size: 1rem;
+}
+
+// ==========================================
+// COLORES OPCIONALES DEL TEXTO
+// ==========================================
+
+.status-text--primary {
+  color: var(--palette-primary-text);
+}
+
+.status-text--danger {
+  color: var(--palette-danger-text);
+}
+
+.status-text--success {
+  color: var(--palette-success-text);
+}
+
+.status-text--warning {
+  color: var(--palette-warning-text);
+}
+
+.status-text--secondary {
+  color: var(--palette-secondary-text);
+}
+
+.status-text--info {
+  color: var(--palette-info-text);
+}
+
+.status-text--purple {
+  color: var(--palette-purple-text);
+}
+
+.status-text--fuchsia {
+  color: var(--palette-fuchsia-text);
+}
+
+.status-text--indigo {
+  color: var(--palette-indigo);
+}
+
+.status-text--fap {
+  color: var(--palette-primary-fap-text);
+}

@@ -91,3 +91,26 @@ export interface HorasProgramacionMedico {
   cant_horas: string;
   cant_minutos: number;
 }
+
+/** Filtros para consultar programaciones médicas por mes e IPRESS. */
+export interface FiltrosProgramacionMedicoMesIpress
+  extends FiltrosProgramacionMedicoMes {
+  ipress: number;
+}
+
+/** Datos para publicar o despublicar programaciones médicas por IPRESS. */
+export interface PublicacionProgramacionMedicoIpress {
+  ipress: number;
+  programacion_medico: number[];
+}
+
+/** Modelo de presentación para la tabla de publicación de programaciones. */
+export interface PublicacionProgramacionMedico {
+  id: number;
+  fecha: string;
+  turno: string;
+  actividad_medica: string;
+  ipress: string;
+  horario: string;
+  publicado: number;
+}

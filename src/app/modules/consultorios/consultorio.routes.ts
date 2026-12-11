@@ -64,6 +64,11 @@ export const consultorioRoutes: Routes = [
     path: 'hojas-de-teleconsulta-consulta-externa-medico',
     loadComponent: () =>import('./pages/consulta-externa-medico-page/hojas-de-teleconsulta-consulta-externa-medico-page/hojas-de-teleconsulta-consulta-externa-medico-page.component').then(m => m.HojasDeTeleconsultaConsultaExternaMedicoPageComponent)
   },
+  {
+    path: 'publicacion-programacion-medicos',
+    loadComponent: () => import('./pages/publicacion-programaciones-medicas-page/publicacion-programaciones-medicas-page.component').then(m => m.PublicacionProgramacionesMedicasPageComponent)
+  },
+
 
 
 

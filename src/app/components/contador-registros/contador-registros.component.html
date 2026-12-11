@@ -1,0 +1,18 @@
+<div class="contadores" [class]="'contadores--' + size()" [style.gap]="separacion()">
+  @for (contador of contadores_visibles(); track contador.id) {
+    <span class="contador" [class]="'contador--' + (contador.color ?? 'secondary')" [attr.title]="contador.tooltip || null">
+      @if (contador.icono) {
+        <i [class]="contador.icono" aria-hidden="true"></i>
+      }
+      @if (contador.indicador_circular) {
+        <app-status-circle
+          class="contador__circulo"
+          [clases]="contador.color ?? 'secondary'"
+          [size]="size()"
+          aria-hidden="true"
+        />
+      }
+      <span>{{ contador.etiqueta }}: <strong>{{ contador.valor }}</strong></span>
+    </span>
+  }
+</div>

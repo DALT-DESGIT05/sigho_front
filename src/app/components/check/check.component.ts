@@ -28,6 +28,7 @@ export class CheckComponent implements ControlValueAccessor {
   readonly ariaLabel = input('');
   readonly disabled = input(false, { transform: (value: boolean | string) => value === '' || value === true || value === 'true' });
   readonly checked = input(false, { transform: (value: boolean | string) => value === '' || value === true || value === 'true' });
+  readonly indeterminate = input(false, {transform: (value: boolean | string) =>value === '' || value === true || value === 'true'});
 
   readonly checkedChange = output<boolean>();
   readonly change = output<Event>();

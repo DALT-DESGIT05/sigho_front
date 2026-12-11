@@ -65,6 +65,8 @@
           size="xs"
           [required]="true"
           [fechaCompacta]="true"
+          [min]="fechaMinimaTermino()"
+          [max]="fechaMaximaTermino()"
           formControlName="fecha_termino"
         />
       </div>
@@ -75,15 +77,15 @@
 
             <div class="col-12 col-md">
               @if (consultaRealizada()) {
-                <app-badge
-                  class="programacion-medicos__badge-horas"
-                  [texto]="'HORAS PROGRAMADAS DE ' + mesConsulta() + ':'"
-                  [valor]="totalHorasMes()"
-                  variante="texto-valor"
-                  clases="primary"
-                  icon="fa-regular fa-clock"
-                  size="md"
-                />
+                <div class="programacion-medicos__horas">
+                  <i class="fa-regular fa-clock"></i>
+
+                  <span>
+                    Horas programadas de {{ mesConsulta().toLowerCase() }}:
+                  </span>
+
+                  <strong>{{ totalHorasMes() }}</strong>
+                </div>
               }
             </div>
 

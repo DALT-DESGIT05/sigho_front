@@ -1,203 +1,223 @@
-$shadow-color-1: rgba(0, 0, 0, 0.02);
-$shadow-color-2: rgba(27, 31, 35, 0.15);
-
 // ==========================================
-// SOMBRA ORIGINAL
+// VARIANTE PARA DASHBOARD
 // ==========================================
 
-.shadow-css {
-  box-shadow:
-    $shadow-color-1 0px 1px 3px 0px,
-    $shadow-color-2 0px 0px 0px 1px;
+.card-custom--dashboard {
+  --dashboard-primary: var(--palette-primary-fap);
 
-  border-radius: 15px;
-}
-
-// ==========================================
-// VARIANTE PARA TIPO DE ATENCIÓN
-// ==========================================
-
-.card-custom--modalidad {
-  min-height: 150px;
-  height: 100%;
-
-  border: 1px solid var(--palette-gray-200, #dce5ef);
-  border-radius: 12px;
-  background: var(--palette-white, #fff);
-
-  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.04);
-
-  .card-body {
-    padding: 1rem;
-  }
-
-  .img-custom {
-    width: 45px;
-    height: 45px;
-    object-fit: contain;
-  }
-
-  .span-color {
-    color: var(--palette-primary-700, #275b99);
-    font-size: .8rem;
-    font-weight: 500;
-    text-align: center;
-  }
-
-  .card-custom__seleccionar {
-    margin-top: 1.5rem;
-    color: var(--palette-primary-600, #2878d0);
-    font-size: .7rem;
-    font-weight: 500;
-  }
-}
-
-// ==========================================
-// TARJETA CLICKEABLE
-// ==========================================
-
-.card-custom--clickable {
-  cursor: pointer;
-}
-
-// ==========================================
-// ELEVACIÓN 3D + FONDO AZUL TENUE
-// ==========================================
-
-:host .card.card-custom.card-custom--elevacion {
   position: relative;
-  top: 0;
-  transform: translateY(0) !important;
 
-  background-color: var(--palette-white, #fff);
-  border-color: var(--palette-gray-200, #dce5ef);
-
-  box-shadow: 0 0.2rem 0.6rem rgba(16, 24, 40, 0.08);
-
-  transition:
-    transform 0.25s ease,
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-:host .card.card-custom.card-custom--elevacion:hover {
-  transform: translateY(-8px) !important;
-
-  background-color: var(--palette-primary-fap-50, #f4f9ff) !important;
-  border-color: var(--palette-primary-fap-200, #c9def5);
-
-  box-shadow: 0 0.75rem 1.5rem rgba(16, 24, 40, 0.18);
-}
-
-// ==========================================
-// VARIANTE PARA ESPECIALIDADES
-// ==========================================
-
-.card-custom--especialidad {
-  min-height: 165px;
-  height: 100%;
-
-  border: 1px solid var(--palette-gray-200);
-  border-radius: 12px;
-  background-color: var(--palette-white);
-
-  .card-body {
-    padding: 1rem .75rem;
-  }
-
-  .img-custom {
-    width: 55px;
-    height: 55px;
-    object-fit: contain;
-  }
-
-  .span-color {
-    color: var(--palette-primary-fap);
-    font-size: .8rem;
-    font-weight: 600;
-    text-align: center;
-    line-height: 1.4;
-  }
-
-  .card-custom__seleccionar {
-    margin-top: 1rem;
-    color: var(--palette-primary-fap);
-    font-size: .7rem;
-    font-weight: 500;
-  }
-}
-
-// ==========================================
-// VARIANTE PARA NAVEGACIÓN
-// ==========================================
-
-.card-custom--navegacion {
   display: flex;
-  align-items: center;
-  gap: .75rem;
+  flex-direction: column;
+  justify-content: space-between;
 
   width: 100%;
   min-width: 0;
   height: 100%;
-  min-height: 85px;
+  min-height: 175px;
 
-  padding: .75rem;
+  padding: .85rem;
 
   background-color: var(--palette-white);
   border: 1px solid var(--palette-gray-200);
-  border-radius: 10px;
+  border-top: 4px solid var(--dashboard-primary);
+  border-radius: 12px;
+
+  box-shadow:
+    0 4px 8px rgba(16, 24, 40, .06),
+    0 8px 18px rgba(16, 24, 40, .04);
 
   font-family: inherit;
   text-align: left;
   cursor: pointer;
 
+  transform-style: preserve-3d;
+
   transition:
-    background-color .2s ease,
-    border-color .2s ease,
-    box-shadow .2s ease;
+    transform .3s ease,
+    box-shadow .3s ease,
+    border-color .3s ease,
+    background-color .3s ease;
 
-  // HOVER
+  // ==========================================
+  // ENCABEZADO
+  // ==========================================
 
-  &:hover:not(:disabled) {
-    background-color: var(--palette-primary-fap-50);
-    border-color: var(--palette-primary-fap-200);
+  .card-dashboard__encabezado {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+
+    width: 100%;
+    min-width: 0;
   }
 
-  // SELECCIONADO
+  // ==========================================
+  // ETIQUETA DEL MÓDULO
+  // ==========================================
 
-  &.card-custom--seleccionado {
-    background-color: var(--palette-primary-fap-50);
-    border-color: var(--palette-primary-fap);
+  .card-dashboard__etiqueta {
+    position: relative;
+    isolation: isolate;
 
-    box-shadow: inset 0 0 0 1px var(--palette-primary-fap);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 26px;
+
+    background-color: #9bafbf;
+    color: var(--dashboard-primary);
+
+    font-size: .65rem;
+    font-weight: 700;
+    line-height: 1;
+
+    // Esquina superior derecha recortada
+    clip-path: polygon(
+      0 0,
+      calc(100% - 8px) 0,
+      100% 8px,
+      100% 100%,
+      0 100%
+    );
+
+    transition:
+      background-color .25s ease,
+      color .25s ease;
+
+    // Fondo interior para generar el contorno
+    &::before {
+      content: '';
+
+      position: absolute;
+      inset: 1px;
+      z-index: -1;
+
+      background-color: var(--palette-white);
+
+      clip-path: polygon(
+        0 0,
+        calc(100% - 7.4px) 0,
+        100% 7.4px,
+        100% 100%,
+        0 100%
+      );
+
+      transition: background-color .25s ease;
+    }
   }
 
-  // ACCESIBILIDAD
+  // CONTENIDO
 
-  &:focus-visible {
-    outline: 2px solid var(--palette-primary-fap);
-    outline-offset: 3px;
+  .card-dashboard__contenido {
+    display: flex;
+    flex-direction: column;
+
+    gap: .25rem;
+    min-width: 0;
+    flex: 1;
   }
 
-  &:disabled {
-    cursor: default;
-    opacity: .65;
+  .card-dashboard__contenido--separador {
+    padding-left: .5rem;
+    border-left: 1px solid var(--palette-gray-300);
   }
 
-  // IMAGEN
+  // TÍTULO
 
-  .card-navegacion__imagen-contenedor {
+  .card-dashboard__titulo {
+    color: var(--dashboard-primary);
+
+    font-size: .85rem;
+    font-weight: 600;
+    line-height: 1.35;
+
+    overflow-wrap: anywhere;
+  }
+
+  // DESCRIPCIÓN
+
+  .card-dashboard__descripcion {
+    color: var(--palette-gray-600);
+
+    font-size: .7rem;
+    font-weight: 400;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+  }
+
+  // ==========================================
+  // CUERPO
+  // ==========================================
+
+  .card-dashboard__cuerpo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: .5rem;
+    width: 100%;
+
+    margin-top: .5rem;
+  }
+
+  // ==========================================
+  // BOTÓN VISUAL INGRESAR
+  // ==========================================
+
+
+  .card-dashboard__ingresar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: .65rem;
+    flex-shrink: 0;
+
+    padding: .45rem 0;
+
+    background-color: transparent;
+    color: var(--palette-gray-600);
+
+    font-size: .75rem;
+    font-weight: 600;
+
+    transition: color .25s ease;
+
+    i {
+      display: inline-block;
+      font-size: .75rem;
+
+      transition: transform .25s ease;
+    }
+  }
+
+  // ==========================================
+  // IMAGEN MÉDICA
+  // ==========================================
+
+  .card-dashboard__imagen-contenedor {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 50px;
-    height: 50px;
-    flex-shrink: 0;
+    width: 95px;
+    height: 95px;
+
+    flex-shrink: 1;
+    min-width: 0;
+
+    margin-left: auto;
+
+    pointer-events: none;
   }
 
-  .card-navegacion__imagen {
+  .card-dashboard__imagen {
     display: block;
 
     width: 100%;
@@ -205,89 +225,182 @@ $shadow-color-2: rgba(27, 31, 35, 0.15);
 
     object-fit: contain;
 
-    transition: transform .2s ease;
+    filter: drop-shadow(
+      0 5px 5px rgba(16, 24, 40, .12)
+    );
+
+    transition:
+      transform .3s ease,
+      filter .3s ease;
   }
 
-  &:hover:not(:disabled) .card-navegacion__imagen {
-    transform: scale(1.06);
-  }
+  // ==========================================
+  // HOVER INSTITUCIONAL
+  // ==========================================
 
-  // CONTENIDO
-
-  .card-navegacion__contenido {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-
-    gap: .25rem;
-    min-width: 0;
-  }
-
-  .card-navegacion__titulo {
-    color: var(--palette-primary-fap);
-    font-size: .85rem;
-    font-weight: 600;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-
-  .card-navegacion__descripcion {
-    color: var(--palette-gray-600);
-    font-size: .72rem;
-    font-weight: 400;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-  }
-}
-// ==========================================
-// ELEVACIÓN 3D PARA TARJETAS DE NAVEGACIÓN
-// ==========================================
-
-.card-custom--navegacion.card-custom--elevacion {
-  position: relative;
-  transform: translateY(0) scale(1);
-
-  transition:
-    transform .25s ease,
-    background-color .25s ease,
-    border-color .25s ease,
-    box-shadow .25s ease;
-
-  &:hover:not(:disabled) {
-    z-index: 2;
-
-    transform: translateY(-6px) scale(1.03);
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
 
     background-color: var(--palette-primary-fap-50);
+
     border-color: var(--palette-primary-fap-200);
+    border-top-color: var(--dashboard-primary);
 
-    box-shadow: 0 .65rem 1.25rem rgba(16, 24, 40, .15);
+    // Cambio de color de la etiqueta
+    .card-dashboard__etiqueta {
+      background-color: var(--dashboard-primary);
+      color: var(--palette-white);
+
+      &::before {
+        background-color: var(--dashboard-primary);
+      }
+    }
+
+    // Animación del enlace Ingresar
+    .card-dashboard__ingresar {
+      color: var(--dashboard-primary);
+
+      i {
+        transform: translateX(5px);
+      }
+    }
   }
 
-  // CONSERVAR BORDE DE SELECCIÓN
+  // ==========================================
+  // ACCESIBILIDAD
+  // ==========================================
 
-  &.card-custom--seleccionado:hover:not(:disabled) {
-    border-color: var(--palette-primary-fap);
-
-    box-shadow:
-      inset 0 0 0 1px var(--palette-primary-fap),
-      0 .65rem 1.25rem rgba(16, 24, 40, .15);
+  &:focus-visible {
+    outline: 2px solid var(--dashboard-primary);
+    outline-offset: 4px;
   }
 
-  &:active:not(:disabled) {
-    transform: translateY(-2px) scale(1.01);
+  // ESTADO DESHABILITADO
+
+  &:disabled {
+    cursor: default;
+    opacity: .65;
   }
 }
 
-// RESPETAR PREFERENCIAS DE MOVIMIENTO
+// ==========================================
+// ELEVACIÓN 3D PARA DASHBOARD
+// ==========================================
+
+.card-custom--dashboard.card-custom--elevacion {
+
+  transform:
+    perspective(1000px)
+    translateY(0)
+    scale(1);
+
+  // HOVER Y FOCUS
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+
+    z-index: 3;
+
+    transform:
+      perspective(1000px)
+      translateY(-8px)
+      scale(1.035)
+      rotateX(3deg);
+
+    box-shadow:
+      0 8px 12px rgba(16, 24, 40, .08),
+      0 18px 30px rgba(16, 24, 40, .15);
+
+    // ELEVACIÓN DE IMAGEN
+
+    .card-dashboard__imagen {
+      transform:
+        translateY(-5px)
+        translateZ(20px)
+        scale(1.12);
+
+      filter: drop-shadow(
+        0 9px 8px rgba(16, 24, 40, .18)
+      );
+    }
+
+  }
+
+  // EFECTO AL HACER CLICK
+
+  &:active:not(:disabled) {
+
+    transform:
+      perspective(1000px)
+      translateY(-2px)
+      scale(1.01);
+  }
+}
+
+// ==========================================
+// DASHBOARD RESPONSIVE
+// ==========================================
+
+@media (max-width: 575.98px) {
+
+  .card-custom--dashboard {
+    min-height: 160px;
+    padding: .75rem;
+
+    .card-dashboard__imagen-contenedor {
+      width: 80px;
+      height: 80px;
+    }
+
+    .card-dashboard__titulo {
+      font-size: .8rem;
+    }
+
+    .card-dashboard__descripcion {
+      font-size: .68rem;
+    }
+  }
+}
+
+// ==========================================
+// PREFERENCIAS DE MOVIMIENTO - DASHBOARD
+// ==========================================
 
 @media (prefers-reduced-motion: reduce) {
-  .card-custom--navegacion.card-custom--elevacion {
+
+  .card-custom--dashboard {
+
     transition: none;
 
+    .card-dashboard__imagen,
+    .card-dashboard__ingresar,
+    .card-dashboard__ingresar i {
+      transition: none;
+    }
+
     &:hover:not(:disabled),
-    &:active:not(:disabled) {
+    &:focus-visible:not(:disabled) {
+
+      .card-dashboard__ingresar i {
+        transform: none;
+      }
+    }
+
+    &.card-custom--elevacion {
+
       transform: none;
+
+      &:hover:not(:disabled),
+      &:focus-visible:not(:disabled),
+      &:active:not(:disabled) {
+
+        transform: none;
+
+        .card-dashboard__imagen,
+        .card-dashboard__ingresar i {
+          transform: none;
+        }
+      }
     }
   }
 }

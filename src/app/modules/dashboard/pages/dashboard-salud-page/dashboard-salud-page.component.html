@@ -1,0 +1,42 @@
+<section class="dashboard-salud">
+
+  <!-- Encabezado -->
+  <div class="dashboard-salud__encabezado">
+
+    <h1 class="dashboard-salud__titulo">
+      Modulos de Salud
+    </h1>
+
+    <app-alert
+      class="dashboard-salud__alert"
+      texto="Seleccione un módulo"
+      color="warning"
+      icon="fa-solid fa-circle-info"
+      size="sm"
+      rounded="md"
+    />
+
+  </div>
+
+  <!-- Módulos hospitalarios -->
+  <div class="dashboard-salud__grid">
+
+    @for (modulo of modulos(); track modulo.id) {
+
+      <app-card
+        variant="dashboard"
+        [etiqueta]="modulo.etiqueta"
+        [title]="modulo.titulo"
+        [descripcion]="modulo.descripcion"
+        [imageSrc]="modulo.imagen"
+        [altText]="modulo.titulo"
+        [routerLink]="modulo.ruta"
+        [useClick]="true"
+        [elevacion]="false"
+      />
+
+    }
+
+  </div>
+
+</section>

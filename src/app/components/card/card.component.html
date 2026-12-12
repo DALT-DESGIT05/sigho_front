@@ -1,18 +1,92 @@
-@if (variant() === 'navegacion') {
+<!-- ==========================================
+     VARIANTE DASHBOARD
+=========================================== -->
 
-  <!-- VARIANTE DE NAVEGACIÓN -->
+@if (variant() === 'dashboard') {
 
   <button
-  type="button"
-  class="card-custom--navegacion"
-  [class.card-custom--seleccionado]="seleccionado()"
-  [class.card-custom--elevacion]="elevacion()"
-  [attr.aria-pressed]="seleccionado()"
-  [routerLink]="!useClick() ? routerLink() : null"
-  [disabled]="!useClick() && !routerLink()"
-  (click)="onCardClick()">
+    type="button"
+    class="card-custom--dashboard"
+    [class.card-custom--elevacion]="elevacion()"
+    [routerLink]="!useClick() ? routerLink() : null"
+    [disabled]="!useClick() && !routerLink()"
+    (click)="onCardClick()">
 
-    <!-- IMAGEN -->
+    <!-- Encabezado -->
+    <div class="card-dashboard__encabezado">
+
+      @if (etiqueta()) {
+        <span class="card-dashboard__etiqueta">
+          {{ etiqueta() }}
+        </span>
+      }
+
+      <div
+        class="card-dashboard__contenido"
+        [class.card-dashboard__contenido--separador]="etiqueta()">
+
+        <span class="card-dashboard__titulo">
+          {{ title() }}
+        </span>
+
+        @if (descripcion()) {
+          <span class="card-dashboard__descripcion">
+            {{ descripcion() }}
+          </span>
+        }
+
+      </div>
+
+    </div>
+
+    <!-- Cuerpo -->
+    <div class="card-dashboard__cuerpo">
+
+      <!-- Acción visual -->
+      <span class="card-dashboard__ingresar">
+
+        <span>Ingresar</span>
+
+        <i
+          class="fa-solid fa-arrow-right"
+          aria-hidden="true">
+        </i>
+
+      </span>
+
+      <!-- Imagen -->
+      @if (imageSrc()) {
+
+        <div class="card-dashboard__imagen-contenedor">
+
+          <img
+            [src]="imageSrc() | imagen"
+            [alt]="altText()"
+            class="card-dashboard__imagen">
+
+        </div>
+
+      }
+
+    </div>
+
+  </button>
+
+<!-- ==========================================
+     VARIANTE NAVEGACIÓN
+=========================================== -->
+
+} @else if (variant() === 'navegacion') {
+
+  <button
+    type="button"
+    class="card-custom--navegacion"
+    [class.card-custom--seleccionado]="seleccionado()"
+    [class.card-custom--elevacion]="elevacion()"
+    [attr.aria-pressed]="seleccionado()"
+    [routerLink]="!useClick() ? routerLink() : null"
+    [disabled]="!useClick() && !routerLink()"
+    (click)="onCardClick()">
 
     <div class="card-navegacion__imagen-contenedor">
 
@@ -23,8 +97,6 @@
 
     </div>
 
-    <!-- CONTENIDO -->
-
     <div class="card-navegacion__contenido">
 
       <span class="card-navegacion__titulo">
@@ -32,18 +104,22 @@
       </span>
 
       @if (descripcion()) {
+
         <span class="card-navegacion__descripcion">
           {{ descripcion() }}
         </span>
+
       }
 
     </div>
 
   </button>
 
-} @else {
+<!-- ==========================================
+     VARIANTES DEFAULT, MODALIDAD Y ESPECIALIDAD
+=========================================== -->
 
-  <!-- VARIANTES EXISTENTES -->
+} @else {
 
   <div
     class="card shadow-css p-2 card-custom"
@@ -67,9 +143,11 @@
       </span>
 
       @if (mostrarSeleccionar()) {
+
         <span class="card-custom__seleccionar">
           Seleccionar &rarr;
         </span>
+
       }
 
     </div>

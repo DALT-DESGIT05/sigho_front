@@ -59,6 +59,7 @@ export interface InterconsultaContexto {
 
 export interface GuardarInterconsultaRequest {
   atencion_id: number;
+  eva_medica_id?: number | null;
   prioridad_id: number;
   diagnostico_id: number;
   especialidad_id: number;

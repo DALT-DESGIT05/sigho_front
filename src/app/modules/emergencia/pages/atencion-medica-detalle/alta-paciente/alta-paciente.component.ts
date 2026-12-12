@@ -1,11 +1,14 @@
-import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, effect, inject, input, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DateTime } from 'luxon';
+import { Observable, map } from 'rxjs';
+import { AutoCompleteComponent } from '../../../../../components/auto-complete/auto-complete.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
 import { CheckToggleComponent } from '../../../../../components/check-toggle/check-toggle.component';
 import { CheckComponent } from '../../../../../components/check/check.component';
 import { InputDateComponent } from '../../../../../components/input-date/input-date.component';
 import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
+import { ModalComponent } from '../../../../../components/modal/modal.component';
 import { RadioComponent } from '../../../../../components/radio/radio.component';
 import {
   SelectComponent,
@@ -22,8 +25,11 @@ import {
 import {
   DetalleAtencionResponse,
   Diagnostico,
+  DiagnosticoCatalogo,
   EvaluacionMedicaData,
+  TipoDiagnostico,
 } from '../../../../../interfaces/emergencia/triaje.interface';
+import { DiagnosticoService } from '../../../../../services/emergencia/diagnostico.service';
 import {
   CondicionAlta,
   DestinoEgreso,
@@ -34,6 +40,7 @@ import { AltaPacienteService } from '../../../../../services/hospitalizacion/alt
 import { DescansoMedicoService } from '../../../../../services/emergencia/descanso-medico.service';
 import { UtilService } from '../../../../../services/util.service';
 import { formatear_nombre_medico } from '../../../utils/nombre-medico.util';
+import { EmergencyPatientCardComponent } from '../emergency-patient-card/emergency-patient-card.component';
 
 export interface GuardarAltaEvent {
   tipo_alta_id: number;
@@ -42,21 +49,36 @@ export interface GuardarAltaEvent {
   descanso_medico: RegistrarDescansoMedicoRequest | null;
   resumen_egreso: string;
   observaciones: string;
+  motivo_ret_voluntario: string;
   actividad_fisica: 'SI' | 'NO' | null;
+  fecha_proxima_cita: string | null;
+  especialidad_consulta_externa_id: number | null;
+  diagnostico_fallecimiento: DiagnosticoCatalogo | null;
+  tipo_diagnostico_fallecimiento_id: number | null;
+  clasificacion_diagnostico_fallecimiento_id: number | null;
+  indicador_necropsia: boolean;
+  datos_familiar_recibe_cuerpo: string;
+  fech_hora_fallecimiento: string | null;
+  id_cie10_fallecimiento: number | null;
+  ind_necropsia: boolean | null;
+  ape_nom_recibe_cuerpo: string | null;
 }
 
 @Component({
   selector: 'app-alta-paciente',
   standalone: true,
   imports: [
+    AutoCompleteComponent,
     ButtonComponent,
     CheckToggleComponent,
     CheckComponent,
     InputDateComponent,
     InputTextComponent,
+    ModalComponent,
     RadioComponent,
     SelectComponent,
     TextAreaComponent,
+    EmergencyPatientCardComponent,
   ],
   templateUrl: './alta-paciente.component.html',
   styleUrl: './alta-paciente.component.scss',
@@ -68,8 +90,17 @@ export class AltaPacienteComponent implements OnInit {
   private readonly utilService = inject(UtilService);
   private readonly destroyRef = inject(DestroyRef);
 
+  constructor() {
+    effect(() => {
+      if (this.es_alta_fallecimiento() && this.diagnosticoFallecimiento() === null) {
+        this.inicializar_diagnostico_fallecimiento();
+      }
+    });
+  }
+
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly formulario = input.required<EvaluacionMedicaData>();
+  readonly ultimaReevaluacion = input<EvaluacionMedicaData | null>(null);
   readonly diagnosticos = input<readonly Diagnostico[]>([]);
   readonly destinoCodigo = input<string>('EGR');
   readonly guardando = input<boolean>(false);
@@ -81,6 +112,11 @@ export class AltaPacienteComponent implements OnInit {
   actividad_fisica: 'SI' | 'NO' | null = null;
   resumen_egreso = '';
   observaciones = '';
+  readonly diagnosticoFallecimiento = signal<DiagnosticoCatalogo | null>(null);
+  readonly tipoDiagnosticoFallecimientoId = signal<number | null>(null);
+  readonly clasificacionDiagnosticoFallecimientoId = signal<number | null>(null);
+  readonly indicadorNecropsia = signal<boolean>(false);
+  datosFamiliarRecibeCuerpo = '';
 
 
   readonly cargandoDescanso = signal<boolean>(false);
@@ -98,17 +134,55 @@ export class AltaPacienteComponent implements OnInit {
   readonly fechaFinDescanso = signal<string | null>(
     DateTime.now().setZone(this.dateService.defaultZone).toISODate(),
   );
+  readonly fechaHoraAlta = signal<string>(
+    DateTime.now().setZone(this.dateService.defaultZone).toFormat("yyyy-MM-dd'T'HH:mm"),
+  );
   descripcionClinicaDescanso = '';
   readonly excepcionesSeleccionadas = signal<Set<number>>(new Set());
   readonly tiposAlta = signal<TipoAlta[]>([]);
   readonly destinosEgreso = signal<DestinoEgreso[]>([]);
   readonly condicionesAlta = signal<CondicionAlta[]>([]);
-  readonly tiposAltaOptions = computed<SelectOption[]>(() => this.tiposAlta().map((item) => ({ value: item.id_tipo_alta, label: item.nomb_tip_alta })));
-  readonly destinosEgresoOptions = computed<SelectOption[]>(() => this.destinosEgreso().map((item) => ({ value: item.id_egreso, label: item.nomb_egreso })));
-  readonly condicionesAltaOptions = computed<SelectOption[]>(() => this.condicionesAlta().map((item) => ({ value: item.id_condi_alta, label: item.nomb_condi_alta })));
+  readonly especialidadesConsultaExterna = signal<SelectOption[]>([]);
+  readonly fechaProximaCita = signal<string | null>(null);
+  especialidadConsultaExternaId: SelectValue = null;
+  motivo_declarado = '';
+  readonly exoneracionModal = viewChild.required<ModalComponent>('modalExoneracion');
+  readonly tipos_diagnostico = input<readonly TipoDiagnostico[]>([]);
+  readonly clasificaciones_diagnostico = input<readonly TipoDiagnostico[]>([]);
+  readonly tiposAltaOptions = computed<SelectOption[]>(() =>
+    this.tiposAlta()
+      .filter((tipo) => tipo.cod_tip_alta !== 'TALT_03')
+      .map((tipo) => ({
+        value: tipo.id_tipo_alta,
+        label: tipo.nomb_tip_alta,
+      })),
+  );
+  readonly destinosEgresoOptions = computed<SelectOption[]>(() =>
+    this.destinosEgreso()
+      .filter((destino) => destino.cod_egreso === 'DOM' || destino.cod_egreso === 'MOR' || this.es_destino_no_conocido(destino.nomb_egreso))
+      .map((destino) => ({
+        value: destino.id_egreso,
+        label: destino.nomb_egreso,
+      })),
+  );
+  readonly condicionesAltaOptions = computed(() => this.condicionesAlta().map((item) => ({ value: item.id_condi_alta, label: item.nomb_condi_alta })));
+  readonly tiposDiagnosticoFallecimientoOptions = computed<SelectOption[]>(() =>
+    this.tipos_diagnostico().map((tipo) => ({ value: tipo.tipo_id, label: tipo.nombre })),
+  );
+  readonly clasificacionesDiagnosticoFallecimientoOptions = computed<SelectOption[]>(() =>
+    this.clasificaciones_diagnostico().map((clasificacion) => ({ value: clasificacion.tipo_id, label: clasificacion.nombre })),
+  );
   tipoAltaId: SelectValue = null;
   egresoId: SelectValue = null;
   condiAltaId: SelectValue = null;
+
+  private readonly diagnosticoService = inject(DiagnosticoService);
+
+  readonly buscar_diagnostico_fallecimiento = (termino: string): Observable<readonly DiagnosticoCatalogo[]> =>
+    this.diagnosticoService.buscar_diagnosticos(termino).pipe(map((res) => res.data ?? []));
+
+  mostrar_diagnostico_fallecimiento = (diagnostico: DiagnosticoCatalogo): string =>
+    `${diagnostico.codigo} - ${diagnostico.descripcion}`;
 
   readonly esPersonalMilitarActividad = computed<boolean>(() => {
     const pac = this.detalle().paciente;
@@ -116,9 +190,14 @@ export class AltaPacienteComponent implements OnInit {
     const paren = (pac.codigo_parentesco || pac.parentesco || '').trim().toUpperCase();
     const esTitular = !paren || paren === 'A' || paren === 'TITULAR' || paren === 'T';
     const situ = (pac.situacion || '').trim().toUpperCase();
-    const esActividad = situ === 'ACTIVIDAD' || pac.es_afiliado === true;
-    const esMilitar = Boolean(pac.nsa || pac.grado || pac.grado_codigo);
-    return esTitular && esActividad && esMilitar;
+    const esActividad = situ === 'ACTIVIDAD';
+    const esFap = pac.es_fap === true || pac.tipo_persona_fap === 1;
+    return esTitular && esActividad && esFap;
+  });
+
+  readonly esMayorDeEdad = computed<boolean>(() => {
+    const edad = this.detalle().paciente?.edad;
+    return edad !== null && edad !== undefined && edad >= 18;
   });
 
   readonly fechaIngresoAtencion = computed(() => {
@@ -200,8 +279,7 @@ export class AltaPacienteComponent implements OnInit {
   readonly medicoTratanteNombre = computed<string>(() => {
     const med = this.detalle().medico_tratante;
     if (med?.nombre_completo) {
-      const cmp = med.cmp ? ` (CMP: ${med.cmp})` : '';
-      return `${formatear_nombre_medico(med.nombre_completo)}${cmp}`;
+      return formatear_nombre_medico(med.nombre_completo);
     }
     return 'Médico tratante de Emergencia';
   });
@@ -235,15 +313,19 @@ export class AltaPacienteComponent implements OnInit {
         this.tiposAlta.set(data.tipos_alta ?? []);
         this.destinosEgreso.set(data.destinos ?? []);
         this.condicionesAlta.set(data.condiciones ?? []);
+        this.especialidadesConsultaExterna.set(
+          (data.especialidades_consulta_externa ?? []).map((especialidad) => ({
+            value: especialidad.id_especialidad,
+            label: especialidad.nombre,
+          })),
+        );
 
         if (!this.tipoAltaId && data.tipos_alta?.length) {
-          const defaultTipo = data.tipos_alta.find((t) => t.cod_tip_alta === 'TALT_01') ?? data.tipos_alta[0];
-          this.tipoAltaId = defaultTipo.id_tipo_alta;
+          this.tipoAltaId = data.tipos_alta.find((t) => t.cod_tip_alta === 'TALT_01')?.id_tipo_alta ?? null;
         }
 
         if (!this.egresoId && data.destinos?.length) {
-          const defaultDestino = data.destinos.find((d) => d.cod_egreso === 'DOM') ?? data.destinos[0];
-          this.egresoId = defaultDestino.id_egreso;
+          this.actualizar_destino_por_tipo();
         }
 
         if (!this.condiAltaId && data.condiciones?.length) {
@@ -295,6 +377,20 @@ export class AltaPacienteComponent implements OnInit {
   }
 
   toggle_requiere_descanso(activo: boolean): void {
+    if (this.es_alta_voluntaria()) {
+      this.requiereDescansoMedico.set(false);
+      return;
+    }
+
+    if (activo && !this.esMayorDeEdad()) {
+      this.requiereDescansoMedico.set(false);
+      this.utilService.mostrar_alerta(
+        'No se puede emitir Descanso Médico para pacientes menores de edad.',
+        'warning',
+      );
+      return;
+    }
+
     this.requiereDescansoMedico.set(activo);
 
     if (activo && !this.catalogoDescansoCargado() && !this.cargandoDescanso()) {
@@ -308,6 +404,14 @@ export class AltaPacienteComponent implements OnInit {
 
   actualizar_fecha_fin_descanso(valor: string | Date | number | null | undefined): void {
     this.fechaFinDescanso.set(valor == null ? null : String(valor));
+  }
+
+  actualizar_fecha_proxima_cita(valor: string | Date | number | null | undefined): void {
+    this.fechaProximaCita.set(valor == null ? null : String(valor));
+  }
+
+  actualizar_fecha_hora_alta(valor: string | Date | number | null | undefined): void {
+    this.fechaHoraAlta.set(valor == null ? '' : String(valor));
   }
 
   seleccionar_indicador(indicador: 1 | 2): void {
@@ -347,7 +451,7 @@ export class AltaPacienteComponent implements OnInit {
 
     let descansoRequest: RegistrarDescansoMedicoRequest | null = null;
 
-    if (this.requiereDescansoMedico() && !this.descansoExistente()) {
+    if (this.es_alta_ambulatoria() && this.requiereDescansoMedico() && !this.descansoExistente()) {
       if (this.indicadorDescanso() === 2 && !this.esPersonalMilitarActividad()) {
         this.utilService.mostrar_alerta(
           'Las excepciones de servicio solo aplican para personal militar en actividad.',
@@ -408,7 +512,7 @@ export class AltaPacienteComponent implements OnInit {
       return;
     }
 
-    if (!this.resumen_egreso.trim()) {
+    if (!this.es_alta_voluntaria() && !this.resumen_egreso.trim()) {
       this.utilService.mostrar_alerta(
         'Debe registrar el resumen y los criterios clínicos del egreso.',
         'warning',
@@ -416,15 +520,188 @@ export class AltaPacienteComponent implements OnInit {
       return;
     }
 
+    if (this.es_alta_fallecimiento()) {
+      if (!this.fechaHoraAlta()) {
+        this.utilService.mostrar_alerta('Debe registrar la fecha y hora del fallecimiento.', 'warning');
+        return;
+      }
+
+      if (!this.diagnosticoFallecimiento()) {
+        this.utilService.mostrar_alerta('Debe seleccionar el diagnóstico CIE-10 del fallecimiento.', 'warning');
+        return;
+      }
+
+      if (!this.datosFamiliarRecibeCuerpo.trim()) {
+        this.utilService.mostrar_alerta('Debe registrar el familiar que recibe el cuerpo.', 'warning');
+        return;
+      }
+    }
+
     this.guardar_alta.emit({
       tipo_alta_id: Number(this.tipoAltaId),
       egreso_id: Number(this.egresoId),
       condi_alta_id: Number(this.condiAltaId),
       descanso_medico: descansoRequest,
-      resumen_egreso: this.resumen_egreso.trim(),
-      observaciones: this.observaciones.trim(),
+      resumen_egreso: this.es_alta_voluntaria() ? '' : this.resumen_egreso.trim(),
+      observaciones: this.es_alta_voluntaria() ? '' : this.observaciones.trim(),
+      motivo_ret_voluntario: this.es_alta_voluntaria() ? this.motivo_declarado.trim() : '',
       actividad_fisica: this.actividad_fisica,
+      fecha_proxima_cita: this.mostrar_proxima_cita() ? this.fechaProximaCita() : null,
+      especialidad_consulta_externa_id: !this.mostrar_proxima_cita() || this.especialidadConsultaExternaId === null
+        ? null
+        : Number(this.especialidadConsultaExternaId),
+      diagnostico_fallecimiento: this.es_alta_fallecimiento() ? this.diagnosticoFallecimiento() : null,
+      tipo_diagnostico_fallecimiento_id: this.es_alta_fallecimiento() ? this.tipoDiagnosticoFallecimientoId() : null,
+      clasificacion_diagnostico_fallecimiento_id: this.es_alta_fallecimiento() ? this.clasificacionDiagnosticoFallecimientoId() : null,
+      indicador_necropsia: this.es_alta_fallecimiento() && this.indicadorNecropsia(),
+      datos_familiar_recibe_cuerpo: this.es_alta_fallecimiento() ? this.datosFamiliarRecibeCuerpo.trim() : '',
+      fech_hora_fallecimiento: this.es_alta_fallecimiento() ? this.fechaHoraAlta() : null,
+      id_cie10_fallecimiento: this.es_alta_fallecimiento() ? this.diagnosticoFallecimiento()?.cie10_id ?? null : null,
+      ind_necropsia: this.es_alta_fallecimiento() ? this.indicadorNecropsia() : null,
+      ape_nom_recibe_cuerpo: this.es_alta_fallecimiento() ? this.datosFamiliarRecibeCuerpo.trim() : null,
     });
+  }
+
+  agregar_ultima_nota(): void {
+    const nota = this.ultimaReevaluacion()?.conclusiones_medicas?.trim() ?? '';
+    if (!nota || this.resumen_egreso.includes(nota)) return;
+
+    const nota_medica = `Nota Medica: ${nota}`;
+
+    this.resumen_egreso = this.resumen_egreso.trim()
+      ? `${this.resumen_egreso.trim()}\n\n${nota_medica}`
+      : nota_medica;
+  }
+
+  abrir_exoneracion_responsabilidades(): void {
+    this.exoneracionModal().open();
+  }
+
+  cerrar_exoneracion_responsabilidades(): void {
+    this.exoneracionModal().close();
+  }
+
+  seleccionar_condicion_alta(valor: SelectValue): void {
+    this.condiAltaId = valor;
+  }
+
+  seleccionar_tipo_alta(valor: SelectValue): void {
+    this.tipoAltaId = valor;
+    this.actualizar_destino_por_tipo();
+
+    if (!this.mostrar_proxima_cita()) {
+      this.fechaProximaCita.set(null);
+      this.especialidadConsultaExternaId = null;
+    }
+
+    if (!this.es_alta_ambulatoria()) {
+      this.requiereDescansoMedico.set(false);
+    }
+
+    if (!this.es_alta_fallecimiento()) {
+      this.diagnosticoFallecimiento.set(null);
+      this.tipoDiagnosticoFallecimientoId.set(null);
+      this.clasificacionDiagnosticoFallecimientoId.set(null);
+      this.indicadorNecropsia.set(false);
+      this.datosFamiliarRecibeCuerpo = '';
+    }
+
+    if (!this.es_alta_voluntaria()) {
+      this.motivo_declarado = '';
+    }
+  }
+
+  es_alta_voluntaria(): boolean {
+    return this.tiposAlta().find((tipo) => String(tipo.id_tipo_alta) === String(this.tipoAltaId))?.cod_tip_alta === 'TALT_02';
+  }
+
+  es_alta_ambulatoria(): boolean {
+    return this.tiposAlta().find((tipo) => String(tipo.id_tipo_alta) === String(this.tipoAltaId))?.cod_tip_alta === 'TALT_01';
+  }
+
+  es_alta_fallecimiento(): boolean {
+    return this.tiposAlta().find((tipo) => String(tipo.id_tipo_alta) === String(this.tipoAltaId))?.cod_tip_alta === 'TALT_05';
+  }
+
+  seleccionar_diagnostico_fallecimiento(diagnostico: DiagnosticoCatalogo): void {
+    this.diagnosticoFallecimiento.set(diagnostico);
+  }
+
+  actualizar_tipo_diagnostico_fallecimiento(valor: SelectValue): void {
+    this.tipoDiagnosticoFallecimientoId.set(valor === null ? null : Number(valor));
+  }
+
+  actualizar_clasificacion_diagnostico_fallecimiento(valor: SelectValue): void {
+    this.clasificacionDiagnosticoFallecimientoId.set(valor === null ? null : Number(valor));
+  }
+
+  actualizar_datos_familiar_recibe_cuerpo(valor: string | number | null | undefined): void {
+    this.datosFamiliarRecibeCuerpo = valor === null || valor === undefined ? '' : String(valor);
+  }
+
+  private inicializar_diagnostico_fallecimiento(): void {
+    const diagnostico = this.diagnosticos().find((item) =>
+      (item.tipo_codigo?.toUpperCase() === 'DEF' || item.tipo_nombre?.trim().toUpperCase() === 'DEFINITIVO') &&
+      (item.clasificacion_codigo?.toUpperCase() === 'PRI' || item.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL'),
+    );
+
+    if (diagnostico) {
+      this.diagnosticoFallecimiento.set({
+        cie10_id: diagnostico.cie10_id,
+        codigo: diagnostico.codigo,
+        descripcion: diagnostico.descripcion,
+      });
+      this.tipoDiagnosticoFallecimientoId.set(diagnostico.tipo_id);
+      this.clasificacionDiagnosticoFallecimientoId.set(diagnostico.clasificacion_id);
+      return;
+    }
+
+    this.tipoDiagnosticoFallecimientoId.set(this.obtener_tipo_diagnostico_definitivo());
+    this.clasificacionDiagnosticoFallecimientoId.set(this.obtener_clasificacion_principal());
+  }
+
+  private obtener_tipo_diagnostico_definitivo(): number | null {
+    const tipo = this.tipos_diagnostico().find((item) =>
+      item.codigo?.toUpperCase() === 'DEF' || item.nombre.trim().toUpperCase() === 'DEFINITIVO',
+    );
+    return tipo?.tipo_id ?? null;
+  }
+
+  private obtener_clasificacion_principal(): number | null {
+    const clasificacion = this.clasificaciones_diagnostico().find((item) =>
+      item.codigo?.toUpperCase() === 'PRI' || item.nombre.trim().toUpperCase() === 'PRINCIPAL',
+    );
+    return clasificacion?.tipo_id ?? null;
+  }
+
+  mostrar_proxima_cita(): boolean {
+    const codigo = this.tiposAlta().find((tipo) => String(tipo.id_tipo_alta) === String(this.tipoAltaId))?.cod_tip_alta;
+    return codigo !== 'TALT_02' && codigo !== 'TALT_04' && codigo !== 'TALT_05';
+  }
+
+  private actualizar_destino_por_tipo(): void {
+    const tipo = this.tiposAlta().find((item) => String(item.id_tipo_alta) === String(this.tipoAltaId));
+    const destino = tipo?.cod_tip_alta === 'TALT_05'
+      ? this.destinosEgreso().find((item) => item.cod_egreso === 'MOR')
+      : tipo?.cod_tip_alta === 'TALT_04'
+        ? this.destinosEgreso().find((item) => this.es_destino_no_conocido(item.nomb_egreso))
+        : this.destinosEgreso().find((item) => item.cod_egreso === 'DOM');
+
+    if (destino) {
+      this.egresoId = destino.id_egreso;
+    }
+  }
+
+  private es_destino_no_conocido(nombre: string): boolean {
+    return nombre
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .includes('NO CONOCIDO');
+  }
+
+  condicion_alta_seleccionada(valor: SelectValue): boolean {
+    return this.condiAltaId !== null && Number(this.condiAltaId) === Number(valor);
   }
 
   private formatear_diagnosticos(diagnosticos: readonly Diagnostico[]): string {

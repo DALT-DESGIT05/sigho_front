@@ -130,7 +130,7 @@
   .laboratory-areas-header h6 {
     font-size: 0.8125rem;
     font-weight: 700;
-    text-transform: uppercase;
+    text-transform: none;
     color: var(--palette-gray-500, #64748b);
     margin-bottom: 0.5rem;
     letter-spacing: 0.05em;
@@ -215,7 +215,7 @@
     letter-spacing: 0.04em;
     margin: -1.75rem 0 0.75rem;
     padding: 0 0.4rem;
-    text-transform: uppercase;
+    text-transform: none;
     width: auto;
   }
 
@@ -236,7 +236,7 @@
       font-weight: 600;
       letter-spacing: 0.02em;
       padding: 0.6rem 0.7rem;
-      text-transform: uppercase;
+    text-transform: none;
       vertical-align: middle;
     }
 

@@ -40,6 +40,7 @@ export class SignosVitalesService {
     mostrar_loading = false,
   ): Observable<ResponseInteface<ControlVitalHistorial[]>> {
     const body: RegistrarSignosVitalesRequest = {
+      eva_medica_id: request.eva_medica_id ?? null,
       observaciones: request.observaciones ?? null,
       detalles: request.detalles,
     };
@@ -63,6 +64,7 @@ export class SignosVitalesService {
         {
           atencion_id: request.atencion_id,
           control_vital_id: request.control_vital_id,
+          eva_medica_id: request.eva_medica_id ?? null,
           detalles: request.detalles,
           observaciones: request.observaciones ?? null,
         },

@@ -62,6 +62,7 @@ export interface HistorialLaboratorioContexto {
 
 export interface GuardarLaboratorioRequest {
   atencion_id: number;
+  eva_medica_id?: number | null;
   prioridad_id: number;
   diagnostico_id: number;
   servicios: string[];

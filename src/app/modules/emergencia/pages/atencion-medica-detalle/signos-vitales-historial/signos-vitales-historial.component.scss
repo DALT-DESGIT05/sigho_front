@@ -4,11 +4,19 @@
   width: 100%;
 }
 
+:host(.vitales-host--solo-modal) {
+  margin: 0;
+}
+
 .vitales-layout {
   display: grid;
   grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
   gap: 0.5rem;
   align-items: stretch;
+
+  &--sin-grafico {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .vitales-tabla-col {
@@ -79,8 +87,7 @@
 
 .vitales-grafico-modal-body {
   width: 100%;
-  min-height: 480px;
-  padding: 0.5rem;
+  padding: 0.25rem;
 }
 
 .vitales-header {
@@ -352,18 +359,18 @@
   white-space: nowrap;
 
   &--success {
-    background: var(--palette-emerald-50, #ecfdf5);
-    border-color: var(--palette-emerald-200, #a7f3d0);
+    background: var(--palette-success-200);
+    border-color: var(--palette-success-500);
   }
 
   &--warning {
-    background: var(--palette-amber-50, #fffbeb);
-    border-color: var(--palette-amber-200, #fde68a);
+    background: var(--palette-amber-200, #fde68a);
+    border-color: var(--palette-amber-500, #f59e0b);
   }
 
   &--danger {
-    background: var(--palette-rose-50, #fff1f2);
-    border-color: var(--palette-rose-200, #fecdd3);
+    background: var(--palette-danger-200);
+    border-color: var(--palette-danger-500);
   }
 }
 

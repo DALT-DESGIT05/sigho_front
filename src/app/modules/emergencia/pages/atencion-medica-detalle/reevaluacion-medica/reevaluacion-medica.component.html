@@ -1,56 +1,4 @@
 <div class="reevaluacion-page">
-  <header class="reevaluacion-header">
-    <div class="d-flex align-items-center gap-3">
-      <div class="reevaluacion-header__icon">
-        <i class="fa-solid fa-file-waveform" aria-hidden="true"></i>
-      </div>
-      <div>
-        <h1 class="reevaluacion-header__title">REEVALUACIÓN MÉDICA</h1>
-      </div>
-    </div>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <app-badge
-        texto="Episodio activo"
-        [clases]="'bg-success text-white px-3 py-1'"
-        size="sm"
-      />
-      @if (modo() === 'resumen') {
-        <app-button
-          action="create"
-          texto="Nueva evolución"
-          size="sm"
-          color="primary"
-          (clicked)="iniciar_nueva_evolucion()"
-        />
-      } @else {
-        <app-button
-          action="save"
-          texto="Guardar evolución"
-          size="sm"
-          color="primary"
-          [loading]="guardando_evolucion()"
-          (clicked)="guardar_nueva_evolucion()"
-        />
-        <app-button
-          icon="fa-solid fa-arrow-left"
-          texto="Volver al resumen"
-          size="sm"
-          variant="outline"
-          color="fap"
-          (clicked)="volver_al_resumen()"
-        />
-      }
-      <app-button
-        action="exit"
-        texto="Volver a Atención"
-        size="sm"
-        variant="solid"
-        color="fap"
-        (clicked)="volver.emit()"
-      />
-    </div>
-  </header>
-
   <app-emergency-patient-card
     [paciente]="detalle().paciente"
     [alergias]="alergias()"
@@ -58,17 +6,16 @@
     [estadoNombre]="detalle().estado_nombre"
     [mostrarContacto]="false"
     [unificarEdadSexo]="true"
-    [idEvaluacion]="idEvaluacion()"
   />
 
   <div class="evolucion-viewer" [class.evolucion-viewer--two-cols]="modo() === 'nueva'">
     <fieldset class="clinical-section-card evolucion-viewer__sidebar">
-      <legend>Lista de Evoluciones ({{ lista_evoluciones_timeline().length }})</legend>
+      <legend>Lista de Evaluaciones ({{ lista_evoluciones_timeline().length }})</legend>
       <div class="mb-2 mt-1">
         <app-button
           class="w-100 d-block"
           action="create"
-          texto="Nueva Evolución"
+          texto="Nueva Evaluación"
           size="sm"
           color="primary"
           (clicked)="iniciar_nueva_evolucion()"
@@ -104,19 +51,12 @@
 
       <div class="evolucion-viewer__list">
         @if (modo() === 'nueva') {
-          <div class="evolucion-timeline-active">
-            <div class="evolucion-timeline-active__rail">
-              <span class="evolucion-timeline-active__dot"></span>
-              <span class="evolucion-timeline-active__line"></span>
+          <div class="evolucion-viewer__item is-active">
+            <div class="evolucion-viewer__item-top">
+              <strong>{{ fecha_hora() || 'Hoy' }}</strong>
+              <span class="evolucion-viewer__type-pill">MÉDICA</span>
             </div>
-            <div class="evolucion-timeline-active__card">
-              <div class="evolucion-timeline-active__top">
-                <span class="evolucion-timeline-active__status">EN EDICIÓN ACTUAL</span>
-                <span class="evolucion-timeline-active__badge">HOY</span>
-              </div>
-              <strong>Revaluación Médica #{{ numero_nueva_evolucion() }}</strong>
-              <small>Servicio: {{ servicio_atencion() }}</small>
-            </div>
+            <small>{{ nombre_medico_tratante() || 'Médico tratante' }}</small>
           </div>
         }
 
@@ -138,11 +78,10 @@
                   class="evolucion-viewer__type-pill"
                   [class.is-ingreso]="item.tipo === 'INGRESO'"
                 >
-                  {{ item.tipo }}
+                  {{ item.tipo === 'INGRESO' ? 'INGRESO' : 'MÉDICA' }}
                 </span>
               </div>
               <small>{{ item.profesional }}</small>
-              <span class="evolucion-viewer__item-excerpt">{{ item.subjetivo }}</span>
             </button>
           }
         }
@@ -150,59 +89,24 @@
     </fieldset>
 
     <fieldset class="clinical-section-card evolucion-viewer__main">
-      <legend>{{ modo() === 'nueva' ? 'Nueva Evolución' : 'Detalle de Evolución' }}</legend>
+      <legend>{{ modo() === 'nueva' ? 'Nueva Evaluación' : 'DETALLE EVALUACIÓN' }}</legend>
       @if (modo() === 'nueva') {
-        <!-- <div class="row g-2 mb-2 mt-1">
-          <div class="col-12 col-md-8">
-            <app-select
-              label="TIPO DE ATENCIÓN"
-              placeholder="Seleccione tipo de atención"
-              [options]="tipos_reevaluacion_options"
-              [selectedValue]="tipo_reevaluacion()"
-              [searchable]="true"
-              size="sm"
-              (selectedValueChange)="seleccionar_tipo_reevaluacion($event)"
-            />
-          </div>
-          <div class="col-12 col-md-4">
-            <app-label texto="FECHA Y HORA DE EVALUACIÓN" color="primary" size="sm" />
-            <div class="input-group input-group-sm">
-              <input
-                type="text"
-                class="form-control"
-                [value]="fecha_hora()"
-                (input)="fecha_hora.set($any($event.target).value)"
+        @if (!vista_documento()) {
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-6">
+              <app-select
+                label="Tipo de reevaluación"
+                [options]="tipos_reevaluacion_options()"
+                [selectedValue]="tipo_reevaluacion_id()"
+                (selectedValueChange)="actualizar_tipo_reevaluacion($event)"
+                size="sm"
+                [required]="true"
               />
-              <span class="input-group-text"><i class="fa-regular fa-calendar"></i></span>
             </div>
           </div>
-        </div> -->
-
-        <div class="evolucion-viewer__subbar">
-          <div class="evolucion-viewer__mode-tabs">
-            <button
-              type="button"
-              class="evolucion-viewer__mode-btn"
-              [class.is-active]="!vista_documento()"
-              (click)="vista_documento.set(false)"
-            >
-              SOAP Estructurado
-            </button>
-            <button
-              type="button"
-              class="evolucion-viewer__mode-btn"
-              [class.is-active]="vista_documento()"
-              (click)="vista_documento.set(true)"
-            >
-              Vista Documento
-            </button>
-          </div>
-        </div>
-
-        @if (!vista_documento()) {
           <div class="mb-2">
             <app-tabs
-              [tabs]="soap_tabs"
+              [tabs]="soap_tabs()"
               [activeTabId]="soap_tab_activo()"
               [completedTabIds]="soap_tabs_completados()"
               (tabSelected)="seleccionar_soap_tab($event)"
@@ -213,68 +117,22 @@
             @switch (soap_tab_activo()) {
               @case ('subjetivo') {
                 <div class="d-flex flex-column gap-3">
-                  <div>
-                    <app-label texto="Descripción" [required]="true" color="primary" size="sm" />
-                    <app-text-area
-                      [rows]="4"
-                      [maxlength]="300"
-                      [value]="subjetivo()"
-                      [showLabel]="false"
-                      placeholder="Síntomas referidos y evolución del paciente..."
-                      (valueChange)="actualizar_campo('subjetivo', $event)"
-                    />
-                  </div>
-
-                  <div class="eva-control">
-                    <label for="reeval-eva-range">Escala de Dolor (EVA)</label>
-                    <div class="eva-layout">
-                      <div class="eva-scale-track">
-                        <div class="eva-slider-extremes d-flex justify-content-between align-items-center">
-                          <span class="eva-extreme-badge">0</span>
-                          <span class="eva-extreme-badge">10</span>
-                        </div>
-                        <input
-                          id="reeval-eva-range"
-                          class="eva-slider"
-                          type="range"
-                          min="0"
-                          max="10"
-                          step="1"
-                          [value]="eva_dolor()"
-                          (input)="actualizar_eva($any($event.target).value)"
-                        />
-                        <app-progress-bars
-                          [clases]="progress_bar_classes(eva_color())"
-                          size="sm"
-                          [porcentaje]="100"
-                          [color]="eva_color()"
-                          ariaLabel="Estado de la escala de dolor"
-                        />
-                        <div class="eva-description text-center mt-1">
-                          <app-label
-                            [texto]="eva_descripcion()"
-                            [color]="eva_color()"
-                            size="xs"
-                            [truncate]="true"
-                          />
-                        </div>
-                      </div>
-                      <div class="eva-input-box">
-                        <app-input-text
-                          type="number"
-                          size="sm"
-                          min="0"
-                          max="10"
-                          [allowNegative]="false"
-                          [showLabel]="false"
-                          align="center"
-                          title="Valor Escala de Dolor (0 a 10)"
-                          ariaLabel="Valor numérico de la escala de dolor"
-                          [value]="eva_dolor().toString()"
-                          (valueChange)="actualizar_eva($event)"
-                        />
-                      </div>
-                    </div>
+                  <app-tab-enfermedad-v2
+                    [formulario]="formulario_subjetivo_reevaluacion()"
+                    [funcionesIniciales]="funciones_biologicas_reevaluacion_iniciales()"
+                    [habilitado]="true"
+                    [guardando]="guardando_pestana()"
+                    [mostrar_guardar]="false"
+                    [mostrar_eva]="true"
+                    [eva_dolor]="eva_dolor()"
+                    [eva_color]="eva_color()"
+                    [eva_descripcion]="eva_descripcion()"
+                    [eva_progress_classes]="progress_bar_classes(eva_color())"
+                    (evaChange)="actualizar_eva($event)"
+                    (guardar)="actualizar_subjetivo_desde_enfermedad($event)"
+                  />
+                  <div class="d-flex justify-content-end">
+                    <app-button texto="Guardar y continuar" size="sm" color="primary" [disabled]="guardando_pestana()" (clicked)="guardar_pestana_actual()" />
                   </div>
                 </div>
               }
@@ -287,63 +145,144 @@
                     [guardando]="guardando_signos_vitales()"
                     [habilitado]="!!detalle().fecha_hora_llamada_med"
                     [errorGuardado]="error_guardado_signos_vitales()"
-                    (registrar)="registrarSignosVitales.emit($event)"
-                    (actualizar)="actualizarSignosVitales.emit($event)"
-                    (eliminar)="eliminarSignosVitales.emit($event)"
+                    [mostrarGrafico]="false"
+                    [mostrarEditar]="false"
+                    (registrar)="registrar_signos_vitales_reevaluacion($event)"
                   />
-
-                  <div>
-                    <app-label
-                      texto="Examen físico / Hallazgos clínicos"
-                      [required]="true"
-                      color="primary"
-                      size="sm"
-                    />
-                    <app-text-area
-                      [rows]="4"
-                      [maxlength]="300"
-                      [value]="objetivo()"
-                      [showLabel]="false"
-                      placeholder="Examen físico dirigido, hallazgos relevantes y área de evaluación..."
-                      (valueChange)="actualizar_campo('objetivo', $event)"
-                    />
+                  <app-tab-evaluacion
+                    [detalle]="detalle()"
+                    [formulario]="evaluacion_reevaluacion()"
+                    [examenes_regionales]="examenes_regionales_reevaluacion()"
+                    [estados_examen_regional]="estados_examen_regional()"
+                    [cargando_examenes_regionales]="cargando_examenes_regionales()"
+                    [guardando]="guardando_pestana()"
+                    [mostrar_guardar]="false"
+                    [validacion_solicitada]="validacion_objetivo_solicitada()"
+                    (actualizarCampo)="actualizar_campo_evaluacion_reevaluacion($event.campo, $event.event)"
+                    (tipoRegionalActualizado)="actualizar_tipo_evaluacion_reevaluacion($event)"
+                    (solicitarGuardado)="guardar_objetivo_evaluacion_reevaluacion()"
+                  />
+                  <div class="d-flex justify-content-end">
+                    <app-button texto="Guardar y continuar" size="sm" color="primary" [disabled]="guardando_pestana()" (clicked)="guardar_pestana_actual()" />
                   </div>
                 </div>
               }
               @case ('analisis') {
-                <div class="evolucion-soap-card evolucion-soap-card--a">
-                  <div class="evolucion-soap-card__strip">A</div>
-                  <div class="evolucion-soap-card__body">
-                    <div class="evolucion-soap-card__head">
-                      <span class="evolucion-soap-card__title">ANÁLISIS</span>
-                      <span class="evolucion-soap-card__chars">{{ analisis().length }} car.</span>
+                <div class="d-flex flex-column gap-3">
+                  <section class="analisis-evolutivo">
+                    <label class="analisis-evolutivo__label">Condición Evolutiva Actual</label>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                      <div class="analisis-evolutivo__options">
+                        @for (condicion of condiciones_evolutivas(); track condicion.value) {
+                          <button
+                            type="button"
+                            class="analisis-evolutivo__option"
+                            [class.is-selected]="condicion_evolutiva() === condicion.value"
+                            [attr.data-estado]="condicion.value"
+                            (click)="seleccionar_condicion_evolutiva(condicion.value)"
+                          >
+                            <strong>{{ condicion.label }}</strong>
+                          </button>
+                        }
+                      </div>
+                      <app-button
+                        texto="Resultados"
+                        icon="fa-solid fa-flask"
+                        size="sm"
+                        variant="outline"
+                        color="primary"
+                        (clicked)="abrir_modal_resultados()"
+                      />
                     </div>
+                  </section>
+                  <app-tab-diagnosticos
+                    #tabDiagnosticos
+                    [diagnosticos]="diagnosticos_registrados()"
+                    [tipos_diagnostico]="tipos_diagnostico()"
+                    [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
+                    [habilitado]="true"
+                    [cargando]="cargando_diagnosticos()"
+                    [guardando]="guardando_diagnostico()"
+                    [modoReevaluacion]="true"
+                    (eliminar)="eliminarDiagnostico.emit($event)"
+                    (guardarDiagnosticos)="guardarDiagnostico.emit($event)"
+                    (actualizarDiagnostico)="actualizarDiagnostico.emit($event)"
+                    (cambiarSituacion)="cambiar_situacion_diagnostico($event)"
+                  />
+                  <fieldset class="reevaluacion-seccion reevaluacion-seccion--sintesis">
+                    <legend>Síntesis e interpretación clínica <span class="text-danger">*</span></legend>
                     <textarea
-                      rows="6"
-                      class="evolucion-soap-card__textarea"
-                      placeholder="Correlación clínica, interpretación y juicio médico..."
-                      [value]="analisis()"
-                      (input)="actualizar_campo('analisis', $any($event.target).value)"
+                      rows="2"
+                      class="form-control analisis-sintesis-input"
+                      maxlength="200"
+                      placeholder="Describa la evolución, respuesta al tratamiento, riesgos y decisiones clínicas..."
+                      [value]="sintesis_clinica()"
+                      (input)="actualizar_sintesis_clinica($any($event.target).value)"
                     ></textarea>
+                  </fieldset>
+                  <div class="d-flex justify-content-end">
+                    <app-button texto="Guardar y continuar" size="sm" color="primary" [disabled]="guardando_pestana()" (clicked)="guardar_pestana_actual()" />
                   </div>
                 </div>
               }
               @case ('plan') {
-                <div class="evolucion-soap-card evolucion-soap-card--p">
-                  <div class="evolucion-soap-card__strip">P</div>
-                  <div class="evolucion-soap-card__body">
-                    <div class="evolucion-soap-card__head">
-                      <span class="evolucion-soap-card__title">PLAN</span>
-                      <span class="evolucion-soap-card__chars">{{ plan().length }} car.</span>
-                    </div>
-                    <textarea
-                      rows="6"
-                      class="evolucion-soap-card__textarea"
-                      placeholder="Indicaciones terapéuticas, exámenes y seguimiento..."
-                      [value]="plan()"
-                      (input)="actualizar_campo('plan', $any($event.target).value)"
-                    ></textarea>
+                <fieldset class="reevaluacion-seccion mb-3">
+                  <legend>Plan terapéutico e indicaciones <span class="text-danger">*</span></legend>
+                  <textarea
+                    rows="3"
+                    class="form-control"
+                    maxlength="500"
+                    placeholder="Describa el tratamiento, las indicaciones y el seguimiento..."
+                    [value]="plan()"
+                    (input)="actualizar_campo('plan', $any($event.target).value)"
+                  ></textarea>
+                </fieldset>
+                <div class="plan-receta-medica">
+                  <app-tab-receta
+                    [detalle]="detalle()"
+                    [diagnosticos]="diagnosticos_registrados()"
+                    [modo_conducta]="true"
+                  />
+                </div>
+                <fieldset class="reevaluacion-seccion mb-3">
+                  <legend>Órdenes Médicas</legend>
+                  <app-tab-laboratorio
+                    [detalle]="detalle()"
+                    [ordenes_laboratorio]="[]"
+                    [catalogo_laboratorio]="catalogo_laboratorio()"
+                    [prioridades_orden]="prioridades_orden()"
+                    [diagnosticos]="diagnosticos_registrados()"
+                    [cargando_laboratorio]="cargando_laboratorio()"
+                    [guardando_laboratorio]="guardando_laboratorio()"
+                    [soloModal]="true"
+                    (guardarLaboratorio)="guardarLaboratorio.emit($event)"
+                  />
+                </fieldset>
+                <fieldset class="plan-destino-fieldset">
+                  <legend>Destino del paciente</legend>
+                  <div class="row g-2">
+                    @for (destino of destinos_terapeuticos(); track destino.id_egreso) {
+                      <div class="col-6 col-md-3">
+                        <button
+                          type="button"
+                          class="orden-medica-card"
+                          [class.is-selected]="destino_terapeutico_seleccionado() === destino.id_egreso"
+                          (click)="seleccionar_destino_terapeutico(destino.id_egreso)"
+                        >
+                          <span class="orden-medica-card__icon">
+                            <i [class]="icono_destino_terapeutico(destino.cod_egreso)" aria-hidden="true"></i>
+                          </span>
+                          <span class="orden-medica-card__divider" aria-hidden="true"></span>
+                          <span class="orden-medica-card__content">
+                            <span class="orden-medica-card__title">{{ formatear_nombre_destino(destino.nomb_egreso, destino.cod_egreso) }}</span>
+                          </span>
+                        </button>
+                      </div>
+                    }
                   </div>
+                </fieldset>
+                <div class="d-flex justify-content-end mt-3">
+                  <app-button texto="Finalizar Reevaluación" size="sm" color="primary" [disabled]="guardando_pestana()" (clicked)="guardar_pestana_actual()" />
                 </div>
               }
             }
@@ -367,19 +306,27 @@
               <span class="evolucion-viewer__meta-badge">{{ ev.tipo_etiqueta }}</span>
             </span>
             <span class="text-muted">|</span>
-            <span>Profesional: <strong>{{ ev.profesional }}</strong></span>
+            <span><strong>{{ ev.profesional }}</strong></span>
           </div>
         </div>
 
-        <div class="evolucion-viewer__soap-list">
+        <div class="evolucion-viewer__soap-list evolucion-soap-stack">
           <div class="evolucion-soap-card evolucion-soap-card--s">
             <div class="evolucion-soap-card__strip">S</div>
             <div class="evolucion-soap-card__body">
               <div class="evolucion-soap-card__head">
                 <span class="evolucion-soap-card__title">SUBJETIVO</span>
-                <span class="evolucion-soap-card__chars">{{ ev.subjetivo.length }} car.</span>
               </div>
-              <p>{{ ev.subjetivo }}</p>
+              <div class="d-flex flex-column gap-1">
+                @for (linea of formatear_lineas_soap(ev.subjetivo); track $index) {
+                  <div>
+                    @if (linea.titulo) {
+                      <strong class="evolucion-soap-titulo me-1">{{ linea.titulo }}:</strong>
+                    }
+                    <span>{{ linea.valor }}</span>
+                  </div>
+                }
+              </div>
             </div>
           </div>
 
@@ -388,14 +335,17 @@
             <div class="evolucion-soap-card__body">
               <div class="evolucion-soap-card__head">
                 <span class="evolucion-soap-card__title">OBJETIVO</span>
-                <span class="evolucion-soap-card__chars">{{ ev.objetivo.length }} car.</span>
               </div>
-              <div class="evolucion-soap-card__vitals-inline">
-                PA: {{ vital_pa() }} mmHg &middot; FC: {{ vital_fc() }} lpm &middot; FR:
-                {{ vital_fr() }} rpm &middot; T: {{ vital_temp() }} °C &middot; SpO2:
-                {{ vital_spo2() }}%
+              <div class="d-flex flex-column gap-1">
+                @for (linea of formatear_lineas_soap(ev.objetivo); track $index) {
+                  <div>
+                    @if (linea.titulo) {
+                      <strong class="evolucion-soap-titulo me-1">{{ linea.titulo }}:</strong>
+                    }
+                    <span>{{ linea.valor }}</span>
+                  </div>
+                }
               </div>
-              <p>{{ ev.objetivo }}</p>
             </div>
           </div>
 
@@ -404,9 +354,17 @@
             <div class="evolucion-soap-card__body">
               <div class="evolucion-soap-card__head">
                 <span class="evolucion-soap-card__title">ANÁLISIS</span>
-                <span class="evolucion-soap-card__chars">{{ ev.analisis.length }} car.</span>
               </div>
-              <p>{{ ev.analisis }}</p>
+              <div class="d-flex flex-column gap-1">
+                @for (linea of formatear_lineas_soap(ev.analisis); track $index) {
+                  <div>
+                    @if (linea.titulo) {
+                      <strong class="evolucion-soap-titulo me-1">{{ linea.titulo }}:</strong>
+                    }
+                    <span>{{ linea.valor }}</span>
+                  </div>
+                }
+              </div>
             </div>
           </div>
 
@@ -415,15 +373,33 @@
             <div class="evolucion-soap-card__body">
               <div class="evolucion-soap-card__head">
                 <span class="evolucion-soap-card__title">PLAN</span>
-                <span class="evolucion-soap-card__chars">{{ ev.plan.length }} car.</span>
               </div>
-              <p>{{ ev.plan }}</p>
+              <div class="d-flex flex-column gap-1">
+                @for (linea of formatear_lineas_soap(ev.plan); track $index) {
+                  <div>
+                    @if (linea.titulo) {
+                      <strong class="evolucion-soap-titulo me-1">{{ linea.titulo }}:</strong>
+                    }
+                    <span>{{ linea.valor }}</span>
+                  </div>
+                }
+              </div>
+              <div class="d-flex flex-wrap gap-2 mt-2">
+                <app-button
+                  icon="fa-solid fa-pills"
+                  texto="Tratamiento"
+                  size="sm"
+                  variant="outline"
+                  color="primary"
+                  (clicked)="volver.emit()"
+                />
+              </div>
             </div>
           </div>
         </div>
       } @else {
         <div class="text-center text-muted py-5">
-          No hay evoluciones registradas. Presione <strong>Nueva Evolución</strong> para iniciar.
+          No hay evoluciones registradas. Presione <strong>Nueva Evaluación</strong> para iniciar.
         </div>
       }
     </fieldset>
@@ -444,7 +420,16 @@
       }
 
       <fieldset class="clinical-section-card evolucion-info-card">
-        <legend>Signos Vitales (Últ.)</legend>
+        <legend>Signos Vitales (Último)</legend>
+        <div class="d-flex justify-content-end mb-1">
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none"
+            (click)="historialSignosVitalesModal.abrirModalGrafico()"
+          >
+            Ver todos
+          </button>
+        </div>
         @if (modo() === 'nueva') {
           <div class="d-flex justify-content-end mb-1">
             <button
@@ -456,37 +441,72 @@
             </button>
           </div>
         }
-        <div class="evolucion-info-vitals">
-          <div class="evolucion-info-vital">
-            <span>PA</span>
-            <strong>{{ vital_pa() }}</strong>
-            <small>mmHg</small>
+        <div class="d-flex flex-column gap-1">
+          <div class="d-flex align-items-center justify-content-between py-1 border-bottom">
+            <span class="d-inline-flex align-items-center gap-2 text-dark">
+              <i class="fa-solid fa-gauge-high" style="color: var(--palette-primary-fap);" aria-hidden="true"></i>
+              <span class="evolucion-vital-label"><span>PA</span></span>
+            </span>
+            <span class="d-inline-flex align-items-center gap-2">
+              <span>PAS <span class="evolucion-vital-status evolucion-vital-status--{{ estado_pas() }}" aria-hidden="true"></span> <strong>{{ vital_pas() }}</strong></span>
+              <span>/</span>
+              <span>PAD <span class="evolucion-vital-status evolucion-vital-status--{{ estado_pad() }}" aria-hidden="true"></span> <strong>{{ vital_pad() }}</strong></span>
+              <span class="text-secondary">mmHg</span>
+            </span>
           </div>
-          <div class="evolucion-info-vital">
-            <span>FC</span>
-            <strong>{{ vital_fc() }}</strong>
-            <small>lpm</small>
+          <div class="d-flex align-items-center justify-content-between py-1 border-bottom">
+            <span class="d-inline-flex align-items-center gap-2 text-dark">
+              <i class="fa-solid fa-heart-pulse" style="color: var(--palette-primary-fap);" aria-hidden="true"></i>
+              <span class="evolucion-vital-label">
+                <span class="evolucion-vital-status evolucion-vital-status--{{ estado_fc() }}" aria-hidden="true"></span>
+                <span>FC</span>
+              </span>
+            </span>
+            <span><strong>{{ vital_fc() }}</strong><span class="text-secondary ms-1">lpm</span></span>
           </div>
-          <div class="evolucion-info-vital">
-            <span>FR</span>
-            <strong>{{ vital_fr() }}</strong>
-            <small>rpm</small>
+          <div class="d-flex align-items-center justify-content-between py-1 border-bottom">
+            <span class="d-inline-flex align-items-center gap-2 text-dark">
+              <i class="fa-solid fa-lungs" style="color: var(--palette-primary-fap);" aria-hidden="true"></i>
+              <span class="evolucion-vital-label">
+                <span class="evolucion-vital-status evolucion-vital-status--{{ estado_fr() }}" aria-hidden="true"></span>
+                <span>FR</span>
+              </span>
+            </span>
+            <span><strong>{{ vital_fr() }}</strong><span class="text-secondary ms-1">rpm</span></span>
           </div>
-          <div class="evolucion-info-vital">
-            <span>Temp</span>
-            <strong>{{ vital_temp() }}</strong>
-            <small>°C</small>
+          <div class="d-flex align-items-center justify-content-between py-1 border-bottom">
+            <span class="d-inline-flex align-items-center gap-2 text-dark">
+              <i class="fa-solid fa-temperature-half" style="color: var(--palette-primary-fap);" aria-hidden="true"></i>
+              <span class="evolucion-vital-label">
+                <span class="evolucion-vital-status evolucion-vital-status--{{ estado_temp() }}" aria-hidden="true"></span>
+                <span>Temp.</span>
+              </span>
+            </span>
+            <span><strong>{{ vital_temp() }}</strong><span class="text-secondary ms-1">°C</span></span>
           </div>
-          <div class="evolucion-info-vital">
-            <span>SpO2</span>
-            <strong>{{ vital_spo2() }}%</strong>
-            <small>AA</small>
+          <div class="d-flex align-items-center justify-content-between py-1">
+            <span class="d-inline-flex align-items-center gap-2 text-dark">
+              <i class="fa-solid fa-wind" style="color: var(--palette-primary-fap);" aria-hidden="true"></i>
+              <span class="evolucion-vital-label">
+                <span class="evolucion-vital-status evolucion-vital-status--{{ estado_spo2() }}" aria-hidden="true"></span>
+                <span>SpO₂</span>
+              </span>
+            </span>
+            <span><strong>{{ vital_spo2() }}%</strong><span class="text-secondary ms-1">AA</span></span>
           </div>
         </div>
       </fieldset>
 
       <fieldset class="clinical-section-card evolucion-info-card">
-        <legend>Órdenes de Laboratorio</legend>
+        <legend>Órdenes Médicas</legend>
+        <div class="d-flex justify-content-end mb-1">
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none"
+          >
+            Ver todos
+          </button>
+        </div>
         @if (modo() === 'nueva' && ordenes_laboratorio().length > 0) {
           <div class="d-flex justify-content-end mb-1">
             <button
@@ -531,7 +551,12 @@
           <div class="evolucion-info-dx-list">
             @for (dx of diagnosticos_registrados(); track dx.diagnostico_id) {
               <div class="evolucion-info-dx-item">
-                <strong>{{ dx.codigo }}</strong>
+                  <div class="d-flex align-items-center justify-content-between gap-2">
+                    <strong>{{ dx.codigo }}</strong>
+                    @if (dx.clasificacion_nombre) {
+                      <span class="evolucion-info-dx-classification">{{ dx.clasificacion_nombre }}</span>
+                    }
+                  </div>
                 <span>{{ dx.descripcion }}</span>
               </div>
             }
@@ -563,15 +588,58 @@
           color="secondary"
           (clicked)="volver_al_resumen()"
         />
-        <app-button
-          action="save"
-          texto="Guardar Evolución"
-          size="sm"
-          color="fap"
-          [loading]="guardando_evolucion()"
-          (clicked)="guardar_nueva_evolucion()"
-        />
       }
     </div>
   </section>
 </div>
+
+<app-alert-dialog #alerta_dialog />
+
+<app-modal
+  #modalHospitalizacion
+  title="Orden de hospitalización"
+  icon="fa-solid fa-bed-pulse"
+  size="xl"
+  [scrollable]="true"
+  [separateFromParent]="true"
+  [showFooter]="false"
+>
+  <app-tab-hospitalizacion
+    [detalle]="detalle()"
+    [prioridades_orden]="prioridades_orden()"
+    [ordenes_hospitalizacion]="ordenes_hospitalizacion()"
+    [motivos_hospitalizacion]="motivos_hospitalizacion()"
+    [tipos_estancia]="tipos_estancia_hospitalizacion()"
+    [servicios_destino]="servicios_destino_hospitalizacion()"
+    [tipos_dieta]="tipos_dieta_hospitalizacion()"
+    [diagnosticos]="diagnosticos_registrados()"
+    [cargando_hospitalizacion]="cargando_hospitalizacion()"
+    [guardando_hospitalizacion]="guardando_hospitalizacion()"
+    [tipo_estancia_codigo_preseleccionado]="tipo_estancia_codigo_hospitalizacion_modal()"
+    (guardarHospitalizacion)="guardarHospitalizacion.emit($event)"
+    (emitirHospitalizacion)="emitirHospitalizacion.emit()"
+    (eliminarHospitalizacion)="eliminarHospitalizacion.emit($event)"
+    (abrirModalDiagnostico)="abrir_modal_otro_diagnostico()"
+  />
+  </app-modal>
+
+<app-modal
+  #modalResultados
+  title="Resultados de exámenes auxiliares"
+  icon="fa-solid fa-flask"
+  size="lg"
+  [showFooter]="false"
+>
+  <div class="text-center text-muted py-4">
+    No hay resultados de exámenes auxiliares disponibles.
+  </div>
+</app-modal>
+
+<app-signos-vitales-historial
+  #historialSignosVitalesModal
+  [soloModal]="true"
+  [soloLectura]="true"
+  [historial]="signos_vitales()"
+  [edad]="detalle().paciente.edad"
+  [cargando]="cargando_signos_vitales()"
+/>

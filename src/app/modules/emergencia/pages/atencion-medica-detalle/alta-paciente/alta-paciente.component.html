@@ -1,14 +1,36 @@
 <section class="alta-paciente" aria-label="Formulario de alta médica">
 
+  <div class="alta-paciente__paciente-resumen">
+    <app-emergency-patient-card
+      class="alta-paciente__paciente-card"
+      [paciente]="detalle().paciente"
+      titulo="Datos del Paciente"
+      [mostrar_prefijo_nombre]="false"
+      [mostrarContacto]="false"
+      [mostrarAntecedentes]="false"
+      [mostrarAlergias]="false"
+    />
+  </div>
+
   <fieldset class="alta-paciente__seccion">
     <legend>Datos de egreso</legend>
 
     <div class="alta-paciente__grid alta-paciente__grid--egreso">
+      <app-input-date
+        class="alta-paciente__fecha-alta"
+        label="Fecha y Hora"
+        type="datetime-local"
+        [value]="fechaHoraAlta()"
+        (valueChange)="actualizar_fecha_hora_alta($event)"
+        size="sm"
+        [disabled]="!es_alta_fallecimiento() || guardando()"
+        [required]="true"
+      />
       <app-select
         label="Tipo de alta"
         [options]="tiposAltaOptions()"
         [selectedValue]="tipoAltaId"
-        (selectedValueChange)="tipoAltaId = $event"
+        (selectedValueChange)="seleccionar_tipo_alta($event)"
         size="sm"
         [required]="true"
       />
@@ -18,14 +40,7 @@
         [selectedValue]="egresoId"
         (selectedValueChange)="egresoId = $event"
         size="sm"
-        [required]="true"
-      />
-      <app-select
-        label="Condición al alta"
-        [options]="condicionesAltaOptions()"
-        [selectedValue]="condiAltaId"
-        (selectedValueChange)="condiAltaId = $event"
-        size="sm"
+        [disabled]="true"
         [required]="true"
       />
       <app-input-text
@@ -35,6 +50,23 @@
         size="sm"
         [readonly]="true"
       />
+      <div class="alta-paciente__condicion-alta">
+        <span class="alta-paciente__control-label">Condición al egreso <strong>*</strong></span>
+        <div class="alta-paciente__condicion-botones" role="radiogroup" aria-label="Condición al egreso">
+          @for (condicion of condicionesAltaOptions(); track condicion.value) {
+            <button
+              type="button"
+              class="alta-paciente__condicion-opcion"
+              [class.alta-paciente__condicion-opcion--activa]="condicion_alta_seleccionada(condicion.value)"
+              [attr.aria-checked]="condicion_alta_seleccionada(condicion.value)"
+              role="radio"
+              (click)="seleccionar_condicion_alta(condicion.value)"
+            >
+              <span class="alta-paciente__condicion-texto">{{ condicion.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
       <div class="alta-paciente__actividad">
         <span class="alta-paciente__control-label">Actividad física</span>
         <div class="alta-paciente__radios">
@@ -57,8 +89,8 @@
         </div>
       </div>
     </div>
-  </fieldset>
 
+  </fieldset>
 
   <fieldset class="alta-paciente__seccion">
     <legend>Resumen clínico</legend>
@@ -84,38 +116,133 @@
 
     <div class="alta-paciente__grid alta-paciente__grid--textos">
       <app-text-area
-        label="Indicaciones generales (Plan de tratamiento)"
-        [rows]="4"
+          label="Plan Terapéutico"
+        [rows]="3"
         [maxlength]="500"
         resize="vertical"
         [readonly]="true"
         [value]="formulario().plan_tratamiento"
         placeholder="Indicaciones registradas en la evaluación médica"
       />
-      <app-text-area
-        label="Resumen de egreso"
-        [rows]="4"
-        [maxlength]="500"
-        resize="vertical"
-        [(value)]="resumen_egreso"
-        placeholder="Describa la evolución y condición de egreso del paciente"
+      @if (es_alta_voluntaria()) {
+        <div class="alta-paciente__voluntaria">
+          <app-text-area
+            label="Motivo Declarado"
+            [rows]="3"
+            [maxlength]="500"
+            resize="vertical"
+            [(value)]="motivo_declarado"
+            placeholder="Describa el motivo declarado por el paciente"
+          />
+          <app-button
+            action="view"
+            text="Exoneración de Responsabilidades"
+            size="sm"
+            (clicked)="abrir_exoneracion_responsabilidades()"
+          />
+        </div>
+      }
+      @if (es_alta_ambulatoria()) {
+        <div class="alta-paciente__resumen-egreso">
+          <app-text-area
+            label="Resumen de Evolución y Proced. Realizados (Epicrisis)"
+            [rows]="3"
+            [maxlength]="2000"
+            resize="vertical"
+            [(value)]="resumen_egreso"
+            placeholder="Describa la evolución y condición de egreso del paciente"
+          />
+          <button
+            type="button"
+            class="alta-paciente__ultima-nota"
+            [disabled]="!ultimaReevaluacion()?.conclusiones_medicas?.trim()"
+            (click)="agregar_ultima_nota()"
+          >
+            <span aria-hidden="true">+</span>
+            Última nota
+          </button>
+        </div>
+      }
+      </div>
+
+    @if (mostrar_proxima_cita()) {
+    <div class="alta-paciente__grid alta-paciente__grid--cita">
+      <app-input-date
+        label="Fecha Próxima Cita"
+        [value]="fechaProximaCita()"
+        (valueChange)="actualizar_fecha_proxima_cita($event)"
+        size="sm"
       />
-      <app-text-area
-        label="Observaciones adicionales"
-        [rows]="4"
-        [maxlength]="200"
-        resize="vertical"
-        [(value)]="observaciones"
-        placeholder="Observaciones adicionales de alta"
+      <app-select
+        label="Especialidad de Consulta Externa"
+        [options]="especialidadesConsultaExterna()"
+        [selectedValue]="especialidadConsultaExternaId"
+        (selectedValueChange)="especialidadConsultaExternaId = $event"
+        size="sm"
       />
     </div>
+    }
   </fieldset>
 
+  @if (es_alta_fallecimiento()) {
+    <fieldset class="alta-paciente__seccion">
+      <legend>Datos del fallecimiento</legend>
 
+      <div class="alta-paciente__grid alta-paciente__grid--diagnostico-fallecimiento">
+        <app-auto-complete
+          label="Diagnóstico CIE-10 del fallecimiento"
+          placeholder="Escriba código o nombre del diagnóstico..."
+          [required]="true"
+          [dataSource]="buscar_diagnostico_fallecimiento"
+          [displayWith]="mostrar_diagnostico_fallecimiento"
+          [minLength]="2"
+          [debounceTime]="400"
+          [valueKey]="'cie10_id'"
+          [disabled]="guardando()"
+          size="sm"
+          (optionSelected)="seleccionar_diagnostico_fallecimiento($event)"
+        />
+        <app-input-text
+          label="Tipo de diagnóstico"
+          value="Definitivo"
+          size="sm"
+          [readonly]="true"
+        />
+        <app-input-text
+          label="Clasificación"
+          value="Principal"
+          size="sm"
+          [readonly]="true"
+        />
+      </div>
+
+      <div class="alta-paciente__grid alta-paciente__grid--fallecimiento-datos">
+        <app-check-toggle
+          label="Indicador de necropsia"
+          [checked]="indicadorNecropsia()"
+          (checkedChange)="indicadorNecropsia.set($event)"
+          [disabled]="guardando()"
+          color="primary"
+          size="sm"
+        />
+        <app-input-text
+          label="Familiar que recibe el cuerpo"
+          [value]="datosFamiliarRecibeCuerpo"
+          (valueChange)="actualizar_datos_familiar_recibe_cuerpo($event)"
+          [disabled]="guardando()"
+          size="sm"
+          [required]="true"
+        />
+      </div>
+    </fieldset>
+  }
+
+
+  @if (es_alta_ambulatoria()) {
   <fieldset class="alta-paciente__seccion alta-paciente__seccion--descanso">
     <legend>
       <i class="fa-solid fa-bed-pulse me-1"></i>
-      Descanso Médico (Opcional - RF-019)
+      Descanso Médico (Opcional)
     </legend>
 
     @if (descansoExistente(); as dm) {
@@ -185,14 +312,16 @@
                 [checked]="indicadorDescanso() === 1"
                 (checkedChange)="$event && seleccionar_indicador(1)"
               />
-              <app-radio
-                name="indicador_descanso"
-                label="Indicador 2: Excepción de Actividades (Exoneración militar)"
-                value="2"
-                size="sm"
-                [checked]="indicadorDescanso() === 2"
-                (checkedChange)="$event && seleccionar_indicador(2)"
-              />
+              @if (esPersonalMilitarActividad()) {
+                <app-radio
+                  name="indicador_descanso"
+                  label="Indicador 2: Excepción de Actividades (Exoneración militar)"
+                  value="2"
+                  size="sm"
+                  [checked]="indicadorDescanso() === 2"
+                  (checkedChange)="$event && seleccionar_indicador(2)"
+                />
+              }
             </div>
           </div>
 
@@ -230,22 +359,15 @@
             />
           </div>
 
-          @if (excepcionesDisponibles().length > 0) {
+          @if (esPersonalMilitarActividad() && excepcionesDisponibles().length > 0) {
             <div
               class="alta-paciente__excepciones-contenedor"
               [class.alta-paciente__excepciones-contenedor--highlight]="indicadorDescanso() === 2"
-              [class.alta-paciente__excepciones-contenedor--disabled]="!esPersonalMilitarActividad()"
             >
               <div class="alta-paciente__excepciones-header">
                 <span class="alta-paciente__control-label">
                   Excepciones de actividades de servicio:
                 </span>
-                @if (!esPersonalMilitarActividad()) {
-                  <span class="alta-paciente__excepciones-alerta">
-                    <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                    Solo para personal militar en actividad
-                  </span>
-                }
               </div>
               <div class="alta-paciente__excepciones-checks">
                 @for (exc of excepcionesDisponibles(); track exc.excepcion_id) {
@@ -271,13 +393,27 @@
       }
     }
   </fieldset>
+  }
 
 
-  <footer class="alta-paciente__acciones">
-    <span>
-      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-      Al confirmar el alta médica se finalizará la atención y se estampará el egreso oficial del
-      episodio.
-    </span>
-  </footer>
 </section>
+
+<app-modal
+  #modalExoneracion
+  title="Exoneración de Responsabilidades"
+  icon="fa-solid fa-file-signature"
+  size="md"
+  [showFooter]="true"
+  [footerEstandar]="false"
+>
+  <p class="mb-0">
+    Información relacionada con la exoneración de responsabilidades del alta voluntaria.
+  </p>
+  <div modal-footer class="d-flex justify-content-end w-100">
+    <app-button
+      action="close"
+      size="sm"
+      (clicked)="cerrar_exoneracion_responsabilidades()"
+    />
+  </div>
+</app-modal>

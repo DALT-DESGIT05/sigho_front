@@ -1,0 +1,19 @@
+.conducta-terapeutica, .conducta-terapeutica__cuidados { border: 1px solid var(--palette-primary-200); border-radius: .5rem; margin: 0 0 .75rem; padding: .75rem; }
+.conducta-terapeutica legend, .conducta-terapeutica__cuidados legend { color: var(--palette-primary-fap-text); float: none; font-size: .85rem; font-weight: 700; margin: 0 0 .5rem .25rem; padding: 0 .35rem; width: auto; }
+.conducta-terapeutica__acciones, .conducta-terapeutica__farmacia, .conducta-terapeutica__suspension { align-items: center; display: flex; gap: .65rem; }
+.conducta-terapeutica__acciones { border-bottom: 1px solid var(--palette-primary-200); padding: .25rem 0 .8rem; }
+.conducta-terapeutica__boton { background: var(--palette-white); border: 1px solid var(--palette-primary-fap); border-radius: .45rem; color: var(--palette-primary-fap-text); font-size: .75rem; height: 2.5rem; max-width: 12rem; padding: .35rem .55rem; white-space: nowrap; width: 12rem; }
+.conducta-terapeutica__boton.is-active { background: var(--palette-primary-fap); color: var(--palette-white); }
+.conducta-terapeutica__farmacia { align-items: flex-end; padding: .75rem 0; }
+.conducta-terapeutica__farmacia app-select { width: 12rem; }
+.conducta-terapeutica__lista { display: grid; }
+.conducta-terapeutica__item { align-items: center; border-bottom: 1px solid var(--palette-primary-200); display: flex; gap: .75rem; min-height: 4rem; padding: .7rem 0; }
+.conducta-terapeutica__detalle { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
+.conducta-terapeutica__detalle strong { color: var(--palette-primary-fap-text); font-size: .9rem; }
+.conducta-terapeutica__detalle span { color: var(--palette-primary-text); font-size: .82rem; }
+.conducta-terapeutica__estado { color: var(--palette-primary-text); font-size: .85rem; white-space: nowrap; }
+.conducta-terapeutica__suspension { justify-content: flex-end; padding: .5rem 0; }
+.conducta-terapeutica__suspension app-input-text { min-width: 12rem; }
+.conducta-terapeutica__vacio { color: var(--palette-gray-600); font-size: .85rem; margin: 1rem 0; }
+.conducta-terapeutica__cuidados > div,
+.conducta-terapeutica__cuidados app-text-area { display: block; width: 100%; }

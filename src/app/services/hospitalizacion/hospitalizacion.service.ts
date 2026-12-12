@@ -5,6 +5,13 @@ import { environment } from '../../../environments/environments';
 import {
   GuardarHospitalizacionRequest,
   HospitalizacionContexto,
+  HospitalizacionOrdenesContexto,
+  AsignarCamaHospitalizacionRequest,
+  HospitalizacionAdmisionPiso,
+  HospitalizacionCamaDisponible,
+  HospitalizacionPaciente,
+  MoverPacienteHospitalizacionRequest,
+  MoverPacienteHospitalizacionResponse,
 } from '../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
@@ -14,6 +21,78 @@ import { procesar_error } from '../../utils/http_error.util';
 export class HospitalizacionService {
   private readonly baseUrl = environment.baseUrl;
   private readonly httpClient = inject(HttpClient);
+
+  listar_admisiones_piso(mostrar_loading = true): Observable<ResponseInteface<{ admisiones: HospitalizacionAdmisionPiso[] }>> {
+    return this.httpClient
+      .get<ResponseInteface<{ admisiones: HospitalizacionAdmisionPiso[] }>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/listar_admisiones_piso`,
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  listar_ordenes(mostrar_loading = true): Observable<ResponseInteface<HospitalizacionOrdenesContexto>> {
+    return this.httpClient
+      .get<ResponseInteface<HospitalizacionOrdenesContexto>>(
+        `${this.baseUrl}v1/hospitalizacion/listar_ordenes`,
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  listar_camas_disponibles(admision_piso_id: number, mostrar_loading = true, filtrar_por_orden = true): Observable<ResponseInteface<{ camas: HospitalizacionCamaDisponible[] }>> {
+    return this.httpClient
+      .get<ResponseInteface<{ camas: HospitalizacionCamaDisponible[] }>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/listar_camas_disponibles`,
+        { params: { admision_piso_id, filtrar_por_orden: filtrar_por_orden ? 1 : 0 }, context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  listar_pacientes_hospitalizados(mostrar_loading = true): Observable<ResponseInteface<{ pacientes: HospitalizacionPaciente[] }>> {
+    return this.httpClient
+      .get<ResponseInteface<{ pacientes: HospitalizacionPaciente[] }>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/listar_pacientes_hospitalizados`,
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  asignar_cama(
+    request: AsignarCamaHospitalizacionRequest,
+    mostrar_loading = true,
+  ): Observable<ResponseInteface<unknown>> {
+    return this.httpClient
+      .post<ResponseInteface<unknown>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/asignar_cama`,
+        request,
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  anular_admision(admision_piso_id: number, mostrar_loading = true): Observable<ResponseInteface<unknown>> {
+    return this.httpClient
+      .post<ResponseInteface<unknown>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/anular_admision`,
+        { admision_piso_id },
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  mover_paciente(
+    request: MoverPacienteHospitalizacionRequest,
+    mostrar_loading = true,
+  ): Observable<ResponseInteface<MoverPacienteHospitalizacionResponse>> {
+    return this.httpClient
+      .post<ResponseInteface<MoverPacienteHospitalizacionResponse>>(
+        `${this.baseUrl}v1/hospitalizacion/hospitalizacion/mover_paciente`,
+        request,
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
 
   obtener_hospitalizacion(
     atencion_id: number,
@@ -38,7 +117,8 @@ export class HospitalizacionService {
       .post<ResponseInteface<HospitalizacionContexto>>(
         `${this.baseUrl}v1/hospitalizacion/hospitalizacion/store`,
         {
-          atencion_id: request.atencion_id,
+           atencion_id: request.atencion_id,
+           prioridad_id: request.prioridad_id,
           diagnostico_id: request.diagnostico_ids[0],
           diagnostico_ids: request.diagnostico_ids,
           motivo_id: request.motivo_id,

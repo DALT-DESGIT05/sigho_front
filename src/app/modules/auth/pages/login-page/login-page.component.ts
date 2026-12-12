@@ -10,7 +10,6 @@ import { RecaptchaComponent } from '../../../../components/recaptcha/recaptcha.c
 import { MailService } from '../../../../services/auth/mail.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { QRCodeComponent } from 'angularx-qrcode';
-import { MenuService } from '../../../../services/menu.service';
 import { Modal } from 'bootstrap';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { finalize } from 'rxjs';
@@ -47,7 +46,6 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   isPasswordVisible: boolean = false;
   private readonly login_service = inject(LoginService);
   private readonly utilService = inject(UtilService);
-  private readonly menuService = inject(MenuService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -231,14 +229,7 @@ export class LoginPageComponent implements OnInit, OnDestroy {
   }
 
   private redirectAfterLogin(): void {
-    this.menuService.loadMenu().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (menu) => {
-        this.router.navigateByUrl(this.menuService.getFirstMenuLink(menu) ?? '/');
-      },
-      error: () => {
-        this.router.navigateByUrl('/');
-      }
-    });
+    void this.router.navigateByUrl('/');
   }
 
   open_reset() {

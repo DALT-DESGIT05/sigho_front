@@ -16,7 +16,6 @@ import {
   SafeUrl,
 } from '@angular/platform-browser';
 import DOMPurify from 'dompurify';
-import * as mammoth from 'mammoth';
 import { PPTXViewer } from 'pptx-viewer';
 import * as XLSX from 'xlsx';
 import { ButtonComponent } from '../button/button.component';
@@ -275,6 +274,7 @@ export class DocumentViewerComponent {
   private async cargar_word(archivo: Blob): Promise<void> {
     this.validar_archivo_word(archivo);
     const datos = await archivo.arrayBuffer();
+    const mammoth = await import('mammoth');
     const resultado = await mammoth.convertToHtml(
       { arrayBuffer: datos },
       { externalFileAccess: false, includeEmbeddedStyleMap: false },

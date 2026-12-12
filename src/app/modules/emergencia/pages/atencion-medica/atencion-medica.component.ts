@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -10,9 +10,10 @@ import { Router } from '@angular/router';
 import { filter, finalize, switchMap, timer } from 'rxjs';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { TableComponent } from '../../../../components/table/table.component';
+import { Paginado } from '../../../../interfaces/response.interface';
 import {
-  FiltrosSeguimientoTriaje,
-  SeguimientoTriaje,
+  FiltrosAtencionesTriaje,
+  AtencionTriaje,
 } from '../../../../interfaces/emergencia/triaje.interface';
 import {
   TableActionEvent,
@@ -37,7 +38,7 @@ export function formatear_area_especialidad(area: string | null | undefined): st
   return normalizado;
 }
 
-const COLA_MEDICA_FILTROS: FiltrosSeguimientoTriaje = {
+const COLA_MEDICA_FILTROS: FiltrosAtencionesTriaje = {
   documento: '',
   numero_historia: '',
   motivo_consulta: '',
@@ -62,10 +63,12 @@ export class AtencionMedicaComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly colorPrioridad = new Map<string, string>();
 
-  readonly atenciones = signal<SeguimientoTriaje[]>([]);
+  readonly atenciones = signal<AtencionTriaje[]>([]);
+  readonly pagina = signal<Paginado<AtencionTriaje> | null>(null);
+  readonly pagina_actual = signal(1);
   readonly cargando = signal(false);
 
-  readonly columns: TableColumn<SeguimientoTriaje>[] = [
+  readonly columns: TableColumn<AtencionTriaje>[] = [
     { key: 'codigo_episodio', label: 'Registro' },
     { key: 'fecha_hora_ingreso', label: 'Fecha y Hora' },
     {
@@ -114,7 +117,7 @@ export class AtencionMedicaComponent {
     },
   ];
 
-  readonly actions: TableRowAction<SeguimientoTriaje>[] = [
+  readonly actions: TableRowAction<AtencionTriaje>[] = [
     {
       id: 'atender',
       label: 'Atender',
@@ -163,13 +166,21 @@ export class AtencionMedicaComponent {
     timer(0, 10000)
       .pipe(
         filter(() => !document.hidden),
-        switchMap(() => this.triajeService.cola_medica(COLA_MEDICA_FILTROS)),
+        switchMap(() => this.triajeService.cola_medica_paginada({
+          filtros: COLA_MEDICA_FILTROS,
+          page: this.pagina_actual(),
+          per_page: 25,
+        })),
         takeUntilDestroyed(),
       )
       .subscribe({
         next: ({ data }) => {
           this.cargando.set(false);
-          this.actualizar_atenciones_diferencial(data);
+          const nuevas = Array.isArray(data) ? data : data?.data ?? [];
+          if (!Array.isArray(data)) {
+            this.pagina.set(data);
+          }
+          this.actualizar_atenciones(nuevas);
           this.cdr.markForCheck();
         },
         error: () => {
@@ -178,7 +189,7 @@ export class AtencionMedicaComponent {
       });
   }
 
-  private actualizar_atenciones_diferencial(nuevas: SeguimientoTriaje[]): void {
+  private actualizar_atenciones(nuevas: AtencionTriaje[]): void {
     const actuales = this.atenciones();
 
     if (actuales.length !== nuevas.length) {
@@ -218,7 +229,7 @@ export class AtencionMedicaComponent {
     }
   }
 
-  ejecutar_accion(event: TableActionEvent<SeguimientoTriaje>): void {
+  ejecutar_accion(event: TableActionEvent<AtencionTriaje>): void {
     if (event.action === 'continuar') {
       void this.router.navigate(['/emergencia/atencion-medica', event.row.atencion_id]);
       return;
@@ -236,15 +247,35 @@ export class AtencionMedicaComponent {
 
     this.cargando.set(true);
     this.triajeService
-      .cola_medica(COLA_MEDICA_FILTROS)
+      .cola_medica_paginada({ filtros: COLA_MEDICA_FILTROS, page: this.pagina_actual(), per_page: 25 })
       .pipe(finalize(() => this.cargando.set(false)))
       .subscribe({
-        next: ({ data }) => this.atenciones.set(data),
+        next: ({ data }) => {
+          const nuevas = Array.isArray(data) ? data : data?.data ?? [];
+          if (!Array.isArray(data)) {
+            this.pagina.set(data);
+          }
+          this.atenciones.set(nuevas);
+        },
         error: (error: { message?: string }) =>
           this.utilService.mostrar_error(
             error.message ?? 'No se pudo consultar la cola de Atención Médica.',
           ),
       });
+  }
+
+  al_cambiar_pagina(url: string | null): void {
+    if (!url) {
+      return;
+    }
+
+    const pagina = Number(new URL(url).searchParams.get('page'));
+    if (!Number.isInteger(pagina) || pagina < 1 || pagina === this.pagina_actual()) {
+      return;
+    }
+
+    this.pagina_actual.set(pagina);
+    this.cargar_cola_medica();
   }
 
   private priority_badge(priority: string | null): string {

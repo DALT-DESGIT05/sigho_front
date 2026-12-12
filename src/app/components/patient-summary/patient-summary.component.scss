@@ -617,6 +617,20 @@
 
 }
 
+.patient-summary--compact.patient-summary--without-photo {
+  grid-template-columns: minmax(0, 1fr);
+
+  .patient-summary__name,
+  .patient-summary__grid {
+    grid-column: 1;
+  }
+}
+
+.patient-summary--without-divider .patient-summary__grid {
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* =========================================
    VARIANTE COMPACTA - TABLET
 ========================================= */

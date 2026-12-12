@@ -1,0 +1,94 @@
+<app-modal
+  #modalTraslado
+  title="Traslado intrahospitalario"
+  icon="fa-solid fa-right-left"
+  size="xxl"
+  [scrollable]="true"
+  [showFooter]="true"
+  [footerEstandar]="true"
+  (closed)="cerrar()"
+>
+<main class="transfer-page">
+  @if (datosPaciente(); as paciente) {
+    <app-emergency-patient-card
+      class="transfer-patient-card"
+      [paciente]="paciente"
+      [mostrarContenedor]="false"
+      [mostrarTitulo]="false"
+      [mostrar_prefijo_nombre]="false"
+      [mostrarContacto]="false"
+      [mostrarAntecedentes]="false"
+      [itemsIzquierda]="datosBasePaciente()"
+      [itemsCentro]="datosCentroPaciente()"
+      [itemsExtra]="datosExtraPaciente()"
+    />
+  }
+
+  @if (pacienteSeleccionado(); as paciente) {
+    <app-card-general class="current-location" title="Ubicación actual" bodyClass="current-location__body">
+      <span card-header-actions>Origen</span>
+      <div class="current-location__grid">
+         <div><span>Especialidad</span><strong>{{ paciente.especialidad_nombre || paciente.servicio_nombre || '-' }}</strong></div>
+         <div><span>Piso / Sector</span><strong>{{ paciente.piso_nombre || '-' }}{{ paciente.sector_nombre ? ' - ' + paciente.sector_nombre : '' }}</strong></div>
+        <div><span>Ambiente</span><strong>{{ paciente.ambiente_nombre || '-' }}</strong></div>
+        <div><span>Cama</span><strong>{{ paciente.cama_codigo || '-' }}</strong></div>
+      </div>
+    </app-card-general>
+  }
+
+  <section class="transfer-layout">
+
+    <app-card-general title="Destino (Especialidad / Piso / Cama)" bodyClass="transfer-card__body">
+      <div class="movement-types" aria-label="Tipo de movimiento">
+        <button type="button" [attr.aria-pressed]="tipoMovimiento() === 6" [class.movement-type--selected]="tipoMovimiento() === 6" (click)="seleccionarTipoMovimiento(6)">
+          <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+          <span><strong>Traslado de ambiente</strong><small>Cambiar de ambiente asistencial</small></span>
+        </button>
+        <button type="button" [attr.aria-pressed]="tipoMovimiento() === 7" [class.movement-type--selected]="tipoMovimiento() === 7" (click)="seleccionarTipoMovimiento(7)">
+          <i class="fa-solid fa-bed" aria-hidden="true"></i>
+          <span><strong>Cambio de cama</strong><small>Mantener el mismo ambiente</small></span>
+        </button>
+      </div>
+
+      <div class="destination-filters">
+        <app-select label="Especialidad" placeholder="-- Seleccione --" emptyOptionLabel="-- Seleccione --" [showEmptyOption]="true" [options]="especialidades()" [selectedValue]="filtroEspecialidad() || null" size="sm" (selectedValueChange)="actualizarEspecialidad($event)" />
+        <app-select label="Piso / Sector" placeholder="-- Seleccione --" emptyOptionLabel="-- Seleccione --" [showEmptyOption]="true" [options]="pisosSectorOptions()" [selectedValue]="filtroPisoSector() || null" size="sm" (selectedValueChange)="actualizarPisoSector($event)" />
+        <app-select label="Tipo de habitación" placeholder="-- Seleccione --" emptyOptionLabel="-- Seleccione --" [showEmptyOption]="true" [options]="tiposAmbienteOptions()" [selectedValue]="filtroTipoAmbiente() || null" size="sm" (selectedValueChange)="actualizarTipoAmbiente($event)" />
+        <app-select label="Estado" placeholder="-- Seleccione --" emptyOptionLabel="-- Seleccione --" [showEmptyOption]="true" [options]="estadosOptions()" [selectedValue]="filtroEstado() || null" size="sm" (selectedValueChange)="actualizarEstado($event)" />
+        <app-input-text label="Buscar cama" placeholder="Código o ambiente" type="search" size="sm" [value]="filtroCama()" (input)="filtroCama.set($any($event.target).value)" />
+        <app-button action="clear" size="sm" variant="outline" (clicked)="limpiarFiltros()" />
+      </div>
+
+      <div class="beds-toolbar">
+        <span><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> Camas disponibles</span>
+        <small>Seleccione una cama marcada como disponible</small>
+      </div>
+
+      @if (!filtrosDestinoSeleccionados()) {
+         <p class="transfer-empty">Seleccione Especialidad, Piso / Sector, Tipo de habitación y Estado para consultar camas.</p>
+      } @else {
+        <div class="beds-grid">
+          @for (cama of camasDestino(); track cama.cama_id) {
+            <button type="button" class="bed-card bed-card--available" [class.bed-card--selected]="camaSeleccionada()?.cama_id === cama.cama_id" (click)="seleccionarCama(cama)">
+              <div class="bed-card__identity">
+                <span class="bed-card__icon"><i class="fa-solid fa-bed" aria-hidden="true"></i></span>
+                <strong>{{ cama.cama_codigo || '-' }}</strong>
+                <span>{{ cama.ambiente_nombre || cama.ambiente_codigo || '-' }}</span>
+              </div>
+              <small>{{ cama.tipo_cama_nombre || '-' }}</small>
+              <small class="bed-card__status">{{ cama.cama_estado_nombre || 'Disponible' }}</small>
+            </button>
+          } @empty {
+            <p class="transfer-empty">No hay camas disponibles con los filtros seleccionados.</p>
+          }
+        </div>
+      }
+
+    </app-card-general>
+  </section>
+</main>
+  <div modal-footer>
+     <app-button modal-footer-close type="button" action="close" />
+    <app-button type="button" action="save" text="Guardar" [disabled]="!pacienteSeleccionado() || !camaSeleccionada()" [loading]="moviendo()" (clicked)="confirmarTraslado()" />
+  </div>
+</app-modal>

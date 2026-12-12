@@ -1,9 +1,19 @@
-import { Component, DestroyRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, firstValueFrom } from 'rxjs';
-import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../config/constants';
-import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
+import { concatMap, debounceTime, distinctUntilChanged, finalize, firstValueFrom, from, of, switchMap } from 'rxjs';
+import { MESSAGE_CONFIRMATION_DEFAULT, MESSAGE_ERROR_DEFAULT, TITLE_MODAL } from '../../../../config/constants';
+import { AlertDialogComponent, type AlertDialogTipo } from '../../../../components/alert-dialog/alert-dialog.component';
+import { LoadingService } from '../../../../services/loading.service';
 import { ButtonComponent } from '../../../../components/button/button.component';
 import { MenuFlotanteComponent } from '../../../../components/menu-flotante/menu-flotante.component';
 import { MenuFlotanteOption } from '../../../../components/menu-flotante/menu-flotante-option.interface';
@@ -24,6 +34,7 @@ import { HojaLesionesModalComponent } from './hoja-lesiones-modal/hoja-lesiones-
 import { ReferenciaModalComponent } from '../../components/atencion-medica-detalle/referencia-modal/referencia-modal.component';
 import { ContrareferenciaModalComponent } from '../../components/atencion-medica-detalle/contrareferencia-modal/contrareferencia-modal.component';
 import { ReevaluacionMedicaComponent } from './reevaluacion-medica/reevaluacion-medica.component';
+import { CondicionEvolutiva } from '../../../../interfaces/emergencia/evaluacion.interface';
 import {
   DetalleAtencionResponse,
   EvaluacionMedicaData,
@@ -76,7 +87,6 @@ import { DescansoMedicoService } from '../../../../services/emergencia/descanso-
 import { AltaPacienteService } from '../../../../services/hospitalizacion/alta-paciente.service';
 import { LesionService } from '../../../../services/emergencia/lesion.service';
 import { TriajeService } from '../../../../services/emergencia/triaje.service';
-import { UtilService } from '../../../../services/util.service';
 
 @Component({
   selector: 'app-atencion-medica-detalle',
@@ -100,6 +110,7 @@ import { UtilService } from '../../../../services/util.service';
   providers: [DocumentoVisorService],
   templateUrl: './atencion-medica-detalle.component.html',
   styleUrl: './atencion-medica-detalle.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AtencionMedicaDetalleComponent {
   private readonly route = inject(ActivatedRoute);
@@ -119,7 +130,7 @@ export class AtencionMedicaDetalleComponent {
   private readonly descansoMedicoService = inject(DescansoMedicoService);
   private readonly altaPacienteService = inject(AltaPacienteService);
   private readonly lesionService = inject(LesionService);
-  private readonly utilService = inject(UtilService);
+  private readonly loadingService = inject(LoadingService);
   protected readonly documentoVisor = inject(DocumentoVisorService);
   private readonly antecedentes = viewChild<AntecedentesComponent>('antecedentes');
   private readonly hojaLesionesModal = viewChild(HojaLesionesModalComponent);
@@ -137,13 +148,18 @@ export class AtencionMedicaDetalleComponent {
 
   readonly atencion = signal<DetalleAtencionResponse | null>(null);
   readonly evaluacion = signal<EvaluacionMedicaResponse | null>(null);
+  readonly evaluacion_reevaluacion = signal<EvaluacionMedicaResponse | null>(null);
   readonly funciones_biologicas = signal<FuncionBiologica[]>([]);
+  readonly funciones_biologicas_reevaluacion = signal<FuncionBiologica[]>([]);
   readonly examenes_regionales = signal<ExamenRegional[]>([]);
+  readonly examenes_regionales_reevaluacion = signal<ExamenRegional[]>([]);
   readonly estados_examen_regional = signal<EstadoExamenRegional[]>([]);
+  readonly estados_examen_regional_reevaluacion = signal<EstadoExamenRegional[]>([]);
   readonly diagnosticos = signal<Diagnostico[]>([]);
   readonly tipos_diagnostico = signal<TipoDiagnostico[]>([]);
   readonly clasificaciones_diagnostico = signal<TipoDiagnostico[]>([]);
   readonly resultados_diagnostico = signal<DiagnosticoCatalogo[]>([]);
+  private readonly termino_diagnostico = signal('');
   readonly ordenes_imagen = signal<OrdenImagen[]>([]);
   readonly prioridades_orden = signal<PrioridadOrdenMedica[]>([]);
   readonly resultados_servicio_imagen = signal<ServicioImagen[]>([]);
@@ -174,6 +190,7 @@ export class AtencionMedicaDetalleComponent {
     })),
   );
   readonly evaluacion_form = signal<EvaluacionMedicaData>(this.formularioInicial());
+  readonly evaluacion_reevaluacion_form = signal<EvaluacionMedicaData>(this.formularioInicial());
   readonly evaluacion_regional_registrada = computed(() => {
     const eva = this.evaluacion();
     if (!eva) return false;
@@ -372,7 +389,9 @@ export class AtencionMedicaDetalleComponent {
   private iniciar_atencion_al_abrir = false;
   private evaluacion_solicitada = false;
   private funciones_biologicas_solicitadas = false;
+  private funciones_biologicas_reevaluacion_solicitadas = false;
   private examenes_regionales_solicitados = false;
+  private examenes_regionales_reevaluacion_solicitados = false;
   private diagnosticos_solicitados = false;
   private apoyos_diagnosticos_solicitados = false;
   private laboratorio_solicitado = false;
@@ -386,10 +405,35 @@ export class AtencionMedicaDetalleComponent {
     this.atencionId = Number(this.route.snapshot.paramMap.get('atencion_id'));
     this.iniciar_atencion_al_abrir = window.history.state?.iniciar_atencion === true;
     if (!Number.isInteger(this.atencionId) || this.atencionId < 1) {
-      this.utilService.mostrar_error('La atención indicada no es válida.');
+      this.mostrar_error('La atención indicada no es válida.');
       void this.volver_a_cola();
       return;
     }
+
+    let loaderIniciado = false;
+    effect(() => {
+      const iniciando = this.cargando() || this.iniciando_atencion();
+      if (iniciando && !loaderIniciado) {
+        loaderIniciado = true;
+        this.loadingService.iniciar();
+      } else if (!iniciando && loaderIniciado) {
+        loaderIniciado = false;
+        this.loadingService.finalizar();
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      if (loaderIniciado) {
+        this.loadingService.finalizar();
+      }
+    });
+
+    effect(() => {
+       if (this.vista_principal() === 'reevaluacion') {
+         this.cargar_evaluacion(4);
+         this.cargar_examenes_regionales(4);
+         this.cargar_funciones_biologicas(4);
+      }
+    });
 
     effect(() => {
       const pestana = this.pestana_activa();
@@ -424,12 +468,52 @@ export class AtencionMedicaDetalleComponent {
       }
     });
 
+    toObservable(this.termino_diagnostico)
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        switchMap((termino) => {
+          const termino_normalizado = termino.trim();
+          if (termino_normalizado.length < 2) {
+            this.buscandoDiagnostico.set(false);
+            return of([] as DiagnosticoCatalogo[]);
+          }
+
+          this.buscandoDiagnostico.set(true);
+          return this.diagnosticoService.buscar_diagnosticos(termino_normalizado).pipe(
+            switchMap(({ data }) => of(data)),
+            finalize(() => this.buscandoDiagnostico.set(false)),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (data) => this.resultados_diagnostico.set(data),
+        error: (error: { message?: string }) => {
+          this.resultados_diagnostico.set([]);
+          this.mostrar_error(error.message ?? 'No se pudo buscar el diagnóstico.');
+        },
+      });
+
     this.cargar_atencion();
   }
 
   actualizar_evaluacion(campo: keyof EvaluacionMedicaData, event: Event): void {
     const valor = (event.target as HTMLTextAreaElement).value;
     this.evaluacion_form.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  actualizar_evaluacion_reevaluacion(campo: keyof EvaluacionMedicaData, event: Event): void {
+    const valor = (event.target as HTMLTextAreaElement).value;
+    this.evaluacion_reevaluacion_form.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  actualizar_tipo_regional_reevaluacion(tipo: 1 | 2): void {
+    this.evaluacion_reevaluacion_form.update((actual) => ({
+      ...actual,
+      tipo_reg_evaluac: tipo,
+      examen_regional: tipo === 1 ? '' : actual.examen_regional,
+    }));
   }
 
   abrir_hoja_lesiones(): void {
@@ -521,104 +605,56 @@ export class AtencionMedicaDetalleComponent {
       return;
     }
 
-    this.utilService.mostrar_alerta(
+    this.mostrar_alerta(
       'Esta sección estará disponible al implementar su contrato clínico.',
       'info',
     );
   }
 
   guardar_enfermedad_actual(event: Event): void {
-    event.preventDefault();
-    if (this.guardandoEvaluacion()) return;
-
-    if (!this.atencion()?.fecha_hora_llamada_med) {
-      this.utilService.mostrar_alerta('Debe iniciar la atención desde la cola médica.', 'warning');
-      return;
-    }
-
-    this.guardandoEvaluacion.set(true);
-    this.evaluacionService
-      .guardar_evaluacion(
-        {
-          atencion_id: this.atencionId,
-          evaluacion: this.evaluacion_form(),
-          funciones_biologicas: this.funciones_biologicas(),
-          examenes_regionales: [],
-        },
-        true,
-      )
-      .pipe(finalize(() => this.guardandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ data }) => {
-          this.evaluacion.set(data);
-          this.evaluacion_form.set({
-            tiempo_enfermedad: data.tiempo_enfermedad ?? '',
-            motivo_consulta: data.motivo_consulta ?? '',
-            anamnesis: data.anamnesis ?? '',
-            examen_regional: data.examen_regional ?? '',
-            signos_y_sintomas: data.signos_y_sintomas ?? '',
-            relato: data.relato ?? '',
-            plan_tratamiento: data.plan_tratamiento ?? '',
-            tipo_reg_evaluac: data.tipo_reg_evaluac ?? 1,
-          });
-          this.utilService.mostrar_alerta('Enfermedad actual guardada correctamente.', 'success');
-        },
-        error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
-            error.message ?? 'No se pudo guardar la enfermedad actual.',
-          ),
-      });
+    this.guardar_evaluacion_seccion(
+      event,
+      this.funciones_biologicas(),
+      [],
+      'Enfermedad actual guardada correctamente.',
+      'No se pudo guardar la enfermedad actual.',
+    );
   }
 
   guardar_evaluacion_clinica(event: Event): void {
-    event.preventDefault();
-    if (this.guardandoEvaluacion()) return;
-
-    if (!this.atencion()?.fecha_hora_llamada_med) {
-      this.utilService.mostrar_alerta('Debe iniciar la atención desde la cola médica.', 'warning');
-      return;
-    }
-
-    this.guardandoEvaluacion.set(true);
-    this.evaluacionService
-      .guardar_evaluacion(
-        {
-          atencion_id: this.atencionId,
-          evaluacion: this.evaluacion_form(),
-          funciones_biologicas: [],
-          examenes_regionales: this.examenes_regionales(),
-        },
-        true,
-      )
-      .pipe(finalize(() => this.guardandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ data }) => {
-          this.evaluacion.set(data);
-          this.evaluacion_form.set({
-            tiempo_enfermedad: data.tiempo_enfermedad ?? '',
-            motivo_consulta: data.motivo_consulta ?? '',
-            anamnesis: data.anamnesis ?? '',
-            examen_regional: data.examen_regional ?? '',
-            signos_y_sintomas: data.signos_y_sintomas ?? '',
-            relato: data.relato ?? '',
-            plan_tratamiento: data.plan_tratamiento ?? '',
-            tipo_reg_evaluac: data.tipo_reg_evaluac ?? 1,
-          });
-          this.utilService.mostrar_alerta('Evaluación clínica guardada correctamente.', 'success');
-        },
-        error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
-            error.message ?? 'No se pudo guardar la evaluación clínica.',
-          ),
-      });
+    this.guardar_evaluacion_seccion(
+      event,
+      [],
+      this.evaluacion_form().tipo_reg_evaluac === 1 ? this.examenes_regionales() : undefined,
+      'Evaluación clínica guardada correctamente.',
+      'No se pudo guardar la evaluación clínica.',
+    );
   }
 
   guardar_evaluacion(event: Event): void {
+    this.guardar_evaluacion_seccion(
+      event,
+      this.funciones_biologicas(),
+      this.evaluacion_form().tipo_reg_evaluac === 1 ? this.examenes_regionales() : undefined,
+      'Evaluación médica guardada correctamente.',
+      'No se pudo guardar la evaluación médica.',
+    );
+  }
+
+  private guardar_evaluacion_seccion(
+    event: Event,
+    funciones_biologicas: FuncionBiologica[],
+    examenes_regionales: ExamenRegional[] | undefined,
+    mensaje_exito: string,
+    mensaje_error: string,
+  ): void {
     event.preventDefault();
-    if (this.guardandoEvaluacion()) return;
+    if (this.guardandoEvaluacion()) {
+      return;
+    }
 
     if (!this.atencion()?.fecha_hora_llamada_med) {
-      this.utilService.mostrar_alerta('Debe iniciar la atención desde la cola médica.', 'warning');
+      this.mostrar_alerta('Debe iniciar la atención desde la cola médica.', 'warning');
       return;
     }
 
@@ -628,8 +664,8 @@ export class AtencionMedicaDetalleComponent {
         {
           atencion_id: this.atencionId,
           evaluacion: this.evaluacion_form(),
-          funciones_biologicas: this.funciones_biologicas(),
-          examenes_regionales: this.examenes_regionales(),
+          funciones_biologicas,
+          examenes_regionales,
         },
         true,
       )
@@ -637,23 +673,31 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.evaluacion.set(data);
-          this.evaluacion_form.set({
-            tiempo_enfermedad: data.tiempo_enfermedad ?? '',
-            motivo_consulta: data.motivo_consulta ?? '',
-            anamnesis: data.anamnesis ?? '',
-            examen_regional: data.examen_regional ?? '',
-            signos_y_sintomas: data.signos_y_sintomas ?? '',
-            relato: data.relato ?? '',
-            plan_tratamiento: data.plan_tratamiento ?? '',
-            tipo_reg_evaluac: data.tipo_reg_evaluac ?? 1,
-          });
-          this.utilService.mostrar_alerta('Evaluación médica guardada correctamente.', 'success');
+          this.evaluacion_form.set(this.formulario_desde_respuesta(data));
+          this.mostrar_alerta(mensaje_exito, 'success');
         },
-        error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
-            error.message ?? 'No se pudo guardar la evaluación médica.',
-          ),
+        error: (error: { message?: string }) => this.mostrar_error(error.message ?? mensaje_error),
       });
+  }
+
+  private formulario_desde_respuesta(data: EvaluacionMedicaResponse): EvaluacionMedicaData {
+    return {
+      id_eva_medica: data.evaluacion_id,
+      id_tipo_nota: data.id_tipo_nota ?? null,
+      id_tipo_evaluac: data.id_tipo_evaluac ?? null,
+      id_prog_per: data.id_prog_per ?? null,
+      tiempo_enfermedad: data.tiempo_enfermedad ?? '',
+      motivo_consulta: data.motivo_consulta ?? '',
+      anamnesis: data.anamnesis ?? '',
+      examen_regional: data.examen_regional ?? '',
+      signos_y_sintomas: data.signos_y_sintomas ?? '',
+      relato: data.relato ?? '',
+      plan_tratamiento: data.plan_tratamiento ?? '',
+      hallazgos_clinicos: data.hallazgos_clinicos ?? null,
+      conclusiones_medicas: data.conclusiones_medicas ?? null,
+      tipo_reg_evaluac: data.tipo_reg_evaluac ?? 1,
+      condi_evolutiva: data.condi_evolutiva ?? undefined,
+    };
   }
 
   imprimir_hoja_atencion(): void {
@@ -662,7 +706,7 @@ export class AtencionMedicaDetalleComponent {
         this.documentoVisor.abrir(archivo, `hoja_atencion_${this.atencionId}.pdf`);
       },
       error: (error: { message?: string }) => {
-        this.utilService.mostrar_error(
+        this.mostrar_error(
           error.message ?? 'No se pudo generar la Hoja de Atención de Emergencia.',
         );
       },
@@ -683,7 +727,7 @@ export class AtencionMedicaDetalleComponent {
           this.verificar_alerta_agresion();
         },
         error: (error: { message?: string }) => {
-          this.utilService.mostrar_error(error.message ?? 'No se pudo consultar la atención.');
+          this.mostrar_error(error.message ?? 'No se pudo consultar la atención.');
           void this.volver_a_cola();
         },
       });
@@ -784,82 +828,139 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: () => this.cargar_atencion(),
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(error.message ?? 'No se pudo iniciar la atención médica.'),
+          this.mostrar_error(error.message ?? 'No se pudo iniciar la atención médica.'),
       });
   }
 
-  private cargar_evaluacion(): void {
-    if (this.evaluacion_solicitada) return;
+  private cargar_evaluacion(id_tipo_nota: 1 | 4 = 1): void {
+    if (id_tipo_nota === 1 && this.evaluacion_solicitada) return;
 
-    this.evaluacion_solicitada = true;
+    if (id_tipo_nota === 1) {
+      this.evaluacion_solicitada = true;
+    }
     this.cargandoEvaluacion.set(true);
     this.evaluacionService
-      .obtener_evaluacion(this.atencionId)
+      .obtener_evaluacion(this.atencionId, id_tipo_nota)
       .pipe(finalize(() => this.cargandoEvaluacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
-          this.evaluacion.set(data);
+          if (id_tipo_nota === 4) {
+            this.evaluacion_reevaluacion.set(data);
+          } else {
+            this.evaluacion.set(data);
+          }
           if (data) {
-            this.evaluacion_form.set({
+            const formulario = {
+              id_eva_medica: data.evaluacion_id,
+              id_tipo_nota: data.id_tipo_nota ?? null,
+              id_tipo_evaluac: data.id_tipo_evaluac ?? null,
+              id_prog_per: data.id_prog_per ?? null,
               tiempo_enfermedad: data.tiempo_enfermedad ?? '',
               motivo_consulta: data.motivo_consulta ?? '',
               anamnesis: data.anamnesis ?? '',
               examen_regional: data.examen_regional ?? '',
               signos_y_sintomas: data.signos_y_sintomas ?? '',
               relato: data.relato ?? '',
-              plan_tratamiento: data.plan_tratamiento ?? '',
-              tipo_reg_evaluac: data.tipo_reg_evaluac ?? 1,
-            });
+            plan_tratamiento: data.plan_tratamiento ?? '',
+            hallazgos_clinicos: data.hallazgos_clinicos ?? null,
+            conclusiones_medicas: data.conclusiones_medicas ?? null,
+            tipo_reg_evaluac: data.tipo_reg_evaluac ?? 1,
+              condi_evolutiva: data.condi_evolutiva ?? undefined,
+            };
+            if (id_tipo_nota === 4) {
+              this.evaluacion_reevaluacion_form.set(formulario);
+            } else {
+              this.evaluacion_form.set(formulario);
+            }
           }
         },
         error: (error: { message?: string }) => {
-          this.evaluacion_solicitada = false;
-          this.utilService.mostrar_error(
+          if (id_tipo_nota === 1) {
+            this.evaluacion_solicitada = false;
+          }
+          this.mostrar_error(
             error.message ?? 'No se pudo consultar la evaluación médica.',
           );
         },
       });
   }
 
-  private cargar_funciones_biologicas(): void {
-    if (this.funciones_biologicas_solicitadas) return;
+  private cargar_funciones_biologicas(id_tipo_nota: 1 | 4 = 1): void {
+    const solicitadas = id_tipo_nota === 4
+      ? this.funciones_biologicas_reevaluacion_solicitadas
+      : this.funciones_biologicas_solicitadas;
+    if (solicitadas) return;
 
-    this.funciones_biologicas_solicitadas = true;
+    if (id_tipo_nota === 4) {
+      this.funciones_biologicas_reevaluacion_solicitadas = true;
+    } else {
+      this.funciones_biologicas_solicitadas = true;
+    }
     this.cargandoFuncionesBiologicas.set(true);
     this.evaluacionService
-      .obtener_funciones_biologicas(this.atencionId)
+      .obtener_funciones_biologicas(this.atencionId, id_tipo_nota)
       .pipe(finalize(() => this.cargandoFuncionesBiologicas.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ data }) => this.funciones_biologicas.set(data),
+           next: ({ data }) => {
+             if (id_tipo_nota === 4) {
+               this.funciones_biologicas_reevaluacion.set(data);
+             } else {
+               this.funciones_biologicas.set(data);
+             }
+           },
         error: (error: { message?: string }) => {
-          this.funciones_biologicas_solicitadas = false;
-          this.utilService.mostrar_error(
+          if (id_tipo_nota === 4) {
+            this.funciones_biologicas_reevaluacion_solicitadas = false;
+          } else {
+            this.funciones_biologicas_solicitadas = false;
+          }
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar las funciones biológicas.',
           );
         },
       });
   }
 
-  private cargar_examenes_regionales(): void {
-    if (this.examenes_regionales_solicitados) return;
+  private cargar_examenes_regionales(id_tipo_nota: 1 | 4 = 1): void {
+    const solicitados = id_tipo_nota === 4
+      ? this.examenes_regionales_reevaluacion_solicitados
+      : this.examenes_regionales_solicitados;
+    if (solicitados) return;
 
-    this.examenes_regionales_solicitados = true;
+    if (id_tipo_nota === 4) {
+      this.examenes_regionales_reevaluacion_solicitados = true;
+    } else {
+      this.examenes_regionales_solicitados = true;
+    }
     this.cargandoExamenesRegionales.set(true);
     this.evaluacionService
-      .obtener_examenes_regionales(this.atencionId)
+      .obtener_examenes_regionales(this.atencionId, id_tipo_nota)
       .pipe(finalize(() => this.cargandoExamenesRegionales.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
-          this.examenes_regionales.set(data.examenes_regionales);
-          this.estados_examen_regional.set(data.estados);
-          this.evaluacion_form.update((actual) => ({
-            ...actual,
-            tipo_reg_evaluac: data.tipo_reg_evaluac,
-          }));
+           if (id_tipo_nota === 4) {
+             this.examenes_regionales_reevaluacion.set(data.examenes_regionales);
+             this.estados_examen_regional_reevaluacion.set(data.estados);
+             this.evaluacion_reevaluacion_form.update((actual) => ({
+               ...actual,
+               tipo_reg_evaluac: data.tipo_reg_evaluac,
+             }));
+           } else {
+             this.examenes_regionales.set(data.examenes_regionales);
+             this.estados_examen_regional.set(data.estados);
+             this.evaluacion_form.update((actual) => ({
+               ...actual,
+               tipo_reg_evaluac: data.tipo_reg_evaluac,
+             }));
+           }
         },
         error: (error: { message?: string }) => {
-          this.examenes_regionales_solicitados = false;
-          this.utilService.mostrar_error(
+          if (id_tipo_nota === 4) {
+            this.examenes_regionales_reevaluacion_solicitados = false;
+          } else {
+            this.examenes_regionales_solicitados = false;
+          }
+          this.mostrar_error(
             error.message ?? 'No se pudo consultar el examen regional.',
           );
         },
@@ -882,7 +983,7 @@ export class AtencionMedicaDetalleComponent {
         },
         error: (error: { message?: string }) => {
           this.diagnosticos_solicitados = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar los diagnósticos.',
           );
         },
@@ -890,23 +991,7 @@ export class AtencionMedicaDetalleComponent {
   }
 
   buscar_diagnosticos(termino: string): void {
-    if (termino.trim().length < 2) {
-      this.resultados_diagnostico.set([]);
-      this.buscandoDiagnostico.set(false);
-      return;
-    }
-
-    this.buscandoDiagnostico.set(true);
-    this.diagnosticoService
-      .buscar_diagnosticos(termino.trim())
-      .pipe(finalize(() => this.buscandoDiagnostico.set(false)), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ data }) => this.resultados_diagnostico.set(data),
-        error: (error: { message?: string }) => {
-          this.resultados_diagnostico.set([]);
-          this.utilService.mostrar_error(error.message ?? 'No se pudo buscar el diagnóstico.');
-        },
-      });
+    this.termino_diagnostico.set(termino);
   }
 
   private cargar_apoyos_diagnosticos(): void {
@@ -921,7 +1006,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.actualizar_apoyos_diagnosticos(data),
         error: (error: { message?: string }) => {
           this.apoyos_diagnosticos_solicitados = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar las solicitudes de apoyo diagnóstico.',
           );
         },
@@ -945,7 +1030,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.actualizar_interconsultas(data),
         error: (error: { message?: string }) => {
           this.interconsultas_solicitadas = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar las interconsultas.',
           );
         },
@@ -972,7 +1057,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.actualizar_laboratorio(data),
         error: (error: { message?: string }) => {
           this.laboratorio_solicitado = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar las solicitudes de laboratorio.',
           );
         },
@@ -997,7 +1082,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.historial_laboratorio.set(data.ordenes),
         error: (error: { message?: string }) => {
           this.historial_laboratorio_solicitado = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo consultar el historial de laboratorio.',
           );
         },
@@ -1008,6 +1093,7 @@ export class AtencionMedicaDetalleComponent {
     prioridad_id: number;
     diagnostico_id: number;
     servicios: string[];
+    eva_medica_id?: number | null;
   }): Promise<void> {
     if (this.guardandoLaboratorio()) return;
 
@@ -1026,9 +1112,10 @@ export class AtencionMedicaDetalleComponent {
       .guardar_laboratorio(
         {
           atencion_id: this.atencionId,
-          prioridad_id: evento.prioridad_id,
-          diagnostico_id: evento.diagnostico_id,
-          servicios: evento.servicios,
+           prioridad_id: evento.prioridad_id,
+           diagnostico_id: evento.diagnostico_id,
+           servicios: evento.servicios,
+           eva_medica_id: evento.eva_medica_id,
         },
         true,
       )
@@ -1036,13 +1123,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_laboratorio(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Solicitud de laboratorio registrada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo registrar la solicitud de laboratorio.',
           ),
       });
@@ -1078,10 +1165,10 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_interconsultas(data);
-          this.utilService.mostrar_alerta('Interconsulta registrada correctamente.', 'success');
+          this.mostrar_alerta('Interconsulta registrada correctamente.', 'success');
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(error.message ?? 'No se pudo registrar la interconsulta.'),
+          this.mostrar_error(error.message ?? 'No se pudo registrar la interconsulta.'),
       });
   }
 
@@ -1105,10 +1192,10 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_interconsultas(data);
-          this.utilService.mostrar_alerta('Interconsulta eliminada correctamente.', 'success');
+          this.mostrar_alerta('Interconsulta eliminada correctamente.', 'success');
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(error.message ?? 'No se pudo eliminar la interconsulta.'),
+          this.mostrar_error(error.message ?? 'No se pudo eliminar la interconsulta.'),
       });
   }
 
@@ -1132,13 +1219,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_laboratorio(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Solicitud de laboratorio eliminada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo eliminar la solicitud de laboratorio.',
           ),
       });
@@ -1156,7 +1243,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.actualizar_proced_enf(data),
         error: (error: { message?: string }) => {
           this.proced_enf_solicitado = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar las actividades de enfermería.',
           );
         },
@@ -1189,13 +1276,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_proced_enf(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Actividad de enfermería registrada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo registrar la actividad de enfermería.',
           ),
       });
@@ -1221,13 +1308,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_proced_enf(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Actividad de enfermería eliminada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo eliminar la actividad de enfermería.',
           ),
       });
@@ -1245,7 +1332,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.actualizar_hospitalizacion(data),
         error: (error: { message?: string }) => {
           this.hospitalizacion_solicitada = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron consultar las órdenes de hospitalización.',
           );
         },
@@ -1254,6 +1341,7 @@ export class AtencionMedicaDetalleComponent {
 
   private actualizar_hospitalizacion(data: HospitalizacionContexto): void {
     this.ordenes_hospitalizacion.set(data.ordenes);
+    this.prioridades_orden.set(data.prioridades ?? []);
     this.motivos_hospitalizacion.set(data.motivos);
     this.tipos_estancia_hospitalizacion.set(data.tipos_estancia ?? []);
     this.servicios_destino_hospitalizacion.set(data.servicios_destino ?? []);
@@ -1261,6 +1349,7 @@ export class AtencionMedicaDetalleComponent {
   }
 
   guardar_hospitalizacion(evento: {
+    prioridad_id: number;
     diagnostico_ids: number[];
     motivo_id: number;
     tipo_estancia_id?: number | null;
@@ -1277,7 +1366,8 @@ export class AtencionMedicaDetalleComponent {
     this.hospitalizacionService
       .guardar_hospitalizacion(
         {
-          atencion_id: this.atencionId,
+           atencion_id: this.atencionId,
+           prioridad_id: evento.prioridad_id,
           diagnostico_ids: evento.diagnostico_ids,
           motivo_id: evento.motivo_id,
           observacion: evento.observacion,
@@ -1294,13 +1384,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_hospitalizacion(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Borrador de orden de hospitalización guardado correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo guardar el borrador de hospitalización.',
           ),
       });
@@ -1316,13 +1406,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_hospitalizacion(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Orden de hospitalización emitida a bandeja correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo emitir la orden de hospitalización.',
           ),
       });
@@ -1348,13 +1438,13 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.actualizar_hospitalizacion(data);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Orden de hospitalización eliminada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo eliminar la orden de hospitalización.',
           ),
       });
@@ -1372,7 +1462,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.signos_vitales.set(data),
         error: (error: { message?: string }) => {
           this.signos_vitales_solicitados = false;
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo consultar el historial de signos vitales.',
           );
         },
@@ -1391,6 +1481,7 @@ export class AtencionMedicaDetalleComponent {
   guardar_signos_vitales(evento: {
     detalles: TriajeDetalleRequest[];
     observaciones: string | null;
+    eva_medica_id?: number | null;
   }): void {
     if (this.guardandoSignosVitales()) return;
 
@@ -1400,6 +1491,7 @@ export class AtencionMedicaDetalleComponent {
       .guardar_signos_vitales(
         {
           atencion_id: this.atencionId,
+          eva_medica_id: evento.eva_medica_id,
           detalles: evento.detalles,
           observaciones: evento.observaciones,
         },
@@ -1409,12 +1501,12 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.signos_vitales.set(data);
-          this.utilService.mostrar_alerta('Signos vitales registrados correctamente.', 'success');
+          this.mostrar_alerta('Signos vitales registrados correctamente.', 'success');
         },
         error: (error: { message?: string }) => {
           const mensaje = error.message ?? 'No se pudieron registrar los signos vitales.';
           this.errorGuardadoSignosVitales.set(mensaje);
-          this.utilService.mostrar_error(mensaje);
+          this.mostrar_error(mensaje);
         },
       });
   }
@@ -1427,6 +1519,7 @@ export class AtencionMedicaDetalleComponent {
     control_vital_id: number;
     detalles: TriajeDetalleRequest[];
     observaciones: string | null;
+    eva_medica_id?: number | null;
   }): void {
     if (this.guardandoSignosVitales()) return;
 
@@ -1437,6 +1530,7 @@ export class AtencionMedicaDetalleComponent {
         {
           atencion_id: this.atencionId,
           control_vital_id: evento.control_vital_id,
+          eva_medica_id: evento.eva_medica_id,
           detalles: evento.detalles,
           observaciones: evento.observaciones,
         },
@@ -1446,12 +1540,12 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.signos_vitales.set(data);
-          this.utilService.mostrar_alerta('Signos vitales actualizados correctamente.', 'success');
+          this.mostrar_alerta('Signos vitales actualizados correctamente.', 'success');
         },
         error: (error: { message?: string }) => {
           const mensaje = error.message ?? 'No se pudieron actualizar los signos vitales.';
           this.errorGuardadoSignosVitales.set(mensaje);
-          this.utilService.mostrar_error(mensaje);
+          this.mostrar_error(mensaje);
         },
       });
   }
@@ -1473,10 +1567,10 @@ export class AtencionMedicaDetalleComponent {
       .subscribe({
         next: ({ data }) => {
           this.signos_vitales.set(data);
-          this.utilService.mostrar_alerta('Control de signos vitales anulado correctamente.', 'success');
+          this.mostrar_alerta('Control de signos vitales anulado correctamente.', 'success');
         },
         error: (error: { message?: string }) => {
-          this.utilService.mostrar_error(error.message ?? 'No se pudo anular el control de signos vitales.');
+          this.mostrar_error(error.message ?? 'No se pudo anular el control de signos vitales.');
         },
       });
   }
@@ -1496,7 +1590,7 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => this.resultados_servicio_imagen.set(data),
         error: (error: { message?: string }) => {
           this.resultados_servicio_imagen.set([]);
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudieron buscar los servicios de imágenes.',
           );
         },
@@ -1532,15 +1626,47 @@ export class AtencionMedicaDetalleComponent {
         next: ({ data }) => {
           this.actualizar_apoyos_diagnosticos(data);
           this.resultados_servicio_imagen.set([]);
-          this.utilService.mostrar_alerta(
+          this.mostrar_alerta(
             'Solicitud de imágenes registrada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_error(
             error.message ?? 'No se pudo registrar la solicitud de imágenes.',
           ),
+      });
+  }
+
+  guardar_apoyo_imagen_multiple(eventos: Array<{
+    prioridad_id: number;
+    diagnostico_id: number;
+    servicio_codigo: string;
+    requiere_contraste: boolean;
+    datos_clinicos: string;
+    observacion: string;
+  }>): void {
+    if (this.guardandoApoyoDiagnostico() || eventos.length === 0) return;
+
+    this.guardandoApoyoDiagnostico.set(true);
+    from(eventos)
+      .pipe(
+        concatMap((evento) => this.imagenService.guardar_apoyo_imagen({
+          atencion_id: this.atencionId,
+          prioridad_id: evento.prioridad_id,
+          diagnostico_id: evento.diagnostico_id,
+          servicio_codigo: evento.servicio_codigo,
+          requiere_contraste: evento.requiere_contraste,
+          datos_clinicos: evento.datos_clinicos,
+          observacion: evento.observacion,
+        }, true)),
+        finalize(() => this.guardandoApoyoDiagnostico.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: ({ data }) => this.actualizar_apoyos_diagnosticos(data),
+        complete: () => this.mostrar_alerta('Solicitudes de imágenes registradas correctamente.', 'success'),
+        error: (error: { message?: string }) => this.mostrar_error(error.message ?? 'No se pudieron registrar las solicitudes de imágenes.'),
       });
   }
 
@@ -1554,6 +1680,19 @@ export class AtencionMedicaDetalleComponent {
   ): void {
     if (this.guardandoDiagnostico() || !lista || lista.length === 0) return;
 
+    const eva_medica_id = this.vista_principal() === 'reevaluacion'
+      ? this.evaluacion_reevaluacion_form().id_eva_medica ?? this.evaluacion_reevaluacion()?.evaluacion_id
+      : this.evaluacion_form().id_eva_medica ?? this.evaluacion()?.evaluacion_id;
+
+    if (!eva_medica_id) {
+      void this.alertaDialog().open({
+        tipo: 'warning',
+        titulo: 'Evaluación médica requerida',
+        mensaje: 'Debe registrar la evaluación médica antes de agregar diagnósticos.',
+      });
+      return;
+    }
+
     const inicio_guardado = performance.now();
     this.guardandoDiagnostico.set(true);
 
@@ -1563,10 +1702,11 @@ export class AtencionMedicaDetalleComponent {
     const procesarSiguiente = (index: number) => {
       if (index >= total) {
         this.finalizar_guardado_diagnostico(inicio_guardado);
-        this.utilService.mostrar_alerta(
-          `${total} diagnóstico(s) registrado(s) correctamente.`,
-          'success',
-        );
+        void this.alertaDialog().open({
+          tipo: 'success',
+          titulo: 'Diagnósticos registrados',
+          mensaje: `${total} diagnóstico(s) registrado(s) correctamente.`,
+        });
         return;
       }
 
@@ -1575,6 +1715,7 @@ export class AtencionMedicaDetalleComponent {
         .guardar_diagnostico(
           {
             atencion_id: this.atencionId,
+            eva_medica_id,
             cie10_id: item.cie10_id,
             tipo_id: item.tipo_id,
             clasificacion_id: item.clasificacion_id,
@@ -1593,9 +1734,11 @@ export class AtencionMedicaDetalleComponent {
           },
           error: (error: { message?: string }) => {
             this.finalizar_guardado_diagnostico(inicio_guardado);
-            this.utilService.mostrar_error(
-              error.message ?? `Error al registrar el diagnóstico #${index + 1}.`,
-            );
+            void this.alertaDialog().open({
+              tipo: 'error',
+              titulo: 'Error al registrar diagnóstico',
+              mensaje: error.message ?? `Error al registrar el diagnóstico #${index + 1}.`,
+            });
           },
         });
     };
@@ -1614,8 +1757,11 @@ export class AtencionMedicaDetalleComponent {
     diagnostico_id: number;
     cie10_id: number;
     tipo_id: number;
-    clasificacion_id: number;
+    clasificacion_id: number | null;
     observacion: string;
+    situ_dx?: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+    cie10_mod_id?: number | null;
+    eva_medica_id?: number | null;
   }): void {
     if (this.guardandoDiagnostico()) return;
 
@@ -1629,7 +1775,10 @@ export class AtencionMedicaDetalleComponent {
           cie10_id: payload.cie10_id,
           tipo_id: payload.tipo_id,
           clasificacion_id: payload.clasificacion_id,
-          observacion: payload.observacion,
+           observacion: payload.observacion,
+           situ_dx: payload.situ_dx,
+           cie10_mod_id: payload.cie10_mod_id,
+           eva_medica_id: payload.eva_medica_id,
         },
         true,
       )
@@ -1639,10 +1788,10 @@ export class AtencionMedicaDetalleComponent {
           this.diagnosticos.set(data.diagnosticos);
           this.tipos_diagnostico.set(data.tipos);
           this.clasificaciones_diagnostico.set(data.clasificaciones ?? []);
-          this.utilService.mostrar_alerta('Diagnóstico actualizado correctamente.');
+          this.mostrar_alerta('Diagnóstico actualizado correctamente.');
         },
         error: (error: { message?: string }) => {
-          this.utilService.mostrar_error(error.message ?? 'Error al actualizar el diagnóstico.');
+          this.mostrar_error(error.message ?? 'Error al actualizar el diagnóstico.');
         },
       });
   }
@@ -1669,15 +1818,22 @@ export class AtencionMedicaDetalleComponent {
           this.diagnosticos.set(data.diagnosticos);
           this.tipos_diagnostico.set(data.tipos);
           this.clasificaciones_diagnostico.set(data.clasificaciones ?? []);
-          this.utilService.mostrar_alerta('Diagnóstico eliminado correctamente.', 'success');
+          this.mostrar_alerta('Diagnóstico eliminado correctamente.', 'success');
         },
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(error.message ?? 'No se pudo eliminar el diagnóstico.'),
+          this.mostrar_error(error.message ?? 'No se pudo eliminar el diagnóstico.'),
       });
   }
 
   actualizar_tipo_regional(tipo: 1 | 2): void {
-    this.evaluacion_form.update((actual) => ({ ...actual, tipo_reg_evaluac: tipo }));
+    this.evaluacion_form.update((actual) => ({
+      ...actual,
+      tipo_reg_evaluac: tipo,
+    }));
+  }
+
+  actualizar_condicion_evolutiva(condicion: CondicionEvolutiva): void {
+    this.evaluacion_form.update((actual) => ({ ...actual, condi_evolutiva: condicion }));
   }
 
   private formularioInicial(): EvaluacionMedicaData {
@@ -1690,6 +1846,7 @@ export class AtencionMedicaDetalleComponent {
       relato: '',
       plan_tratamiento: '',
       tipo_reg_evaluac: 1,
+      condi_evolutiva: undefined,
     };
   }
 
@@ -1715,21 +1872,28 @@ export class AtencionMedicaDetalleComponent {
         tipo_alta_id: evento.tipo_alta_id,
         egreso_id: evento.egreso_id,
         condi_alta_id: evento.condi_alta_id,
-        resumen_egreso: evento.resumen_egreso,
-        observaciones: evento.observaciones,
-        ind_act_fisica: evento.actividad_fisica,
-        descanso_medico: evento.descanso_medico,
+         resumen_egreso: evento.resumen_egreso,
+         observaciones: evento.observaciones,
+         motivo_ret_voluntario: evento.motivo_ret_voluntario,
+         ind_act_fisica: evento.actividad_fisica,
+         fecha_proxima_control: evento.fecha_proxima_cita,
+         id_espec_prox_control: evento.especialidad_consulta_externa_id,
+         fech_hora_fallecimiento: evento.fech_hora_fallecimiento,
+         id_cie10_fallecimiento: evento.id_cie10_fallecimiento,
+         ind_necropsia: evento.ind_necropsia,
+         ape_nom_recibe_cuerpo: evento.ape_nom_recibe_cuerpo,
+         descanso_medico: evento.descanso_medico,
       })
       .pipe(finalize(() => this.guardandoAlta.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.modalAlta()?.close();
-          this.utilService.mostrar_alerta('Alta médica registrada correctamente.', 'success');
+          this.mostrar_alerta('Alta médica registrada correctamente.', 'success');
 
           this.cargar_atencion();
         },
         error: (error: { message?: string }) => {
-          this.utilService.mostrar_error(error.message ?? 'No se pudo cerrar la atención médica.');
+          this.mostrar_error(error.message ?? 'No se pudo cerrar la atención médica.');
         },
       });
   }
@@ -1743,7 +1907,7 @@ export class AtencionMedicaDetalleComponent {
         this.documentoVisor.abrir(archivo, `descanso_medico_${atencionId}.pdf`);
       },
       error: (error: { message?: string }) => {
-        this.utilService.mostrar_error(
+        this.mostrar_error(
           error.message ?? 'No se pudo generar el Certificado de Descanso Médico.',
         );
       },
@@ -1759,7 +1923,7 @@ export class AtencionMedicaDetalleComponent {
       this.tipos_diagnostico.set(data.tipos);
       this.clasificaciones_diagnostico.set(data.clasificaciones ?? []);
     } catch (error: any) {
-      this.utilService.mostrar_error(
+      this.mostrar_error(
         error?.message ?? 'No se pudieron consultar los diagnósticos de la atención.',
       );
       return;
@@ -1828,7 +1992,7 @@ export class AtencionMedicaDetalleComponent {
         this.modalAlta()?.open();
       },
       error: (error: { message?: string }) => {
-        this.utilService.mostrar_error(error.message ?? 'No se pudieron consultar los requisitos de cierre.');
+        this.mostrar_error(error.message ?? 'No se pudieron consultar los requisitos de cierre.');
       },
     });
   }
@@ -1844,6 +2008,23 @@ export class AtencionMedicaDetalleComponent {
 
   volver_a_cola(): Promise<boolean> {
     return this.router.navigate(['/emergencia/atencion-medica']);
+  }
+
+  private mostrar_alerta(
+    mensaje: string,
+    tipo: AlertDialogTipo = 'success',
+    duracion?: number,
+  ): void {
+    void this.alertaDialog().open({
+      tipo,
+      titulo: TITLE_MODAL,
+      mensaje,
+      duracion,
+    });
+  }
+
+  private mostrar_error(mensaje?: string, duracion?: number): void {
+    this.mostrar_alerta(mensaje ?? MESSAGE_ERROR_DEFAULT, 'error', duracion);
   }
 }
 

@@ -17,8 +17,8 @@
       </div>
       <app-table
         size="sm"
-        [scrollHeight]="null"
-        [columns]="columnasDiagnosticos"
+        [scrollHeight]="'220px'"
+        [columns]="columnasDiagnosticos()"
         [cellTemplates]="plantillasCelda()"
         [rows]="diagnosticos()"
         [loading]="cargando()"
@@ -28,25 +28,102 @@
   </div>
 }
 
+<ng-template #situacionTpl let-fila>
+  @switch (fila.situ_dx) {
+    @case ('PERSISTE') {
+      <app-badge size="sm" texto="Persiste" [clases]="situacion_badge_class(fila.situ_dx)" />
+    }
+    @case ('RESUELTO') {
+      <app-badge size="sm" texto="Resuelto" [clases]="situacion_badge_class(fila.situ_dx)" />
+    }
+    @case ('DESCARTADO') {
+      <app-badge size="sm" texto="Descartado" [clases]="situacion_badge_class(fila.situ_dx)" />
+    }
+    @case ('MODIFICADO') {
+      <app-badge size="sm" texto="Modificado" [clases]="situacion_badge_class(fila.situ_dx)" />
+    }
+    @default {
+      <span class="text-muted">-</span>
+    }
+  }
+</ng-template>
+
 <ng-template #accionesTpl let-fila>
-  <div class="d-flex justify-content-center gap-1">
-    <app-button
-      action="edit"
-      size="sm"
-      [soloIcono]="true"
-      title="Editar diagnóstico"
-      [disabled]="!habilitado() || guardando()"
-      (clicked)="iniciar_edicion(fila)"
-    />
-    <app-button
-      action="delete"
-      size="sm"
-      [soloIcono]="true"
-      title="Eliminar diagnóstico"
-      [disabled]="!habilitado() || guardando()"
-      (clicked)="eliminar.emit(fila.diagnostico_id)"
-    />
-  </div>
+  @if (modoReevaluacion()) {
+    <div class="dropdown d-flex justify-content-center position-relative">
+      <button
+        type="button"
+        class="btn btn-sm btn-light border"
+        [attr.aria-expanded]="menuAbiertoId() === fila.diagnostico_id"
+        title="Acciones"
+        [disabled]="!habilitado() || guardando()"
+        (click)="toggleMenu(fila.diagnostico_id, $event)"
+      >
+        <i class="fa-solid fa-ellipsis-vertical fs-6"></i>
+      </button>
+      <ul
+        class="dropdown-menu dropdown-menu-end"
+        [class.show]="menuAbiertoId() === fila.diagnostico_id"
+        style="position: absolute; right: 0; top: 100%; z-index: 1050; font-size: 0.75rem;"
+      >
+        <li>
+          <button
+            type="button"
+            class="dropdown-item py-1"
+            (click)="cambiarSituacion.emit({ fila, situ_dx: 'PERSISTE' }); cerrarMenu()"
+          >
+            Dx Persiste
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="dropdown-item py-1"
+            (click)="cambiarSituacion.emit({ fila, situ_dx: 'RESUELTO' }); cerrarMenu()"
+          >
+            Dx Resuelto
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="dropdown-item py-1"
+            (click)="cambiarSituacion.emit({ fila, situ_dx: 'DESCARTADO' }); cerrarMenu()"
+          >
+            Dx Descartado
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="dropdown-item py-1"
+            (click)="iniciar_edicion(fila); cerrarMenu()"
+          >
+            Modificar Dx
+          </button>
+        </li>
+      </ul>
+    </div>
+  } @else {
+    <div class="d-flex justify-content-center gap-1">
+      <app-button
+        action="edit"
+        size="sm"
+        [soloIcono]="true"
+        title="Editar diagnóstico"
+        [disabled]="!habilitado() || guardando()"
+        (clicked)="iniciar_edicion(fila)"
+      />
+      <app-button
+        action="delete"
+        size="sm"
+        [soloIcono]="true"
+        title="Eliminar diagnóstico"
+        [disabled]="!habilitado() || guardando()"
+        (clicked)="eliminar.emit(fila.diagnostico_id)"
+      />
+    </div>
+  }
 </ng-template>
 
 <app-modal

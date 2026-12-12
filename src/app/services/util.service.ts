@@ -189,6 +189,14 @@ export class UtilService {
         return 'info';
       case 'NO ATENDIDO':
         return 'danger';
+      case 'PERSISTE':
+        return 'success';
+      case 'RESUELTO':
+        return 'primary';
+      case 'DESCARTADO':
+        return 'danger';
+      case 'MODIFICADO':
+        return 'warning';
       default:
         return 'secondary';
     }

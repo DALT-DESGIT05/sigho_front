@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, FormField, required } from '@angular/forms/signals';
 import {
@@ -11,6 +12,7 @@ import { CardGeneralComponent } from '../../../../../components/card-general/car
 import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
 import { SummaryCardGroup1Component } from '../../../../../components/summary-card-group-1/summary-card-group-1.component';
+import { SummaryCardGroup1Item } from '../../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { PacienteService } from '../../../../../services/pacientes/paciente.service';
 import { badge_estado_atencion } from '../../../utils/estado-atencion.util';
 
@@ -19,6 +21,7 @@ import { badge_estado_atencion } from '../../../utils/estado-atencion.util';
   standalone: true,
   imports: [
     FormField,
+    NgTemplateOutlet,
     ButtonComponent,
     CardGeneralComponent,
     InputTextComponent,
@@ -31,10 +34,21 @@ import { badge_estado_atencion } from '../../../utils/estado-atencion.util';
 })
 export class EmergencyPatientCardComponent {
   readonly paciente = input.required<DetalleAtencionPaciente>();
+  readonly titulo = input('Paciente');
+  readonly mostrarTitulo = input(true);
+  readonly mostrarContenedor = input(true);
+  readonly mostrarFoto = input(true);
+  readonly mostrarResumenContenedor = input(true);
+  readonly mostrar_prefijo_nombre = input(true);
   readonly alergias = input<AlergiaPaciente[]>([]);
   readonly estadoCodigo = input<string | null>(null);
   readonly estadoNombre = input<string | null>(null);
   readonly mostrarContacto = input(true);
+  readonly mostrarAntecedentes = input(true);
+  readonly mostrarAlergias = input(true);
+  readonly itemsIzquierda = input<SummaryCardGroup1Item[] | null>(null);
+  readonly itemsCentro = input<SummaryCardGroup1Item[]>([]);
+  readonly itemsExtra = input<SummaryCardGroup1Item[]>([]);
   readonly unificarEdadSexo = input(false);
   readonly idEvaluacion = input<number | string | null>(null);
   readonly editarAlergias = output<void>();

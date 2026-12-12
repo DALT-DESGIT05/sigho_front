@@ -3,6 +3,8 @@
     <div class="medical-attention-table-region">
       <app-table
         size="sm"
+        [page]="pagina()"
+        (pageChange)="al_cambiar_pagina($event)"
         selectionKey="atencion_id"
         [scrollHeight]="null"
         [columns]="columns"

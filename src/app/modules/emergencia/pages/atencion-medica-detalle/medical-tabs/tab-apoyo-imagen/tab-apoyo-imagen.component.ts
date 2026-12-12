@@ -211,6 +211,22 @@ export class TabApoyoImagenComponent {
 
   seleccionar_servicio(servicio: ServicioImagen): void {
     this.servicio_imagen_seleccionado.set(servicio);
+    this.prioridad_apoyo_id.set(this.obtener_prioridad_por_defecto());
+    this.diagnostico_apoyo_id.set(this.obtener_diagnostico_por_defecto());
+  }
+
+  private obtener_prioridad_por_defecto(): number | null {
+    const muy_urgente = this.prioridades_orden().find((prioridad) => prioridad.codigo === 'MUR');
+
+    return muy_urgente?.prioridad_id ?? null;
+  }
+
+  private obtener_diagnostico_por_defecto(): number | null {
+    const principal = this.diagnosticos().find(
+      (diagnostico) => diagnostico.clasificacion_codigo === 'PRI',
+    );
+
+    return principal?.diagnostico_id ?? null;
   }
 
   readonly prioridadesOptions = computed<SelectOption[]>(() => {
@@ -229,6 +245,11 @@ export class TabApoyoImagenComponent {
   });
 
   actualizar_prioridad(value: SelectValue): void {
+    if (this.obtener_prioridad_por_defecto() !== null) {
+      this.prioridad_apoyo_id.set(this.obtener_prioridad_por_defecto());
+      return;
+    }
+
     this.prioridad_apoyo_id.set(value ? Number(value) : null);
   }
 

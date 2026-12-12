@@ -18,10 +18,8 @@ import { ButtonComponent } from '../../../../../components/button/button.compone
 import { ContainerGraficComponent } from '../../../../../components/container-grafic/container-grafic.component';
 import { InputGroupComponent } from '../../../../../components/input-group/input-group.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
-import { PaginationComponent } from '../../../../../components/pagination/pagination.component';
 import { ProgressBarsComponent } from '../../../../../components/progress-bars/progress-bars.component';
 import { TableComponent } from '../../../../../components/table/table.component';
-import { Links, PaginationMeta } from '../../../../../interfaces/response.interface';
 import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import {
   ControlVitalHistorial,
@@ -45,6 +43,16 @@ import { UtilService } from '../../../../../services/util.service';
 type CampoSignoVital =
   'temperatura' | 'paSistolica' | 'paDiastolica' | 'saturacion' | 'fc' | 'fr' | 'peso' | 'talla';
 
+const CODIGOS_SIGNOS_VITALES_VISIBLES = new Set([
+  'TEMP',
+  'PA',
+  'SATO2',
+  'FC',
+  'FR',
+  'PESO',
+  'TALLA',
+]);
+
 @Component({
   selector: 'app-signos-vitales-historial',
   standalone: true,
@@ -55,12 +63,12 @@ type CampoSignoVital =
     ContainerGraficComponent,
     InputGroupComponent,
     ModalComponent,
-    PaginationComponent,
     ProgressBarsComponent,
     TableComponent,
   ],
   templateUrl: './signos-vitales-historial.component.html',
   styleUrl: './signos-vitales-historial.component.scss',
+  host: { '[class.vitales-host--solo-modal]': 'soloModal()' },
 })
 export class SignosVitalesHistorialComponent {
   private readonly catalogoEmergenciaService = inject(CatalogoEmergenciaService);
@@ -73,6 +81,12 @@ export class SignosVitalesHistorialComponent {
   readonly guardando = input(false);
   readonly habilitado = input(false);
   readonly errorGuardado = input<string | null>(null);
+  readonly mostrarGrafico = input(true);
+  readonly mostrarEditar = input(true);
+  /** Renderiza solo los modales (gráfico/historial); el disparador vive en el componente padre. */
+  readonly soloModal = input(false);
+  /** Vista de preview: el historial se muestra sin acciones de edición ni eliminación. */
+  readonly soloLectura = input(false);
 
   readonly registrar = output<{ detalles: TriajeDetalleRequest[]; observaciones: string | null }>();
   readonly actualizar = output<{ control_vital_id: number; detalles: TriajeDetalleRequest[]; observaciones: string | null }>();
@@ -88,6 +102,12 @@ export class SignosVitalesHistorialComponent {
 
   private readonly parametrosClinicos = signal<CatalogoParametroClinico[]>([]);
   private intentoGuardado = false;
+
+  private es_control_signos_vitales(control: ControlVitalHistorial): boolean {
+    return control.detalles.some((detalle) =>
+      CODIGOS_SIGNOS_VITALES_VISIBLES.has(detalle.parametro_codigo),
+    );
+  }
 
   private readonly CAMPOS_VALIDABLES: {
     codigo: string;
@@ -116,57 +136,17 @@ export class SignosVitalesHistorialComponent {
   observaciones = '';
 
   readonly historialAscendente = computed(() => [...this.historial()].reverse());
-  readonly indiceRegistroActivo = signal(0);
-  readonly totalRegistros = computed(() => this.historial().length);
-  readonly registroActivo = computed(() => {
-    const lista = this.historial();
-    if (!lista.length) return null;
-    const idx = Math.min(this.indiceRegistroActivo(), lista.length - 1);
-    return lista[idx] ?? lista[0];
-  });
-
-  readonly paginacionMeta = computed<PaginationMeta | null>(() => {
-    const total = this.totalRegistros();
-    if (!total) return null;
-    const current = Math.min(this.indiceRegistroActivo() + 1, total);
-    return {
-      current_page: current,
-      from: current,
-      last_page: total,
-      links: [],
-      path: '',
-      per_page: 1,
-      to: current,
-      total,
-    };
-  });
-
-  readonly paginacionLinks = computed<Links[]>(() => {
-    const total = this.totalRegistros();
-    if (total <= 1) return [];
-    const current = Math.min(this.indiceRegistroActivo() + 1, total);
-    const links: Links[] = [
-      { url: current > 1 ? String(current - 1) : null, label: '&laquo; Previous', active: false },
-    ];
-    for (let i = 1; i <= total; i++) {
-      links.push({ url: String(i), label: String(i), active: i === current });
-    }
-    links.push({
-      url: current < total ? String(current + 1) : null,
-      label: 'Next &raquo;',
-      active: false,
-    });
-    return links;
-  });
-
-  irAPagina(paginaStr: string): void {
-    const pagina = Number(paginaStr);
-    if (!Number.isFinite(pagina) || pagina < 1 || pagina > this.totalRegistros()) return;
-    this.indiceRegistroActivo.set(pagina - 1);
-  }
+  readonly historial_grafico_ascendente = computed(() =>
+    this.historial()
+      .filter((control) => this.es_control_signos_vitales(control))
+      .reverse(),
+  );
+  readonly registroActivo = computed(
+    () => this.historial().find((control) => this.es_control_signos_vitales(control)) ?? null,
+  );
 
   readonly opcionesGraficoEvolucion = computed<EChartsOption>(() => {
-    const lista = this.historialAscendente();
+    const lista = this.historial_grafico_ascendente();
 
     if (!lista || lista.length === 0) {
       return {
@@ -194,6 +174,7 @@ export class SignosVitalesHistorialComponent {
     return {
       tooltip: {
         trigger: 'axis',
+        confine: true,
         appendTo: 'body',
         extraCssText:
           'z-index: 999999 !important; box-shadow: 0 4px 14px rgba(0,0,0,0.15); border-radius: 6px; border: 1px solid #e5e7eb;',
@@ -286,7 +267,7 @@ export class SignosVitalesHistorialComponent {
   });
 
   readonly opcionesGraficoEvolucionModal = computed<EChartsOption>(() => {
-    const lista = this.historialAscendente();
+    const lista = this.historial_grafico_ascendente();
 
     if (!lista || lista.length === 0) {
       return {
@@ -318,6 +299,7 @@ export class SignosVitalesHistorialComponent {
     return {
       tooltip: {
         trigger: 'axis',
+        confine: true,
         appendTo: 'body',
         extraCssText:
           'z-index: 999999 !important; box-shadow: 0 6px 18px rgba(0,0,0,0.15); border-radius: 8px; border: 1px solid #e5e7eb; padding: 12px;',
@@ -351,14 +333,17 @@ export class SignosVitalesHistorialComponent {
           'Temperatura (°C)',
           'Sat. O₂ (%)',
         ],
-        top: 8,
+        type: 'scroll',
+        top: 28,
+        left: 16,
+        right: 16,
         icon: 'circle',
-        itemGap: 20,
+        itemGap: 14,
         textStyle: { fontSize: 12, color: '#374151', fontWeight: 600 },
       },
       toolbox: {
-        right: 20,
-        top: 4,
+        right: 12,
+        top: 0,
         feature: {
           saveAsImage: { title: 'Descargar imagen' },
           dataZoom: { title: { zoom: 'Zoom', back: 'Restablecer' } },
@@ -547,6 +532,10 @@ export class SignosVitalesHistorialComponent {
     { key: 'imc', label: 'IMC' },
     { key: 'acciones', label: 'Acciones', align: 'center' },
   ];
+
+  readonly columnasVisibles = computed(() =>
+    this.soloLectura() ? this.columnas.filter((columna) => columna.key !== 'acciones') : this.columnas,
+  );
 
   constructor() {
     this.catalogoEmergenciaService.obtenerSignosVitales().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

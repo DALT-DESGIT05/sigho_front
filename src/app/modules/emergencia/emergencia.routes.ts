@@ -30,4 +30,8 @@ export const emergenciaRoutes: Routes = [
     path: 'rol-guardias',
     loadComponent: () => import('./pages/rol-guardias/rol-guardias.component').then((m) => m.RolGuardiasComponent),
   },
+  {
+    path: 'hospitalizacion',
+    loadChildren: () => import('../hospitalizacion/hospitalizacion.routes').then((m) => m.hospitalizacionRoutes),
+  },
 ];

@@ -122,6 +122,80 @@ const LOCAL_FEATURE_MENU: MenuItem[] = [
   },
 ];
 
+const LOCAL_HOSPITALIZACION_MENU: MenuItem[] = [
+  {
+    id_modulo: 'local-hospitalizacion-dashboard',
+    label: 'Dashboard',
+    icon: 'fa-solid fa-gauge',
+    children: [{
+      id_formulario: 'local-hospitalizacion-dashboard-inicio',
+      label: 'Inicio',
+      link: '/emergencia/hospitalizacion',
+      icon: 'fa-solid fa-chart-pie',
+    }],
+  },
+  {
+    id_formulario: 'local-hospitalizacion-solicitudes-listado',
+    label: 'Admisión Hospitalaria',
+    link: '/emergencia/hospitalizacion/solicitudes',
+    icon: 'fa-solid fa-clipboard-list',
+  },
+  {
+    id_modulo: 'local-hospitalizacion-pacientes',
+    label: 'Pacientes Hospitalizados',
+    icon: 'fa-solid fa-users',
+    children: [{ id_formulario: 'local-hospitalizacion-pacientes-listado', label: 'Pacientes Hospitalizados', link: '/emergencia/hospitalizacion/pacientes-hospitalizados', icon: 'fa-solid fa-users' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-atencion',
+    label: 'Atención / Evaluación',
+    icon: 'fa-solid fa-clipboard-heart',
+    children: [{ id_formulario: 'local-hospitalizacion-atencion-item', label: 'Atención / Evaluación', icon: 'fa-solid fa-clipboard-heart' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-camas',
+    label: 'Gestión de Camas',
+    icon: 'fa-solid fa-bed',
+    children: [{ id_formulario: 'local-hospitalizacion-camas-item', label: 'Gestión de Camas', icon: 'fa-solid fa-bed' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-censo',
+    label: 'Censo Hospitalario',
+    icon: 'fa-solid fa-clipboard-check',
+    children: [{ id_formulario: 'local-hospitalizacion-censo-item', label: 'Censo Hospitalario', icon: 'fa-solid fa-clipboard-check' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-ordenes',
+    label: 'Órdenes Médicas',
+    icon: 'fa-solid fa-notes-medical',
+    children: [{ id_formulario: 'local-hospitalizacion-ordenes-item', label: 'Órdenes Médicas', icon: 'fa-solid fa-notes-medical' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-resultados',
+    label: 'Resultados',
+    icon: 'fa-solid fa-flask',
+    children: [{ id_formulario: 'local-hospitalizacion-resultados-item', label: 'Resultados', icon: 'fa-solid fa-flask' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-traslados',
+    label: 'Traslados',
+    icon: 'fa-solid fa-right-left',
+    children: [{ id_formulario: 'local-hospitalizacion-traslados-intrahospitalarios', label: 'Traslados intrahospitalarios', link: '/emergencia/hospitalizacion/traslado-intrahospitalario', icon: 'fa-solid fa-right-left' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-alta',
+    label: 'Alta Hospitalaria',
+    icon: 'fa-solid fa-hospital',
+    children: [{ id_formulario: 'local-hospitalizacion-alta-item', label: 'Alta Hospitalaria', icon: 'fa-solid fa-hospital' }],
+  },
+  {
+    id_modulo: 'local-hospitalizacion-reportes',
+    label: 'Reportes',
+    icon: 'fa-solid fa-chart-column',
+    children: [{ id_formulario: 'local-hospitalizacion-reportes-item', label: 'Reportes', icon: 'fa-solid fa-chart-column' }],
+  },
+];
+
 export function mergeLocalFeatureMenu(remoteMenu: MenuItem[]): MenuItem[] {
   const menu = remoteMenu.map(cloneMenuItem);
   const registeredRemoteLinks = new Set(menu.flatMap(collectLinks));
@@ -150,6 +224,18 @@ export function mergeLocalFeatureMenu(remoteMenu: MenuItem[]): MenuItem[] {
   }
 
   return menu;
+}
+
+export function mergeLocalHospitalizacionMenu(remoteMenu: MenuItem[]): MenuItem[] {
+  const menu = remoteMenu.map(cloneMenuItem);
+  const registeredRemoteLinks = new Set(menu.flatMap(collectLinks));
+
+  return [
+    ...menu,
+    ...LOCAL_HOSPITALIZACION_MENU
+      .filter((item) => !(item.children ?? []).some((child) => child.link && registeredRemoteLinks.has(child.link)))
+      .map(cloneMenuItem),
+  ];
 }
 
 function cloneMenuItem(item: MenuItem): MenuItem {

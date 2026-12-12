@@ -22,6 +22,7 @@ import {
 } from '../../../../../../components/select/select.component';
 import { TableComponent } from '../../../../../../components/table/table.component';
 import { TextAreaComponent } from '../../../../../../components/text-area/text-area.component';
+import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
 import { TableCellContext, TableColumn } from '../../../../../../interfaces/util.interface';
 import { Farmacia, RecetaMedica } from '../../../../../../interfaces/farmacia/medicamento.interface';
 import { DetalleAtencionResponse } from '../../../../../../interfaces/emergencia/triaje.interface';
@@ -42,11 +43,12 @@ import { HistorialRecetasModalComponent } from '../historial-recetas-modal/histo
     SelectComponent,
     TableComponent,
     TextAreaComponent,
+    InputTextComponent,
     FormularioRecetaMedicamentoComponent,
     HistorialRecetasModalComponent,
   ],
   templateUrl: './tab-receta.component.html',
-  styleUrl: '../medical-tabs.component.scss',
+  styleUrls: ['../medical-tabs.component.scss', './tab-receta.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabRecetaComponent {
@@ -62,6 +64,7 @@ export class TabRecetaComponent {
 
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly diagnosticos = input<readonly Diagnostico[]>([]);
+  readonly modo_conducta = input(false);
 
   readonly farmacias = signal<Farmacia[]>([]);
   readonly data_receta = signal<RecetaMedica[]>([]);
@@ -73,10 +76,60 @@ export class TabRecetaComponent {
 
   codigo_farmacia = signal('');
   indicaciones_generales = signal('');
+  indicaciones_cuidados = signal('');
   existe_receta_imprimir = signal(false);
+  readonly modo_ajuste_tratamiento = signal(false);
+  readonly tratamientos_suspendidos = signal<Record<string, string>>({});
+  readonly suspension_en_edicion = signal<string | null>(null);
+  readonly motivo_suspension_edicion = signal('');
 
   actualizar_indicaciones_generales(valor: string | number | null | undefined): void {
     this.indicaciones_generales.set(valor == null ? '' : String(valor));
+  }
+
+  actualizar_indicaciones_cuidados(valor: string | number | null | undefined): void {
+    this.indicaciones_cuidados.set(valor == null ? '' : String(valor));
+  }
+
+  alternar_ajuste_tratamiento(): void {
+    this.modo_ajuste_tratamiento.update((activo) => !activo);
+  }
+
+  iniciar_suspension(idtemrec: string): void {
+    this.suspension_en_edicion.set(idtemrec);
+    this.motivo_suspension_edicion.set('');
+  }
+
+  actualizar_motivo_suspension(valor: string | number | null | undefined): void {
+    this.motivo_suspension_edicion.set(valor == null ? '' : String(valor));
+  }
+
+  suspender_tratamiento(): void {
+    const idtemrec = this.suspension_en_edicion();
+    const motivo = this.motivo_suspension_edicion().trim();
+    if (!idtemrec || !motivo) {
+      return;
+    }
+
+    this.tratamientos_suspendidos.update((actuales) => ({ ...actuales, [idtemrec]: motivo }));
+    this.suspension_en_edicion.set(null);
+    this.motivo_suspension_edicion.set('');
+  }
+
+  reactivar_tratamiento(idtemrec: string): void {
+    this.tratamientos_suspendidos.update((actuales) => {
+      const actualizados = { ...actuales };
+      delete actualizados[idtemrec];
+      return actualizados;
+    });
+  }
+
+  esta_suspendido(idtemrec: string): boolean {
+    return Boolean(this.tratamientos_suspendidos()[idtemrec]);
+  }
+
+  motivo_suspension(idtemrec: string): string {
+    return this.tratamientos_suspendidos()[idtemrec] ?? '';
   }
 
   readonly farmaciasOptions = computed<SelectOption[]>(() => {

@@ -1,4 +1,10 @@
+export type CondicionEvolutiva = 'FAVORABLE' | 'ESTACIONARIO' | 'DESFAVORABLE' | 'CRITICO';
+
 export interface EvaluacionMedicaData {
+  id_eva_medica?: number | null;
+  id_tipo_nota?: number | null;
+  id_tipo_evaluac?: number | null;
+  id_prog_per?: number | null;
   tiempo_enfermedad: string;
   motivo_consulta: string;
   anamnesis: string;
@@ -6,13 +12,25 @@ export interface EvaluacionMedicaData {
   signos_y_sintomas: string;
   relato: string;
   plan_tratamiento?: string;
+  hallazgos_clinicos?: string | null;
+  conclusiones_medicas?: string | null;
   tipo_reg_evaluac: 1 | 2;
+  condi_evolutiva?: CondicionEvolutiva;
 }
 
 export interface EvaluacionMedicaResponse extends EvaluacionMedicaData {
   evaluacion_id: number;
   atencion_id: number;
   fecha_hora: string;
+  condiciones_evolutivas: readonly { value: CondicionEvolutiva; label: string }[];
+  tipos_reevaluacion: readonly TipoReevaluacion[];
+}
+
+export interface TipoReevaluacion {
+  id: number;
+  codigo: string;
+  nombre: string;
+  finalidad: string | null;
 }
 
 export interface FuncionBiologica {

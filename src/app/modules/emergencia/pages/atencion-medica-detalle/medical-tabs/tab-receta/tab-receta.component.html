@@ -1,4 +1,70 @@
 <div class="tab-pane-content">
+  @if (modo_conducta()) {
+    <fieldset class="conducta-terapeutica">
+      <legend>Conducta terapéutica</legend>
+      <div class="conducta-terapeutica__acciones">
+        <button type="button" class="conducta-terapeutica__boton" [class.is-active]="!modo_ajuste_tratamiento()" (click)="modo_ajuste_tratamiento.set(false)">Continuar tratamiento inicial</button>
+        <button type="button" class="conducta-terapeutica__boton" [class.is-active]="modo_ajuste_tratamiento()" (click)="alternar_ajuste_tratamiento()">Ajustar o agregar tratamiento</button>
+      </div>
+
+      @if (modo_ajuste_tratamiento()) {
+        <div class="conducta-terapeutica__farmacia">
+          <app-select label="Farmacia" [options]="farmaciasOptions()" [selectedValue]="codigo_farmacia()" (selectedValueChange)="actualizar_farmacia($event)" size="sm" />
+          <app-button
+            action="create"
+            color="primary"
+            size="sm"
+            texto="Agregar"
+            title="Agregar medicamento"
+            (clicked)="abrir_nueva_receta()"
+          />
+        </div>
+      }
+
+      <div class="conducta-terapeutica__lista">
+        @for (fila of data_receta(); track fila.idtemrec) {
+          <article class="conducta-terapeutica__item" [class.is-suspended]="esta_suspendido(fila.idtemrec)">
+            <div class="conducta-terapeutica__detalle">
+              <strong>{{ fila.nomcomercial || fila.item }}</strong>
+              <span>{{ fila.dosis || '-' }}{{ fila.via ? ' ' + fila.via : '' }}{{ fila.frecuencia ? ' cada ' + fila.frecuencia : '' }}{{ fila.duracion ? ', ' + fila.duracion + ' días' : '' }}</span>
+            </div>
+            @if (esta_suspendido(fila.idtemrec)) {
+              <span class="conducta-terapeutica__estado">Suspendido</span>
+              <app-button action="edit" texto="Reactivar" size="sm" (clicked)="reactivar_tratamiento(fila.idtemrec)" />
+              <app-input-text placeholder="Motivo de suspensión" [value]="motivo_suspension(fila.idtemrec)" [readonly]="true" size="sm" />
+            } @else {
+              <span class="conducta-terapeutica__estado">Continúa</span>
+              @if (modo_ajuste_tratamiento()) {
+                <app-button action="edit" texto="Suspender" size="sm" (clicked)="iniciar_suspension(fila.idtemrec)" />
+              }
+            }
+          </article>
+          @if (suspension_en_edicion() === fila.idtemrec) {
+            <div class="conducta-terapeutica__suspension">
+              <app-input-text label="Motivo de suspensión" placeholder="Motivo de suspensión (obligatorio)" [required]="true" [value]="motivo_suspension_edicion()" (valueChange)="actualizar_motivo_suspension($event)" size="sm" />
+              <app-button action="save" texto="Confirmar" size="sm" [disabled]="!motivo_suspension_edicion().trim()" (clicked)="suspender_tratamiento()" />
+            </div>
+          }
+        } @empty {
+          <p class="conducta-terapeutica__vacio">No se han agregado medicamentos.</p>
+        }
+      </div>
+
+    </fieldset>
+
+    <fieldset class="conducta-terapeutica__cuidados">
+      <legend>Indicaciones y cuidados</legend>
+      <div>
+        <app-text-area
+          label=""
+          [rows]="4"
+          [maxlength]="1000"
+          [value]="indicaciones_cuidados()"
+          (valueChange)="actualizar_indicaciones_cuidados($event)"
+        />
+      </div>
+    </fieldset>
+  } @else {
   <div class="clinical-list-header prescription-header">
     <div class="clinical-title-actions">
       <h3 class="clinical-list-title">Receta médica</h3>
@@ -122,6 +188,7 @@
       }
     </div>
   </div>
+  }
 
   <app-formulario-receta-medicamento
     #formularioReceta

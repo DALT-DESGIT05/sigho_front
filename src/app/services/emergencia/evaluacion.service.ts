@@ -21,9 +21,12 @@ export class EvaluacionService {
 
   obtener_evaluacion(
     atencion_id: number,
+    id_tipo_nota = 1,
     mostrar_loading = false,
   ): Observable<ResponseInteface<EvaluacionMedicaResponse | null>> {
-    const params = new HttpParams().set('atencion_id', atencion_id.toString());
+    const params = new HttpParams()
+      .set('atencion_id', atencion_id.toString())
+      .set('id_tipo_nota', id_tipo_nota.toString());
 
     return this.httpClient
       .get<ResponseInteface<EvaluacionMedicaResponse | null>>(
@@ -38,9 +41,10 @@ export class EvaluacionService {
 
   obtener_funciones_biologicas(
     atencion_id: number,
+    id_tipo_nota = 1,
     mostrar_loading = false,
   ): Observable<ResponseInteface<FuncionBiologica[]>> {
-    const params = new HttpParams().set('atencion_id', atencion_id.toString());
+    const params = new HttpParams().set('atencion_id', atencion_id.toString()).set('id_tipo_nota', id_tipo_nota.toString());
 
     return this.httpClient
       .get<ResponseInteface<FuncionBiologica[]>>(
@@ -55,9 +59,10 @@ export class EvaluacionService {
 
   obtener_examenes_regionales(
     atencion_id: number,
+    id_tipo_nota = 1,
     mostrar_loading = false,
   ): Observable<ResponseInteface<ExamenRegionalContexto>> {
-    const params = new HttpParams().set('atencion_id', atencion_id.toString());
+    const params = new HttpParams().set('atencion_id', atencion_id.toString()).set('id_tipo_nota', id_tipo_nota.toString());
 
     return this.httpClient
       .get<ResponseInteface<ExamenRegionalContexto>>(

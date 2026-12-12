@@ -66,7 +66,6 @@ export class ProcedimientoEnfermeriaService {
         `${this.baseUrl}v1/emergencia/procedimiento_enfermeria/destroy`,
         {
           params,
-          body: { atencion_id, procedimiento_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
         },
       )

@@ -1,11 +1,11 @@
-import { provideHttpClient } from '@angular/common/http';
+﻿import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import {
   CrearAtencionRequest,
-  FiltrosSeguimientoTriaje,
+  FiltrosAtencionesTriaje,
   RegistrarTriajeRequest,
 } from '../../interfaces/emergencia/triaje.interface';
 import { TriajeService } from './triaje.service';
@@ -116,7 +116,7 @@ describe('TriajeService', () => {
   });
 
   it('sends only populated tracking filters', async () => {
-    const filtros: FiltrosSeguimientoTriaje = {
+    const filtros: FiltrosAtencionesTriaje = {
       documento: '12345678',
       numero_historia: '',
       motivo_consulta: 'dolor',

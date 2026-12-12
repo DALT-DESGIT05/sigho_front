@@ -1,10 +1,10 @@
-import { provideHttpClient } from '@angular/common/http';
+﻿import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../../environments/environments';
-import { SeguimientoTriaje } from '../../../../interfaces/emergencia/triaje.interface';
+import { AtencionTriaje } from '../../../../interfaces/emergencia/triaje.interface';
 import { UtilService } from '../../../../services/util.service';
 import { AtencionMedicaComponent, formatear_area_especialidad } from './atencion-medica.component';
 
@@ -12,7 +12,7 @@ describe('AtencionMedicaComponent', () => {
   let fixture: ComponentFixture<AtencionMedicaComponent>;
   let httpTesting: HttpTestingController;
 
-  const atenciones: SeguimientoTriaje[] = [
+  const atenciones: AtencionTriaje[] = [
     crear_atencion({
       atencion_id: 1,
       codigo_episodio: 'EME-00000001',
@@ -168,8 +168,8 @@ describe('AtencionMedicaComponent', () => {
 });
 
 function crear_atencion(
-  cambios: Partial<SeguimientoTriaje> & { atencion_id: number; codigo_episodio: string },
-): SeguimientoTriaje {
+  cambios: Partial<AtencionTriaje> & { atencion_id: number; codigo_episodio: string },
+): AtencionTriaje {
   return {
     motivo_consulta: 'Dolor torácico',
     motivo_ingreso: 'Enfermedad súbita',

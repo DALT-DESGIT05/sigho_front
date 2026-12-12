@@ -83,6 +83,7 @@
 .app-button--outline.app-button--info:hover:not(:disabled) { background: var(--palette-info-600); border-color: var(--palette-info-600); }
 .app-button--outline.app-button--purple:hover:not(:disabled) { background: var(--palette-purple-600); border-color: var(--palette-purple-600); }
 .app-button--outline.app-button--fuchsia:hover:not(:disabled) { background: var(--palette-fuchsia-600); border-color: var(--palette-fuchsia-600); }
+.app-button--outline.app-button--indigo:hover:not(:disabled) { background: var(--palette-indigo-700, #4338ca); border-color: var(--palette-indigo-700, #4338ca); }
 
 .app-button--hover-primary:hover:not(:disabled),
 .app-button--hover-fap:hover:not(:disabled) { background: var(--palette-primary-fap) !important; border-color: var(--palette-primary-fap) !important; color: var(--palette-white) !important; }

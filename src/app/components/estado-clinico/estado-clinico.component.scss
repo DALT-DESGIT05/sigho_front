@@ -18,8 +18,10 @@
   color: var(--palette-gray-700, #374151);
   cursor: pointer;
   font-size: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0.3rem 0.5rem;
-  white-space: nowrap;
+  white-space: normal;
   transition: background-color 0.15s ease, color 0.15s ease;
 
   &:last-child {

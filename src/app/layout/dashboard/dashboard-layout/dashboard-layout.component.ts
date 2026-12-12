@@ -20,7 +20,7 @@ import { MenuItem } from '../../../interfaces/menu.interface';
 import { Last_activity_component } from '../../../components/last-activity/last-activity.component';
 import { ButtonComponent } from '../../../components/button/button.component';
 import { ModalComponent } from '../../../components/modal/modal.component';
-import { mergeLocalFeatureMenu } from './local-feature-menu';
+import { mergeLocalFeatureMenu, mergeLocalHospitalizacionMenu } from './local-feature-menu';
 import { SidebarService } from '../../../services/sidebar.service';
 
 @Component({
@@ -89,8 +89,9 @@ export class DashboardLayoutComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(({ title, breadcrumbs }) => {
-        this.pageTitle = title;
-        this.breadcrumbs = breadcrumbs;
+       this.pageTitle = title;
+       this.breadcrumbs = breadcrumbs;
+        this.cargarMenu();
         this.syncActiveMenuGroup();
       });
 
@@ -281,7 +282,7 @@ export class DashboardLayoutComponent implements OnInit {
     this.menuService.loadMenu().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (menu) => {
 
-        this.menuItems = this.sanitizarEnlacesMenu(mergeLocalFeatureMenu(menu));
+         this.menuItems = this.sanitizarEnlacesMenu(this.menuPorRuta(menu));
         this.isMenuLoading = false;
         this.syncActiveMenuGroup();
       },
@@ -290,6 +291,24 @@ export class DashboardLayoutComponent implements OnInit {
         this.isMenuLoading = false;
       }
     });
+  }
+
+  private menuPorRuta(menu: MenuItem[]): MenuItem[] {
+    const url = this.router.url.split('?')[0];
+
+    if (url === '/' || url.startsWith('/dashboard/salud')) {
+      return [];
+    }
+
+    if (url.startsWith('/emergencia/hospitalizacion')) {
+      return mergeLocalHospitalizacionMenu(menu);
+    }
+
+    if (url.startsWith('/emergencia')) {
+      return mergeLocalFeatureMenu(menu);
+    }
+
+    return menu;
   }
 
 

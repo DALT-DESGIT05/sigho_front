@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 import { provideEchartsCore } from 'ngx-echarts';
 import * as echarts from 'echarts';
 import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
+import { ControlVitalHistorial } from '../../../../../interfaces/emergencia/signos-vitales.interface';
 import { SignosVitalesHistorialComponent } from './signos-vitales-historial.component';
 
 class ResizeObserverMock {
@@ -52,5 +53,52 @@ describe('SignosVitalesHistorialComponent', () => {
     fixture.detectChanges();
 
     expect(component.modalGraficoVisible()).toBe(true);
+  });
+
+  it('keeps an EVA-only control from replacing the latest visible vital signs', () => {
+    const control_eva: ControlVitalHistorial = {
+      id_control_vital: 2,
+      id_eva_medica: 8,
+      fecha_hora: '2026-12-11 09:30:00',
+      observaciones: null,
+      origen_codigo: 'EME',
+      origen_nombre: 'Atención médica',
+      detalles: [{
+        control_vital_detalle_id: 2,
+        parametro_codigo: 'EVA',
+        componente_codigo: null,
+        valor: 5,
+        alerta_id: null,
+        alerta_codigo: null,
+        alerta_color: null,
+        alerta_genera: null,
+      }],
+    };
+    const control_clinico: ControlVitalHistorial = {
+      id_control_vital: 1,
+      id_eva_medica: null,
+      fecha_hora: '2026-12-11 09:29:00',
+      observaciones: null,
+      origen_codigo: 'EME',
+      origen_nombre: 'Atención médica',
+      detalles: [{
+        control_vital_detalle_id: 1,
+        parametro_codigo: 'FC',
+        componente_codigo: null,
+        valor: 70,
+        alerta_id: null,
+        alerta_codigo: null,
+        alerta_color: null,
+        alerta_genera: null,
+      }],
+    };
+
+    fixture.componentRef.setInput('mostrarGrafico', false);
+    fixture.componentRef.setInput('historial', [control_eva, control_clinico]);
+    fixture.detectChanges();
+
+    expect(component.registroActivo()?.id_control_vital).toBe(1);
+    expect(component.historial_grafico_ascendente().map((control) => control.id_control_vital)).toEqual([1]);
+    expect(component.historialAscendente().map((control) => control.id_control_vital)).toEqual([1, 2]);
   });
 });

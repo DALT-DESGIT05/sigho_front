@@ -14,11 +14,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import Swal from 'sweetalert2';
-
 import { ImagenService } from '../../../../../services/imagenologia/imagen.service';
+import { DocumentoVisorService } from '../../../../../services/documento-visor.service';
+import { UtilService } from '../../../../../services/util.service';
 
 import { ButtonComponent } from '../../../../../components/button/button.component';
+import { BadgeComponent } from '../../../../../components/badge/badge.component';
+import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { CheckToggleComponent } from '../../../../../components/check-toggle/check-toggle.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
 import { FormularioRecetaMedicamentoComponent } from './formulario-receta-medicamento/formulario-receta-medicamento.component';
@@ -86,7 +88,6 @@ import {
   ServicioProcedEnf,
   TipoDiagnostico,
 } from '../../../../../interfaces/emergencia/triaje.interface';
-import { UtilService } from '../../../../../services/util.service';
 
 @Component({
   selector: 'app-medical-tabs',
@@ -94,6 +95,9 @@ import { UtilService } from '../../../../../services/util.service';
   imports: [
     CommonModule,
     ButtonComponent,
+    BadgeComponent,
+    AlertDialogComponent,
+    ModalComponent,
     TabDiagnosticosComponent,
     TabProcedimientosComponent,
     TabApoyoImagenComponent,
@@ -111,10 +115,14 @@ import { UtilService } from '../../../../../services/util.service';
 })
 export class MedicalTabsComponent {
   private readonly imagenService = inject(ImagenService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
+  private readonly utilService = inject(UtilService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tab_laboratorio_ordenes = viewChild<TabLaboratorioComponent>('tabLaboratorioOrdenes');
   private readonly tab_diagnosticos_modal = viewChild<TabDiagnosticosComponent>('tabDiagnosticosModal');
-  private readonly utilService = inject(UtilService);
+   private readonly modal_imagenes = viewChild<ModalComponent>('modalImagenes');
+   private readonly modal_detalle_imagen = viewChild<ModalComponent>('modalDetalleImagen');
+  private readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
   private readonly orden_impresion_interconsulta = viewChild<ElementRef<HTMLElement>>(
     'orden_impresion_interconsulta',
   );
@@ -186,12 +194,15 @@ export class MedicalTabsComponent {
     diagnostico_id: number;
     cie10_id: number;
     tipo_id: number;
-    clasificacion_id: number;
+    clasificacion_id: number | null;
     observacion: string;
+    situ_dx?: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+    cie10_mod_id?: number | null;
   }>();
   readonly eliminarDiagnostico = output<number>();
   readonly buscarServicioImagen = output<string>();
   readonly guardarApoyoImagen = output<GuardarApoyoImagenPayload>();
+  readonly guardarApoyoImagenMultiple = output<GuardarApoyoImagenPayload[]>();
   readonly eliminarApoyoImagen = output<number>();
   readonly guardarLaboratorio = output<GuardarLaboratorioPayload>();
   readonly eliminarLaboratorio = output<number>();
@@ -340,6 +351,22 @@ export class MedicalTabsComponent {
     this.guardarEnfermedad.emit(event);
   }
 
+  readonly funcionesBiologicasV2Iniciales = computed(() => {
+    const lista = this.funciones_biologicas();
+    if (lista.length === 0) return undefined;
+    return lista.map((f) => ({
+      id: String(f.funcion_id),
+      nombre: f.nombre,
+      estado:
+        f.estado_codigo === 'AUMEN'
+          ? ('AUMENTADO' as const)
+          : f.estado_codigo === 'DISMIN'
+            ? ('DISMINUIDO' as const)
+            : ('CONSERVADO' as const),
+      observacion: f.observacion ?? '',
+    }));
+  });
+
   solicitar_guardado_enfermedad_v2(payload: EnfermedadActualV2Payload): void {
     const tiempo = payload.tiempo_enfermedad_valor
       ? `${payload.tiempo_enfermedad_valor} ${payload.tiempo_enfermedad_unidad}`.trim()
@@ -354,6 +381,7 @@ export class MedicalTabsComponent {
     const form = this.formulario();
     form.motivo_consulta = payload.motivo_consulta;
     form.tiempo_enfermedad = tiempo;
+    form.relato = payload.detalle_adicional;
     form.anamnesis = anamnesisPartes.join(' | ');
 
     const listaFunciones = this.funciones_biologicas();
@@ -386,10 +414,11 @@ export class MedicalTabsComponent {
   private imprimir_elemento(elemento: HTMLElement, titulo: string): void {
     const ventana = window.open('', '_blank', 'height=850,width=700');
     if (!ventana) {
-      this.utilService.mostrar_alerta(
-        'Permita las ventanas emergentes para imprimir la orden.',
-        'warning',
-      );
+      void this.alertaDialog().open({
+        tipo: 'warning',
+        titulo: 'Impresión',
+        mensaje: 'Permita las ventanas emergentes para imprimir la orden.',
+      });
       return;
     }
 
@@ -412,6 +441,76 @@ export class MedicalTabsComponent {
     if (ventana.document.readyState === 'complete') {
       ventana.setTimeout(imprimir);
     }
+  }
+
+  imprimir_orden_resumen(tipo: 'imagen' | 'laboratorio', orden: OrdenImagen | OrdenLaboratorio): void {
+    const documento = document.createElement('div');
+    documento.className = 'laboratory-print-area laboratory-print-document';
+
+    const titulo = tipo === 'imagen' ? 'Orden de imágenes' : 'Orden de laboratorio';
+    const encabezado = document.createElement('h4');
+    encabezado.textContent = titulo;
+    documento.appendChild(encabezado);
+
+    const campos = tipo === 'imagen'
+      ? (() => {
+          const imagen = orden as OrdenImagen;
+          return [
+          ['Área', orden.area_nombre],
+          ['Servicio', orden.servicio_nombre || orden.servicio_codigo],
+          ['Diagnóstico', imagen.diagnostico_codigo],
+          ['Prioridad', orden.prioridad_nombre],
+          ['Estado', imagen.estado_imagen_nombre || imagen.estado_nombre],
+          ['Contraste', imagen.requiere_contraste ? 'Sí' : 'No'],
+          ];
+        })()
+      : (() => {
+          const laboratorio = orden as OrdenLaboratorio;
+          return [
+          ['Fecha', orden.fecha_hora_orden],
+          ['Área', orden.area_nombre],
+          ['Examen', orden.servicio_nombre || orden.servicio_codigo],
+          ['Prioridad', orden.prioridad_nombre],
+          ['Estado', laboratorio.estado_laboratorio_nombre || laboratorio.estado_nombre],
+          ];
+        })();
+
+    const tabla = document.createElement('table');
+    for (const [etiqueta, valor] of campos) {
+      const fila = tabla.insertRow();
+      const celdaEtiqueta = fila.insertCell();
+      const celdaValor = fila.insertCell();
+      celdaEtiqueta.textContent = String(etiqueta);
+      celdaValor.textContent = String(valor || '-');
+    }
+    documento.appendChild(tabla);
+    this.imprimir_elemento(documento, titulo);
+  }
+
+  imprimir_ordenes_imagenes(): void {
+    this.generar_orden_imagenes();
+  }
+
+  generar_orden_imagenes(imagen_id?: number): void {
+    const atencion_id = this.detalle().atencion_id;
+    this.imagenService.descargar_reporte_pdf(atencion_id, imagen_id, true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (archivo: Blob) => {
+          this.documentoVisor.abrir(archivo, `orden_imagenes_${atencion_id}.pdf`);
+        },
+        error: () => {
+          void this.alertaDialog().open({
+            tipo: 'warning',
+            titulo: 'Generar orden',
+            mensaje: 'No se pudo generar la orden de imágenes.',
+          });
+        },
+      });
+  }
+
+  estado_badge_class(estado: string | null | undefined): string {
+    return this.utilService.situacion_examen_badge_class(estado ?? '');
   }
 
   readonly pestanas = [
@@ -454,7 +553,14 @@ export class MedicalTabsComponent {
   readonly servicios_imagenes_catalogo = signal<ServicioImagen[]>([]);
   readonly cargando_servicios_imagenes = signal(false);
   readonly imagenes_seleccionadas = signal<
-    Record<string, { servicio: ServicioImagen; prioridad_id: number | null; diagnostico_id: number | null }>
+    Record<string, {
+      servicio: ServicioImagen;
+      prioridad_id: number | null;
+      diagnostico_id: number | null;
+      requiere_contraste: boolean;
+      datos_clinicos: string;
+      observacion: string;
+    }>
   >({});
 
   readonly categorias_imagenes_modal = [
@@ -489,7 +595,12 @@ export class MedicalTabsComponent {
     return [lista.slice(0, mitad), lista.slice(mitad)] as const;
   });
 
-  readonly imagenes_seleccionadas_lista = computed(() => Object.values(this.imagenes_seleccionadas()));
+   readonly imagenes_seleccionadas_lista = computed(() => Object.values(this.imagenes_seleccionadas()));
+   readonly imagen_servicio_actual = signal<ServicioImagen | null>(null);
+   readonly imagen_diagnostico_id = signal<number | null>(null);
+   readonly imagen_prioridad_id = signal<number | null>(null);
+   readonly imagen_datos_clinicos = signal('');
+   readonly imagen_observacion = signal('');
 
   indice_imagen(columnaIndex: number, itemIndex: number): number {
     if (columnaIndex === 0) return itemIndex;
@@ -513,13 +624,57 @@ export class MedicalTabsComponent {
   abrir_modal_imagenes(): void {
     this.imagenes_categoria_activa.set(null);
     this.imagenes_filtro.set('');
-    this.imagenes_modal_abierto.set(true);
     this.cargar_servicios_imagenes();
+    this.modal_imagenes()?.open();
   }
 
-  cerrar_modal_imagenes(): void {
-    this.imagenes_modal_abierto.set(false);
-  }
+   cerrar_modal_imagenes(): void {
+     this.modal_imagenes()?.close();
+   }
+
+   seleccionar_servicio_imagen(servicio: ServicioImagen): void {
+     this.imagen_servicio_actual.set(servicio);
+      this.imagen_diagnostico_id.set(this.obtener_diagnostico_por_defecto());
+      this.imagen_prioridad_id.set(this.obtener_prioridad_por_defecto());
+      this.imagen_datos_clinicos.set('');
+      this.imagen_observacion.set('');
+      this.modal_detalle_imagen()?.open();
+   }
+
+    cancelar_detalle_imagen(): void {
+      this.imagen_servicio_actual.set(null);
+      this.modal_detalle_imagen()?.close();
+    }
+
+   actualizar_diagnostico_imagen_actual(valor: string): void {
+     this.imagen_diagnostico_id.set(valor ? Number(valor) : null);
+   }
+
+   actualizar_prioridad_imagen_actual(valor: string): void {
+     this.imagen_prioridad_id.set(valor ? Number(valor) : null);
+   }
+
+   guardar_detalle_imagen(): void {
+     const servicio = this.imagen_servicio_actual();
+     const prioridad_id = this.imagen_prioridad_id();
+     const diagnostico_id = this.imagen_diagnostico_id();
+
+     if (!servicio || prioridad_id === null || diagnostico_id === null || !this.imagen_datos_clinicos().trim()) {
+       return;
+     }
+
+      const actual = { ...this.imagenes_seleccionadas() };
+      actual[servicio.codigo] = {
+        servicio,
+        prioridad_id,
+        diagnostico_id,
+        requiere_contraste: servicio.area_codigo === '014' || servicio.area_codigo === '013',
+        datos_clinicos: this.imagen_datos_clinicos().trim(),
+        observacion: this.imagen_observacion().trim(),
+      };
+      this.imagenes_seleccionadas.set(actual);
+      this.cancelar_detalle_imagen();
+   }
 
   seleccionar_categoria_imagenes(id: string | null): void {
     this.imagenes_categoria_activa.set(id);
@@ -555,6 +710,9 @@ export class MedicalTabsComponent {
         servicio,
         prioridad_id: this.obtener_prioridad_por_defecto(),
         diagnostico_id: this.obtener_diagnostico_por_defecto(),
+        requiere_contraste: false,
+        datos_clinicos: '',
+        observacion: '',
       };
     }
     this.imagenes_seleccionadas.set(actual);
@@ -575,7 +733,7 @@ export class MedicalTabsComponent {
   actualizar_prioridad_imagen(codigo: string, prioridadId: string): void {
     const actual = { ...this.imagenes_seleccionadas() };
     if (!actual[codigo]) return;
-    actual[codigo] = { ...actual[codigo], prioridad_id: prioridadId ? Number(prioridadId) : null };
+    actual[codigo] = { ...actual[codigo], prioridad_id: this.obtener_prioridad_por_defecto() };
     this.imagenes_seleccionadas.set(actual);
   }
 
@@ -584,6 +742,49 @@ export class MedicalTabsComponent {
     if (!actual[codigo]) return;
     actual[codigo] = { ...actual[codigo], diagnostico_id: diagnosticoId ? Number(diagnosticoId) : null };
     this.imagenes_seleccionadas.set(actual);
+  }
+
+  actualizar_datos_clinicos_imagen(codigo: string, value: string): void {
+    const actual = { ...this.imagenes_seleccionadas() };
+    if (!actual[codigo]) return;
+    actual[codigo] = { ...actual[codigo], datos_clinicos: value };
+    this.imagenes_seleccionadas.set(actual);
+  }
+
+  actualizar_observacion_imagen(codigo: string, value: string): void {
+    const actual = { ...this.imagenes_seleccionadas() };
+    if (!actual[codigo]) return;
+    actual[codigo] = { ...actual[codigo], observacion: value };
+    this.imagenes_seleccionadas.set(actual);
+  }
+
+  actualizar_contraste_imagen(codigo: string, event: Event): void {
+    const actual = { ...this.imagenes_seleccionadas() };
+    if (!actual[codigo]) return;
+    actual[codigo] = {
+      ...actual[codigo],
+      requiere_contraste: (event.target as HTMLInputElement).checked,
+    };
+    this.imagenes_seleccionadas.set(actual);
+  }
+
+  guardar_imagenes_seleccionadas(): void {
+    const solicitudes = this.imagenes_seleccionadas_lista()
+      .filter((item) => item.prioridad_id !== null && item.diagnostico_id !== null && item.datos_clinicos.trim() !== '')
+      .map((item) => ({
+        prioridad_id: item.prioridad_id as number,
+        diagnostico_id: item.diagnostico_id as number,
+        servicio_codigo: item.servicio.codigo,
+        requiere_contraste: item.requiere_contraste,
+        datos_clinicos: item.datos_clinicos.trim(),
+        observacion: item.observacion.trim(),
+      }));
+
+    if (solicitudes.length !== this.imagenes_seleccionadas_lista().length) return;
+
+    this.guardarApoyoImagenMultiple.emit(solicitudes);
+    this.imagenes_seleccionadas.set({});
+    this.cerrar_modal_imagenes();
   }
 
   seleccionar_pestana(id: string): void {

@@ -14,20 +14,29 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { BadgeComponent } from '../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../components/button/button.component';
-import { EstadoClinicoOpcion } from '../../../../../components/estado-clinico/estado-clinico.component';
+import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { InputDateComponent } from '../../../../../components/input-date/input-date.component';
-import { InputTextComponent } from '../../../../../components/input-text/input-text.component';
-import { LabelComponent } from '../../../../../components/label/label.component';
-import { ProgressBarsComponent } from '../../../../../components/progress-bars/progress-bars.component';
+import { ModalComponent } from '../../../../../components/modal/modal.component';
+import { AltaPacienteService } from '../../../../../services/hospitalizacion/alta-paciente.service';
+import { DestinoEgreso } from '../../../../../interfaces/hospitalizacion/alta-paciente.interface';
+import {
+  MotivoHospitalizacion,
+  OrdenHospitalizacion,
+  ServicioDestinoHospitalizacion,
+  TipoDietaHospitalizacion,
+  TipoEstanciaHospitalizacion,
+} from '../../../../../interfaces/hospitalizacion/hospitalizacion.interface';
+import { LoadingService } from '../../../../../services/loading.service';
 import { SelectComponent, SelectOption, SelectValue } from '../../../../../components/select/select.component';
 import { TabItem, TabsComponent } from '../../../../../components/tabs/tabs.component';
-import { TextAreaComponent } from '../../../../../components/text-area/text-area.component';
 import { Diagnostico, TipoDiagnostico } from '../../../../../interfaces/emergencia/diagnostico.interface';
+import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import { OrdenLaboratorio } from '../../../../../interfaces/laboratorio/laboratorio.interface';
+import { PrioridadOrdenMedica, ServicioLaboratorio } from '../../../../../interfaces/emergencia/triaje.interface';
+import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
+import { estado_desde_maestro } from '../../../utils/rango-signo-vital.util';
 import {
   EvaluacionMedicaResumen,
   EvolucionMedica,
@@ -38,15 +47,36 @@ import { ControlVitalHistorial } from '../../../../../interfaces/emergencia/sign
 import {
   AlergiaPaciente,
   DetalleAtencionResponse,
+  EstadoExamenRegional,
+  ExamenRegional,
+  FuncionBiologica,
   TriajeDetalleRequest,
 } from '../../../../../interfaces/emergencia/triaje.interface';
+import {
+  CondicionEvolutiva,
+  EvaluacionMedicaData,
+  TipoReevaluacion,
+} from '../../../../../interfaces/emergencia/evaluacion.interface';
 import { EvolucionMedicaService } from '../../../../../services/emergencia/evolucion-medica.service';
+import { EvaluacionService } from '../../../../../services/emergencia/evaluacion.service';
 import { UtilService } from '../../../../../services/util.service';
+import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../../config/constants';
 import { EmergencyPatientCardComponent } from '../emergency-patient-card/emergency-patient-card.component';
 import {
   DiagnosticoItemPayload,
   TabDiagnosticosComponent,
 } from '../medical-tabs/tab-diagnosticos/tab-diagnosticos.component';
+import {
+  EnfermedadActualV2Payload,
+  TabEnfermedadV2Component,
+} from '../medical-tabs/tab-enfermedad-v2/tab-enfermedad-v2.component';
+import { TabEvaluacionComponent } from '../medical-tabs/tab-evaluacion/tab-evaluacion.component';
+import { TabRecetaComponent } from '../medical-tabs/tab-receta/tab-receta.component';
+import { TabLaboratorioComponent } from '../medical-tabs/tab-laboratorio/tab-laboratorio.component';
+import {
+  GuardarHospitalizacionPayload,
+  TabHospitalizacionComponent,
+} from '../medical-tabs/tab-hospitalizacion/tab-hospitalizacion.component';
 import { SignosVitalesHistorialComponent } from '../signos-vitales-historial/signos-vitales-historial.component';
 
 export interface DiagnosticoReevaluacion {
@@ -63,62 +93,47 @@ export interface OrdenReevaluacion {
   estado: string;
 }
 
-interface ConductaConfig extends EstadoClinicoOpcion {
-  justificaciones: readonly string[];
+
+function formatearGruposPorEstado(items: readonly { estado: string; etiqueta: string }[]): string {
+  const grupos = new Map<string, string[]>();
+  for (const { estado, etiqueta } of items) {
+    if (!estado || !etiqueta) continue;
+    grupos.set(estado, [...(grupos.get(estado) ?? []), etiqueta]);
+  }
+  return [...grupos]
+    .map(([estado, etiquetas]) => `${estado} (${etiquetas.join(', ')})`)
+    .join(' ');
 }
 
-const CONDUCTAS_CONFIG: readonly ConductaConfig[] = [
-  {
-    codigo: 'Continuar observación',
-    nombre: 'Observación',
-    color: 'primary',
-    justificaciones: [
-      'Continuar monitoreo',
-      'Pendiente resultados',
-      'Reevaluar en 2 horas',
-    ],
-  },
-  {
-    codigo: 'Alta médica',
-    nombre: 'Alta médica',
-    color: 'success',
-    justificaciones: [
-      'Mejoría clínica evidente',
-      'Criterios de alta cumplidos',
-      'Control por consulta externa',
-    ],
-  },
-  {
-    codigo: 'Internamiento / Hospitalización',
-    nombre: 'Hospitalización',
-    color: 'primary',
-    justificaciones: [
-      'Requiere manejo endovenoso',
-      'Monitoreo hospitalario continuo',
-      'Pendiente resolución quirúrgica',
-    ],
-  },
-  {
-    codigo: 'Ingreso a UCI',
-    nombre: 'Ingreso UCI',
-    color: 'danger',
-    justificaciones: [
-      'Inestabilidad hemodinámica',
-      'Requiere soporte ventilatorio',
-      'Monitoreo crítico invasivo',
-    ],
-  },
-  {
-    codigo: 'Referencia / Traslado',
-    nombre: 'Referencia',
-    color: 'warning',
-    justificaciones: [
-      'Requiere mayor complejidad',
-      'Especialidad no disponible',
-      'Sin disponibilidad de camas',
-    ],
-  },
-];
+function formatearFuncionesBiologicas(
+  items: readonly {
+    nombre: string;
+    observacion?: string | null;
+    estado?: string | null;
+    estado_nombre?: string | null;
+  }[],
+): string {
+  return formatearGruposPorEstado(
+    items.map((funcion) => ({
+      estado: funcion.estado_nombre?.trim() || funcion.estado?.trim() || '',
+      etiqueta: funcion.observacion?.trim()
+        ? `${funcion.nombre}: ${funcion.observacion.trim()}`
+        : funcion.nombre,
+    })),
+  );
+}
+
+function formatearExamenesRegionales(
+  items: readonly ExamenRegional[],
+): string {
+  return items
+    .filter((examen) => examen.estado_nombre || examen.observacion)
+    .map((examen) => {
+      const observacion = examen.observacion?.trim();
+      return `${examen.nombre}: ${examen.estado_nombre ?? 'Sin estado'}${observacion ? ` — ${observacion}` : ''}`;
+    })
+    .join('\n');
+}
 
 interface EvolucionTimelineItem {
   id: string;
@@ -137,15 +152,18 @@ interface EvolucionTimelineItem {
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
-    BadgeComponent,
+    AlertDialogComponent,
     ButtonComponent,
-    InputTextComponent,
-    LabelComponent,
-    ProgressBarsComponent,
+    ModalComponent,
+    SelectComponent,
     TabsComponent,
-    TextAreaComponent,
     EmergencyPatientCardComponent,
+    TabDiagnosticosComponent,
+    TabEnfermedadV2Component,
+    TabEvaluacionComponent,
+    TabRecetaComponent,
+    TabLaboratorioComponent,
+    TabHospitalizacionComponent,
     SignosVitalesHistorialComponent,
   ],
   templateUrl: './reevaluacion-medica.component.html',
@@ -154,14 +172,59 @@ interface EvolucionTimelineItem {
 })
 export class ReevaluacionMedicaComponent implements OnInit {
   private readonly evolucionMedicaService = inject(EvolucionMedicaService);
+  private readonly altaPacienteService = inject(AltaPacienteService);
+  private readonly catalogoEmergenciaService = inject(CatalogoEmergenciaService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly parametros_clinicos = signal<CatalogoParametroClinico[]>([]);
   private readonly utilService = inject(UtilService);
+  private readonly loadingService = inject(LoadingService);
+
+  constructor() {
+    let activo = false;
+    effect(() => {
+      const cargando = this.cargando_resumen();
+      if (cargando && !activo) {
+        activo = true;
+        this.loadingService.iniciar();
+      } else if (!cargando && activo) {
+        activo = false;
+        this.loadingService.finalizar();
+      }
+    });
+    this.destroyRef.onDestroy(() => {
+      if (activo) {
+        this.loadingService.finalizar();
+      }
+    });
+
+    effect(() => {
+      const evaluacion = this.evaluacion_form();
+      if (evaluacion.id_tipo_nota !== 4 || !evaluacion.id_eva_medica) {
+        return;
+      }
+
+      untracked(() => this.restaurar_reevaluacion_persistida(evaluacion));
+    });
+
+    effect(() => {
+      const funciones = this.funciones_biologicas();
+      if (funciones.length > 0) {
+        this.funciones_biologicas_actuales.set(funciones.map((funcion) => ({ ...funcion })));
+      }
+    });
+
+    effect(() => {
+      const eva = this.eva_persistida();
+      if (eva !== null) {
+        this.eva_dolor.set(Math.max(0, Math.min(10, Math.round(eva))));
+      }
+    });
+  }
 
   readonly modo = signal<'resumen' | 'nueva'>('resumen');
   readonly filtro_evoluciones = signal<'todas' | 'medica' | 'ingreso'>('todas');
   readonly evolucion_seleccionada_id = signal<string | null>(null);
   readonly cargando_evoluciones = signal(false);
-  readonly guardando_evolucion = signal(false);
   readonly evaluacion_medica_resumen = signal<EvaluacionMedicaResumen | null>(null);
   readonly evoluciones = signal<EvolucionMedica[]>([]);
 
@@ -190,16 +253,96 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
     const evalIni = this.evaluacion_medica_resumen();
     if (evalIni) {
+      const form = this.evaluacion_inicial();
+        const motivo = form?.motivo_consulta || evalIni.motivo_consulta || '—';
+      const tiempo = form?.tiempo_enfermedad || '—';
+      const sintomas = form?.signos_y_sintomas || evalIni.signos_y_sintomas || '';
+      const anamnesis = (form?.anamnesis || '').trim();
+      const relato = (form?.relato || '').trim();
+      const hallazgosClinicos = (form?.hallazgos_clinicos || '').trim();
+      const conclusionesMedicas = (form?.conclusiones_medicas || '').trim();
+
+      const fbTexto = formatearFuncionesBiologicas(this.funciones_biologicas_iniciales()) || '—';
+
+      const lineas = [
+        `Motivo de Consulta: ${motivo}`,
+        `Tiempo de Enfermedad: ${tiempo}`,
+        sintomas ? `Síntomas: ${sintomas}` : 'Síntomas: —',
+        anamnesis ? `Anamnesis: ${anamnesis}` : '',
+        `Funciones Biológicas: ${fbTexto}`,
+        ...(relato ? [`Paciente Refiere: ${relato}`] : []),
+      ];
+      const subjetivoIni = lineas.join('\n');
+
+      const vitalesTexto =
+        this.signos_vitales().length > 0
+          ? `Signos Vitales: PA: ${this.vital_pa()} mmHg · FC: ${this.vital_fc()} lpm · FR: ${this.vital_fr()} rpm · T°: ${this.vital_temp()} °C · SpO₂: ${this.vital_spo2()}%`
+          : '';
+
+      const esTexto = form?.tipo_reg_evaluac === 2;
+      const examenClinicoTexto = (form?.examen_regional || '').trim();
+
+      const regionalTexto = esTexto
+        ? examenClinicoTexto
+        : formatearGruposPorEstado(
+            this.examenes_regionales_iniciales().map((ex) => ({
+              estado: ex.estado_nombre?.trim() ?? '',
+              etiqueta: ex.observacion?.trim()
+                ? `${ex.nombre}: ${ex.observacion.trim()}`
+                : ex.nombre,
+            })),
+          );
+      const regionalLinea = regionalTexto ? `Examen Regional: ${regionalTexto}` : '';
+
+      const objetivoLineas = [
+        vitalesTexto,
+        !esTexto && examenClinicoTexto ? `Examen Clínico: ${examenClinicoTexto}` : '',
+        regionalLinea,
+      ].filter(Boolean);
+      const objetivoIni = objetivoLineas.join('\n');
+
+      const dxPrincipales: string[] = [];
+      const dxSecundarios: string[] = [];
+      for (const dx of this.diagnosticos_registrados()) {
+        const texto = `${dx.codigo} - ${dx.descripcion}`;
+        const esPri =
+          dx.clasificacion_codigo?.toUpperCase() === 'PRI' ||
+          dx.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL';
+        if (esPri) {
+          dxPrincipales.push(texto);
+        } else {
+          dxSecundarios.push(texto);
+        }
+      }
+      const analisisLineas = [
+        dxPrincipales.length > 0 ? `Principal: ${dxPrincipales.join('; ')}` : '',
+        dxSecundarios.length > 0 ? `Secundario: ${dxSecundarios.join('; ')}` : '',
+        hallazgosClinicos ? `Hallazgos Clínicos: ${hallazgosClinicos}` : '',
+        conclusionesMedicas ? `Conclusiones Médicas: ${conclusionesMedicas}` : '',
+      ].filter(Boolean);
+
+      const ordenesPlan = this.ordenes_laboratorio()
+        .map((o) => o.servicio_nombre || o.servicio_codigo)
+        .filter(Boolean)
+        .join(', ');
+      const planLineas = [
+        `Órdenes Médicas: ${ordenesPlan || '—'}`,
+        'Medicamento: —',
+        evalIni.plan_tratamiento ? `Indicaciones: ${evalIni.plan_tratamiento}` : '',
+      ].filter(Boolean);
+
       items.push({
         id: `ingreso-${evalIni.id_eva_medica}`,
         tipo: 'INGRESO',
         tipo_etiqueta: 'Evaluación Inicial',
-        fecha_hora: this.formatear_fecha_corta(evalIni.fecha_hora || this.fecha_ultima_evaluacion()),
+        fecha_hora: this.formatear_fecha_corta(
+          evalIni.fecha_hora || this.fecha_ultima_evaluacion(),
+        ),
         profesional: medicoDefault,
-        subjetivo: evalIni.motivo_consulta || this.diagnostico_previo(),
-        objetivo: evalIni.signos_y_sintomas || 'Evaluación clínica inicial registrada.',
-        analisis: this.diagnostico_previo(),
-        plan: evalIni.plan_tratamiento || 'Plan inicial registrado.',
+        subjetivo: subjetivoIni || 'Sin registro.',
+        objetivo: objetivoIni || 'Evaluación clínica inicial registrada.',
+        analisis: analisisLineas.join('\n'),
+        plan: planLineas.join('\n'),
       });
     }
 
@@ -222,6 +365,15 @@ export class ReevaluacionMedicaComponent implements OnInit {
     return lista;
   });
 
+  readonly cargando_resumen = computed(
+    () =>
+      this.cargando_evoluciones() ||
+      this.cargando_signos_vitales() ||
+      this.cargando_diagnosticos() ||
+      this.cargando_laboratorio() ||
+      this.cargando_examenes_regionales(),
+  );
+
   readonly evolucion_activa = computed<EvolucionTimelineItem | null>(() => {
     const lista = this.evoluciones_filtradas();
     if (lista.length === 0) return null;
@@ -242,7 +394,29 @@ export class ReevaluacionMedicaComponent implements OnInit {
   readonly cargando_diagnosticos = input(false);
   readonly guardando_diagnostico = input(false);
   readonly ordenes_laboratorio = input<readonly OrdenLaboratorio[]>([]);
+  readonly catalogo_laboratorio = input<readonly ServicioLaboratorio[]>([]);
+  readonly prioridades_orden = input<readonly PrioridadOrdenMedica[]>([]);
   readonly cargando_laboratorio = input(false);
+  readonly guardando_laboratorio = input(false);
+  readonly evaluacion_form = input.required<EvaluacionMedicaData>();
+  readonly evaluacion_inicial = input.required<EvaluacionMedicaData>();
+  readonly condiciones_evolutivas = input<readonly { value: CondicionEvolutiva; label: string }[]>([]);
+  readonly tipos_reevaluacion = input<readonly TipoReevaluacion[]>([]);
+  readonly tipos_reevaluacion_options = computed<SelectOption[]>(() =>
+    this.tipos_reevaluacion().map((tipo) => ({ value: tipo.id, label: tipo.nombre })),
+  );
+  readonly tipo_reevaluacion_id = computed<number | null>(() =>
+    this.tipos_reevaluacion().find((tipo) => tipo.nombre === this.tipo_reevaluacion())?.id ?? null,
+  );
+  readonly funciones_biologicas = input<readonly FuncionBiologica[]>([]);
+  readonly funciones_biologicas_iniciales = input<readonly FuncionBiologica[]>([]);
+  readonly funciones_biologicas_actuales = signal<FuncionBiologica[]>([]);
+  readonly examenes_regionales = input<readonly ExamenRegional[]>([]);
+  readonly examenes_regionales_iniciales = input<readonly ExamenRegional[]>([]);
+  readonly estados_examen_regional = input<readonly EstadoExamenRegional[]>([]);
+  readonly cargando_examenes_regionales = input(false);
+  readonly guardando_evaluacion_medica = input(false);
+  readonly evaluacion_registrada = input(false);
 
   readonly volver = output<void>();
   readonly guardarBorrador = output<Record<string, unknown>>();
@@ -251,11 +425,13 @@ export class ReevaluacionMedicaComponent implements OnInit {
   readonly registrarSignosVitales = output<{
     detalles: TriajeDetalleRequest[];
     observaciones: string | null;
+    eva_medica_id?: number | null;
   }>();
   readonly actualizarSignosVitales = output<{
     control_vital_id: number;
     detalles: TriajeDetalleRequest[];
     observaciones: string | null;
+    eva_medica_id?: number | null;
   }>();
   readonly eliminarSignosVitales = output<ControlVitalHistorial>();
   readonly eliminarDiagnostico = output<number>();
@@ -264,77 +440,199 @@ export class ReevaluacionMedicaComponent implements OnInit {
     diagnostico_id: number;
     cie10_id: number;
     tipo_id: number;
-    clasificacion_id: number;
+    clasificacion_id: number | null;
     observacion: string;
+    situ_dx?: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+    cie10_mod_id?: number | null;
+    eva_medica_id?: number | null;
   }>();
+  readonly actualizarCampoEvaluacion = output<{
+    campo: keyof EvaluacionMedicaData;
+    event: Event;
+  }>();
+  readonly tipoRegionalActualizado = output<1 | 2>();
+  readonly solicitarGuardadoEvaluacion = output<Event>();
+  readonly actualizarCondicionEvolutiva = output<CondicionEvolutiva>();
+  readonly solicitar_alta_ambulatoria = output<void>();
+  readonly solicitar_carga_hospitalizacion = output<void>();
+  readonly guardarHospitalizacion = output<GuardarHospitalizacionPayload>();
+  readonly guardarLaboratorio = output<{
+    prioridad_id: number;
+    diagnostico_id: number;
+    servicios: string[];
+  }>();
+  readonly emitirHospitalizacion = output<void>();
+  readonly eliminarHospitalizacion = output<number>();
+  readonly abrirModalDiagnosticoHospitalizacion = output<void>();
+
+  readonly destinos_terapeuticos = signal<DestinoEgreso[]>([]);
+  readonly destino_terapeutico_seleccionado = signal<number | null>(null);
+  readonly tipo_estancia_codigo_hospitalizacion_modal = signal<string | null>(null);
+  private readonly modal_hospitalizacion = viewChild<ModalComponent>('modalHospitalizacion');
+  private readonly tab_hospitalizacion_modal = viewChild<TabHospitalizacionComponent>(
+    'tabHospitalizacionModal',
+  );
+  private readonly modal_resultados = viewChild<ModalComponent>('modalResultados');
+  readonly ordenes_hospitalizacion = input<readonly OrdenHospitalizacion[]>([]);
+  readonly motivos_hospitalizacion = input<readonly MotivoHospitalizacion[]>([]);
+  readonly tipos_estancia_hospitalizacion = input<readonly TipoEstanciaHospitalizacion[]>([]);
+  readonly servicios_destino_hospitalizacion = input<readonly ServicioDestinoHospitalizacion[]>([]);
+  readonly tipos_dieta_hospitalizacion = input<readonly TipoDietaHospitalizacion[]>([]);
+  readonly cargando_hospitalizacion = input(false);
+  readonly guardando_hospitalizacion = input(false);
+
+  seleccionar_destino_terapeutico(id_egreso: number): void {
+    this.destino_terapeutico_seleccionado.set(id_egreso);
+
+    const destino = this.destinos_terapeuticos().find((item) => item.id_egreso === id_egreso);
+    if (destino?.cod_egreso === 'DOM') {
+      this.solicitar_alta_ambulatoria.emit();
+      return;
+    }
+
+    const destino_nombre = destino?.nomb_egreso?.toLocaleUpperCase() ?? '';
+    const es_sala_observacion =
+      destino_nombre.includes('OBSERVACIÓN') || destino_nombre.includes('OBSERVACION');
+    const es_hospitalizacion = destino?.cod_egreso === 'HOS';
+
+    if (es_sala_observacion || es_hospitalizacion) {
+      this.tipo_estancia_codigo_hospitalizacion_modal.set(
+        es_sala_observacion ? 'OBSERVACION' : 'PISO',
+      );
+      this.solicitar_carga_hospitalizacion.emit();
+      this.modal_hospitalizacion()?.open();
+    }
+  }
+
+  cerrar_modal_hospitalizacion(): void {
+    this.modal_hospitalizacion()?.close();
+  }
+
+  abrir_modal_resultados(): void {
+    this.modal_resultados()?.open();
+  }
+
+  formatear_nombre_destino(nombre: string, codigo?: string): string {
+    if (codigo === 'DOM') {
+      return 'Alta';
+    }
+
+    const preposiciones = new Set(['a', 'al', 'con', 'de', 'del', 'en', 'la', 'las', 'los', 'para', 'por', 'y']);
+
+    return nombre
+      .trim()
+      .toLocaleLowerCase('es-PE')
+      .split(/\s+/)
+      .map((palabra, indice) => {
+        if (indice > 0 && preposiciones.has(palabra)) {
+          return palabra;
+        }
+
+        return palabra.charAt(0).toLocaleUpperCase('es-PE') + palabra.slice(1);
+      })
+      .join(' ');
+  }
+
+  icono_destino_terapeutico(cod_egreso: string): string {
+    return {
+      DOM: 'fa-solid fa-house',
+      HOS: 'fa-solid fa-bed-pulse',
+      REF: 'fa-solid fa-share-from-square',
+      MOR: 'fa-solid fa-heart-crack',
+    }[cod_egreso] ?? 'fa-solid fa-location-dot';
+  }
 
   readonly fecha_hora = signal(this.formatoFechaHoraActual());
   readonly medico_responsable = signal('Médico tratante');
-  readonly tipo_reevaluacion = signal('Revaluación de Visita Médica (Piso)');
+  readonly tipo_reevaluacion = signal('');
   readonly motivo = signal('');
 
   readonly subjetivo = signal('');
   readonly interrogatorio_antecedentes = signal('');
   readonly objetivo = signal('');
   readonly objetivo_interrogatorio = signal('');
-  readonly fecha_objetivo = signal('');
-  readonly plazo_dias = signal<number | null>(null);
-  readonly resultado_esperado = signal<string | null>(null);
   readonly observacion_objetivo = signal('');
   readonly analisis = signal('');
   readonly analisis_juicio_clinico = signal('');
+  readonly condicion_evolutiva = signal<CondicionEvolutiva | null>(null);
+  readonly sintesis_clinica = signal('');
   readonly plan = signal('');
   readonly soap_tab_activo = signal<'subjetivo' | 'objetivo' | 'analisis' | 'plan'>('subjetivo');
 
-  readonly plazo_dias_options: SelectOption[] = [
-    { value: 1, label: '1 día' },
-    { value: 2, label: '2 días' },
-    { value: 3, label: '3 días' },
-    { value: 5, label: '5 días' },
-    { value: 7, label: '7 días' },
-    { value: 14, label: '14 días' },
-    { value: 30, label: '30 días' },
-  ];
+  readonly subjetivo_guardado = signal(false);
+  readonly objetivo_guardado = signal(false);
+  readonly analisis_guardado = signal(false);
+  readonly reevaluacion_id = signal<number | null>(null);
+  readonly guardando_pestana = signal(false);
 
-  readonly resultado_esperado_options: SelectOption[] = [
-    { value: 'Estabilización clínica', label: 'Estabilización clínica' },
-    { value: 'Resolución del cuadro', label: 'Resolución del cuadro' },
-    { value: 'Control de síntomas', label: 'Control de síntomas' },
-    { value: 'Alta médica', label: 'Alta médica' },
-    { value: 'Referencia / Hospitalización', label: 'Referencia / Hospitalización' },
-  ];
-
-  readonly soap_tabs: readonly TabItem[] = [
-    { id: 'subjetivo', label: 'S — Subjetivo *' },
-    { id: 'objetivo', label: 'O — Objetivo *' },
-    { id: 'analisis', label: 'A — Análisis *' },
-    { id: 'plan', label: 'P — Plan terapéutico *' },
-  ];
+  readonly soap_tabs = computed<readonly TabItem[]>(() => [
+    { id: 'subjetivo', label: 'S — Subjetivo' },
+    { id: 'objetivo', label: 'O — Objetivo', disabled: !this.subjetivo_guardado() },
+    { id: 'analisis', label: 'A — Análisis', disabled: !this.objetivo_guardado() },
+    { id: 'plan', label: 'P — Plan Terapéutico', disabled: !this.analisis_guardado() },
+  ]);
 
   readonly soap_tabs_completados = computed<string[]>(() => {
     const completados: string[] = [];
     if (this.subjetivo().trim()) completados.push('subjetivo');
     if (this.objetivo().trim()) completados.push('objetivo');
-    if (this.analisis().trim()) completados.push('analisis');
+    if (this.analisis().trim() || this.sintesis_clinica().trim()) completados.push('analisis');
     if (this.plan().trim()) completados.push('plan');
     return completados;
   });
 
-  readonly conducta_destino = signal('Continuar observación');
-  readonly justificacion_conducta = signal('');
-
   readonly ordenes = signal<OrdenReevaluacion[]>([]);
-  readonly orden_rapida_tipo = signal<string | null>(null);
-  readonly orden_rapida_descripcion = signal('');
 
   private readonly tabDiagnosticos = viewChild<TabDiagnosticosComponent>('tabDiagnosticos');
+  private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
+  private readonly tabEnfermedad = viewChild(TabEnfermedadV2Component);
+  private readonly evaluacionService = inject(EvaluacionService);
+  readonly evaluacion_reevaluacion = signal<EvaluacionMedicaData>({
+    tiempo_enfermedad: '',
+    motivo_consulta: '',
+    anamnesis: '',
+    examen_regional: '',
+    signos_y_sintomas: '',
+    relato: '',
+    tipo_reg_evaluac: 2,
+  });
+  readonly examenes_regionales_reevaluacion = signal<ExamenRegional[]>([]);
   readonly diagnosticos_reevaluacion_ids = signal<number[]>([]);
   readonly diagnostico_selector_id = signal<number | null>(null);
+  readonly funciones_biologicas_reevaluacion_iniciales = computed(() =>
+    this.funciones_biologicas_actuales().map((funcion) => ({
+      id: String(funcion.funcion_id),
+      nombre: funcion.nombre,
+      estado:
+        funcion.estado_codigo === 'AUMEN'
+          ? ('AUMENTADO' as const)
+          : funcion.estado_codigo === 'DISMIN'
+            ? ('DISMINUIDO' as const)
+            : ('CONSERVADO' as const),
+      observacion: funcion.observacion ?? '',
+    })),
+  );
+  readonly formulario_subjetivo_reevaluacion = computed<EvaluacionMedicaData>(() => ({
+    ...this.evaluacion_reevaluacion(),
+    signos_y_sintomas: this.extraer_sintomas_de_anamnesis(
+      this.evaluacion_reevaluacion().anamnesis ||
+        this.evaluacion_reevaluacion().signos_y_sintomas,
+    ),
+  }));
   private ids_diagnosticos_previos: number[] = [];
 
   private readonly es_diagnostico_principal = (dx: Diagnostico): boolean =>
     dx.clasificacion_codigo?.toUpperCase() === 'PRI' ||
-    dx.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL';
+      dx.clasificacion_nombre?.trim().toUpperCase() === 'PRINCIPAL';
+
+  private extraer_sintomas_de_anamnesis(anamnesis: string | null | undefined): string {
+    const valor = anamnesis?.trim() ?? '';
+    if (!valor) {
+      return '';
+    }
+
+    return valor.split(/(?:\r?\n|\s+)Motivo de consulta:/i, 1)[0].trim();
+  }
 
   readonly diagnostico_principal = computed(
     () => this.diagnosticos_registrados().find((d) => this.es_diagnostico_principal(d)) ?? null,
@@ -345,14 +643,20 @@ export class ReevaluacionMedicaComponent implements OnInit {
     return this.diagnosticos_reevaluacion_ids()
       .map((id) => map.get(id))
       .filter((d): d is Diagnostico => d !== undefined)
-      .sort((a, b) => Number(this.es_diagnostico_principal(b)) - Number(this.es_diagnostico_principal(a)));
+      .sort(
+        (a, b) =>
+          Number(this.es_diagnostico_principal(b)) - Number(this.es_diagnostico_principal(a)),
+      );
   });
 
   readonly diagnosticosOptions = computed<SelectOption[]>(() => {
     const seleccionados = new Set(this.diagnosticos_reevaluacion_ids());
     const list = this.diagnosticos_registrados()
       .filter((d) => !seleccionados.has(d.diagnostico_id))
-      .sort((a, b) => Number(this.es_diagnostico_principal(b)) - Number(this.es_diagnostico_principal(a)));
+      .sort(
+        (a, b) =>
+          Number(this.es_diagnostico_principal(b)) - Number(this.es_diagnostico_principal(a)),
+      );
 
     return list.map((d) => {
       const esPrincipal = this.es_diagnostico_principal(d);
@@ -373,10 +677,18 @@ export class ReevaluacionMedicaComponent implements OnInit {
     const lista = this.diagnosticos_registrados();
     const principal = this.diagnostico_principal();
     untracked(() => {
-      const actualesIds = lista.map((d) => d.diagnostico_id);
+       const actualesIds = lista.map((d) => d.diagnostico_id);
+       const ids_persistidos = lista
+         .filter((d) => d.cie10_mod_id !== null)
+         .map((d) => d.diagnostico_id);
       const nuevosIds = actualesIds.filter((id) => !this.ids_diagnosticos_previos.includes(id));
 
-      if (this.ids_diagnosticos_previos.length === 0 && this.diagnosticos_reevaluacion_ids().length === 0) {
+       if (ids_persistidos.length > 0) {
+         this.diagnosticos_reevaluacion_ids.set(ids_persistidos);
+       } else if (
+        this.ids_diagnosticos_previos.length === 0 &&
+        this.diagnosticos_reevaluacion_ids().length === 0
+      ) {
         if (principal) {
           this.diagnosticos_reevaluacion_ids.set([principal.diagnostico_id]);
         }
@@ -390,56 +702,24 @@ export class ReevaluacionMedicaComponent implements OnInit {
     });
   });
 
-  readonly tipos_orden_rapida = ['Lab', 'Imágenes', 'Med', 'Proced.'] as const;
-
-  readonly macros_motivo = [
-    { label: 'Control', texto: 'Control evolutivo' },
-    { label: 'Resultados', texto: 'Revisión de resultados' },
-    { label: 'Cambio clínico', texto: 'Cambio clínico' },
-    { label: 'Definir destino', texto: 'Definir alta/ingreso' },
-  ] as const;
-
-  readonly macros_soap = {
-    subjetivo: [
-      { label: '+ Mejoría', texto: 'Refiere mejoría clínica progresiva.' },
-      { label: '+ Sin cambios', texto: 'Sin cambios ni nuevas molestias.' },
-      { label: '+ Persiste dolor', texto: 'Persiste dolor en zona afectada.' },
-    ],
-    objetivo: [
-      { label: '+ LOTEP/AREG', texto: 'LOTEP, AREG, AREN, AREH.' },
-      { label: '+ HD estable', texto: 'Hemodinámicamente estable, ventilando espontáneamente.' },
-      { label: '+ Afebril', texto: 'Afebril, sin signos de alarma.' },
-    ],
-    analisis: [
-      { label: '+ Ev. favorable', texto: 'Evolución clínica favorable con respuesta adecuada.' },
-      { label: '+ Estacionario', texto: 'Cuadro clínico estacionario.' },
-      { label: '+ Empeoramiento', texto: 'Signos de empeoramiento clínico, requiere escalar manejo.' },
-    ],
-    plan: [
-      { label: '+ Continuar manejo', texto: 'Continuar manejo médico instaurado y monitoreo.' },
-      { label: '+ Reevaluar 2h', texto: 'Reevaluación clínica en 2 horas con resultados.' },
-      { label: '+ Interconsulta', texto: 'Solicitar interconsulta a especialidad.' },
-    ],
-  } as const;
-
-  readonly conductas_opciones: readonly EstadoClinicoOpcion[] = CONDUCTAS_CONFIG;
-
-  readonly justificaciones_rapidas = computed(
-    () =>
-      CONDUCTAS_CONFIG.find((c) => c.codigo === this.conducta_destino())?.justificaciones ?? [],
-  );
-
   readonly formulario_completo = computed(() => {
     return Boolean(
       this.motivo().trim() &&
-        this.subjetivo().trim() &&
-        this.objetivo().trim() &&
-        this.analisis().trim() &&
-        this.plan().trim() &&
-        this.conducta_destino().trim() &&
-        this.justificacion_conducta().trim(),
+      this.subjetivo().trim() &&
+      this.objetivo().trim() &&
+       (this.analisis().trim() || this.sintesis_clinica().trim()) &&
+      this.plan().trim(),
     );
   });
+
+  private hay_cambios_sin_guardar(): boolean {
+    return Boolean(
+      (this.subjetivo().trim() && !this.subjetivo_guardado()) ||
+      (this.objetivo().trim() && !this.objetivo_guardado()) ||
+      ((this.analisis().trim() || this.sintesis_clinica().trim()) && !this.analisis_guardado()) ||
+      this.plan().trim(),
+    );
+  }
 
   private readonly medicoResponsableEffect = effect(() => {
     const medico = this.nombre_medico_tratante();
@@ -448,84 +728,170 @@ export class ReevaluacionMedicaComponent implements OnInit {
     }
   });
 
-  readonly tipos_reevaluacion = [
-    { codigo: '00', tipo: 'Revaluación de Visita Médica (Piso)', finalidad: 'Reevaluación médica evolutiva en observación o piso.' },
-    { codigo: '01', tipo: 'Programada', finalidad: 'Valoración según el intervalo establecido por el médico.' },
-    { codigo: '02', tipo: 'Por evolución clínica', finalidad: 'Verificar cambios en la condición del paciente.' },
-    { codigo: '03', tipo: 'Por deterioro clínico', finalidad: 'Evaluar un empeoramiento del estado del paciente.' },
-    { codigo: '04', tipo: 'Postratamiento', finalidad: 'Evaluar la respuesta al tratamiento administrado.' },
-    { codigo: '05', tipo: 'Por resultados de exámenes', finalidad: 'Revisar resultados de laboratorio o imágenes.' },
-    { codigo: '06', tipo: 'Postprocedimiento', finalidad: 'Evaluar al paciente después de un procedimiento.' },
-    { codigo: '07', tipo: 'Por interconsulta', finalidad: 'Reevaluar considerando la opinión de otro especialista.' },
-    { codigo: '08', tipo: 'Para determinar destino', finalidad: 'Definir alta, hospitalización, referencia o traslado.' },
-    { codigo: '09', tipo: 'Por alteración de signos vitales', finalidad: 'Evaluar cambios detectados en los controles.' },
-  ];
+  private readonly tipoReevaluacionEffect = effect(() => {
+    const tipos = this.tipos_reevaluacion();
+    const id_persistido = this.evaluacion_reevaluacion().id_tipo_evaluac;
+    const tipo_persistido = tipos.find((tipo) => tipo.id === id_persistido);
+    if (tipo_persistido) {
+      this.tipo_reevaluacion.set(tipo_persistido.nombre);
+      return;
+    }
+    if (tipos[0] && !this.tipo_reevaluacion()) {
+      this.tipo_reevaluacion.set(tipos[0].nombre);
+    }
+  });
 
-  readonly tipos_reevaluacion_options: SelectOption[] = this.tipos_reevaluacion.map((item) => ({
-    value: item.tipo,
-    label: `${item.codigo} - ${item.tipo}`,
-    detail: item.finalidad,
-  }));
+  private readonly condicionEvolutivaEffect = effect(() => {
+    const primera_condicion = this.condiciones_evolutivas()[0]?.value;
+    if (primera_condicion && !this.condicion_evolutiva()) {
+      this.condicion_evolutiva.set(primera_condicion);
+    }
+  });
 
-  readonly finalidad_tipo_reevaluacion = computed(
-    () => this.tipos_reevaluacion.find((item) => item.tipo === this.tipo_reevaluacion())?.finalidad ?? '',
-  );
+  private readonly examenesRegionalesEffect = effect(() => {
+    const examenes = this.examenes_regionales();
+    if (examenes.length === 0 || this.examenes_regionales_reevaluacion().length > 0) {
+      return;
+    }
+
+    untracked(() => this.inicializar_evaluacion_reevaluacion());
+  });
 
   readonly ultimo_control_vital = computed(() => {
     const list = this.signos_vitales();
     if (!list || list.length === 0) return null;
-    return list[list.length - 1];
+    return list[0];
   });
 
-  private extraer_valor_vital(parametro: string, componente?: string): number | null {
+  readonly anterior_control_vital = computed(() => {
+    const list = this.signos_vitales();
+    if (!list || list.length < 2) return null;
+    return list[1];
+  });
+
+  valor_vital_en_control(
+    control: ControlVitalHistorial | null,
+    parametro: string,
+    componente?: string,
+  ): string {
+    if (!control?.detalles) return '—';
+    const detalle = control.detalles.find((item) =>
+      componente
+        ? item.parametro_codigo === parametro && item.componente_codigo === componente
+        : item.parametro_codigo === parametro,
+    );
+    return detalle?.valor?.toString() ?? '—';
+  }
+
+  presion_arterial_en_control(control: ControlVitalHistorial | null): string {
+    const sistolica = this.valor_vital_en_control(control, 'PA', 'PAS');
+    const diastolica = this.valor_vital_en_control(control, 'PA', 'PAD');
+    if (sistolica === '—' && diastolica === '—') return '—';
+    return `${sistolica}/${diastolica}`;
+  }
+
+  private buscar_detalle_vital(
+    parametro: string,
+    componente?: string,
+  ): ControlVitalHistorial['detalles'][number] | null {
     const v = this.ultimo_control_vital();
     if (!v?.detalles) return null;
-    const match = v.detalles.find((d) => {
-      if (componente) {
-        return d.parametro_codigo === parametro && d.componente_codigo === componente;
-      }
-      return d.parametro_codigo === parametro;
-    });
-    return match ? match.valor : null;
+
+    return (
+      v.detalles.find((d) => {
+        if (componente) {
+          return d.parametro_codigo === parametro && d.componente_codigo === componente;
+        }
+        return d.parametro_codigo === parametro;
+      }) ?? null
+    );
+  }
+
+  private extraer_valor_vital(parametro: string, componente?: string): number | null {
+    return this.buscar_detalle_vital(parametro, componente)?.valor ?? null;
   }
 
   readonly vital_pa = computed(() => {
-    const pas = this.extraer_valor_vital('PA', 'PAS') ?? '120';
-    const pad = this.extraer_valor_vital('PA', 'PAD') ?? '80';
+    const pas = this.extraer_valor_vital('PA', 'PAS') ?? '—';
+    const pad = this.extraer_valor_vital('PA', 'PAD') ?? '—';
     return `${pas}/${pad}`;
   });
 
+  readonly vital_pas = computed(() => this.extraer_valor_vital('PA', 'PAS') ?? '—');
+  readonly vital_pad = computed(() => this.extraer_valor_vital('PA', 'PAD') ?? '—');
+
   readonly vital_fc = computed(() => {
-    return this.extraer_valor_vital('FC')?.toString() ?? '90';
+    return this.extraer_valor_vital('FC')?.toString() ?? '—';
   });
 
   readonly vital_fr = computed(() => {
-    return this.extraer_valor_vital('FR')?.toString() ?? '20';
+    return this.extraer_valor_vital('FR')?.toString() ?? '—';
   });
 
   readonly vital_temp = computed(() => {
-    return this.extraer_valor_vital('TEMP')?.toString() ?? '37.5';
+    return this.extraer_valor_vital('TEMP')?.toString() ?? '—';
   });
 
   readonly vital_spo2 = computed(() => {
-    return this.extraer_valor_vital('SATO2')?.toString() ?? '97';
+    return this.extraer_valor_vital('SATO2')?.toString() ?? '—';
   });
 
   readonly vital_glucosa = computed(() => {
     return this.extraer_valor_vital('GLUCOSA')?.toString() ?? '-';
   });
 
+  readonly estado_pas = computed(() => this.estado_detalle_vital('PA', 'PAS'));
+  readonly estado_pad = computed(() => this.estado_detalle_vital('PA', 'PAD'));
+  readonly estado_fc = computed(() => this.estado_detalle_vital('FC'));
+  readonly estado_fr = computed(() => this.estado_detalle_vital('FR'));
+  readonly estado_temp = computed(() => this.estado_detalle_vital('TEMP'));
+  readonly estado_spo2 = computed(() => this.estado_detalle_vital('SATO2'));
+
+  private estado_detalle_vital(parametro: string, componente?: string): PaletteColor | null {
+    const detalle = this.buscar_detalle_vital(parametro, componente);
+    if (!detalle) {
+      return null;
+    }
+
+    const color_registrado = this.utilService.color_alerta(detalle.alerta_color ?? '');
+    if (color_registrado) {
+      return color_registrado;
+    }
+
+    const edad = this.detalle().paciente.edad;
+    if (edad === null) {
+      return null;
+    }
+
+    return (
+      estado_desde_maestro(parametro, detalle.valor.toString(), edad, this.parametros_clinicos())
+    );
+  }
+
   readonly fecha_ultima_evaluacion = computed(() => {
     return this.detalle().fecha_hora_ingreso || this.formatoFechaHoraActual();
   });
 
   readonly diagnostico_previo = computed(() => {
-    return (
-      this.detalle().motivo_ingreso ||
-      this.detalle().motivo_consulta ||
-      'Dolor abdominal no especificado'
-    );
+    return this.detalle().motivo_ingreso || this.detalle().motivo_consulta || '';
   });
+
+  formatear_lineas_soap(texto: string | null | undefined): {
+    titulo: string | null;
+    valor: string;
+  }[] {
+    if (!texto) return [];
+
+    return texto.split('\n').map((linea) => {
+      const idx = linea.indexOf(':');
+      if (idx > 0 && idx < 32) {
+        const titulo = linea.slice(0, idx).trim();
+        const valor = linea.slice(idx + 1).trim();
+        return { titulo, valor };
+      }
+      return { titulo: null, valor: linea };
+    });
+  }
 
   readonly nombre_medico_tratante = computed(() => {
     return this.detalle().medico_tratante?.nombre_completo || null;
@@ -533,6 +899,167 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargar_evoluciones();
+    this.cargar_destinos_terapeuticos();
+    this.catalogoEmergenciaService
+      .obtenerSignosVitales()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ data }) => this.parametros_clinicos.set(data.parametros),
+      });
+  }
+
+  private cargar_destinos_terapeuticos(): void {
+    this.altaPacienteService.catalogos(this.detalle().atencion_id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ data }) => {
+        const orden_destinos = [1, 7, 2, 5];
+        const ids_permitidos = new Set(orden_destinos);
+        const destinos = (data?.destinos ?? [])
+          .filter((destino) => ids_permitidos.has(destino.id_egreso))
+          .sort((a, b) => orden_destinos.indexOf(a.id_egreso) - orden_destinos.indexOf(b.id_egreso));
+
+        this.destinos_terapeuticos.set(destinos);
+      },
+    });
+  }
+
+  private inicializar_evaluacion_reevaluacion(): void {
+    this.examenes_regionales_reevaluacion.set(
+      (this.examenes_regionales().length > 0
+        ? this.examenes_regionales()
+        : this.examenes_regionales_iniciales()).map((examen) => ({
+        ...examen,
+        estado_id: examen.estado_id ?? null,
+        estado_codigo: examen.estado_codigo ?? null,
+        estado_nombre: examen.estado_nombre ?? null,
+        estado_tipo: examen.estado_tipo ?? null,
+        observacion: examen.observacion ?? null,
+      })),
+    );
+  }
+
+  private restaurar_reevaluacion_persistida(evaluacion: EvaluacionMedicaData): void {
+    if (this.reevaluacion_id() === evaluacion.id_eva_medica) {
+      return;
+    }
+
+    this.reevaluacion_id.set(evaluacion.id_eva_medica ?? null);
+    this.evaluacion_reevaluacion.update((actual) => ({
+      ...actual,
+      ...evaluacion,
+      id_eva_medica: evaluacion.id_eva_medica,
+      id_tipo_nota: evaluacion.id_tipo_nota,
+      id_tipo_evaluac: evaluacion.id_tipo_evaluac,
+      id_prog_per: evaluacion.id_prog_per,
+    }));
+
+    this.subjetivo.set(
+      [evaluacion.anamnesis, evaluacion.relato].filter((valor) => valor?.trim()).join('\n'),
+    );
+    this.objetivo.set(
+      [evaluacion.signos_y_sintomas, evaluacion.examen_regional]
+        .filter((valor) => valor?.trim())
+        .join('\n'),
+    );
+    this.analisis.set(evaluacion.hallazgos_clinicos ?? '');
+    this.sintesis_clinica.set(evaluacion.conclusiones_medicas ?? '');
+    this.plan.set(evaluacion.plan_tratamiento ?? '');
+    this.condicion_evolutiva.set(evaluacion.condi_evolutiva ?? this.condicion_evolutiva());
+    this.subjetivo_guardado.set(Boolean(this.subjetivo().trim()));
+    this.objetivo_guardado.set(Boolean(this.objetivo().trim()));
+    this.analisis_guardado.set(Boolean(this.analisis().trim() || this.sintesis_clinica().trim()));
+    this.soap_tab_activo.set(
+      !this.subjetivo().trim()
+        ? 'subjetivo'
+        : !this.objetivo().trim()
+          ? 'objetivo'
+          : !(this.analisis().trim() || this.sintesis_clinica().trim())
+            ? 'analisis'
+            : 'plan',
+    );
+  }
+
+  private reevaluacion_persistida_incompleta(evaluacion: EvaluacionMedicaData): boolean {
+    return Boolean(
+      !evaluacion.anamnesis?.trim() ||
+      (!evaluacion.signos_y_sintomas?.trim() && !evaluacion.examen_regional?.trim()) ||
+      (!evaluacion.hallazgos_clinicos?.trim() && !evaluacion.conclusiones_medicas?.trim()) ||
+      !evaluacion.plan_tratamiento?.trim(),
+    );
+  }
+
+  actualizar_campo_evaluacion_reevaluacion(campo: keyof EvaluacionMedicaData, event: Event): void {
+    const valor = String((event.target as HTMLInputElement | HTMLTextAreaElement)?.value ?? '');
+    this.evaluacion_reevaluacion.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  actualizar_tipo_evaluacion_reevaluacion(tipo: 1 | 2): void {
+    this.validacion_objetivo_solicitada.set(false);
+    this.evaluacion_reevaluacion.update((actual) => ({ ...actual, tipo_reg_evaluac: tipo }));
+  }
+
+  guardar_objetivo_evaluacion_reevaluacion(): void {
+    const evaluacion = this.evaluacion_reevaluacion();
+    const regional =
+      evaluacion.tipo_reg_evaluac === 2
+        ? evaluacion.examen_regional.trim()
+        : this.examenes_regionales_reevaluacion()
+            .filter((examen) => examen.estado_tipo || examen.observacion)
+            .map((examen) => {
+              const observacion = examen.observacion?.trim();
+              return `${examen.nombre}: ${examen.estado_nombre ?? 'Sin estado'}${observacion ? ` — ${observacion}` : ''}`;
+            })
+            .join('\n');
+    const objetivo = [
+      evaluacion.signos_y_sintomas.trim()
+        ? `Examen clínico: ${evaluacion.signos_y_sintomas.trim()}`
+        : '',
+      regional ? `Examen regional:\n${regional}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    this.objetivo.set(objetivo);
+  }
+
+  guardar_analisis_diagnosticos(diagnosticos: DiagnosticoItemPayload[]): void {
+    const lineas = diagnosticos
+      .map((item) => {
+        const diagnostico = this.diagnosticos_registrados().find(
+          (actual) => actual.cie10_id === item.cie10_id,
+        );
+        if (!diagnostico) return '';
+        return `${diagnostico.codigo} - ${diagnostico.descripcion}`;
+      })
+      .filter(Boolean);
+
+    const partes = [
+      `Condición evolutiva: ${this.condicion_evolutiva()}`,
+      lineas.length > 0 ? `Diagnósticos activos:\n${lineas.join('\n')}` : '',
+    ].filter(Boolean);
+    this.analisis.set(partes.join('\n'));
+  }
+
+  private generar_analisis_reevaluacion(): void {
+    const diagnosticos = this.diagnosticosSeleccionados()
+      .map((diagnostico) => `${diagnostico.codigo} - ${diagnostico.descripcion}`)
+      .filter(Boolean);
+    const partes = [
+      this.condicion_evolutiva()
+        ? `Condición evolutiva: ${this.condicion_evolutiva()}`
+        : '',
+      diagnosticos.length > 0 ? `Diagnósticos activos:\n${diagnosticos.join('\n')}` : '',
+    ].filter(Boolean);
+
+    this.analisis.set(partes.join('\n'));
+  }
+
+  seleccionar_condicion_evolutiva(codigo: CondicionEvolutiva): void {
+    this.condicion_evolutiva.set(codigo);
+    this.actualizarCondicionEvolutiva.emit(codigo);
+  }
+
+  actualizar_sintesis_clinica(valor: string): void {
+    this.sintesis_clinica.set(valor);
   }
 
   cargar_evoluciones(): void {
@@ -542,7 +1069,10 @@ export class ReevaluacionMedicaComponent implements OnInit {
     this.cargando_evoluciones.set(true);
     this.evolucionMedicaService
       .obtener_evoluciones(atencion_id)
-      .pipe(finalize(() => this.cargando_evoluciones.set(false)), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.cargando_evoluciones.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: ({ data }) => this.aplicar_contexto_evolucion(data),
         error: (error: { message?: string }) =>
@@ -554,20 +1084,87 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
   readonly vista_documento = signal(false);
   readonly eva_dolor = signal(0);
+  readonly validacion_objetivo_solicitada = signal(false);
+
+  readonly control_eva_reevaluacion = computed<ControlVitalHistorial | null>(() => {
+    const evaluacion_id = this.reevaluacion_id();
+    if (evaluacion_id === null) return null;
+
+    return this.signos_vitales().find(
+      (control) =>
+        Number(control.id_eva_medica) === evaluacion_id &&
+        control.detalles.some((detalle) => detalle.parametro_codigo === 'EVA'),
+    ) ?? null;
+  });
+
+  readonly eva_persistida = computed<number | null>(() => {
+    const detalle = this.control_eva_reevaluacion()?.detalles.find(
+      (item) => item.parametro_codigo === 'EVA',
+    );
+    return detalle ? Number(detalle.valor) : null;
+  });
+
+  actualizar_tipo_reevaluacion(valor: SelectValue): void {
+    const tipo = this.tipos_reevaluacion().find((item) => item.id === Number(valor));
+    this.tipo_reevaluacion.set(tipo?.nombre ?? '');
+  }
+
+  registrar_signos_vitales_reevaluacion(evento: {
+    detalles: TriajeDetalleRequest[];
+    observaciones: string | null;
+  }): void {
+    this.registrarSignosVitales.emit({
+      ...evento,
+      eva_medica_id: this.reevaluacion_id(),
+    });
+  }
+
+  private persistir_eva_reevaluacion(): void {
+    const evaluacion_id = this.reevaluacion_id();
+    if (evaluacion_id === null || this.eva_persistida() === this.eva_dolor()) return;
+
+    const control = this.control_eva_reevaluacion();
+    if (control === null) {
+      this.registrarSignosVitales.emit({
+        detalles: [{ parametro_codigo: 'EVA', componente_codigo: null, valor: this.eva_dolor() }],
+        observaciones: null,
+        eva_medica_id: evaluacion_id,
+      });
+      return;
+    }
+
+    this.actualizarSignosVitales.emit({
+      control_vital_id: control.id_control_vital,
+      detalles: control.detalles.map((detalle) => ({
+        parametro_codigo: detalle.parametro_codigo,
+        componente_codigo: detalle.componente_codigo,
+        valor: detalle.parametro_codigo === 'EVA' ? this.eva_dolor() : Number(detalle.valor),
+      })),
+      observaciones: control.observaciones,
+      eva_medica_id: evaluacion_id,
+    });
+  }
 
   readonly eva_color = computed<PaletteColor>(() => {
-    const val = this.eva_dolor();
-    if (val >= 7) return 'danger';
-    if (val >= 4) return 'warning';
-    return 'success';
+    const edad = this.detalle().paciente.edad;
+    if (edad === null) return 'secondary';
+
+    return (
+      estado_desde_maestro('EVA', this.eva_dolor().toString(), edad, this.parametros_clinicos()) ??
+      'secondary'
+    );
   });
 
   readonly eva_descripcion = computed<string>(() => {
     const val = this.eva_dolor();
-    if (val === 0) return 'Sin dolor (0)';
-    if (val <= 3) return `Dolor leve (${val}/10)`;
-    if (val <= 6) return `Dolor moderado (${val}/10)`;
-    return `Dolor severo (${val}/10)`;
+    const parametro = this.parametros_clinicos().find((item) => item.codigo === 'EVA');
+    const alerta = parametro?.niveles_alerta.find(
+      (item) =>
+        (item.valor_minimo === null || val >= item.valor_minimo) &&
+        (item.valor_maximo === null || val <= item.valor_maximo),
+    );
+
+    return alerta?.mensaje || alerta?.nombre || `EVA: ${val}/10`;
   });
 
   progress_bar_classes(color: PaletteColor): string {
@@ -581,6 +1178,221 @@ export class ReevaluacionMedicaComponent implements OnInit {
       return;
     }
     this.eva_dolor.set(Math.max(0, Math.min(10, Math.round(numero))));
+  }
+
+  actualizar_subjetivo_desde_enfermedad(payload: EnfermedadActualV2Payload): void {
+    const tiempo =
+      payload.tiempo_enfermedad_valor !== null
+        ? `${payload.tiempo_enfermedad_valor} ${payload.tiempo_enfermedad_unidad}`
+        : '';
+    const funciones = formatearFuncionesBiologicas(payload.funciones_biologicas);
+    this.subjetivo.set(
+      [
+        payload.motivo_consulta ? `Motivo de consulta: ${payload.motivo_consulta}` : '',
+        tiempo ? `Tiempo de enfermedad: ${tiempo}` : '',
+        payload.sintomas_principales.length > 0
+          ? `Síntomas principales: ${payload.sintomas_principales.join(', ')}`
+          : '',
+        payload.detalle_adicional ? `Detalle adicional: ${payload.detalle_adicional}` : '',
+        funciones ? `Funciones biológicas: ${funciones}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    );
+    this.funciones_biologicas_actuales.update((funciones) =>
+      funciones.map((funcion) => {
+        const actualizada = payload.funciones_biologicas.find(
+          (item) => Number(item.id) === funcion.funcion_id,
+        );
+
+        if (!actualizada) {
+          return funcion;
+        }
+
+        return {
+          ...funcion,
+          estado_codigo:
+            actualizada.estado === 'CONSERVADO'
+              ? 'CONSER'
+              : actualizada.estado === 'AUMENTADO'
+                ? 'AUMEN'
+                : actualizada.estado === 'DISMINUIDO'
+                  ? 'DISMIN'
+                  : funcion.estado_codigo,
+          estado_nombre: actualizada.estado,
+          observacion: actualizada.observacion || null,
+        };
+      }),
+    );
+    this.evaluacion_reevaluacion.update((actual) => ({
+      ...actual,
+      tiempo_enfermedad: tiempo,
+      motivo_consulta: payload.motivo_consulta ?? '',
+       anamnesis: payload.sintomas_principales.join(', '),
+      relato: payload.detalle_adicional ?? '',
+    }));
+  }
+
+  async guardar_pestana_actual(): Promise<void> {
+    if (this.guardando_pestana()) {
+      return;
+    }
+
+    // Bloquea inmediatamente la acción, incluida la ventana de confirmación.
+    // La mutación HTTP mantiene este bloqueo hasta finalizar.
+    this.guardando_pestana.set(true);
+
+    const tab = this.soap_tab_activo();
+    if (tab === 'subjetivo') {
+      const payload = this.tabEnfermedad()?.obtener_payload();
+      if (payload) {
+        this.actualizar_subjetivo_desde_enfermedad(payload);
+      }
+    }
+    if (tab === 'objetivo') {
+      this.guardar_objetivo_evaluacion_reevaluacion();
+
+      if (this.evaluacion_reevaluacion().tipo_reg_evaluac === 1) {
+        this.validacion_objetivo_solicitada.set(true);
+        const examenes_invalidos = this.examenes_regionales_reevaluacion().filter(
+          (examen) =>
+            examen.estado_id === null ||
+            ((examen.estado_tipo === 'PATOLOGICO' || examen.estado_tipo === 'NO_EVALUADO') &&
+              !examen.observacion?.trim()),
+        );
+
+        if (examenes_invalidos.length > 0) {
+          this.guardando_pestana.set(false);
+          this.utilService.mostrar_error(
+            `Complete la clasificación y los datos requeridos de ${examenes_invalidos.length} sistema${examenes_invalidos.length === 1 ? '' : 's'} corporal${examenes_invalidos.length === 1 ? '' : 'es'}.`,
+          );
+          return;
+        }
+      }
+    }
+    if (tab === 'analisis') {
+      this.generar_analisis_reevaluacion();
+    }
+    const subjetivo = this.subjetivo().trim();
+    const objetivo = this.objetivo().trim();
+    const analisis = this.analisis().trim();
+    const plan = this.plan().trim();
+
+    if (tab === 'analisis') {
+      const sintesis = this.sintesis_clinica().trim();
+      if (!sintesis) {
+        this.guardando_pestana.set(false);
+        this.utilService.mostrar_error('Ingrese la síntesis e interpretación clínica antes de continuar.');
+        return;
+      }
+
+      if (sintesis.length > 200) {
+        this.guardando_pestana.set(false);
+        this.utilService.mostrar_error('La síntesis e interpretación clínica no puede superar los 200 caracteres.');
+        return;
+      }
+    }
+
+    if ((tab === 'subjetivo' && !subjetivo) || (tab === 'objetivo' && !objetivo) || (tab === 'analisis' && !this.sintesis_clinica().trim()) || (tab === 'plan' && !plan)) {
+      this.guardando_pestana.set(false);
+      this.utilService.mostrar_error(`Complete la pestaña ${tab} antes de continuar.`);
+      return;
+    }
+
+    const confirmado = await this.alerta_dialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
+    });
+
+    if (!confirmado) {
+      this.guardando_pestana.set(false);
+      return;
+    }
+
+    const id_tipo_evaluac = this.tipos_reevaluacion().find(
+      (tipo) => tipo.nombre === this.tipo_reevaluacion(),
+    )?.id ?? null;
+    if (id_tipo_evaluac === null) {
+      this.guardando_pestana.set(false);
+      this.utilService.mostrar_error('Seleccione el tipo de reevaluación médica.');
+      return;
+    }
+    const evaluacion: EvaluacionMedicaData = {
+      ...this.evaluacion_reevaluacion(),
+      id_eva_medica: this.reevaluacion_id(),
+      id_tipo_nota: 4,
+      id_tipo_evaluac,
+      tipo_reg_evaluac: this.evaluacion_reevaluacion().tipo_reg_evaluac,
+      condi_evolutiva: this.condicion_evolutiva()
+        ?? this.condiciones_evolutivas()[0]?.value
+        ?? null,
+       anamnesis: this.evaluacion_reevaluacion().anamnesis.trim(),
+      signos_y_sintomas: this.evaluacion_reevaluacion().signos_y_sintomas.trim(),
+      examen_regional:
+        this.evaluacion_reevaluacion().tipo_reg_evaluac === 2
+          ? this.evaluacion_reevaluacion().examen_regional.trim()
+          : '',
+      hallazgos_clinicos: analisis,
+      conclusiones_medicas: this.sintesis_clinica().trim(),
+      plan_tratamiento: plan,
+    };
+    const es_evaluacion_estructurada = evaluacion.tipo_reg_evaluac === 1;
+
+    this.loadingService.iniciar();
+    this.evaluacionService
+      .guardar_evaluacion({
+        atencion_id: this.detalle().atencion_id,
+        evaluacion,
+        funciones_biologicas: this.funciones_biologicas_actuales(),
+        examenes_regionales:
+          tab === 'objetivo' && es_evaluacion_estructurada
+            ? this.examenes_regionales_reevaluacion()
+            : undefined,
+      })
+      .pipe(
+        finalize(() => {
+          this.guardando_pestana.set(false);
+          this.loadingService.finalizar();
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: ({ data }) => {
+          this.reevaluacion_id.set(data.evaluacion_id);
+          this.evaluacion_reevaluacion.update((actual) => ({
+            ...actual,
+            id_eva_medica: data.evaluacion_id,
+            tiempo_enfermedad: data.tiempo_enfermedad ?? actual.tiempo_enfermedad,
+            motivo_consulta: data.motivo_consulta ?? actual.motivo_consulta,
+            anamnesis: data.anamnesis ?? actual.anamnesis,
+            examen_regional: data.examen_regional ?? actual.examen_regional,
+            signos_y_sintomas: data.signos_y_sintomas ?? actual.signos_y_sintomas,
+            relato: data.relato ?? actual.relato,
+            plan_tratamiento: data.plan_tratamiento ?? actual.plan_tratamiento,
+            tipo_reg_evaluac: data.tipo_reg_evaluac ?? actual.tipo_reg_evaluac,
+            condi_evolutiva: data.condi_evolutiva ?? actual.condi_evolutiva,
+            id_tipo_evaluac: data.id_tipo_evaluac ?? actual.id_tipo_evaluac,
+            id_tipo_nota: data.id_tipo_nota ?? actual.id_tipo_nota,
+            id_prog_per: data.id_prog_per ?? actual.id_prog_per,
+            hallazgos_clinicos: data.hallazgos_clinicos ?? actual.hallazgos_clinicos,
+            conclusiones_medicas: data.conclusiones_medicas ?? actual.conclusiones_medicas,
+          }));
+          if (tab === 'subjetivo') {
+            this.persistir_eva_reevaluacion();
+            this.subjetivo_guardado.set(true);
+            this.soap_tab_activo.set('objetivo');
+          } else if (tab === 'objetivo') {
+            this.objetivo_guardado.set(true);
+            this.soap_tab_activo.set('analisis');
+          } else if (tab === 'analisis') {
+            this.analisis_guardado.set(true);
+            this.soap_tab_activo.set('plan');
+          }
+          this.utilService.mostrar_alerta('Pestaña guardada correctamente.', 'success');
+        },
+        error: (error: { message?: string }) => this.utilService.mostrar_error(error.message ?? 'No se pudo guardar la reevaluación.'),
+      });
   }
 
   insertar_vitales_a_objetivo(): void {
@@ -614,13 +1426,75 @@ export class ReevaluacionMedicaComponent implements OnInit {
   }
 
   insertar_todo_clinico(): void {
-    this.insertar_vitales_a_objetivo();
+    this.insertar_evaluacion_previa_a_soap();
     this.insertar_laboratorios_a_objetivo();
     this.insertar_diagnosticos_a_analisis();
   }
 
-  iniciar_nueva_evolucion(): void {
+  private insertar_evaluacion_previa_a_soap(): void {
+    const evaluacion = this.evaluacion_inicial();
+    const funciones = formatearFuncionesBiologicas(this.funciones_biologicas_iniciales());
+    const subjetivo = [
+      evaluacion.anamnesis?.trim() ? `Anamnesis: ${evaluacion.anamnesis.trim()}` : '',
+      evaluacion.relato?.trim() ? `Paciente refiere: ${evaluacion.relato.trim()}` : '',
+      funciones ? `Funciones biológicas: ${funciones}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const examenes = formatearExamenesRegionales(this.examenes_regionales_iniciales());
+    const objetivo = [
+      evaluacion.signos_y_sintomas?.trim()
+        ? `Examen clínico: ${evaluacion.signos_y_sintomas.trim()}`
+        : '',
+      evaluacion.examen_regional?.trim()
+        ? `Examen regional: ${evaluacion.examen_regional.trim()}`
+        : '',
+      examenes ? `Examen regional estructurado:\n${examenes}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    if (subjetivo) {
+      this.subjetivo.set(subjetivo);
+    }
+    if (objetivo) {
+      this.objetivo.set(objetivo);
+    }
+  }
+
+  async iniciar_nueva_evolucion(): Promise<void> {
+    if (this.hay_cambios_sin_guardar()) {
+      const confirmado = await this.alerta_dialog().open({
+        tipo: 'confirm',
+        titulo: TITLE_MODAL,
+        mensaje: 'Hay información clínica sin guardar. ¿Desea descartarla?',
+        texto_confirmar: 'Descartar',
+        texto_cancelar: 'Continuar editando',
+        mostrar_cancelar: true,
+      });
+
+      if (!confirmado) {
+        return;
+      }
+    }
+
+    const evaluacion = this.evaluacion_form();
+    if (
+      evaluacion.id_tipo_nota === 4 &&
+      evaluacion.id_eva_medica &&
+      this.reevaluacion_persistida_incompleta(evaluacion)
+    ) {
+      this.restaurar_reevaluacion_persistida(evaluacion);
+      this.vista_documento.set(false);
+      this.modo.set('nueva');
+      return;
+    }
+
     this.fecha_hora.set(this.formatoFechaHoraActual());
+    this.limpiar_formulario_evolucion();
+    this.tabEnfermedad()?.reiniciar_formulario();
+    this.inicializar_evaluacion_reevaluacion();
     this.vista_documento.set(false);
     this.modo.set('nueva');
   }
@@ -629,70 +1503,54 @@ export class ReevaluacionMedicaComponent implements OnInit {
     this.modo.set('resumen');
   }
 
-  guardar_nueva_evolucion(): void {
-    if (this.guardando_evolucion()) return;
-
-    const subjetivo = this.subjetivo().trim();
-    const objetivo = this.objetivo().trim();
-    const analisis = this.analisis().trim();
-    const plan = this.plan().trim();
-
-    if (!subjetivo || !objetivo || !analisis || !plan) {
-      this.utilService.mostrar_error(
-        'Complete Subjetivo, Objetivo, Análisis y Plan antes de guardar la evolución.',
-      );
-      return;
-    }
-
-    this.guardando_evolucion.set(true);
-    this.evolucionMedicaService
-      .guardar_evolucion({
-        atencion_id: this.detalle().atencion_id,
-        motivo: this.motivo().trim() || null,
-        subjetivo,
-        objetivo,
-        analisis,
-        plan,
-        observaciones: this.observacion_objetivo().trim() || null,
-      })
-      .pipe(finalize(() => this.guardando_evolucion.set(false)), takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: ({ data, message }) => {
-          this.aplicar_contexto_evolucion(data);
-          this.limpiar_formulario_evolucion();
-          this.modo.set('resumen');
-          this.utilService.mostrar_alerta(
-            message ?? 'Evolución médica registrada correctamente.',
-            'success',
-          );
-        },
-        error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
-            error.message ?? 'No se pudo registrar la evolución médica.',
-          ),
-      });
-  }
-
   private aplicar_contexto_evolucion(contexto: EvolucionMedicaContexto | null | undefined): void {
     this.evaluacion_medica_resumen.set(contexto?.evaluacion_medica ?? null);
     this.evoluciones.set(contexto?.evoluciones ?? []);
   }
 
   private limpiar_formulario_evolucion(): void {
+    this.tipo_reevaluacion.set(this.tipos_reevaluacion()[0]?.nombre ?? '');
     this.motivo.set('');
     this.subjetivo.set('');
     this.interrogatorio_antecedentes.set('');
     this.objetivo.set('');
     this.objetivo_interrogatorio.set('');
-    this.fecha_objetivo.set('');
-    this.plazo_dias.set(null);
-    this.resultado_esperado.set(null);
     this.observacion_objetivo.set('');
     this.analisis.set('');
     this.analisis_juicio_clinico.set('');
+    this.condicion_evolutiva.set(this.condiciones_evolutivas()[0]?.value ?? null);
+    this.sintesis_clinica.set('');
     this.plan.set('');
+    this.ordenes.set([]);
+    this.diagnosticos_reevaluacion_ids.set([]);
+    this.diagnostico_selector_id.set(null);
+    this.ids_diagnosticos_previos = [];
     this.eva_dolor.set(0);
+    this.validacion_objetivo_solicitada.set(false);
     this.soap_tab_activo.set('subjetivo');
+    this.subjetivo_guardado.set(false);
+    this.objetivo_guardado.set(false);
+    this.analisis_guardado.set(false);
+    this.reevaluacion_id.set(null);
+    this.evaluacion_reevaluacion.set({
+      tiempo_enfermedad: '',
+      motivo_consulta: '',
+      anamnesis: '',
+      examen_regional: '',
+      signos_y_sintomas: '',
+      relato: '',
+      tipo_reg_evaluac: 2,
+    });
+    this.funciones_biologicas_actuales.set(
+      this.funciones_biologicas().map((funcion) => ({
+        ...funcion,
+        estado_id: null,
+        estado_codigo: null,
+        estado_nombre: null,
+        observacion: null,
+      })),
+    );
+    this.vista_documento.set(false);
   }
 
   actualizar_campo(
@@ -705,8 +1563,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
       | 'observacion_objetivo'
       | 'analisis'
       | 'analisis_juicio_clinico'
-      | 'plan'
-      | 'justificacion',
+      | 'plan',
     valor: unknown,
   ): void {
     const texto = String(valor ?? '');
@@ -738,14 +1595,11 @@ export class ReevaluacionMedicaComponent implements OnInit {
       case 'plan':
         this.plan.set(texto);
         break;
-      case 'justificacion':
-        this.justificacion_conducta.set(texto);
-        break;
     }
   }
 
   agregar_texto_macro(
-    campo: 'motivo' | 'subjetivo' | 'objetivo' | 'analisis' | 'plan' | 'justificacion',
+    campo: 'motivo' | 'subjetivo' | 'objetivo' | 'analisis' | 'plan',
     texto: string,
   ): void {
     const mapa = {
@@ -754,59 +1608,11 @@ export class ReevaluacionMedicaComponent implements OnInit {
       objetivo: this.objetivo,
       analisis: this.analisis,
       plan: this.plan,
-      justificacion: this.justificacion_conducta,
     } as const;
     const target = mapa[campo];
     const actual = target().trim();
     if (actual.includes(texto)) return;
     target.set(actual ? `${actual} ${texto}` : texto);
-  }
-
-  aplicar_macro_estable(): void {
-    if (!this.motivo().trim()) {
-      this.motivo.set('Control evolutivo');
-    }
-    if (!this.subjetivo().trim()) {
-      this.subjetivo.set('Paciente refiere sentirse estable, sin nuevas molestias.');
-    }
-    if (!this.objetivo().trim()) {
-      this.objetivo.set('LOTEP, AREG, hemodinámicamente estable, afebril, sin signos de alarma.');
-    }
-    if (!this.analisis().trim()) {
-      this.analisis.set('Evolución clínica estacionaria / favorable, sin descompensación aguda.');
-    }
-    if (!this.plan().trim()) {
-      this.plan.set('Continuar manejo médico instaurado y monitoreo clínico.');
-    }
-    if (!this.justificacion_conducta().trim()) {
-      this.justificacion_conducta.set('Paciente estable, continúa observación y control evolutivo.');
-    }
-  }
-
-  seleccionar_tipo_reevaluacion(value: SelectValue): void {
-    if (value !== null && value !== '') {
-      this.tipo_reevaluacion.set(String(value));
-    }
-  }
-
-  seleccionar_conducta(conducta: string): void {
-    this.conducta_destino.set(conducta);
-  }
-
-  actualizar_fecha_objetivo(valor: string | number | Date | null | undefined): void {
-    if (valor instanceof Date) {
-      this.fecha_objetivo.set(valor.toISOString().slice(0, 10));
-      return;
-    }
-    this.fecha_objetivo.set(valor !== null && valor !== undefined ? String(valor) : '');
-  }
-
-  actualizar_plazo_dias(value: SelectValue): void {
-    this.plazo_dias.set(value !== null && value !== '' ? Number(value) : null);
-  }
-
-  actualizar_resultado_esperado(value: SelectValue): void {
-    this.resultado_esperado.set(value !== null && value !== '' ? String(value) : null);
   }
 
   actualizar_diagnostico_select(value: SelectValue): void {
@@ -832,42 +1638,56 @@ export class ReevaluacionMedicaComponent implements OnInit {
     this.tabDiagnosticos()?.abrir_modal();
   }
 
-  seleccionar_soap_tab(tabId: string): void {
-    if (
-      tabId === 'subjetivo' ||
-      tabId === 'objetivo' ||
-      tabId === 'analisis' ||
-      tabId === 'plan'
-    ) {
+  async seleccionar_soap_tab(tabId: string): Promise<void> {
+    if (tabId === 'subjetivo' || tabId === 'objetivo' || tabId === 'analisis' || tabId === 'plan') {
+      if (tabId !== this.soap_tab_activo() && this.hay_cambios_sin_guardar()) {
+        const confirmado = await this.alerta_dialog().open({
+          tipo: 'confirm',
+          titulo: TITLE_MODAL,
+          mensaje: 'Hay información clínica sin guardar. ¿Desea cambiar de pestaña y conservarla para después?',
+          texto_confirmar: 'Cambiar de pestaña',
+          texto_cancelar: 'Continuar editando',
+          mostrar_cancelar: true,
+        });
+
+        if (!confirmado) {
+          return;
+        }
+      }
+
       this.soap_tab_activo.set(tabId);
     }
   }
 
-  abrir_orden_rapida(tipo: string): void {
-    this.orden_rapida_tipo.set(tipo);
-    this.orden_rapida_descripcion.set('');
-  }
+  async cambiar_situacion_diagnostico(evento: {
+    fila: Diagnostico;
+    situ_dx: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+  }): Promise<void> {
+    const desc = evento.fila.descripcion ?? '';
 
-  cerrar_orden_rapida(): void {
-    this.orden_rapida_tipo.set(null);
-    this.orden_rapida_descripcion.set('');
-  }
+    const confirmado = await this.alerta_dialog().open({
+      tipo: 'confirm',
+      titulo: TITLE_MODAL,
+      mensaje: `¿Está seguro de cambiar la situación de "${desc}" a "${evento.situ_dx}"?`,
+      texto_confirmar: 'Sí, cambiar',
+      texto_cancelar: 'Cancelar',
+      color_confirmar: 'primary',
+      mostrar_cancelar: true,
+    });
 
-  confirmar_orden_rapida(): void {
-    const tipo = this.orden_rapida_tipo();
-    const descripcion = this.orden_rapida_descripcion().trim();
-    if (!tipo || !descripcion) return;
+    if (!confirmado) {
+      return;
+    }
 
-    this.ordenes.update((prev) => [
-      ...prev,
-      {
-        numero: prev.length + 1,
-        tipo,
-        descripcion,
-        estado: 'Pendiente',
-      },
-    ]);
-    this.cerrar_orden_rapida();
+    this.actualizarDiagnostico.emit({
+      diagnostico_id: evento.fila.diagnostico_id,
+      cie10_id: evento.fila.cie10_id,
+      tipo_id: evento.fila.tipo_id,
+      clasificacion_id: evento.fila.clasificacion_id,
+      observacion: evento.fila.observacion ?? '',
+      situ_dx: evento.situ_dx,
+      eva_medica_id: this.reevaluacion_id(),
+    });
   }
 
   eliminar_orden(index: number): void {
@@ -889,20 +1709,16 @@ export class ReevaluacionMedicaComponent implements OnInit {
       fecha_hora: this.fecha_hora(),
       medico_responsable: this.medico_responsable(),
       tipo_reevaluacion: this.tipo_reevaluacion(),
+      condi_evolutiva: this.condicion_evolutiva(),
       motivo: this.motivo(),
       subjetivo: this.subjetivo(),
       interrogatorio_antecedentes: this.interrogatorio_antecedentes(),
       objetivo: this.objetivo(),
       objetivo_interrogatorio: this.objetivo_interrogatorio(),
-      fecha_objetivo: this.fecha_objetivo(),
-      plazo_dias: this.plazo_dias(),
-      resultado_esperado: this.resultado_esperado(),
       observacion_objetivo: this.observacion_objetivo(),
       analisis: this.analisis(),
       analisis_juicio_clinico: this.analisis_juicio_clinico(),
       plan: this.plan(),
-      conducta_destino: this.conducta_destino(),
-      justificacion_conducta: this.justificacion_conducta(),
       diagnosticos: this.diagnosticosSeleccionados(),
       ordenes: this.ordenes(),
     };

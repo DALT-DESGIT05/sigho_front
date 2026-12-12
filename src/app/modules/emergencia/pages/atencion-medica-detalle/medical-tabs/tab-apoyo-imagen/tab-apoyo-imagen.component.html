@@ -175,7 +175,7 @@
         [showEmptyOption]="true"
         emptyOptionLabel="-- Seleccione prioridad --"
         size="md"
-        [disabled]="!habilitado() || guardando()"
+        [disabled]="true"
         [selectedValue]="prioridad_apoyo_id()"
         (selectedValueChange)="actualizar_prioridad($event)"
       />

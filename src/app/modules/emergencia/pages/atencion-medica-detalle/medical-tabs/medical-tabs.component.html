@@ -20,6 +20,8 @@
     @switch (pestana_activa()) {
       @case ('enfermedad') {
         <app-tab-enfermedad-v2
+          [formulario]="formulario()"
+          [funcionesIniciales]="funcionesBiologicasV2Iniciales() ?? []"
           [habilitado]="!!detalle().fecha_hora_llamada_med"
           [cargando]="cargando_funciones_biologicas()"
           [guardando]="guardando()"
@@ -109,23 +111,14 @@
             }
           </div>
 
-          @if (imagenes_modal_abierto()) {
-            <div class="laboratory-modal-backdrop" role="presentation">
-              <div
-                class="laboratory-catalog-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="imagenes-modal-title"
-              >
-                <div class="modal-header">
-                  <h5 id="imagenes-modal-title" class="modal-title">Órdenes de Imágenes</h5>
-                  <button
-                    type="button"
-                    class="btn-close"
-                    aria-label="Cerrar"
-                    (click)="cerrar_modal_imagenes()"
-                  ></button>
-                </div>
+            <app-modal
+              #modalImagenes
+              title="Órdenes de imágenes"
+              icon="fa-solid fa-x-ray"
+              size="fullscreen"
+              [showFooter]="true"
+              [footerEstandar]="true"
+            >
                 <div class="modal-body">
                   <div
                     class="laboratory-catalog-layout"
@@ -191,7 +184,7 @@
                                         type="checkbox"
                                         class="form-check-input me-2 mt-0"
                                         [checked]="esta_imagen_seleccionada(servicio.codigo)"
-                                        (change)="toggle_servicio_imagen(servicio)"
+                                         (change)="seleccionar_servicio_imagen(servicio)"
                                       />
                                       <span class="form-check-label">{{ servicio.codigo + ' - ' + servicio.nombre }}</span>
                                     </li>
@@ -233,26 +226,51 @@
                                   (click)="toggle_servicio_imagen(sel.servicio)"
                                 ></button>
                               </div>
-                              <select
-                                class="form-select form-select-sm"
-                                [value]="sel.prioridad_id ?? ''"
-                                (change)="actualizar_prioridad_imagen(sel.servicio.codigo, $any($event.target).value)"
-                              >
-                                <option value="">Prioridad...</option>
+                               <select
+                                 class="form-select form-select-sm"
+                                 [value]="sel.prioridad_id ?? ''"
+                                 disabled
+                               >
+                                 <option value="">Muy urgente</option>
                                 @for (p of prioridades_orden(); track p.prioridad_id) {
                                   <option [value]="p.prioridad_id" [selected]="p.prioridad_id === sel.prioridad_id">{{ p.nombre }}</option>
                                 }
-                              </select>
-                              <select
-                                class="form-select form-select-sm"
-                                [value]="sel.diagnostico_id ?? ''"
-                                (change)="actualizar_diagnostico_imagen(sel.servicio.codigo, $any($event.target).value)"
-                              >
+                               </select>
+                               <select
+                                 class="form-select form-select-sm"
+                                 [value]="sel.diagnostico_id ?? ''"
+                                  disabled
+                                >
                                 <option value="">Diagnóstico...</option>
                                 @for (dx of diagnosticos(); track dx.diagnostico_id) {
                                   <option [value]="dx.diagnostico_id" [selected]="dx.diagnostico_id === sel.diagnostico_id">{{ dx.clasificacion_nombre ? dx.clasificacion_nombre + ' · ' : '' }}{{ dx.codigo }} - {{ dx.descripcion }}</option>
                                 }
-                              </select>
+                               </select>
+                               <textarea
+                                 class="form-control form-control-sm"
+                                 rows="2"
+                                 placeholder="Indicaciones clínicas del estudio..."
+                                 [value]="sel.datos_clinicos"
+                                 (input)="actualizar_datos_clinicos_imagen(sel.servicio.codigo, $any($event.target).value)"
+                               ></textarea>
+                               <textarea
+                                 class="form-control form-control-sm"
+                                 rows="2"
+                                 placeholder="Observación opcional..."
+                                 [value]="sel.observacion"
+                                 (input)="actualizar_observacion_imagen(sel.servicio.codigo, $any($event.target).value)"
+                               ></textarea>
+                               @if (sel.servicio.area_codigo === '014' || sel.servicio.area_codigo === '013') {
+                                 <label class="form-check small">
+                                   <input
+                                     class="form-check-input"
+                                     type="checkbox"
+                                     [checked]="sel.requiere_contraste"
+                                     (change)="actualizar_contraste_imagen(sel.servicio.codigo, $event)"
+                                   />
+                                   <span class="form-check-label">Requiere contraste</span>
+                                 </label>
+                               }
                             </div>
                           }
                         </div>
@@ -260,9 +278,73 @@
                     }
                   </div>
                 </div>
+                <div modal-footer>
+                  <app-button
+                    modal-footer-close
+                    action="close"
+                    size="sm"
+                    (clicked)="cerrar_modal_imagenes()"
+                  />
+                  <app-button
+                    action="save"
+                    size="sm"
+                    [disabled]="imagenes_seleccionadas_lista().length === 0 || imagenes_seleccionadas_lista().some((item) => !item.prioridad_id || !item.diagnostico_id || !item.datos_clinicos.trim())"
+                    (clicked)="guardar_imagenes_seleccionadas()"
+                  />
+                </div>
+             </app-modal>
+
+            <app-modal
+              #modalDetalleImagen
+              title="Solicitud de imágenes"
+              icon="fa-solid fa-x-ray"
+              size="lg"
+              [showFooter]="true"
+              [footerEstandar]="true"
+            >
+              @if (imagen_servicio_actual()) {
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Diagnóstico relacionado <span class="text-danger">*</span></label>
+                    <select
+                      class="form-select"
+                      [value]="imagen_diagnostico_id() ?? ''"
+                      (change)="actualizar_diagnostico_imagen_actual($any($event.target).value)"
+                    >
+                      <option value="">-- Seleccione diagnóstico --</option>
+                      @for (dx of diagnosticos(); track dx.diagnostico_id) {
+                        <option [value]="dx.diagnostico_id">{{ dx.clasificacion_nombre ? dx.clasificacion_nombre + ' · ' : '' }}{{ dx.codigo }} - {{ dx.descripcion }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-semibold">Prioridad <span class="text-danger">*</span></label>
+                    <select
+                      class="form-select"
+                      [value]="imagen_prioridad_id() ?? ''"
+                      (change)="actualizar_prioridad_imagen_actual($any($event.target).value)"
+                    >
+                      <option value="">-- Seleccione prioridad --</option>
+                      @for (prioridad of prioridades_orden(); track prioridad.prioridad_id) {
+                        <option [value]="prioridad.prioridad_id">{{ prioridad.nombre }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">Datos clínicos <span class="text-danger">*</span></label>
+                    <textarea class="form-control" rows="3" placeholder="Indicación clínica del estudio..." [value]="imagen_datos_clinicos()" (input)="imagen_datos_clinicos.set($any($event.target).value)"></textarea>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">Observación</label>
+                    <textarea class="form-control" rows="3" placeholder="Observación opcional..." [value]="imagen_observacion()" (input)="imagen_observacion.set($any($event.target).value)"></textarea>
+                  </div>
+                </div>
+              }
+              <div modal-footer>
+                <app-button modal-footer-close action="close" size="sm" (clicked)="cancelar_detalle_imagen()" />
+                <app-button action="save" size="sm" [disabled]="!imagen_prioridad_id() || !imagen_diagnostico_id() || !imagen_datos_clinicos().trim()" (clicked)="guardar_detalle_imagen()" />
               </div>
-            </div>
-          }
+            </app-modal>
 
           @switch (sub_pestana_ordenes_medicas()) {
             @case ('imagenes') {
@@ -270,6 +352,17 @@
                 <div class="clinical-list-header">
                   <div class="clinical-title-actions">
                     <h3>Órdenes de Imágenes</h3>
+                    @if (ordenes_imagen().length > 0) {
+                      <app-button
+                        action="print"
+                        color="primary"
+                        size="sm"
+                        class="ms-auto"
+                        texto="Generar orden"
+                        title="Generar orden de imágenes"
+                        (clicked)="generar_orden_imagenes()"
+                      />
+                    }
                     <app-button
                       action="create"
                       color="primary"
@@ -289,12 +382,15 @@
                         <th>Diagnóstico</th>
                         <th>Prioridad</th>
                         <th>Contraste</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Acción</th>
                       </tr>
                     </thead>
                     <tbody>
                       @if (ordenes_imagen().length === 0) {
                         <tr>
-                          <td colspan="5" class="text-center text-muted">No se registran órdenes de imágenes.</td>
+                           <td colspan="8" class="text-center text-muted">No se registran órdenes de imágenes.</td>
                         </tr>
                       } @else {
                         @for (orden of ordenes_imagen(); track orden.imagen_id) {
@@ -304,6 +400,9 @@
                             <td>{{ orden.diagnostico_codigo || '-' }}</td>
                             <td>{{ orden.prioridad_nombre || '-' }}</td>
                             <td>{{ orden.requiere_contraste ? 'Sí' : 'No' }}</td>
+                            <td><app-badge size="xs" [texto]="orden.estado_imagen_nombre || orden.estado_nombre || '-'" [clases]="estado_badge_class(orden.estado_imagen_nombre || orden.estado_nombre)" /></td>
+                            <td>{{ orden.fecha_hora_orden || '-' }}</td>
+                            <td class="text-center"><app-button action="print" size="sm" [soloIcono]="true" title="Imprimir orden de imágenes" (clicked)="generar_orden_imagenes(orden.imagen_id)" /></td>
                           </tr>
                         }
                       }
@@ -352,12 +451,13 @@
                         <th>Examen</th>
                         <th>Prioridad</th>
                         <th>Estado</th>
+                        <th>Acción</th>
                       </tr>
                     </thead>
                     <tbody>
                       @if (ordenes_laboratorio().length === 0) {
                         <tr>
-                          <td colspan="5" class="text-center text-muted">No se registran órdenes de laboratorio.</td>
+                           <td colspan="6" class="text-center text-muted">No se registran órdenes de laboratorio.</td>
                         </tr>
                       } @else {
                         @for (orden of ordenes_laboratorio(); track orden.orden_id) {
@@ -367,6 +467,7 @@
                             <td>{{ orden.servicio_nombre || '-' }}</td>
                             <td>{{ orden.prioridad_nombre || '-' }}</td>
                             <td>{{ orden.estado_laboratorio_nombre || orden.estado_nombre || '-' }}</td>
+                            <td class="text-center"><app-button action="print" size="sm" [soloIcono]="true" title="Imprimir orden de laboratorio" (clicked)="imprimir_orden_resumen('laboratorio', orden)" /></td>
                           </tr>
                         }
                       }
@@ -450,6 +551,7 @@
       @case ('hospitalizacion') {
         <app-tab-hospitalizacion
           [detalle]="detalle()"
+          [prioridades_orden]="prioridades_orden()"
           [ordenes_hospitalizacion]="ordenes_hospitalizacion()"
           [motivos_hospitalizacion]="motivos_hospitalizacion()"
           [tipos_estancia]="tipos_estancia_hospitalizacion()"
@@ -458,6 +560,8 @@
           [diagnosticos]="diagnosticos()"
           [cargando_hospitalizacion]="cargando_hospitalizacion()"
           [guardando_hospitalizacion]="guardando_hospitalizacion()"
+          [mostrar_acciones]="true"
+          [solo_lectura]="false"
           (guardarHospitalizacion)="guardarHospitalizacion.emit($event)"
           (emitirHospitalizacion)="emitirHospitalizacion.emit()"
           (eliminarHospitalizacion)="eliminarHospitalizacion.emit($event)"
@@ -470,6 +574,7 @@
     }
   }
 </div>
+<app-alert-dialog #alertaDialog />
 
 <app-tab-diagnosticos
   #tabDiagnosticosModal

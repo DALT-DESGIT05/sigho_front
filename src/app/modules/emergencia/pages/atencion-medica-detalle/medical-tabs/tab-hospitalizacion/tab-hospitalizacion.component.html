@@ -56,8 +56,8 @@
             [showEmptyOption]="true"
             emptyOptionLabel="-- Seleccione servicio de destino --"
             size="sm"
-            [disabled]="formulario_bloqueado()"
-            [selectedValue]="servicio_destino_id()"
+             [disabled]="formulario_bloqueado()"
+             [selectedValue]="servicio_destino_id()"
             (selectedValueChange)="actualizar_servicio_destino($event)"
           />
         </fieldset>
@@ -78,7 +78,7 @@
               type="checkbox"
               class="form-check-input"
               [checked]="motivo_hospitalizacion_id() === motivo.motivo_id"
-              [disabled]="formulario_bloqueado()"
+               [disabled]="formulario_bloqueado()"
               (change)="seleccionar_motivo(motivo.motivo_id)"
             />
             <span>{{ motivo.nombre }}</span>
@@ -90,58 +90,15 @@
 
     <fieldset class="hospitalization-section">
       <legend>Diagnóstico de hospitalización <span class="text-danger">*</span></legend>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <div class="hospitalization-dx-select">
-          <app-select
-            id="hospitalizacion-diagnostico"
-            [requerido]="diagnosticos_hospitalizacion_ids().length === 0"
-            placeholder="-- Agregar diagnóstico --"
-            [options]="diagnosticosOptions()"
-            [showEmptyOption]="true"
-            emptyOptionLabel="-- Agregar diagnóstico --"
-            size="sm"
-            [disabled]="formulario_bloqueado()"
-            [selectedValue]="diagnostico_selector_id()"
-            (selectedValueChange)="actualizar_diagnostico($event)"
-          />
-        </div>
-        <app-button
-          texto="Otro Dx"
-          icon="fa-solid fa-plus"
-          color="indigo"
-          size="sm"
-          title="Registrar nuevo diagnóstico"
-          ariaLabel="Registrar nuevo diagnóstico"
-          [disabled]="formulario_bloqueado()"
-          (clicked)="abrirModalDiagnostico.emit()"
-        />
-      </div>
-      @if (diagnosticosSeleccionados().length > 0) {
-        <div class="hospitalization-dx-tags">
-          @for (dx of diagnosticosSeleccionados(); track dx.diagnostico_id) {
-            <span
-              class="hospitalization-dx-tag"
-              [class.hospitalization-dx-tag--secondary]="
-                dx.clasificacion_codigo?.toUpperCase() !== 'PRI' &&
-                dx.clasificacion_nombre?.trim().toUpperCase() !== 'PRINCIPAL'
-              "
-            >
-              <strong>{{ dx.codigo }}</strong>
-              <span>{{ dx.descripcion }}</span>
-              @if (dx.clasificacion_nombre) {
-                <small>({{ dx.clasificacion_nombre }})</small>
-              }
-              <button
-                type="button"
-                class="btn-close"
-                aria-label="Quitar diagnóstico"
-                [disabled]="formulario_bloqueado()"
-                (click)="quitar_diagnostico(dx.diagnostico_id)"
-              ></button>
-            </span>
-          }
-        </div>
-      }
+      <app-diagnostico-selector
+        selectId="hospitalizacion-diagnostico"
+        [diagnosticos]="diagnosticos()"
+        [seleccionadosIds]="diagnosticos_hospitalizacion_ids()"
+         [disabled]="formulario_bloqueado() || bloquear_diagnosticos()"
+         [requerido]="true"
+        (seleccionadosIdsChange)="diagnosticos_hospitalizacion_ids.set($event)"
+        (abrirModalDiagnostico)="abrirModalDiagnostico.emit()"
+      />
     </fieldset>
 
     <fieldset class="hospitalization-section">
@@ -222,6 +179,23 @@
       </div>
       <div class="col-12 col-md-6 col-lg-3">
         <fieldset class="hospitalization-section h-100">
+          <legend>Prioridad <span class="text-danger">*</span></legend>
+          <app-select
+            id="hospitalizacion-prioridad"
+            [requerido]="true"
+            placeholder="-- Seleccione prioridad --"
+            [options]="prioridades_hospitalizacion()"
+            [showEmptyOption]="true"
+            emptyOptionLabel="-- Seleccione prioridad --"
+            size="sm"
+            [disabled]="formulario_bloqueado()"
+            [selectedValue]="prioridad_id()"
+            (selectedValueChange)="actualizar_prioridad($event)"
+          />
+        </fieldset>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <fieldset class="hospitalization-section h-100">
           <legend>Aislamiento <span class="text-danger">*</span></legend>
           <div class="hospitalization-choices">
             @for (opcion of aislamientos_hospitalizacion; track opcion.value) {
@@ -246,26 +220,6 @@
         </fieldset>
       </div>
     </div>
-
-    <!-- <fieldset class="hospitalization-section hospitalization-section--compact">
-      <legend>Indicaciones complementarias</legend>
-      <div class="d-flex flex-wrap gap-2">
-        <app-button
-          texto="Agregar Tratamiento"
-          icon="fa-solid fa-plus"
-          color="indigo"
-          size="sm"
-          [disabled]="formulario_bloqueado()"
-        />
-        <app-button
-          texto="Solicitar Exámenes Auxiliares"
-          icon="fa-solid fa-plus"
-          color="indigo"
-          size="sm"
-          [disabled]="formulario_bloqueado()"
-        />
-      </div>
-    </fieldset> -->
 
     <div class="hospitalization-actions gap-2">
       @if (orden_hospitalizacion_actual()) {
@@ -320,6 +274,7 @@
             !detalle().fecha_hora_llamada_med ||
             guardando_hospitalizacion() ||
             tipo_estancia_id() === null ||
+            prioridad_id() === null ||
             servicio_destino_id() === null ||
             motivo_hospitalizacion_id() === null ||
             diagnosticos_hospitalizacion_ids().length === 0 ||
@@ -377,6 +332,10 @@
       </div>
 
       <div class="row g-2">
+        <div class="col-md-6">
+          <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Prioridad</div>
+          <div class="fw-semibold" style="color: #111827;">{{ nombre_prioridad_actual() }}</div>
+        </div>
         <div class="col-md-6">
           <div class="fw-bold text-uppercase" style="font-size: 0.68rem; color: #002060;">Tipo de hospitalización</div>
           <div class="fw-semibold" style="color: #111827;">{{ nombre_tipo_estancia_actual() }}</div>

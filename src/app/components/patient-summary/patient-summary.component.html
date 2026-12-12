@@ -2,13 +2,16 @@
   class="patient-summary"
   [class.patient-summary--compact]="variant() === 'compact'"
   [class.patient-summary--cards]="variant() === 'cards'"
+  [class.patient-summary--without-photo]="!showPhoto()"
+  [class.patient-summary--without-divider]="!showDivider()"
   aria-label="Información del paciente">
 
   <!-- IDENTIFICACIÓN DEL PACIENTE -->
   <div class="patient-summary__identity">
 
     <!-- FOTOGRAFÍA DEL PACIENTE -->
-    <div class="patient-summary__avatar">
+    @if (showPhoto()) {
+      <div class="patient-summary__avatar">
 
       @if (patient().foto) {
         <img
@@ -18,14 +21,15 @@
         <i class="fa-solid fa-user" aria-hidden="true"></i>
       }
 
-    </div>
+      </div>
+    }
 
     <!-- DATOS DE IDENTIFICACIÓN -->
     <div class="patient-summary__name">
 
-      <span class="patient-summary__eyebrow">
-        Paciente
-      </span>
+      @if (showLabel()) {
+        <span class="patient-summary__eyebrow">Paciente</span>
+      }
 
       <div class="patient-summary__identity-data">
 
@@ -96,7 +100,7 @@
   <dl class="patient-summary__grid">
 
     <!-- EDAD, SEXO Y GRUPO SANGUÍNEO -->
-    @if (showDemographics()) {
+      @if (showDemographics() && showAge()) {
 
       <!-- EDAD -->
       <div
@@ -114,7 +118,8 @@
       </div>
 
       <!-- SEXO -->
-      <div
+      @if (showDemographics() && showSex()) {
+        <div
         class="patient-summary__item
                patient-summary__item--compact
                patient-summary__item--sex">
@@ -126,10 +131,12 @@
 
         <dd>{{ value(patient().sexo) }}</dd>
 
-      </div>
+        </div>
+      }
 
       <!-- GRUPO SANGUÍNEO -->
-      <div
+      @if (showDemographics() && showBloodGroup()) {
+        <div
         class="patient-summary__item
                patient-summary__item--compact
                patient-summary__item--blood">
@@ -141,7 +148,8 @@
 
         <dd>{{ bloodGroup() }}</dd>
 
-      </div>
+        </div>
+      }
 
     }
 

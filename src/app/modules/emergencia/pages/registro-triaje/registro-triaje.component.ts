@@ -445,7 +445,7 @@ export class RegistroTriajeComponent implements OnInit {
       title: 'Índice de Masa Corporal (IMC)',
       unit: 'kg/m²',
       type: 'number',
-      colClass: 'col-12 col-lg-6',
+      colClass: 'col-12 col-lg-4',
     },
   ];
 
@@ -471,7 +471,7 @@ export class RegistroTriajeComponent implements OnInit {
         this.aplicar_area_por_defecto(data.areas_emergencia);
         this.destinosConsultorioOptions.set(data.destinos_consultorio ?? []);
         this.prioridades.set(
-          data.niveles_triaje.map((nivel) => ({
+          (data.niveles_triaje ?? []).map((nivel) => ({
             value: nivel.value,
             label: nivel.label,
             color: this.utilService.color_prioridad(nivel.color),

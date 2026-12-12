@@ -1,0 +1,514 @@
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.hospitalization-page,
+.hospitalization-page > app-card-general {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+:host ::ng-deep .hospitalization-page .table-container,
+:host ::ng-deep .hospitalization-page .app-table {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+
+.hospitalization-page {
+  min-height: 100vh;
+  background: var(--bs-light, #f8f9fa);
+}
+
+.hospitalization-page__header,
+.hospitalization-grid,
+.hospitalization-actions,
+.hospitalization-summary {
+  display: flex;
+  gap: 1rem;
+}
+
+.hospitalization-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1rem;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.summary-card__icon {
+  color: var(--bs-primary, #0d6efd);
+  font-size: 1.15rem;
+}
+
+.summary-card div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.summary-card strong {
+  font-size: 1.35rem;
+}
+
+.summary-card span:last-child {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+}
+
+.hospitalization-page__header {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.hospitalization-page__eyebrow {
+  margin: 0;
+  color: var(--bs-primary, #0d6efd);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0.25rem 0;
+  font-size: 1.5rem;
+}
+
+.hospitalization-page__header p:last-child {
+  margin: 0;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.hospitalization-steps {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.hospitalization-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.875rem;
+}
+
+.hospitalization-step strong {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--bs-secondary-bg, #e9ecef);
+}
+
+.hospitalization-step--active {
+  color: var(--bs-primary, #0d6efd);
+  font-weight: 600;
+}
+
+.hospitalization-step--active strong {
+  color: #fff;
+  background: var(--bs-primary, #0d6efd);
+}
+
+.hospitalization-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  margin-top: 1rem;
+}
+
+.hospitalization-grid > * {
+  min-width: 0;
+}
+
+.clinical-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.clinical-details div {
+  min-width: 0;
+}
+
+.clinical-details dt {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.75rem;
+}
+
+.clinical-details dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.beds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.75rem;
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: 0.15rem;
+}
+
+.beds-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
+  app-select {
+    flex: 1 1 12rem;
+    min-width: 10rem;
+  }
+}
+
+.beds-toolbar--page {
+  align-items: flex-end;
+}
+
+.bed-management-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.bed-management-card {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.85rem;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.bed-management-card--available {
+  border-color: var(--palette-success-200, #b7dfc8);
+}
+
+.bed-management-card--occupied {
+  border-color: var(--palette-danger-200, #f1b0b7);
+}
+
+.bed-management-card__header,
+.assignment-selected-bed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.bed-management-card > span,
+.bed-management-card > small,
+.assignment-selected-bed span {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+}
+
+.bed-status {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.bed-management-card app-button {
+  margin-top: 0.4rem;
+}
+
+.admission-selection-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.assignment-selected-bed {
+  justify-content: flex-start;
+  padding: 0.75rem 1rem;
+  background: var(--palette-gray-50, #f9fafb);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.assignment-selected-bed div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.admissions-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+}
+
+.movement-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.movement-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--palette-gray-50, #f8f9fa);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.movement-summary div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.movement-summary span {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+}
+
+.movement-types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.movement-types button {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  color: var(--bs-body-color, #212529);
+  text-align: left;
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.movement-types button:hover,
+.movement-types .movement-type--selected {
+  color: var(--bs-primary, #0d6efd);
+  border-color: var(--bs-primary, #0d6efd);
+  box-shadow: 0 0 0 0.15rem color-mix(in srgb, var(--bs-primary, #0d6efd) 15%, transparent);
+}
+
+.movement-types button > span {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.movement-types small {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.75rem;
+}
+
+.beds-toolbar > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+}
+
+.beds-toolbar strong {
+  color: var(--bs-primary, #0d6efd);
+  font-size: 1.2rem;
+}
+
+.beds-search {
+  display: grid;
+  gap: 0.25rem;
+  width: min(100%, 18rem);
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.75rem;
+}
+
+.beds-search input {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.65rem;
+  color: var(--bs-body-color, #212529);
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.bed-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  color: inherit;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+}
+
+.bed-card__identity {
+  align-items: center;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.bed-card:hover {
+  border-color: var(--bs-primary, #0d6efd);
+  box-shadow: 0 0 0 0.15rem color-mix(in srgb, var(--bs-primary, #0d6efd) 15%, transparent);
+}
+
+.bed-card--disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.bed-card--disabled:hover {
+  border-color: var(--bs-border-color, #dee2e6);
+  box-shadow: none;
+}
+
+.bed-card__icon {
+  color: var(--bs-primary, #0d6efd);
+}
+
+.bed-card span:not(.bed-card__icon),
+.bed-card small {
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.bed-card__status {
+  font-weight: 600;
+}
+
+.bed-card--disabled .bed-card__status {
+  color: var(--palette-danger-text);
+}
+
+.bed-card--available {
+  background: var(--palette-success-50);
+  border-color: var(--palette-success-300);
+}
+
+.bed-card--available .bed-card__status {
+  color: var(--palette-success-text);
+}
+
+.bed-card--occupied {
+  background: var(--palette-warning-50);
+  border-color: var(--palette-warning-300);
+}
+
+.bed-card--occupied .bed-card__status {
+  color: var(--palette-warning-text);
+}
+
+.bed-card--cleaning {
+  background: var(--palette-orange-50);
+  border-color: var(--palette-orange-300);
+}
+
+.bed-card--cleaning .bed-card__status {
+  color: var(--palette-orange-text);
+}
+
+.bed-card--maintenance {
+  background: var(--palette-danger-50);
+  border-color: var(--palette-danger-300);
+}
+
+.bed-card--maintenance .bed-card__status {
+  color: var(--palette-danger-text);
+}
+
+.bed-card--blocked {
+  background: var(--palette-purple-50);
+  border-color: var(--palette-purple-300);
+}
+
+.bed-card--blocked .bed-card__status {
+  color: var(--palette-purple-text-700);
+}
+
+.bed-card--out-of-service {
+  background: var(--palette-gray-100);
+  border-color: var(--palette-gray-300);
+}
+
+.bed-card--out-of-service .bed-card__status {
+  color: var(--palette-gray-600);
+}
+
+.bed-card--selected {
+  border: 2px solid var(--bs-primary, #0d6efd);
+  box-shadow: 0 0 0 0.15rem color-mix(in srgb, var(--bs-primary, #0d6efd) 15%, transparent);
+}
+
+.hospitalization-actions {
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.hospitalization-empty {
+  margin: 0;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.hospitalization-empty--panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.hospitalization-empty--panel i {
+  color: var(--bs-primary, #0d6efd);
+  font-size: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .hospitalization-grid,
+  .hospitalization-page__header,
+  .admissions-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hospitalization-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .beds-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .movement-types {
+    grid-template-columns: 1fr;
+  }
+
+  .beds-search {
+    width: 100%;
+  }
+}

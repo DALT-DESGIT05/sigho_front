@@ -1,11 +1,17 @@
-import { PacienteSeguimientoTriaje } from '../../../interfaces/emergencia/triaje.interface';
+﻿import { PacienteTriaje } from '../../../interfaces/emergencia/triaje.interface';
 
-
-
-
+export interface PacienteNombreFormato {
+  apellido_paterno?: string | null;
+  apellido_materno?: string | null;
+  nombres?: string | null;
+  nombre_completo?: string | null;
+  grado?: string | null;
+  grado_codigo?: string | null;
+  situacion?: string | null;
+}
 
 export function formatear_nombre_paciente(
-  paciente: PacienteSeguimientoTriaje | null | undefined,
+  paciente: PacienteNombreFormato | PacienteTriaje | null | undefined,
 ): string {
   if (!paciente) return 'Paciente';
 

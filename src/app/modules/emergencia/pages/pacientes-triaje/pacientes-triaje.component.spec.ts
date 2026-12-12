@@ -1,10 +1,10 @@
-import { provideHttpClient } from '@angular/common/http';
+﻿import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import { environment } from '../../../../../environments/environments';
-import { SeguimientoTriaje } from '../../../../interfaces/emergencia/triaje.interface';
+import { AtencionTriaje } from '../../../../interfaces/emergencia/triaje.interface';
 import { UtilService } from '../../../../services/util.service';
 import { PacientesTriajeComponent } from './pacientes-triaje.component';
 
@@ -17,7 +17,7 @@ describe('PacientesTriajeComponent', () => {
     mostrar_alerta: vi.fn(),
     color_alerta: vi.fn((color: string | null) => (color === 'ROJO' ? 'danger' : 'warning')),
   };
-  const seguimientos: SeguimientoTriaje[] = [
+  const seguimientos: AtencionTriaje[] = [
     {
       atencion_id: 1,
       codigo_episodio: 'EME-00000001',
@@ -137,7 +137,7 @@ describe('PacientesTriajeComponent', () => {
   it('renders real emergency tracking results', () => {
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(Object.keys(component.filtros_model())).toEqual([
+    expect(Object.keys(component.filtros())).toEqual([
       'documento',
       'numero_historia',
       'motivo_consulta',
@@ -181,7 +181,7 @@ describe('PacientesTriajeComponent', () => {
   });
 
   it('sends document, state and priority filters to the backend', () => {
-    component.filtros_model.update((filtros) => ({
+    component.filtros.update((filtros) => ({
       ...filtros,
       documento: '7021',
       estado: 'TRIADO',
@@ -205,7 +205,7 @@ describe('PacientesTriajeComponent', () => {
   });
 
   it('consults directly without confirmation when filters are provided', () => {
-    component.filtros_model.update((filtros) => ({
+    component.filtros.update((filtros) => ({
       ...filtros,
       documento: '46825137',
     }));
@@ -220,7 +220,7 @@ describe('PacientesTriajeComponent', () => {
   it('disables the search button when no filters are set', () => {
     expect(component.puede_buscar()).toBe(false);
 
-    component.filtros_model.update((filtros) => ({
+    component.filtros.update((filtros) => ({
       ...filtros,
       estado: 'PENDIENTE_TRIAJE',
     }));
@@ -228,7 +228,7 @@ describe('PacientesTriajeComponent', () => {
   });
 
   it('resets the filters and reloads the initial results', () => {
-    component.filtros_model.update((filtros) => ({
+    component.filtros.update((filtros) => ({
       ...filtros,
       documento: '7021',
       prioridad: 'II',
@@ -246,7 +246,7 @@ describe('PacientesTriajeComponent', () => {
       )
       .flush({ data: seguimientos });
 
-    expect(component.filtros_model()).toEqual({
+    expect(component.filtros()).toEqual({
       documento: '',
       numero_historia: '',
       motivo_consulta: '',

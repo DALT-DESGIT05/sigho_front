@@ -11,7 +11,7 @@
   font-weight: 600;
 }
 
-.app-badge--sm { font-size: var(--app-size-sm-font-size, .75rem); min-width: 5rem; }
+.app-badge--sm { font-size: .75rem; min-width: 5rem; }
 .app-badge--xs { font-size: var(--app-size-xs-font-size, .6rem); min-width: 4rem; }
 .app-badge--lg { font-size: var(--app-size-lg-font-size, 1rem); min-width: 8rem; }
 
@@ -39,9 +39,9 @@
 }
 
 .warning {
-  color:var(--palette-warning-text) !important;
+  color: var(--palette-warning-800) !important;
   background-color: var(--palette-warning-100);
-  border: 1px solid var(--palette-warning-200);
+  border: 1px solid var(--palette-warning-300);
 }
 
 .secondary {

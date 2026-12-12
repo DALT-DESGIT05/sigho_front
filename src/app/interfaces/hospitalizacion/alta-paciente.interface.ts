@@ -18,10 +18,17 @@ export interface CondicionAlta {
   nomb_condi_alta: string;
 }
 
+export interface EspecialidadConsultaExterna {
+  id_especialidad: number;
+  cod_especialidad: string;
+  nombre: string;
+}
+
 export interface AltaPacienteCatalogos {
   tipos_alta: TipoAlta[];
   destinos: DestinoEgreso[];
   condiciones: CondicionAlta[];
+  especialidades_consulta_externa: EspecialidadConsultaExterna[];
 }
 
 export interface RegistrarAltaPacienteRequest {
@@ -29,7 +36,14 @@ export interface RegistrarAltaPacienteRequest {
   egreso_id: number;
   condi_alta_id: number;
   observaciones?: string | null;
+  motivo_ret_voluntario?: string | null;
   resumen_egreso?: string | null;
   ind_act_fisica?: string | null;
+  fecha_proxima_control?: string | null;
+  id_espec_prox_control?: number | null;
+  fech_hora_fallecimiento?: string | null;
+  id_cie10_fallecimiento?: number | null;
+  ind_necropsia?: boolean | null;
+  ape_nom_recibe_cuerpo?: string | null;
   descanso_medico?: RegistrarDescansoMedicoRequest | null;
 }

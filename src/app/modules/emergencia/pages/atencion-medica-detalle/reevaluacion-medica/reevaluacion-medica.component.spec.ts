@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { of } from 'rxjs';
+import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
+import { ControlVitalHistorial } from '../../../../../interfaces/emergencia/signos-vitales.interface';
 import { DetalleAtencionResponse } from '../../../../../interfaces/emergencia/triaje.interface';
+import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
 import { ReevaluacionMedicaComponent } from './reevaluacion-medica.component';
 
 describe('ReevaluacionMedicaComponent', () => {
@@ -57,10 +61,67 @@ describe('ReevaluacionMedicaComponent', () => {
     },
   };
 
+  const parametro_fc: CatalogoParametroClinico = {
+    codigo: 'FC',
+    nombre: 'Frecuencia cardiaca',
+    tipo_parametro: 'SIGNO_VITAL',
+    tipo_dato: 'NUMERICO',
+    cantidad_decimales: 0,
+    permite_negativo: false,
+    genera_alerta: true,
+    requiere_observacion: false,
+    valor_minimo_admisible: 20,
+    valor_maximo_admisible: 250,
+    unidad_medida_id: 1,
+    unidad_medida_nombre: 'lpm',
+    requiere_componentes: false,
+    componentes: [],
+    rangos_normales: [{
+      id_param_component: null,
+      nombre: 'Adulto normal',
+      valor_minimo: 60,
+      valor_maximo: 100,
+      poblacion: 'ADULTO',
+      sexo: null,
+      edad_minima: 18,
+      edad_maxima: null,
+      unidad_medida_id: 1,
+      unidad_medida_nombre: 'lpm',
+    }],
+    niveles_alerta: [],
+  };
+
+  const ultimo_control: ControlVitalHistorial = {
+    id_control_vital: 1,
+    fecha_hora: '30/11/2026 08:20',
+    observaciones: null,
+    origen_codigo: 'EMERGENCIA',
+    origen_nombre: 'Emergencia',
+    detalles: [{
+      control_vital_detalle_id: 1,
+      parametro_codigo: 'FC',
+      componente_codigo: null,
+      valor: 85,
+      alerta_id: null,
+      alerta_codigo: null,
+      alerta_color: null,
+      alerta_genera: null,
+    }],
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReevaluacionMedicaComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: CatalogoEmergenciaService,
+          useValue: {
+            obtenerSignosVitales: () => of({ data: { parametros: [parametro_fc] } }),
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReevaluacionMedicaComponent);
@@ -72,7 +133,6 @@ describe('ReevaluacionMedicaComponent', () => {
   it('should create and render header', () => {
     expect(component).toBeTruthy();
     expect(component.tipo_reevaluacion()).toBe('Programada');
-    expect(component.conducta_destino()).toBe('Continuar observación');
   });
 
   it('should expose diagnoses through the existing diagnosis component contract', () => {
@@ -86,5 +146,13 @@ describe('ReevaluacionMedicaComponent', () => {
 
     component.eliminar_orden(0);
     expect(component.ordenes().length).toBe(0);
+  });
+
+  it('should classify the latest vital sign using database ranges', () => {
+    fixture.componentRef.setInput('signos_vitales', [ultimo_control]);
+    fixture.detectChanges();
+
+    expect(component.estado_fc()).toBe('success');
+    expect(component.vital_fc()).toBe('85');
   });
 });

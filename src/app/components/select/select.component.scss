@@ -40,6 +40,13 @@
 .app-select.is-invalid .select-trigger:focus { box-shadow: 0 0 0 .16rem var(--palette-danger-100); }
 .app-select.is-open .select-trigger, .select-trigger:hover:not(:disabled) { border-color: var(--palette-primary); box-shadow: 0 0 0 .16rem var(--palette-primary-100); }
 .select-trigger:disabled, .select-option:disabled { cursor: not-allowed; opacity: .6; }
+.select-trigger:disabled {
+  background-color: var(--palette-gray-100);
+  border-color: var(--palette-gray-200);
+  color: var(--palette-gray-700);
+  opacity: 1;
+}
+.select-trigger:disabled .select-chevron { color: var(--palette-gray-500); }
 .select-text, .select-option-content { flex: 1; min-width: 0; text-align: left; }
 .select-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .select-chevron { color: var(--palette-secondary-700); font-size: .75rem; }

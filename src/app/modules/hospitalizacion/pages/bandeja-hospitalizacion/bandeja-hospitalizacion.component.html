@@ -1,0 +1,122 @@
+@if (mostrar_listado() && !orden_hospitalizacion()) {
+<main class="hospitalization-page">
+  <app-card-general title="Admitidos a Piso" bodyClass="p-0">
+    <app-table
+      size="sm"
+      [columns]="columns"
+      [rows]="admisiones()"
+      [actions]="actions"
+      [loading]="cargandoAdmisiones()"
+      [scrollHeight]="null"
+      emptyMessage="No hay pacientes admitidos a piso pendientes de cama."
+      (action)="seleccionarAdmision($event)"
+    />
+  </app-card-general>
+
+</main>
+}
+
+<app-alert-dialog #alertaDialog />
+
+<app-modal
+    #modalAsignacion
+    title="Asignar cama"
+    icon="fa-solid fa-bed"
+    size="xxl"
+    [scrollable]="true"
+    [showFooter]="true"
+  [footerEstandar]="true"
+  (closed)="cerrarAsignacion()"
+>
+  @if (admisionSeleccionada(); as admision) {
+    <div class="d-flex flex-column gap-3">
+      @if (pacienteSeleccionado()) {
+        <app-summary-card-group-1
+          [mostrarFoto]="true"
+          [itemCabecera]="pacienteResumenCabecera()"
+          [itemsIzquierda]="pacienteResumenIzquierda()"
+        />
+      }
+
+      <app-card-general title="Cama disponible">
+        <div class="beds-toolbar">
+          <app-select
+            label="Especialidad"
+            [showLabel]="false"
+            placeholder="Especialidad"
+            [options]="especialidadOptions()"
+            [selectedValue]="admision.especialidad_nombre"
+            [disabled]="true"
+            size="sm"
+          />
+          <app-select
+            label="Piso / Sector"
+            [showLabel]="false"
+            placeholder="Piso / Sector: Todos"
+            [options]="pisosSectorOptions()"
+            [selectedValue]="filtroPisoSector() || null"
+            size="sm"
+            (selectedValueChange)="filtroPisoSector.set($event === null ? '' : '' + $event)"
+          />
+          <app-select
+            label="Tipo de habitación"
+            [showLabel]="false"
+            placeholder="Tipo de habitación: Todos"
+            [options]="tiposAmbienteOptions()"
+            [selectedValue]="filtroTipoAmbiente() || null"
+            size="sm"
+            (selectedValueChange)="filtroTipoAmbiente.set($event === null ? '' : '' + $event)"
+          />
+          <app-select
+            label="Estado"
+            [showLabel]="false"
+            placeholder="Estado: Todos"
+            [options]="estadosOptions()"
+            [selectedValue]="filtroEstado() || null"
+            size="sm"
+            (selectedValueChange)="filtroEstado.set($event === null ? '' : '' + $event)"
+          />
+        </div>
+        @if (cargandoCamas()) {
+          <p class="hospitalization-empty">Cargando camas disponibles...</p>
+        } @else if (camasVisibles().length === 0) {
+          <p class="hospitalization-empty">No hay camas disponibles para la IPRESS autenticada.</p>
+        } @else {
+          <div class="beds-grid">
+            @for (cama of camasVisibles(); track cama.cama_id) {
+              <button
+                type="button"
+                class="bed-card"
+                [class.bed-card--selected]="camaSeleccionada()?.cama_id === cama.cama_id"
+                [class.bed-card--disabled]="cama.cama_estado_codigo !== 'DISP'"
+                [class.bed-card--available]="cama.cama_estado_codigo === 'DISP'"
+                [class.bed-card--occupied]="cama.cama_estado_codigo === 'OCUP'"
+                [class.bed-card--cleaning]="cama.cama_estado_codigo === 'LIMP'"
+                [class.bed-card--maintenance]="cama.cama_estado_codigo === 'MANT'"
+                [class.bed-card--blocked]="cama.cama_estado_codigo === 'BLOQ'"
+                [class.bed-card--out-of-service]="cama.cama_estado_codigo === 'FSERV'"
+                [disabled]="cama.cama_estado_codigo !== 'DISP'"
+                (click)="seleccionarCama(cama)"
+              >
+                <div class="bed-card__identity">
+                  <span class="bed-card__icon"><i class="fa-solid fa-bed" aria-hidden="true"></i></span>
+                  <strong>{{ cama.cama_codigo || '-' }}</strong>
+                  <span>{{ cama.ambiente_nombre || cama.ambiente_codigo || '-' }}</span>
+                </div>
+                <small>{{ cama.tipo_cama_nombre || '-' }}</small>
+                <small class="bed-card__status">{{ cama.cama_estado_nombre || '-' }}</small>
+                @if (cama.paciente_id) {
+                  <small>Paciente: {{ nombrePacienteCama(cama) }}</small>
+                }
+              </button>
+            }
+          </div>
+        }
+      </app-card-general>
+    </div>
+  }
+  <div modal-footer>
+    <app-button modal-footer-close type="button" action="close" (clicked)="cerrarAsignacion()" />
+    <app-button type="button" action="save" text="Asignar cama" [disabled]="!camaSeleccionada()" [loading]="asignando()" (clicked)="asignarCama()" />
+  </div>
+</app-modal>

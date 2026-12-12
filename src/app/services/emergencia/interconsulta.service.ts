@@ -59,7 +59,6 @@ export class InterconsultaService {
         `${this.baseUrl}v1/emergencia/interconsulta/destroy`,
         {
           params,
-          body: { atencion_id, interconsulta_id },
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
         },
       )

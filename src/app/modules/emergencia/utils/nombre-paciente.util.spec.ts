@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { PacienteSeguimientoTriaje } from '../../../interfaces/emergencia/triaje.interface';
+﻿import { describe, expect, it } from 'vitest';
+import { PacienteTriaje } from '../../../interfaces/emergencia/triaje.interface';
 import { formatear_nombre_paciente } from './nombre-paciente.util';
 
 describe('formatear_nombre_paciente', () => {
-  const paciente: PacienteSeguimientoTriaje = {
+  const paciente: PacienteTriaje = {
     paciente_id: 1,
     tipo_documento: 'DNI',
     numero_documento: '12345678',

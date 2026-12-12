@@ -7,6 +7,6 @@ export const homeRoutes: Routes = [
   },
   {
     path: '',
-    loadComponent: () => import('./pages/home-page/home-page.component').then((m) => m.HomePageComponent),
+    loadComponent: () => import('../dashboard/pages/dashboard-salud-page/dashboard-salud-page.component').then((m) => m.DashboardSaludPageComponent),
   },
 ];

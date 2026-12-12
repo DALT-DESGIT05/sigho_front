@@ -1,16 +1,26 @@
-<section class="summary-card-1">
+@if (mostrarContenedor()) {
+  <section class="summary-card-1">
+    <ng-container [ngTemplateOutlet]="contenido" />
+  </section>
+} @else {
+  <ng-container [ngTemplateOutlet]="contenido" />
+}
+
+<ng-template #contenido>
   <div class="summary-card-1__body">
-    <div class="summary-card-1__avatar">
-      @if (fotoUrl()) {
-        <img [src]="fotoUrl()" alt="Foto del paciente" />
-      } @else {
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Zm0 2.1c-3.4 0-6.8 1.7-6.8 4.2V20h13.6v-1.7c0-2.5-3.4-4.2-6.8-4.2Z"
-          />
-        </svg>
-      }
-    </div>
+    @if (mostrarFoto()) {
+      <div class="summary-card-1__avatar">
+        @if (fotoUrl()) {
+          <img [src]="fotoUrl()" alt="Foto del paciente" />
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12Zm0 2.1c-3.4 0-6.8 1.7-6.8 4.2V20h13.6v-1.7c0-2.5-3.4-4.2-6.8-4.2Z"
+            />
+          </svg>
+        }
+      </div>
+    }
 
     <div class="summary-card-1__content">
       @if (itemCabecera(); as cabecera) {
@@ -75,6 +85,22 @@
         </dl>
       }
 
+      @if (itemsCentro().length) {
+        <dl class="summary-card-1__list">
+          @for (item of itemsCentro(); track item.label) {
+            <div class="summary-card-1__row">
+              <dt>
+                @if (item.icon) {
+                  <i [class]="item.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+                }
+                {{ item.label }}:
+              </dt>
+              <dd>{{ item.value || '-' }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
       @if (itemsDerecha().length) {
         <dl class="summary-card-1__list">
           @for (item of itemsDerecha(); track item.label) {
@@ -112,9 +138,25 @@
         </dl>
       }
 
+      @if (itemsExtra().length) {
+        <dl class="summary-card-1__list">
+          @for (item of itemsExtra(); track item.label) {
+            <div class="summary-card-1__row">
+              <dt>
+                @if (item.icon) {
+                  <i [class]="item.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+                }
+                {{ item.label }}:
+              </dt>
+              <dd>{{ item.value || '-' }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
       <ng-content></ng-content>
     </div>
     </div>
     <ng-content select="[summary-right]"></ng-content>
   </div>
-</section>
+</ng-template>

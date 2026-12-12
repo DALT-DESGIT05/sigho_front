@@ -1,0 +1,184 @@
+<main class="hospitalization-page">
+  <section class="hospitalization-summary" aria-label="Resumen de solicitudes">
+    <button type="button" class="orden-medica-card" [class.is-selected]="filtroTarjeta() === 'total'" (click)="seleccionarFiltroTarjeta('total')"><span class="orden-medica-card__icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><span class="orden-medica-card__divider" aria-hidden="true"></span><span class="orden-medica-card__content"><span class="orden-medica-card__title">Total solicitudes</span><span class="orden-medica-card__desc">{{ resumen().total }} solicitudes</span></span></button>
+    <button type="button" class="orden-medica-card" [class.is-selected]="filtroTarjeta() === 'pendientes'" (click)="seleccionarFiltroTarjeta('pendientes')"><span class="orden-medica-card__icon"><i class="fa-solid fa-bed-pulse" aria-hidden="true"></i></span><span class="orden-medica-card__divider" aria-hidden="true"></span><span class="orden-medica-card__content"><span class="orden-medica-card__title">Pendientes de cama</span><span class="orden-medica-card__desc">{{ resumen().pendientes }} solicitudes</span></span></button>
+    <button type="button" class="orden-medica-card" [class.is-selected]="filtroTarjeta() === 'urgentes'" (click)="seleccionarFiltroTarjeta('urgentes')"><span class="orden-medica-card__icon"><i class="fa-solid fa-truck-medical" aria-hidden="true"></i></span><span class="orden-medica-card__divider" aria-hidden="true"></span><span class="orden-medica-card__content"><span class="orden-medica-card__title">Urgentes / Pri. I–II</span><span class="orden-medica-card__desc">{{ resumen().urgentes }} solicitudes</span></span></button>
+    <button type="button" class="orden-medica-card" [class.is-selected]="filtroTarjeta() === 'asignadas_hoy'" (click)="seleccionarFiltroTarjeta('asignadas_hoy')"><span class="orden-medica-card__icon"><i class="fa-solid fa-bed" aria-hidden="true"></i></span><span class="orden-medica-card__divider" aria-hidden="true"></span><span class="orden-medica-card__content"><span class="orden-medica-card__title">Asignadas hoy</span><span class="orden-medica-card__desc">{{ resumen().asignadasHoy }} solicitudes</span></span></button>
+    <button type="button" class="orden-medica-card" [class.is-selected]="filtroTarjeta() === 'observadas'" (click)="seleccionarFiltroTarjeta('observadas')"><span class="orden-medica-card__icon"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></span><span class="orden-medica-card__divider" aria-hidden="true"></span><span class="orden-medica-card__content"><span class="orden-medica-card__title">Observadas</span><span class="orden-medica-card__desc">{{ resumen().observadas }} solicitudes</span></span></button>
+  </section>
+
+  <fieldset class="request-filters" aria-label="Filtros de solicitudes">
+    <legend>Filtros de solicitudes</legend>
+    <div class="request-filters__grid">
+      <label class="request-filters__search">
+        <span class="request-filters__label">Buscar</span>
+        <span class="visually-hidden">Buscar por DNI, historia clínica o nombre del paciente</span>
+        <input type="search" [value]="filtro()" (input)="filtro.set($any($event.target).value)" placeholder="Buscar por DNI, N.° HC o nombre del paciente..." />
+      </label>
+      <label>
+        <span class="request-filters__label">UPSS de origen</span>
+        <span class="visually-hidden">Filtrar por UPSS de origen</span>
+        <select [value]="filtroOrigen()" (change)="filtroOrigen.set($any($event.target).value)">
+          <option value="">-- Seleccione --</option>
+          @for (origen of origenes; track origen) { <option [value]="origen">{{ origen }}</option> }
+        </select>
+      </label>
+      <label>
+        <span class="request-filters__label">Prioridad</span>
+        <span class="visually-hidden">Filtrar por prioridad</span>
+        <select [value]="filtroPrioridad()" (change)="filtroPrioridad.set($any($event.target).value)">
+          <option value="">-- Seleccione --</option>
+          @for (prioridad of prioridades(); track prioridad) { <option [value]="prioridad">{{ prioridad }}</option> }
+        </select>
+      </label>
+      <label>
+        <span class="request-filters__label">Estado</span>
+        <span class="visually-hidden">Filtrar por estado</span>
+        <select [value]="filtroEstado()" (change)="filtroEstado.set($any($event.target).value)">
+          <option value="">-- Seleccione --</option>
+          @for (estado of estados(); track estado) { <option [value]="estado">{{ estado }}</option> }
+        </select>
+      </label>
+    </div>
+  </fieldset>
+
+  <section class="hospitalization-content">
+    <app-card-general title="Bandeja de solicitudes" bodyClass="p-0">
+      <ng-template #pacienteTemplate let-orden>
+        <div class="request-table__primary">{{ nombrePaciente(orden) }}</div>
+        <div class="request-table__secondary">{{ orden.diagnostico_nombre || '-' }}</div>
+      </ng-template>
+      <ng-template #fechaTemplate let-orden>
+        <div>{{ formatearFecha(orden.fecha_registro) }}</div>
+        <div class="request-table__secondary">{{ formatearHora(orden.fecha_registro) }}</div>
+      </ng-template>
+      <ng-template #identificadoresTemplate let-orden>
+        <div>{{ historiaClinica(orden) }}</div>
+      </ng-template>
+      <ng-template #accionesTemplate let-orden>
+        <app-dropdown-actions
+          icon="fa-solid fa-ellipsis-vertical"
+          [actions]="accionesDropdown"
+          [show_arrow]="false"
+          color="secondary"
+          variant="outline"
+          size="sm"
+          aria_label="Acciones de la solicitud"
+          (action)="seleccionarAccionDropdown($event, orden)"
+        />
+      </ng-template>
+      <app-table
+        size="sm"
+        [columns]="columnas"
+        [rows]="ordenesVisibles()"
+        [cellTemplates]="{ fecha_registro: fechaTemplate, paciente_nombres: pacienteTemplate, paciente_documento: identificadoresTemplate, acciones: accionesTemplate }"
+        [loading]="cargando()"
+        [scrollHeight]="null"
+        emptyMessage="No hay solicitudes de hospitalización para los filtros seleccionados."
+      />
+    </app-card-general>
+  </section>
+</main>
+
+<app-modal #modalDetalle title="Detalle de la solicitud" icon="fa-solid fa-clipboard-list" size="xxl" [scrollable]="true" [showFooter]="false">
+  @if (ordenSeleccionada(); as orden) {
+    @if (tarjetaPaciente(); as tarjeta) {
+      <app-summary-card-group-1
+        titulo=""
+        [mostrarFoto]="false"
+        [itemCabecera]="tarjeta.cabecera"
+        [itemsIzquierda]="tarjeta.izquierda"
+      />
+    }
+    @if (detalleOrdenSeleccionada(); as detalle) {
+      @if (modoModal() === 'consulta') {
+        <section class="hospitalization-readonly-view" aria-label="Información de la orden de hospitalización">
+          <header class="readonly-view-header">
+            <div>
+              <span class="readonly-view-eyebrow">Orden de hospitalización</span>
+              <h3>{{ nombrePaciente(orden) }}</h3>
+            </div>
+            <span class="status-badge" [class.status-badge--success]="orden.emitida">
+              {{ orden.hospitalizacion_id ? 'Hospitalizado' : (orden.orden_estado_nombre || 'Registrada') }}
+            </span>
+          </header>
+
+          <div class="readonly-form-row">
+            <fieldset class="readonly-form-section">
+              <legend>Tipo de hospitalización</legend>
+              <div class="readonly-choice-list">
+                <span class="readonly-choice readonly-choice--selected"><span class="readonly-checkbox">✓</span>{{ orden.tipo_estancia_nombre || '-' }}</span>
+              </div>
+            </fieldset>
+            <fieldset class="readonly-form-section">
+              <legend>Servicio de destino</legend>
+              <div class="readonly-select">{{ orden.servicio_destino_nombre || '-' }}</div>
+            </fieldset>
+          </div>
+
+          <fieldset class="readonly-form-section">
+            <legend>Motivo de hospitalización</legend>
+            <div class="readonly-choice-list readonly-choice-list--inline">
+              <span class="readonly-choice readonly-choice--selected"><span class="readonly-checkbox">✓</span>{{ orden.motivo_nombre || '-' }}</span>
+            </div>
+          </fieldset>
+
+          <fieldset class="readonly-form-section">
+            <legend>Diagnóstico de hospitalización</legend>
+            <div class="readonly-diagnosis-list">
+              @for (diagnostico of diagnosticosOrdenSeleccionada(); track diagnostico.diagnostico_id) {
+                <div class="readonly-diagnosis" [class.readonly-diagnosis--principal]="esDiagnosticoPrincipal(diagnostico)">
+                  <span><strong>{{ diagnostico.diagnostico_codigo }}</strong> {{ diagnostico.diagnostico_nombre }}</span>
+                  <b>{{ esDiagnosticoPrincipal(diagnostico) ? 'Principal' : 'Secundario' }}</b>
+                </div>
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="readonly-form-section">
+            <legend>Información clínica</legend>
+            <div class="readonly-value readonly-value--multiline">{{ orden.observacion || '-' }}</div>
+          </fieldset>
+
+          <div class="readonly-form-row readonly-form-row--clinical">
+            <fieldset class="readonly-form-section"><legend>Estado general</legend><div class="readonly-select">{{ orden.estado_clinico || '-' }}</div></fieldset>
+            <fieldset class="readonly-form-section"><legend>Dieta</legend><div class="readonly-select">{{ orden.tipo_dieta_nombre || '-' }}</div></fieldset>
+            <fieldset class="readonly-form-section"><legend>Reposo</legend><div class="readonly-select">{{ orden.tipo_reposo || '-' }}</div></fieldset>
+            <fieldset class="readonly-form-section"><legend>Prioridad</legend><div class="readonly-select">{{ orden.prioridad_nombre || '-' }}</div></fieldset>
+          </div>
+
+          <fieldset class="readonly-form-section readonly-form-section--isolation">
+            <legend>Aislamiento</legend>
+            <div class="readonly-choice-list">
+              <span class="readonly-choice" [class.readonly-choice--selected]="orden.ind_aislamiento === 1"><span class="readonly-checkbox">{{ orden.ind_aislamiento === 1 ? '✓' : '' }}</span>Sí</span>
+              <span class="readonly-choice" [class.readonly-choice--selected]="orden.ind_aislamiento === 0"><span class="readonly-checkbox">{{ orden.ind_aislamiento === 0 ? '✓' : '' }}</span>No</span>
+            </div>
+          </fieldset>
+        </section>
+      } @else {
+        <app-tab-hospitalizacion
+          [detalle]="detalle"
+          [ordenes_hospitalizacion]="diagnosticosOrdenSeleccionada()"
+          [prioridades_orden]="prioridadesParaOrden()"
+          [motivos_hospitalizacion]="motivosParaOrden()"
+          [tipos_estancia]="tiposEstanciaParaOrden()"
+          [servicios_destino]="serviciosDestinoParaOrden()"
+          [tipos_dieta]="dietasParaOrden()"
+          [diagnosticos]="diagnosticosParaOrden()"
+          [guardando_hospitalizacion]="guardandoOrden()"
+          [mostrar_acciones]="true"
+          [solo_lectura]="false"
+          [bloquear_diagnosticos]="true"
+          (guardarHospitalizacion)="guardarOrden($event)"
+        />
+      }
+    }
+  }
+</app-modal>
+
+<app-bandeja-hospitalizacion
+  #modalAsignacionCama
+  [orden_hospitalizacion]="null"
+  [mostrar_listado]="false"
+  (asignacionCompletada)="cargarOrdenes()"
+/>

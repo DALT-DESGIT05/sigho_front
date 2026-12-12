@@ -37,26 +37,26 @@
         <table class="table table-sm table-bordered table-hover align-middle">
           <thead>
             <tr class="table-light">
-              <th>EXAMEN</th>
+              <th>Examen</th>
               <th
                 class="text-center toggle-all-header"
                 (click)="alternar_todos_regional('CONSERVADO')"
               >
-                CONSERVADO
+                Conservado
               </th>
               <th
                 class="text-center toggle-all-header"
                 (click)="alternar_todos_regional('PATOLOGICO')"
               >
-                PATOLÓGICO
+                Patológico
               </th>
               <th
                 class="text-center toggle-all-header"
                 (click)="alternar_todos_regional('NO_EVALUADO')"
               >
-                NO EVALUADO
+                No evaluado
               </th>
-              <th>OBSERVACIONES</th>
+              <th>Observaciones</th>
             </tr>
           </thead>
           <tbody>
@@ -66,7 +66,12 @@
               </tr>
             } @else {
               @for (examen of examenes_regionales(); track examen.examen_id) {
-                <tr>
+                <tr
+                  [class.regional-row--invalid]="
+                    validacion_solicitada() &&
+                    clasificacion_regional_invalida(examen)
+                  "
+                >
                   <td class="fw-medium">{{ examen.nombre }}</td>
                   <td colspan="3">
                     <app-estado-clinico
@@ -76,6 +81,9 @@
                       [ariaLabel]="examen.nombre"
                       (valorChange)="seleccionar_estado_regional(examen, $any($event), $any(true))"
                     />
+                    @if (validacion_solicitada() && clasificacion_regional_invalida(examen)) {
+                      <div class="regional-field-error">Seleccione una clasificación.</div>
+                    }
                   </td>
                   <td>
                     <app-input-text
@@ -85,7 +93,7 @@
                       [disabled]="
                         !detalle().fecha_hora_llamada_med ||
                         !examen.estado_tipo ||
-                        examen.estado_tipo === 'NO_EVALUADO'
+                        examen.estado_tipo === 'CONSERVADO'
                       "
                       (valueChange)="actualizar_observacion_regional(examen, $any($event))"
                     />
@@ -110,13 +118,15 @@
       />
     </fieldset>
   }
-  <div class="legacy-actions">
-    <app-button
-      text="Guardar"
-      action="save"
-      [loading]="guardando()"
-      [disabled]="!detalle().fecha_hora_llamada_med || guardando()"
-      (clicked)="solicitarGuardado.emit($event)"
-    />
-  </div>
+  @if (mostrar_guardar()) {
+    <div class="legacy-actions">
+      <app-button
+        text="Guardar"
+        action="save"
+        [loading]="guardando()"
+        [disabled]="!detalle().fecha_hora_llamada_med || guardando()"
+        (clicked)="solicitarGuardado.emit($event)"
+      />
+    </div>
+  }
 </div>

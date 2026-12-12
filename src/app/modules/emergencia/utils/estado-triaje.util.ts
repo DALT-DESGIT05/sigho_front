@@ -12,7 +12,7 @@ const MAPA_ESTADOS_TRIAJE: Readonly<Record<string, EstadoAtencionVisual>> = {
     descripcion: 'Etapa de triaje finalizada satisfactoriamente.',
   },
   REEV: {
-    clase: 'amber',
+    clase: 'warning',
     texto_fallback: 'Requiere reevaluación',
     descripcion: 'El paciente necesita una nueva revisión en triaje.',
   },

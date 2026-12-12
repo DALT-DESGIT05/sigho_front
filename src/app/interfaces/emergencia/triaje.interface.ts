@@ -1,10 +1,10 @@
-import { PrioridadOrdenMedica } from './interconsulta.interface';
+﻿import { PrioridadOrdenMedica } from './interconsulta.interface';
 import { TriajeDetalleRequest } from './signos-vitales.interface';
 
 export type PrioridadTriaje = 'I' | 'II' | 'III' | 'IV' | 'V';
-export type EstadoSeguimientoTriaje = 'PENDIENTE_TRIAJE' | 'TRIADO' | 'ATENCION_MEDICA';
+export type EstadoAtencionTriaje = 'PENDIENTE_TRIAJE' | 'TRIADO' | 'ATENCION_MEDICA';
 
-export interface FiltrosSeguimientoTriaje {
+export interface FiltrosAtencionesTriaje {
   documento: string;
   numero_historia: string;
   motivo_consulta: string;
@@ -14,7 +14,7 @@ export interface FiltrosSeguimientoTriaje {
   limite: number;
 }
 
-export interface PacienteSeguimientoTriaje {
+export interface PacienteTriaje {
   paciente_id: number;
   tipo_documento: string | null;
   numero_documento: string | null;
@@ -39,13 +39,13 @@ export interface PacienteSeguimientoTriaje {
   es_fap?: boolean | null;
 }
 
-export interface SeguimientoTriaje {
+export interface AtencionTriaje {
   atencion_id: number;
   codigo_episodio: string;
-  paciente: PacienteSeguimientoTriaje;
+  paciente: PacienteTriaje;
   motivo_consulta: string | null;
   motivo_ingreso: string | null;
-  estado_seguimiento: EstadoSeguimientoTriaje;
+  estado_seguimiento: EstadoAtencionTriaje;
   estado_codigo: string | null;
   estado_nombre: string | null;
   prioridad: string | null;
@@ -165,6 +165,7 @@ export interface DetalleAtencionDatos {
 
 export interface MedicoTratanteAtencion {
   nombre_completo: string;
+  sexo_codigo?: string | null;
   cmp?: string | null;
   rne?: string | null;
   nsa?: string | null;
@@ -181,7 +182,7 @@ export interface DetalleAtencionResponse {
   fecha_hora_egr: string | null;
   estado_codigo: string | null;
   estado_nombre: string | null;
-  estado_seguimiento: EstadoSeguimientoTriaje;
+  estado_seguimiento: EstadoAtencionTriaje;
   triaje_registrado: boolean;
   motivo_ingreso_id?: number | null;
   motivo_ingreso?: string | null;
@@ -258,8 +259,8 @@ export interface RegistrarTriajeResponse {
   ticket: TriajeTicket;
 }
 
-export interface SeguimientoPaginadoTriajeRequest {
-  filtros: FiltrosSeguimientoTriaje;
+export interface ListadoAtencionesTriajeRequest {
+  filtros: FiltrosAtencionesTriaje;
   page?: number;
   per_page?: number;
 }

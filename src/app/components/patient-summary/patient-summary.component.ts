@@ -39,6 +39,12 @@ export class PatientSummaryComponent {
 
   // CONTROLES DE VISUALIZACIÓN
   readonly showDemographics = input(true);
+  readonly showPhoto = input(true);
+  readonly showLabel = input(true);
+  readonly showDivider = input(true);
+  readonly showAge = input(true);
+  readonly showSex = input(true);
+  readonly showBloodGroup = input(true);
   readonly showPhone = input(false);
   readonly showEmail = input(false);
   readonly showDni = input(false);

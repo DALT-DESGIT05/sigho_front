@@ -9,7 +9,7 @@
 
           <div class="mb-2">
             <app-text-area
-              label="Motivo de la consulta"
+              label="Motivo de la Consulta"
               placeholder="Ej.: Dolor abdominal intenso desde ayer"
               [rows]="2"
               [maxlength]="200"
@@ -20,7 +20,7 @@
           </div>
 
           <div class="mb-2">
-            <span class="form-label v2-label d-block">Tiempo de enfermedad</span>
+            <span class="form-label v2-label d-block">Tiempo de Enfermedad</span>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <div style="width: 80px;">
                 <app-input-text
@@ -50,7 +50,7 @@
           </div>
 
           <div class="mb-2">
-            <span class="form-label v2-label d-block">Síntomas principales</span>
+            <span class="form-label v2-label d-block">Síntomas Principales</span>
             <div class="v2-chips">
               @for (sintoma of sintomasCatalogo(); track sintoma) {
                 <button
@@ -63,20 +63,89 @@
                   {{ sintoma }}
                 </button>
               }
+              <button
+                type="button"
+                class="v2-chip"
+                [class.is-selected]="mostrar_otros()"
+                [disabled]="!habilitado()"
+                (click)="toggle_otros()"
+              >
+                Otros
+              </button>
             </div>
           </div>
 
-          <div>
-            <app-text-area
-              label="Detalle adicional (opcional)"
-              placeholder="Detalle adicional (opcional)"
-              [rows]="2"
-              [maxlength]="500"
-              [value]="detalle_adicional()"
+          @if (mostrar_otros()) {
+            <app-input-text
+              size="sm"
+              [showLabel]="false"
+              placeholder="Especifique otros síntomas"
+              ariaLabel="Otros síntomas"
+              [maxlength]="200"
+              [value]="otros_sintomas()"
               [disabled]="!habilitado()"
-              (valueChange)="detalle_adicional.set('' + ($event ?? ''))"
+              (valueChange)="otros_sintomas.set('' + ($event ?? ''))"
             />
-          </div>
+          }
+
+          @if (mostrar_eva()) {
+            <div class="eva-control">
+              <label for="tab-enfermedad-eva-range">Escala de Dolor (EVA)</label>
+              <div class="eva-layout">
+                <div class="eva-input-box">
+                  <app-input-text
+                    type="number"
+                    size="sm"
+                    min="0"
+                    max="10"
+                    [allowNegative]="false"
+                    [showLabel]="false"
+                    align="center"
+                    title="Valor Escala de Dolor (0 a 10)"
+                    ariaLabel="Valor numérico de la escala de dolor"
+                    [value]="eva_dolor().toString()"
+                    (valueChange)="evaChange.emit(+($event ?? 0))"
+                  />
+                </div>
+                <div class="eva-scale-track">
+                  <div class="eva-slider-extremes d-flex justify-content-between align-items-center">
+                    <span class="eva-extreme-badge">0</span>
+                    <span class="eva-extreme-badge">10</span>
+                  </div>
+                  <input
+                    id="tab-enfermedad-eva-range"
+                    class="eva-slider"
+                    type="range"
+                    min="0"
+                    max="10"
+                    step="1"
+                    [value]="eva_dolor()"
+                    (input)="evaChange.emit(+$any($event.target).value)"
+                  />
+                  <app-progress-bars
+                    [clases]="eva_progress_classes()"
+                    size="sm"
+                    [porcentaje]="100"
+                    [color]="eva_color()"
+                    ariaLabel="Estado de la escala de dolor"
+                  />
+                  <div class="eva-description text-center mt-1">
+                    <app-label [texto]="eva_descripcion()" [color]="eva_color()" size="xs" [truncate]="true" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <app-text-area
+            label="Detalle Adicional"
+            placeholder="Detalle Adicional"
+            [rows]="2"
+            [maxlength]="500"
+            [value]="detalle_adicional()"
+            [disabled]="!habilitado()"
+            (valueChange)="detalle_adicional.set('' + ($event ?? ''))"
+          />
         </fieldset>
       </div>
 
@@ -100,9 +169,9 @@
             <table class="table table-sm table-bordered table-hover align-middle mb-0">
               <thead>
                 <tr>
-                  <th style="width: 24%;">FUNCIÓN</th>
+                  <th style="width: 24%;">Función</th>
                   @for (est of estadosFunciones(); track est.codigo) {
-                    <th class="text-center">{{ est.nombre | uppercase }}</th>
+                    <th class="text-center">{{ est.nombre }}</th>
                   }
                 </tr>
               </thead>
@@ -141,14 +210,16 @@
       </div>
     </div>
 
-    <div class="d-flex justify-content-end mt-3">
-      <app-button
-        text="Guardar"
-        action="save"
-        [loading]="guardando()"
-        [disabled]="!habilitado() || guardando()"
-        (clicked)="emitir_guardado()"
-      />
-    </div>
+    @if (mostrar_guardar()) {
+      <div class="d-flex justify-content-end mt-3">
+        <app-button
+          text="Guardar"
+          action="save"
+          [loading]="guardando()"
+          [disabled]="!habilitado() || guardando()"
+          (clicked)="emitir_guardado()"
+        />
+      </div>
+    }
   }
 </div>

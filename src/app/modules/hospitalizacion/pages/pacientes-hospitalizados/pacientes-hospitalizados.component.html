@@ -1,0 +1,94 @@
+<main class="hospitalized-page">
+  <header class="hospitalized-page__header">
+    <div>
+      <h1>Pacientes Hospitalizados</h1>
+      <p>Listado y gestión de pacientes actualmente internados</p>
+    </div>
+  </header>
+
+  <section class="hospitalized-kpis" aria-label="Resumen de pacientes hospitalizados">
+    <article class="hospitalized-kpi hospitalized-kpi--blue">
+      <span class="hospitalized-kpi__icon"><i class="fa-solid fa-bed" aria-hidden="true"></i></span>
+      <div><strong>{{ resumen().total }}</strong><span>Total hospitalizados</span><a href="#hospitalized-table">Ver detalle</a></div>
+    </article>
+    <article class="hospitalized-kpi hospitalized-kpi--green">
+      <span class="hospitalized-kpi__icon"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i></span>
+      <div><strong>{{ resumen().camasOcupadas }}</strong><span>Camas ocupadas</span><a href="#hospitalized-table">Ver detalle</a></div>
+    </article>
+    <article class="hospitalized-kpi hospitalized-kpi--orange">
+      <span class="hospitalized-kpi__icon"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+      <div><strong>{{ resumen().ambientes }}</strong><span>Ambientes activos</span><a href="#hospitalized-table">Ver detalle</a></div>
+    </article>
+    <article class="hospitalized-kpi hospitalized-kpi--purple">
+      <span class="hospitalized-kpi__icon"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span>
+      <div><strong>{{ resumen().ingresosHoy }}</strong><span>Ingresos hoy</span><a href="#hospitalized-table">Ver detalle</a></div>
+    </article>
+    <article class="hospitalized-kpi hospitalized-kpi--teal">
+      <span class="hospitalized-kpi__icon"><i class="fa-solid fa-filter" aria-hidden="true"></i></span>
+      <div><strong>{{ resumen().coincidencias }}</strong><span>Coincidencias</span><a href="#hospitalized-table">Ver detalle</a></div>
+    </article>
+  </section>
+
+  <app-card-general [showHeader]="false">
+    <div class="hospitalized-filters">
+      <div class="hospitalized-filters__row">
+        <app-input-text label="Buscar paciente" placeholder="Nombres, HC o DNI" size="sm" [value]="filtro()" (input)="filtro.set($any($event.target).value); actualizarFiltro()" />
+        <app-select label="Especialidad" placeholder="Todas las especialidades" [options]="serviciosOpciones()" [selectedValue]="filtroServicio() || null" size="sm" (selectedValueChange)="filtroServicio.set($event === null ? '' : '' + $event); actualizarFiltro()" />
+        <app-select label="Médico tratante" placeholder="Todos los médicos" [options]="medicosOpciones()" [selectedValue]="filtroMedico() || null" size="sm" (selectedValueChange)="filtroMedico.set($event === null ? '' : '' + $event); actualizarFiltro()" />
+        <app-select label="Condición del paciente" placeholder="Todas las condiciones" [options]="condicionesOpciones()" [selectedValue]="filtroCondicion() || null" size="sm" (selectedValueChange)="filtroCondicion.set($event === null ? '' : '' + $event); actualizarFiltro()" />
+      </div>
+      <div class="hospitalized-filters__row hospitalized-filters__row--dates">
+        <app-input-date label="Fecha desde" type="date" size="sm" [value]="fechaDesde()" (valueChange)="fechaDesde.set(normalizarFechaFiltro($event)); actualizarFiltro()" />
+        <app-input-date label="Fecha hasta" type="date" size="sm" [value]="fechaHasta()" (valueChange)="fechaHasta.set(normalizarFechaFiltro($event)); actualizarFiltro()" />
+        <div class="hospitalized-filter-actions">
+        <app-button text="Limpiar" color="secondary" variant="outline" size="sm" (clicked)="filtro.set(''); filtroServicio.set(''); filtroMedico.set(''); filtroCondicion.set(''); fechaDesde.set(''); fechaHasta.set(''); actualizarFiltro()" />
+        <app-button text="Filtrar" color="primary" size="sm" (clicked)="actualizarFiltro()" />
+        </div>
+      </div>
+    </div>
+  </app-card-general>
+
+  <section id="hospitalized-table" class="hospitalized-list" aria-label="Listado de pacientes hospitalizados">
+    <ng-template #pacienteTemplate let-paciente>
+      <div class="hospitalized-table__primary">{{ nombrePaciente(paciente) }}</div>
+      <div class="hospitalized-table__secondary">{{ paciente.diagnostico_nombre || '-' }}</div>
+    </ng-template>
+    <ng-template #historiaTemplate let-paciente>
+      <div>{{ paciente.paciente_historia_clinica || '-' }}</div>
+      <div class="hospitalized-table__secondary">DNI: {{ paciente.paciente_documento || '-' }}</div>
+    </ng-template>
+    <ng-template #camaTemplate let-paciente>
+      <div>{{ paciente.piso_nombre || '-' }} - {{ paciente.sector_nombre || '-' }}</div>
+      <div class="hospitalized-table__secondary">{{ paciente.cama_codigo || '-' }}</div>
+    </ng-template>
+    <ng-template #ingresoTemplate let-paciente>
+      <div>{{ fechaIngreso(paciente.fecha_hora_ingreso) }}</div>
+      <div class="hospitalized-table__secondary">{{ horaIngreso(paciente.fecha_hora_ingreso) }}</div>
+    </ng-template>
+    <ng-template #accionesTemplate let-paciente>
+      <app-dropdown-actions
+        icon="fa-solid fa-ellipsis-vertical"
+        [actions]="accionesDropdown"
+        [show_arrow]="false"
+        color="secondary"
+        variant="outline"
+        size="sm"
+        aria_label="Acciones del paciente"
+        (action)="seleccionarAccionDropdown($event, paciente)"
+      />
+    </ng-template>
+    <app-table
+      size="sm"
+      [columns]="columnas"
+      [rows]="pacientesPagina()"
+      [cellTemplates]="{ paciente_nombres: pacienteTemplate, paciente_historia_clinica: historiaTemplate, cama_codigo: camaTemplate, fecha_hora_ingreso: ingresoTemplate, acciones: accionesTemplate }"
+      [loading]="cargando()"
+      [scrollHeight]="null"
+      emptyMessage="No hay pacientes hospitalizados para los filtros seleccionados."
+    />
+    @if (!cargando() && pacientesVisibles().length > 0) {
+      <div class="hospitalized-pagination"><span>Mostrando {{ ((pagina() - 1) * tamanioPagina()) + 1 }} a {{ rangoFinal() }} de {{ pacientesVisibles().length }}</span><div><button type="button" [disabled]="pagina() === 1" aria-label="Página anterior" (click)="cambiarPagina(pagina() - 1)"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button><strong>{{ pagina() }} / {{ totalPaginas() }}</strong><button type="button" [disabled]="pagina() === totalPaginas()" aria-label="Página siguiente" (click)="cambiarPagina(pagina() + 1)"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button></div></div>
+    }
+  </section>
+</main>
+<app-traslado-intrahospitalario (trasladoCompletado)="actualizarPacienteTrasladado($event)" />

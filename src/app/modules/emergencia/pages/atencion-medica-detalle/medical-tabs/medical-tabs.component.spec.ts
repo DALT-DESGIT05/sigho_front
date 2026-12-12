@@ -138,6 +138,20 @@ describe('MedicalTabsComponent', () => {
     expect(guardar).toHaveBeenCalled();
   });
 
+  it('stores main symptoms in anamnesis instead of clinical examination', () => {
+    component.solicitar_guardado_enfermedad_v2({
+      motivo_consulta: 'Dolor abdominal',
+      tiempo_enfermedad_valor: 2,
+      tiempo_enfermedad_unidad: 'días',
+      sintomas_principales: ['Fiebre', 'Tos'],
+      detalle_adicional: '',
+      funciones_biologicas: [],
+    });
+
+    expect(component.formulario().anamnesis).toBe('Síntomas: Fiebre, Tos');
+    expect(component.formulario().signos_y_sintomas).toBe('Paciente consciente y orientado');
+  });
+
   it('requires an observation when a regional system is pathological', () => {
     const examen = examen_conservado();
     examen.estado_id = 109;

@@ -17,6 +17,7 @@ export interface SignoVitalDetalleHistorial {
 
 export interface ControlVitalHistorial {
   id_control_vital: number;
+  id_eva_medica: number | null;
   fecha_hora: string;
   valor_imc?: string | null;
   observaciones: string | null;
@@ -26,12 +27,14 @@ export interface ControlVitalHistorial {
 }
 
 export interface RegistrarSignosVitalesRequest {
+  eva_medica_id?: number | null;
   observaciones: string | null;
   detalles: TriajeDetalleRequest[];
 }
 
 export interface GuardarSignosVitalesRequest {
   atencion_id: number;
+  eva_medica_id?: number | null;
   detalles: TriajeDetalleRequest[];
   observaciones?: string | null;
 }
@@ -39,6 +42,7 @@ export interface GuardarSignosVitalesRequest {
 export interface ActualizarSignosVitalesRequest {
   atencion_id: number;
   control_vital_id: number;
+  eva_medica_id?: number | null;
   detalles: TriajeDetalleRequest[];
   observaciones?: string | null;
 }

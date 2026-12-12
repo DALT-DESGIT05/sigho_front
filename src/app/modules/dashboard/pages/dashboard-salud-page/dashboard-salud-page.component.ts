@@ -29,7 +29,7 @@ export class DashboardSaludPageComponent {
       titulo: 'Emergencia',
       descripcion: 'Urgencias y trauma shock',
       imagen: 'emergencia-dos',
-      ruta: null
+      ruta: '/emergencia'
     },
     {
       id: 3,
@@ -37,7 +37,7 @@ export class DashboardSaludPageComponent {
       titulo: 'Hospitalización',
       descripcion: 'Internamiento hospitalario',
       imagen: 'hospitalizacion-dos',
-      ruta: null
+      ruta: '/emergencia/hospitalizacion'
     },
     {
       id: 4,

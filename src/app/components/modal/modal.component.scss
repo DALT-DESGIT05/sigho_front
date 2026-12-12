@@ -117,7 +117,7 @@ modal-container:has(.app-modal--separated)::before {
   max-width: 90vw;
 
   .modal-content {
-    min-height: 60vh;
+    min-height: auto;
   }
 }
 

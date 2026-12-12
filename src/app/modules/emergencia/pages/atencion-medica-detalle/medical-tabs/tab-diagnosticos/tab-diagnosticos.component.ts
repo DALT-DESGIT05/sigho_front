@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
   TemplateRef,
   computed,
   effect,
@@ -13,6 +14,7 @@ import {
 } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { AutoCompleteComponent } from '../../../../../../components/auto-complete/auto-complete.component';
+import { BadgeComponent } from '../../../../../../components/badge/badge.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { LabelComponent } from '../../../../../../components/label/label.component';
 import { ModalComponent } from '../../../../../../components/modal/modal.component';
@@ -56,6 +58,7 @@ interface DiagnosticoTemporalItem {
   imports: [
     CommonModule,
     ModalComponent,
+    BadgeComponent,
     ButtonComponent,
     LabelComponent,
     AutoCompleteComponent,
@@ -70,6 +73,10 @@ interface DiagnosticoTemporalItem {
 export class TabDiagnosticosComponent {
   private readonly diagnosticoService = inject(DiagnosticoService);
   private readonly utilService = inject(UtilService);
+
+  situacion_badge_class(situacion: string | null | undefined): string {
+    return this.utilService.situacion_badge_class(situacion ?? '');
+  }
 
   readonly modal = viewChild<ModalComponent>('modal');
 
@@ -87,8 +94,10 @@ export class TabDiagnosticosComponent {
     diagnostico_id: number;
     cie10_id: number;
     tipo_id: number;
-    clasificacion_id: number;
+    clasificacion_id: number | null;
     observacion: string;
+    situ_dx?: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+    cie10_mod_id?: number | null;
   }>();
 
   readonly diagnostico_editando = signal<Diagnostico | null>(null);
@@ -107,6 +116,29 @@ export class TabDiagnosticosComponent {
     }));
   });
 
+  readonly modoReevaluacion = input(false);
+  readonly menuAbiertoId = signal<number | null>(null);
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.cerrarMenu();
+  }
+
+  toggleMenu(diagnostico_id: number, event: Event): void {
+    event.stopPropagation();
+    this.menuAbiertoId.update((actual) => (actual === diagnostico_id ? null : diagnostico_id));
+  }
+
+  cerrarMenu(): void {
+    this.menuAbiertoId.set(null);
+  }
+  readonly cambiarSituacion = output<{
+    fila: Diagnostico;
+    situ_dx: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+  }>();
+
+  private readonly situacionTpl =
+    viewChild<TemplateRef<TableCellContext<Diagnostico>>>('situacionTpl');
   private readonly accionesTpl =
     viewChild<TemplateRef<TableCellContext<Diagnostico>>>('accionesTpl');
   private readonly accionesTempTpl =
@@ -115,6 +147,8 @@ export class TabDiagnosticosComponent {
   readonly plantillasCelda = computed<Record<string, TemplateRef<TableCellContext<Diagnostico>>>>(
     () => {
       const plantillas: Record<string, TemplateRef<TableCellContext<Diagnostico>>> = {};
+      const sit = this.situacionTpl();
+      if (sit) plantillas['situ_dx'] = sit;
       const acc = this.accionesTpl();
       if (acc) plantillas['acciones'] = acc;
       return plantillas;
@@ -153,7 +187,19 @@ export class TabDiagnosticosComponent {
     ];
   }
 
-  readonly columnasDiagnosticos: TableColumn<Diagnostico>[] = this.crearColumnasDiagnostico();
+  readonly columnasDiagnosticos = computed<TableColumn<Diagnostico>[]>(() => {
+    const base = this.crearColumnasDiagnostico<Diagnostico>();
+    if (!this.modoReevaluacion()) {
+      return base;
+    }
+
+    const sinAcciones = base.slice(0, -1).filter((col) => col.key !== 'observacion');
+    return [
+      ...sinAcciones,
+      { key: 'situ_dx', label: 'SITUACIÓN', align: 'center' },
+      base[base.length - 1],
+    ];
+  });
   readonly columnasTemporales: TableColumn<DiagnosticoTemporalItem>[] =
     this.crearColumnasDiagnostico();
 

@@ -52,13 +52,13 @@
   color: var(--palette-primary-fap) !important;
 }
 // Colores y variables estilo hospi_front para alta legibilidad clínica
-$clinical-blue: var(--palette-primary-fap-text, #002060);
-$clinical-sky-dark: var(--palette-primary-fap, #337ab7);
-$clinical-sky-light: var(--palette-primary-200, #bdd7ee);
-$clinical-card-bg: var(--palette-info-10, #f4f9fd);
-$clinical-border: var(--palette-primary-200, #d5e2ee);
-$clinical-input-border: var(--palette-primary-300, #9fc5e8);
-$clinical-text: var(--palette-gray-800, #1f2937);
+$clinical-blue: var(--palette-primary-fap-text);
+$clinical-sky-dark: var(--palette-primary-fap);
+$clinical-sky-light: var(--palette-primary-200);
+$clinical-card-bg: var(--palette-info-10);
+$clinical-border: var(--palette-primary-200);
+$clinical-input-border: var(--palette-primary-300);
+$clinical-text: var(--palette-gray-800);
 
 .tab-pane-content {
   display: grid;
@@ -167,7 +167,7 @@ $clinical-text: var(--palette-gray-800, #1f2937);
   font-weight: 600;
   letter-spacing: 0.02em;
   padding: 0.6rem 0.7rem;
-  text-transform: uppercase;
+  text-transform: none;
   vertical-align: middle;
 }
 .motivo-consulta .table > tbody > tr > td,
@@ -567,16 +567,16 @@ $clinical-text: var(--palette-gray-800, #1f2937);
 .laboratory-catalog-layout,
 .proced-enf-catalog-layout {
   display: grid;
-  gap: 1rem;
-  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0.75rem;
+  grid-template-columns: 12rem minmax(0, 1fr);
   height: 100%;
   min-height: 0;
 
   &.has-selected-panel {
-    grid-template-columns: 14rem minmax(0, 1fr) 21rem;
+    grid-template-columns: 11.5rem minmax(0, 1fr) 27rem;
 
     @media (max-width: 1400px) {
-      grid-template-columns: 13rem minmax(0, 1fr) 19rem;
+      grid-template-columns: 11rem minmax(0, 1fr) 24rem;
     }
 
     @media (max-width: 1080px) {
@@ -598,6 +598,8 @@ $clinical-text: var(--palette-gray-800, #1f2937);
 }
 .laboratory-fieldset--selected {
   background: var(--palette-white, #ffffff);
+  grid-column: auto;
+  max-height: none;
 
   .laboratory-selected-content {
     display: flex;
@@ -1057,7 +1059,7 @@ $clinical-text: var(--palette-gray-800, #1f2937);
   letter-spacing: 0.04em;
   margin: -1.1rem 0 0.25rem;
   padding: 0 0.4rem;
-  text-transform: uppercase;
+  text-transform: none;
   width: auto;
 }
 .interconsultation-destination-grid,
@@ -1155,7 +1157,7 @@ $clinical-text: var(--palette-gray-800, #1f2937);
   color: var(--palette-gray-600);
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .hospitalization-data-value {
   color: var(--palette-gray-800);
@@ -1453,7 +1455,7 @@ $clinical-text: var(--palette-gray-800, #1f2937);
   background: #fff;
   border: 1px solid #9fc5e8;
   border-radius: 50%;
-  color: var(--palette-sky-dark, #003b7a);
+  color: var(--palette-primary-fap);
   display: inline-flex;
   height: 2rem;
   justify-content: center;
@@ -1468,19 +1470,19 @@ $clinical-text: var(--palette-gray-800, #1f2937);
 .prescription-toolbar,
 .prescription-indications {
   background: #f4f9fd;
-  border-left: 1px solid var(--palette-sky-light, #cfe2ff);
-  border-right: 1px solid var(--palette-sky-light, #cfe2ff);
+  border-left: 1px solid var(--palette-primary-200);
+  border-right: 1px solid var(--palette-primary-200);
   margin: 0;
   padding: 0.8rem 0.9rem;
 }
 
 .prescription-toolbar {
   border-radius: 0.65rem 0.65rem 0 0;
-  border-top: 1px solid var(--palette-sky-light, #cfe2ff);
+  border-top: 1px solid var(--palette-primary-200);
 }
 
 .prescription-indications {
-  border-bottom: 1px solid var(--palette-sky-light, #cfe2ff);
+  border-bottom: 1px solid var(--palette-primary-200);
   border-radius: 0 0 0.65rem 0.65rem;
   padding-top: 0;
 }

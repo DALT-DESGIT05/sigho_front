@@ -7,9 +7,98 @@
   overflow-x: hidden;
 }
 
+.tab-enfermedad-v2 .table-responsive {
+  overflow-x: hidden;
+}
+
+.tab-enfermedad-v2 table {
+  min-width: 0 !important;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.tab-enfermedad-v2 table th,
+.tab-enfermedad-v2 table td {
+  padding-left: 0.45rem;
+  padding-right: 0.45rem;
+}
+
+.tab-enfermedad-v2 table th:first-child,
+.tab-enfermedad-v2 table td:first-child {
+  width: 28%;
+}
+
+.tab-enfermedad-v2 app-estado-clinico {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+
+.eva-control {
+  display: grid;
+  gap: 0.2rem;
+  max-width: 360px;
+  width: 100%;
+}
+
+.eva-control > label {
+  color: var(--palette-primary-fap-900);
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.eva-layout {
+  align-items: start;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+}
+
+.eva-scale-track {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.eva-extreme-badge {
+  color: var(--palette-gray-600);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.eva-slider {
+  accent-color: var(--palette-primary-fap);
+  cursor: pointer;
+  display: block;
+  height: 1.75rem;
+  margin: 0;
+  width: 100%;
+}
+
+.eva-input-box {
+  width: 4.25rem;
+}
+
+:host ::ng-deep .eva-input-box .app-input-text__control {
+  font-weight: 600;
+  text-align: center;
+}
+
 .tab-enfermedad-v2 .row {
   margin-left: 0;
   margin-right: 0;
+}
+
+.tab-enfermedad-v2 .row > .col-12:first-child > .clinical-section-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tab-enfermedad-v2 .row > .col-12:first-child > .clinical-section-card > .mb-2 {
+  margin-bottom: 0 !important;
 }
 
 .v2-label {
@@ -59,4 +148,21 @@
     border-color: var(--palette-primary-fap, #003b7a);
     color: var(--palette-white, #ffffff);
   }
+}
+
+textarea,
+input[type='text'],
+input[type='number'] {
+  color: var(--palette-gray-900) !important;
+
+  &::placeholder {
+    color: var(--palette-gray-400) !important;
+  }
+}
+
+textarea,
+input,
+select,
+button {
+  font-family: inherit;
 }

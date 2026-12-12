@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+﻿import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form } from '@angular/forms/signals';
 import { Router } from '@angular/router';
@@ -12,18 +12,18 @@ import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-
 import { SelectComponent, SelectOption } from '../../../../components/select/select.component';
 import { TableComponent } from '../../../../components/table/table.component';
 import {
-  FiltrosSeguimientoTriaje,
-  PacienteSeguimientoTriaje,
-  SeguimientoTriaje,
+  FiltrosAtencionesTriaje,
+  PacienteTriaje,
+  AtencionTriaje,
   TriajeTicket,
 } from '../../../../interfaces/emergencia/triaje.interface';
 import {
+  PaletteColor,
   TableActionEvent,
   TableColumn,
   TableRowAction,
 } from '../../../../interfaces/util.interface';
 import { CatalogoEmergenciaService } from '../../../../services/emergencia/catalogo-emergencia.service';
-import { Paginado } from '../../../../interfaces/response.interface';
 import { TriajeService } from '../../../../services/emergencia/triaje.service';
 import { UtilService } from '../../../../services/util.service';
 import { badge_estado_triaje } from '../../utils/estado-triaje.util';
@@ -32,7 +32,7 @@ import { formatear_nombre_medico } from '../../utils/nombre-medico.util';
 import { etiqueta_sexo } from '../../utils/sexo.util';
 import { RegistroTriajeComponent } from '../registro-triaje/registro-triaje.component';
 
-const FILTROS_INICIALES: FiltrosSeguimientoTriaje = {
+const FILTROS_INICIALES: FiltrosAtencionesTriaje = {
   documento: '',
   numero_historia: '',
   motivo_consulta: '',
@@ -71,22 +71,21 @@ export class PacientesTriajeComponent {
   private readonly dialogoAlerta = viewChild.required<AlertDialogComponent>('dialogoAlerta');
   private readonly registro_triaje = viewChild<RegistroTriajeComponent>('registro_triaje');
   private readonly ticket_impresion = viewChild<ElementRef<HTMLElement>>('ticket_impresion');
-  private readonly colorPrioridad = new Map<string, string>();
+  readonly colorPrioridad = signal<Record<string, PaletteColor>>({});
 
-  readonly filtros_model = signal({ ...FILTROS_INICIALES });
-  readonly filtros_form = form(this.filtros_model);
+  readonly filtros = signal({ ...FILTROS_INICIALES });
+  readonly filtros_form = form(this.filtros);
   private filtros_inicializados = false;
   private readonly filtroTrigger$ = new Subject<void>();
   private readonly auto_filtro = effect(() => {
-    this.filtros_model();
+    this.filtros();
     if (!this.filtros_inicializados) {
       this.filtros_inicializados = true;
       return;
     }
     this.filtroTrigger$.next();
   });
-  readonly listado = signal<SeguimientoTriaje[]>([]);
-  readonly pagina = signal<Paginado<SeguimientoTriaje> | null>(null);
+  readonly listado = signal<AtencionTriaje[]>([]);
   readonly paginaActual = signal(1);
   readonly cargando = signal(false);
   readonly buscando = signal(false);
@@ -94,13 +93,13 @@ export class PacientesTriajeComponent {
   readonly personalOptions = signal<SelectOption[]>([]);
   readonly mostrar_modal_triaje = signal(false);
   readonly mostrar_modal_ticket = signal(false);
-  readonly atencion_en_triaje = signal<SeguimientoTriaje | null>(null);
+  readonly atencion_en_triaje = signal<AtencionTriaje | null>(null);
   readonly ticket_triaje = signal<TriajeTicket | null>(null);
   readonly paciente_ticket = signal('');
   readonly cargando_ticket_atencion_id = signal<number | null>(null);
   readonly registro_triaje_guardando = computed(() => this.registro_triaje()?.guardando() ?? false);
   readonly puede_buscar = computed(() => {
-    const filtros = this.filtros_model();
+    const filtros = this.filtros();
     return Boolean(
       filtros.estado?.trim() ||
       filtros.prioridad?.trim() ||
@@ -115,7 +114,7 @@ export class PacientesTriajeComponent {
     { value: '', label: 'Todos' },
   ]);
 
-  readonly columns: TableColumn<SeguimientoTriaje>[] = [
+  readonly columns: TableColumn<AtencionTriaje>[] = [
     { key: 'codigo_episodio', label: 'Registro' },
     { key: 'fecha_hora_ingreso', label: 'Fecha y Hora' },
     {
@@ -166,7 +165,7 @@ export class PacientesTriajeComponent {
     },
   ];
 
-  readonly actions: TableRowAction<SeguimientoTriaje>[] = [
+  readonly actions: TableRowAction<AtencionTriaje>[] = [
     {
       id: 'triar',
       label: 'Triar',
@@ -209,9 +208,9 @@ export class PacientesTriajeComponent {
       .pipe(
         debounceTime(300),
         switchMap(() =>
-          this.triajeService.seguimiento_paginado(
+          this.triajeService.listar_atenciones(
             {
-              filtros: this.filtros_model(),
+              filtros: this.filtros(),
               page: this.paginaActual(),
               per_page: 25,
             },
@@ -222,25 +221,25 @@ export class PacientesTriajeComponent {
       )
       .subscribe({
         next: ({ data }) => {
-          this.pagina.set(data);
-          this.actualizar_listado_diferencial(data.data);
+           this.actualizar_listado(data);
         },
       });
     this.catalogoEmergenciaService.obtenerCatalogos(['niveles_triaje', 'estados_triaje']).subscribe({
       next: ({ data }) => {
+        const niveles = data.niveles_triaje ?? [];
         this.prioridadOptions.set([
           { value: '', label: 'Todas' },
-          ...data.niveles_triaje.map((nivel) => ({
+          ...niveles.map((nivel) => ({
             value: nivel.value,
             label: `${nivel.value} - ${nivel.label}`,
           })),
         ]);
-        data.niveles_triaje.forEach((nivel) =>
-          this.colorPrioridad.set(
+        this.colorPrioridad.set(Object.fromEntries(
+          niveles.map((nivel) => [
             nivel.value,
             this.utilService.color_alerta(nivel.color) ?? 'secondary',
-          ),
-        );
+          ]),
+        ));
         if (data.estados_triaje && data.estados_triaje.length > 0) {
           this.estadoOptions.set([
             { value: '', label: 'Todos' },
@@ -256,10 +255,10 @@ export class PacientesTriajeComponent {
           error.message ?? 'No se pudieron cargar los catálogos de triaje.',
         ),
     });
-    this.iniciar_seguimiento_en_tiempo_real();
+    this.iniciar_actualizacion_automatica();
   }
 
-  private iniciar_seguimiento_en_tiempo_real(): void {
+  private iniciar_actualizacion_automatica(): void {
     if (this.listado().length === 0) {
       this.cargando.set(true);
     }
@@ -267,14 +266,18 @@ export class PacientesTriajeComponent {
     timer(0, 10000)
       .pipe(
         filter(() => !document.hidden && !this.buscando() && !this.mostrar_modal_triaje() && !this.mostrar_modal_ticket()),
-        switchMap(() => this.triajeService.seguimiento(this.filtros_model(), false)),
+        switchMap(() => this.triajeService.listar_atenciones({
+          filtros: this.filtros(),
+          page: this.paginaActual(),
+          per_page: 25,
+        }, false)),
         takeUntilDestroyed(),
       )
       .subscribe({
         next: ({ data }) => {
           this.cargando.set(false);
-          this.actualizar_listado_diferencial(data);
-          this.actualizar_opciones_personal(data);
+           this.actualizar_listado(data);
+           this.actualizar_opciones_personal(data);
           this.cdr.markForCheck();
         },
         error: () => {
@@ -283,18 +286,19 @@ export class PacientesTriajeComponent {
       });
   }
 
-  private actualizar_listado_diferencial(nuevos: SeguimientoTriaje[]): void {
+  private actualizar_listado(registros_recibidos: AtencionTriaje[] | undefined): void {
+    const registros = Array.isArray(registros_recibidos) ? registros_recibidos : [];
     const actuales = this.listado();
 
-    if (actuales.length !== nuevos.length) {
-      this.listado.set(nuevos);
+    if (actuales.length !== registros.length) {
+      this.listado.set(registros);
       return;
     }
 
     const mapaActuales = new Map(actuales.map((item) => [item.atencion_id, item]));
     let huboCambios = false;
 
-    const actualizados = nuevos.map((nuevo) => {
+    const actualizados = registros.map((nuevo) => {
       const anterior = mapaActuales.get(nuevo.atencion_id);
       if (!anterior) {
         huboCambios = true;
@@ -331,7 +335,7 @@ export class PacientesTriajeComponent {
     void this.router.navigate(['/emergencia/admision']);
   }
 
-  ejecutar_accion(event: TableActionEvent<SeguimientoTriaje>): void {
+  ejecutar_accion(event: TableActionEvent<AtencionTriaje>): void {
     if (
       event.action === 'triar' &&
       (event.row.estado_seguimiento === 'PENDIENTE_TRIAJE' ||
@@ -356,7 +360,7 @@ export class PacientesTriajeComponent {
     }
   }
 
-  async anular_triaje(atencion: SeguimientoTriaje): Promise<void> {
+  async anular_triaje(atencion: AtencionTriaje): Promise<void> {
     const confirmado = await this.dialogoAlerta().open({
       tipo: 'warning',
       titulo: 'Anular triaje',
@@ -380,7 +384,7 @@ export class PacientesTriajeComponent {
           texto_confirmar: 'Aceptar',
           color_confirmar: 'primary',
         });
-        const filtroEstado = this.filtros_model().estado?.trim();
+        const filtroEstado = this.filtros().estado?.trim();
         this.listado.update((rows) =>
           filtroEstado && filtroEstado !== 'ANU' && filtroEstado !== 'SIAT_10'
             ? rows.filter((item) => item.atencion_id !== atencion.atencion_id)
@@ -403,15 +407,15 @@ export class PacientesTriajeComponent {
     });
   }
 
-  formatear_nombre_paciente(paciente: PacienteSeguimientoTriaje | null | undefined): string {
+  formatear_nombre_paciente(paciente: PacienteTriaje | null | undefined): string {
     return formatear_nombre(paciente);
   }
 
-  formatear_dato_paciente(paciente: PacienteSeguimientoTriaje | null | undefined): string {
+  formatear_dato_paciente(paciente: PacienteTriaje | null | undefined): string {
     return this.formatear_nombre_paciente(paciente);
   }
 
-  titulo_modal_triaje(atencion: SeguimientoTriaje): string {
+  titulo_modal_triaje(atencion: AtencionTriaje): string {
     const paciente = atencion.paciente;
     const nombre = this.formatear_nombre_paciente(paciente);
     const partesInfo: string[] = [];
@@ -429,7 +433,7 @@ export class PacientesTriajeComponent {
     return `Registro de Triaje - ${nombre}${info}`;
   }
 
-  abrir_modal_triaje(atencion: SeguimientoTriaje): void {
+  abrir_modal_triaje(atencion: AtencionTriaje): void {
     this.atencion_en_triaje.set(atencion);
     this.mostrar_modal_triaje.set(true);
     setTimeout(() => this.modal_triaje()?.open());
@@ -473,7 +477,7 @@ export class PacientesTriajeComponent {
     this.consultar_silencioso();
   }
 
-  abrir_ticket(atencion: SeguimientoTriaje): void {
+  abrir_ticket(atencion: AtencionTriaje): void {
     if (this.cargando_ticket_atencion_id() !== null) {
       return;
     }
@@ -590,11 +594,11 @@ export class PacientesTriajeComponent {
 
   private consultar_silencioso(): void {
     this.triajeService
-      .seguimiento(this.filtros_model(), false)
+      .listar_atenciones({ filtros: this.filtros(), page: this.paginaActual(), per_page: 25 }, false)
       .subscribe({
         next: ({ data }) => {
-          this.actualizar_listado_diferencial(data);
-          this.actualizar_opciones_personal(data);
+           this.actualizar_listado(data);
+           this.actualizar_opciones_personal(data);
           this.cdr.markForCheck();
         },
         error: () => {},
@@ -621,7 +625,7 @@ export class PacientesTriajeComponent {
     this.cargando.set(true);
 
     this.triajeService
-      .seguimiento(this.filtros_model(), esAccionUsuario)
+      .listar_atenciones({ filtros: this.filtros(), page: this.paginaActual(), per_page: 25 }, esAccionUsuario)
       .pipe(
         finalize(() => {
           this.cargando.set(false);
@@ -633,13 +637,13 @@ export class PacientesTriajeComponent {
       )
       .subscribe({
         next: ({ data }) => {
-          this.actualizar_listado_diferencial(data);
-          this.actualizar_opciones_personal(data);
+           this.actualizar_listado(data);
+           this.actualizar_opciones_personal(data);
           this.cdr.markForCheck();
         },
         error: (error: { message?: string }) =>
           this.utilService.mostrar_error(
-            error.message ?? 'No se pudo consultar el seguimiento de Emergencia.',
+            error.message ?? 'No se pudo consultar el listado de atenciones de Emergencia.',
           ),
       });
   }
@@ -647,20 +651,20 @@ export class PacientesTriajeComponent {
   limpiar_consulta(): void {
     if (this.cargando()) return;
 
-    this.filtros_model.set({ ...FILTROS_INICIALES });
+    this.filtros.set({ ...FILTROS_INICIALES });
     this.filtros_form().reset({ ...FILTROS_INICIALES });
     this.consultar();
   }
 
   private priority_badge(priority: string | null): string {
     const color = priority
-      ? (this.colorPrioridad.get(priority) ?? 'secondary')
+      ? (this.colorPrioridad()[priority] ?? 'secondary')
       : 'secondary';
 
     return `${color} priority-badge-solid`;
   }
 
-  private actualizar_opciones_personal(listado: SeguimientoTriaje[]): void {
+  private actualizar_opciones_personal(listado: AtencionTriaje[]): void {
     const mapaPersonales = new Map<string, string>();
 
     for (const seguimiento of listado) {

@@ -1,4 +1,4 @@
-import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
+﻿import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError } from 'rxjs';
 import { environment } from '../../../environments/environments';
@@ -6,12 +6,12 @@ import {
   CrearAtencionRequest,
   CrearAtencionResponse,
   DetalleAtencionResponse,
-  FiltrosSeguimientoTriaje,
+  FiltrosAtencionesTriaje,
   RegistrarTriajeRequest,
   RegistrarTriajeResponse,
   PersonalProgramadoEmergencia,
-  SeguimientoPaginadoTriajeRequest,
-  SeguimientoTriaje,
+  ListadoAtencionesTriajeRequest,
+  AtencionTriaje,
   TriajeTicket,
 } from '../../interfaces/emergencia/triaje.interface';
 import { Paginado, ResponseInteface } from '../../interfaces/response.interface';
@@ -103,10 +103,10 @@ export class TriajeService {
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
-  seguimiento_paginado(
-    request: SeguimientoPaginadoTriajeRequest,
+  listar_atenciones(
+    request: ListadoAtencionesTriajeRequest,
     mostrar_loading = false,
-  ): Observable<ResponseInteface<Paginado<SeguimientoTriaje>>> {
+  ): Observable<ResponseInteface<AtencionTriaje[]>> {
     const page = request.page ?? 1;
     const per_page = request.per_page ?? 25;
     let params = new HttpParams().set('page', page).set('per_page', per_page);
@@ -124,8 +124,37 @@ export class TriajeService {
     }
 
     return this.httpClient
-      .get<ResponseInteface<Paginado<SeguimientoTriaje>>>(
-        `${this.baseUrl}v1/emergencia/triaje/seguimiento`,
+      .get<ResponseInteface<AtencionTriaje[]>>(
+        `${this.baseUrl}v1/emergencia/atencion/listado`,
+        {
+          params,
+          context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+        },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  cola_medica_paginada(
+    request: ListadoAtencionesTriajeRequest,
+    mostrar_loading = false,
+  ): Observable<ResponseInteface<Paginado<AtencionTriaje>>> {
+    const page = request.page ?? 1;
+    const per_page = request.per_page ?? 25;
+    let params = new HttpParams()
+      .set('page', page)
+      .set('per_page', per_page)
+      .set('estado', 'ATENCION_MEDICA');
+
+    for (const campo of ['documento', 'prioridad'] as const) {
+      const valor = request.filtros[campo]?.trim();
+      if (valor) {
+        params = params.set(campo, valor);
+      }
+    }
+
+    return this.httpClient
+      .get<ResponseInteface<Paginado<AtencionTriaje>>>(
+        `${this.baseUrl}v1/emergencia/atencion/listado_medico`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -135,9 +164,9 @@ export class TriajeService {
   }
 
   seguimiento(
-    filtros: FiltrosSeguimientoTriaje,
+    filtros: FiltrosAtencionesTriaje,
     mostrar_loading = false,
-  ): Observable<ResponseInteface<SeguimientoTriaje[]>> {
+  ): Observable<ResponseInteface<AtencionTriaje[]>> {
     let params = new HttpParams();
 
     for (const campo of [
@@ -154,7 +183,7 @@ export class TriajeService {
     if (filtros.limite) params = params.set('limite', filtros.limite);
 
     return this.httpClient
-      .get<ResponseInteface<SeguimientoTriaje[]>>(
+      .get<ResponseInteface<AtencionTriaje[]>>(
         `${this.baseUrl}v1/emergencia/atencion/seguimiento`,
         { params, context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
@@ -162,9 +191,9 @@ export class TriajeService {
   }
 
   cola_medica(
-    filtros: FiltrosSeguimientoTriaje,
+    filtros: FiltrosAtencionesTriaje,
     mostrar_loading = false,
-  ): Observable<ResponseInteface<SeguimientoTriaje[]>> {
+  ): Observable<ResponseInteface<AtencionTriaje[]>> {
     let params = new HttpParams();
 
     for (const campo of ['documento', 'prioridad'] as const) {
@@ -173,7 +202,7 @@ export class TriajeService {
     }
 
     return this.httpClient
-      .get<ResponseInteface<SeguimientoTriaje[]>>(`${this.baseUrl}v1/emergencia/atencion/listado_medico`, {
+      .get<ResponseInteface<AtencionTriaje[]>>(`${this.baseUrl}v1/emergencia/atencion/listado_medico`, {
         params,
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })

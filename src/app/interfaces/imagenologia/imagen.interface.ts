@@ -61,6 +61,7 @@ export interface RegistrarOrdenImagenRequest {
 
 export interface GuardarApoyoImagenRequest {
   atencion_id: number;
+  eva_medica_id?: number | null;
   prioridad_id: number;
   diagnostico_id: number;
   servicio_codigo: string;

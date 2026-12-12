@@ -32,6 +32,7 @@ export class TabEvaluacionComponent {
   readonly estados_examen_regional = input<readonly EstadoExamenRegional[]>([]);
   readonly cargando_examenes_regionales = input(false);
   readonly guardando = input(false);
+  readonly mostrar_guardar = input(true);
   readonly validacion_solicitada = input(false);
   readonly evaluacion_registrada = input(false);
 
@@ -67,13 +68,17 @@ export class TabEvaluacionComponent {
     examen.estado_nombre = estado?.estado_nombre ?? null;
     examen.estado_tipo = tipo;
 
-    if (tipo === 'NO_EVALUADO') {
+    if (tipo === 'CONSERVADO') {
       examen.observacion = null;
     }
   }
 
-  actualizar_observacion_regional(examen: ExamenRegional, event: Event): void {
-    examen.observacion = (event.target as HTMLInputElement).value;
+  actualizar_observacion_regional(examen: ExamenRegional, valor: string | number | null | Event): void {
+    if (valor && typeof valor === 'object' && 'target' in valor) {
+      examen.observacion = (valor.target as HTMLInputElement).value;
+      return;
+    }
+    examen.observacion = valor == null ? '' : String(valor);
   }
 
   alternar_todos_regional(tipo: 'CONSERVADO' | 'PATOLOGICO' | 'NO_EVALUADO'): void {
@@ -87,7 +92,7 @@ export class TabEvaluacionComponent {
         examen.estado_codigo = estado?.estado_codigo ?? null;
         examen.estado_nombre = estado?.estado_nombre ?? null;
         examen.estado_tipo = tipo;
-        if (tipo === 'NO_EVALUADO') {
+        if (tipo === 'CONSERVADO') {
           examen.observacion = null;
         }
       } else if (examen.estado_tipo === tipo) {
@@ -117,13 +122,4 @@ export class TabEvaluacionComponent {
     return examen.estado_tipo === null || examen.estado_tipo === undefined;
   }
 
-  observacion_regional_invalida(examen: ExamenRegional): boolean {
-    return examen.estado_tipo === 'PATOLOGICO' && !examen.observacion?.trim();
-  }
-
-  texto_observacion_regional(examen: ExamenRegional): string {
-    return examen.estado_tipo === 'NO_EVALUADO'
-      ? 'No aplica observación'
-      : 'Observación';
-  }
 }

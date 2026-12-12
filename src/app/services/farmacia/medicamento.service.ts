@@ -94,7 +94,7 @@ export class MedicamentoService {
     return this.httpClient
       .get<ResponseInteface<RecetaResponse>>(url, {
         params: {
-          codigo_cita: query.atencion_id.toString(),
+          atencion_id: query.atencion_id.toString(),
           codigo_farmacia: query.codigo_farmacia.toString(),
           ...(query.fecha_atencion ? { fecha_cita: query.fecha_atencion } : {}),
         },

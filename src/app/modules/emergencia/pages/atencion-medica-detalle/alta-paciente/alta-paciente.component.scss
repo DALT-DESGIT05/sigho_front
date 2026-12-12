@@ -8,6 +8,33 @@
   gap: 1rem;
 }
 
+.alta-paciente__paciente-resumen {
+  align-items: center;
+  background: var(--palette-gray-50);
+  border: 1px solid var(--palette-gray-200);
+  border-radius: 0.65rem;
+  display: grid;
+  gap: 0;
+  grid-template-columns: 1fr;
+  padding: 0.65rem 0.85rem;
+}
+
+.alta-paciente__paciente-resumen app-emergency-patient-card {
+  min-width: 0;
+  width: 100%;
+}
+
+.alta-paciente__paciente-resumen > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.alta-paciente__paciente-resumen strong,
+.alta-paciente__paciente-resumen span:not(.alta-paciente__dato-label) {
+  color: var(--palette-primary-fap-text);
+  font-size: 0.78rem;
+}
+
 .alta-paciente__seccion {
   background: var(--palette-white);
   border: 1px solid var(--palette-primary-fap-100);
@@ -16,9 +43,10 @@
 
 .alta-paciente__dato-label,
 .alta-paciente__control-label {
-  color: var(--palette-primary-fap-text);
-  font-size: 0.7rem;
-  font-weight: 700;
+  color: var(--palette-primary-fap-900);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .alta-paciente__dato-label i {
@@ -39,7 +67,7 @@
   letter-spacing: 0.04em;
   margin: -1.8rem 0 0.85rem;
   padding: 0 0.45rem;
-  text-transform: uppercase;
+  text-transform: none;
   width: auto;
 }
 
@@ -50,14 +78,137 @@
 
 .alta-paciente__grid--egreso {
   align-items: start;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) 1.4fr auto;
+  grid-template-columns: 1.25fr 1.4fr 1.1fr 2.25fr;
+}
+
+.alta-paciente__fecha-alta {
+  grid-column: span 1;
+}
+
+.alta-paciente__condicion-alta {
+  display: grid;
+  align-self: start;
+  gap: 0.25rem;
+  grid-column: 1 / span 3;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.alta-paciente__control-label strong {
+  color: var(--palette-danger);
+}
+
+.alta-paciente__condicion-botones {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.alta-paciente__condicion-opcion {
+  align-items: center;
+  background: var(--palette-white);
+  border: 1px solid #dbe3ef;
+  border-radius: 0.8rem;
+  color: var(--palette-primary-fap-text);
+  cursor: pointer;
+  display: flex;
+  font-size: 0.78rem;
+  font-weight: 500;
+  justify-content: center;
+  height: 2.1rem;
+  min-height: 2.1rem;
+  min-width: 0;
+  padding: 0.15rem 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  width: 100%;
+}
+
+.alta-paciente__condicion-opcion--activa {
+  background: #1f2b3d;
+  border-color: #1f2b3d;
+  color: var(--palette-white);
+  font-weight: 700;
+}
+
+.alta-paciente__condicion-opcion:nth-child(2).alta-paciente__condicion-opcion--activa {
+  background: #e8f2fb;
+  border-color: #0b5a95;
+  color: #0b3558;
+}
+
+.alta-paciente__condicion-opcion:nth-child(4).alta-paciente__condicion-opcion--activa {
+  background: #fff7f1;
+  border-color: #ff6500;
+  color: #a63b00;
+}
+
+.alta-paciente__condicion-opcion:nth-child(5).alta-paciente__condicion-opcion--activa {
+  background: #1f2b3d;
+  border-color: #1f2b3d;
+  color: var(--palette-white);
+}
+
+.alta-paciente__condicion-opcion:focus-visible {
+  outline: 2px solid var(--palette-primary-fap);
+  outline-offset: 2px;
+}
+
+.alta-paciente__condicion-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .alta-paciente__actividad {
   align-self: end;
   display: grid;
   gap: 0.45rem;
+  grid-column: 4;
+  grid-row: 2;
   min-height: 3.5rem;
+}
+
+.alta-paciente__medico {
+  grid-column: span 1;
+}
+
+.alta-paciente__resumen-egreso {
+  min-width: 0;
+  position: relative;
+}
+
+:host ::ng-deep .alta-paciente__resumen-egreso app-label .app-label {
+  padding-right: 7.5rem;
+}
+
+.alta-paciente__ultima-nota {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--palette-primary-fap);
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 600;
+  gap: 0.2rem;
+  padding: 0.15rem 0.25rem;
+  position: absolute;
+  right: 0;
+  top: -0.1rem;
+  white-space: nowrap;
+}
+
+.alta-paciente__ultima-nota:not(:disabled) {
+  cursor: pointer;
+}
+
+.alta-paciente__ultima-nota:not(:disabled):hover {
+  color: var(--palette-primary-fap-text);
+  text-decoration: underline;
+}
+
+.alta-paciente__ultima-nota:disabled {
+  color: var(--palette-gray-400);
+  cursor: not-allowed;
 }
 
 .alta-paciente__radios {
@@ -69,11 +220,41 @@
 
 .alta-paciente__grid--diagnosticos {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .alta-paciente__grid--textos {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.alta-paciente__grid--cita {
+  grid-template-columns: minmax(14rem, 0.9fr) minmax(0, 1.8fr);
+  margin-top: 0.85rem;
+}
+
+.alta-paciente__grid--diagnostico-fallecimiento {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(12rem, 1fr));
+}
+
+.alta-paciente__grid--fallecimiento-datos {
+  align-items: end;
+  grid-template-columns: minmax(14rem, 0.7fr) minmax(0, 2fr);
+  margin-top: 0.85rem;
+}
+
+.alta-paciente__grid--diagnosticos app-text-area,
+.alta-paciente__grid--textos app-text-area {
+  display: block;
+  min-width: 0;
+}
+
+:host ::ng-deep app-text-area .app-text-area__control[readonly],
+:host ::ng-deep app-input-text .app-input-text__control[readonly] {
+  background-color: var(--palette-gray-100);
+  border-color: var(--palette-gray-200);
+  color: var(--palette-gray-700);
+  opacity: 1;
 }
 
 .alta-paciente__acciones {
@@ -246,6 +427,12 @@
 }
 
 @media (max-width: 767.98px) {
+  .alta-paciente__paciente-resumen {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
   .alta-paciente__descanso-existente {
     align-items: stretch;
     flex-direction: column;
@@ -270,14 +457,35 @@
   .alta-paciente__dato:nth-child(2) {
     border-right: 0;
   }
+
+  .alta-paciente__condicion-alta,
+  .alta-paciente__actividad {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
 }
 
 @media (max-width: 767.98px) {
   .alta-paciente__resumen,
   .alta-paciente__grid--egreso,
-  .alta-paciente__grid--diagnosticos,
-  .alta-paciente__grid--textos {
-    grid-template-columns: 1fr;
+   .alta-paciente__grid--diagnosticos,
+   .alta-paciente__grid--textos,
+   .alta-paciente__grid--cita,
+   .alta-paciente__grid--diagnostico-fallecimiento,
+   .alta-paciente__grid--fallecimiento-datos {
+     grid-template-columns: 1fr;
+   }
+
+  .alta-paciente__fecha-alta {
+    grid-column: auto;
+  }
+
+  .alta-paciente__condicion-alta {
+    grid-column: auto;
+  }
+
+  .alta-paciente__condicion-botones {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .alta-paciente__paciente,

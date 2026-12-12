@@ -1,6 +1,8 @@
 export interface Diagnostico {
   diagnostico_id: number;
   cie10_id: number;
+  cie10_actual_id: number;
+  cie10_mod_id: number | null;
   codigo: string;
   descripcion: string;
   tipo_id: number;
@@ -10,6 +12,7 @@ export interface Diagnostico {
   clasificacion_codigo: string | null;
   clasificacion_nombre: string | null;
   observacion: string | null;
+  situ_dx: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO' | null;
 }
 
 export interface TipoDiagnostico {
@@ -33,6 +36,7 @@ export interface DiagnosticoContexto {
 
 export interface GuardarDiagnosticoRequest {
   atencion_id: number;
+  eva_medica_id: number;
   cie10_id: number;
   tipo_id: number;
   clasificacion_id: number;
@@ -44,6 +48,9 @@ export interface ActualizarDiagnosticoRequest {
   diagnostico_id: number;
   cie10_id: number;
   tipo_id: number;
-  clasificacion_id: number;
+  clasificacion_id: number | null;
   observacion: string;
+  situ_dx?: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+  cie10_mod_id?: number | null;
+  eva_medica_id?: number | null;
 }

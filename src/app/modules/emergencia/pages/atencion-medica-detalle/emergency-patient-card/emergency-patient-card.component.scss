@@ -2,6 +2,30 @@
   display: block;
 }
 
+:host(.alta-paciente__paciente-card) ::ng-deep .app-card-general {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+:host(.alta-paciente__paciente-card) ::ng-deep .app-card-general__header {
+  display: none;
+}
+
+:host(.alta-paciente__paciente-card) ::ng-deep .app-card-general__body {
+  padding: 0;
+}
+
+:host(.alta-paciente__paciente-card) ::ng-deep .summary-card-1 {
+  border: 0;
+  border-radius: 0;
+  border-top: 0;
+}
+
+:host(.alta-paciente__paciente-card) ::ng-deep .summary-card-1__avatar {
+  display: none;
+}
+
 .patient-header-iafas-text {
   align-items: center;
   background: transparent;
@@ -14,13 +38,13 @@
   line-height: 1;
   opacity: 0.95;
   padding: 0;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 
 .patient-record {
   background-color: var(--palette-info-10, #f0f7ff);
-  border: 1px solid var(--palette-primary-subtle, #b6d4fe);
+  border: 1px solid var(--palette-primary-200);
   border-radius: 1rem;
   display: block;
   padding: 1rem;
@@ -214,7 +238,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 

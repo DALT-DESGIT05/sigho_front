@@ -1,4 +1,12 @@
-<app-card-general title="Paciente">
+@if (mostrarContenedor()) {
+  <app-card-general [title]="titulo()" [showHeader]="mostrarTitulo()">
+    <ng-container [ngTemplateOutlet]="contenidoPaciente" />
+  </app-card-general>
+} @else {
+  <ng-container [ngTemplateOutlet]="contenidoPaciente" />
+}
+
+<ng-template #contenidoPaciente>
   <div card-header class="d-flex align-items-center gap-2">
     @if (idEvaluacion(); as idEva) {
       <span class="badge bg-primary text-white px-2 py-1" style="font-size: 0.8rem; font-weight: 600;">
@@ -16,10 +24,12 @@
 
   <app-summary-card-group-1
       titulo=""
+      [mostrarFoto]="mostrarFoto()"
+      [mostrarContenedor]="mostrarResumenContenedor()"
       [itemCabecera]="{
         label: '',
         icon: '',
-        value: nombre_paciente_formateado(),
+          value: (mostrar_prefijo_nombre() ? 'Paciente: ' : '') + nombre_paciente_formateado(),
         valueClass: 'summary-card-1__patient-name',
         inlineBadges: [
           ...(nsa_letra() ? [{ text: 'HC: ' + nsa_letra()!, class: 'badge-nsa' }] : []),
@@ -35,10 +45,11 @@
             : []),
         ],
       }"
-      [itemsIzquierda]="[
+      [itemsIzquierda]="itemsIzquierda() ?? [
         { label: 'DNI', icon: 'fa-solid fa-id-card', value: paciente().numero_documento || 'No registrado' },
-        { label: 'Edad', icon: 'fa-solid fa-user-clock', value: (paciente().edad === null ? 'No registrada' : paciente().edad + ' años') + (paciente().sexo ? ' - ' + paciente().sexo : '') },
+        { label: 'Edad / Sexo', value: (paciente().edad === null ? 'No registrada' : paciente().edad + ' años') + (paciente().sexo ? ' / ' + paciente().sexo : '') },
       ]"
+      [itemsCentro]="itemsCentro()"
       [itemsDerecha]="[
         ...(es_derechohabiente(paciente().parentesco) ? [{ label: 'Titular', icon: 'fa-solid fa-user-shield', value: nombre_titular_completo() }] : []),
         ...(mostrarContacto() ? [
@@ -46,8 +57,10 @@
           { label: 'Correo', icon: 'fa-solid fa-envelope', value: contactEmail() || 'No registrado' },
         ] : []),
       ]"
+      [itemsExtra]="itemsExtra()"
     >
-      <div class="patient-allergy-slot" summary-right>
+       @if (mostrarAntecedentes()) {
+       <div class="patient-allergy-slot" summary-right>
         <button
           type="button"
           class="patient-antecedentes-btn"
@@ -68,9 +81,10 @@
           <span class="patient-antecedentes-btn__divider" aria-hidden="true"></span>
           <span class="patient-antecedentes-btn__label">Antecedentes</span>
         </button>
-      </div>
-    </app-summary-card-group-1>
-    @if (alergias().length > 0) {
+       </div>
+       }
+     </app-summary-card-group-1>
+     @if (mostrarAlergias() && alergias().length > 0) {
       <button
         type="button"
         class="patient-allergy-alert patient-allergy-alert--danger mt-2"
@@ -98,7 +112,7 @@
           }
         </div>
       </button>
-    } @else {
+     } @else if (mostrarAlergias()) {
       <button
         type="button"
         class="patient-allergy-alert patient-allergy-alert--safe mt-2"
@@ -115,7 +129,7 @@
         </span>
       </button>
     }
-</app-card-general>
+</ng-template>
 
 <app-modal
   #contacto_modal

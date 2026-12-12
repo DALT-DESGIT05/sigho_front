@@ -20,14 +20,36 @@
       [cargando_signos_vitales]="cargandoSignosVitales()"
       [guardando_signos_vitales]="guardandoSignosVitales()"
       [error_guardado_signos_vitales]="errorGuardadoSignosVitales()"
-      [idEvaluacion]="evaluacion()?.evaluacion_id ?? null"
+       [idEvaluacion]="evaluacion_reevaluacion()?.evaluacion_id ?? null"
       [diagnosticos_registrados]="diagnosticos()"
       [tipos_diagnostico]="tipos_diagnostico()"
       [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
       [cargando_diagnosticos]="cargandoDiagnosticos()"
       [guardando_diagnostico]="guardandoDiagnostico()"
       [ordenes_laboratorio]="ordenes_laboratorio()"
+      [catalogo_laboratorio]="catalogo_laboratorio()"
+      [prioridades_orden]="prioridades_orden()"
       [cargando_laboratorio]="cargandoLaboratorio()"
+      [guardando_laboratorio]="guardandoLaboratorio()"
+       [evaluacion_form]="evaluacion_reevaluacion_form()"
+       [evaluacion_inicial]="evaluacion_form()"
+       [condiciones_evolutivas]="evaluacion_reevaluacion()?.condiciones_evolutivas ?? evaluacion()?.condiciones_evolutivas ?? []"
+       [tipos_reevaluacion]="evaluacion_reevaluacion()?.tipos_reevaluacion ?? evaluacion()?.tipos_reevaluacion ?? []"
+      [ordenes_hospitalizacion]="ordenes_hospitalizacion()"
+      [motivos_hospitalizacion]="motivos_hospitalizacion()"
+      [tipos_estancia_hospitalizacion]="tipos_estancia_hospitalizacion()"
+      [servicios_destino_hospitalizacion]="servicios_destino_hospitalizacion()"
+      [tipos_dieta_hospitalizacion]="tipos_dieta_hospitalizacion()"
+      [cargando_hospitalizacion]="cargandoHospitalizacion()"
+      [guardando_hospitalizacion]="guardandoHospitalizacion()"
+       [funciones_biologicas]="funciones_biologicas_reevaluacion()"
+       [funciones_biologicas_iniciales]="funciones_biologicas()"
+       [examenes_regionales]="examenes_regionales_reevaluacion()"
+       [examenes_regionales_iniciales]="examenes_regionales()"
+       [estados_examen_regional]="estados_examen_regional_reevaluacion()"
+      [cargando_examenes_regionales]="cargandoExamenesRegionales()"
+      [guardando_evaluacion_medica]="guardandoEvaluacion()"
+      [evaluacion_registrada]="evaluacion_regional_registrada()"
       (volver)="vista_principal.set('atencion')"
       (registrarControlVitales)="abrir_registro_signos_vitales()"
       (registrarSignosVitales)="guardar_signos_vitales($event)"
@@ -36,6 +58,16 @@
       (eliminarDiagnostico)="eliminar_diagnostico($event)"
       (guardarDiagnostico)="guardar_diagnostico($event)"
       (actualizarDiagnostico)="actualizar_diagnostico($event)"
+       (actualizarCampoEvaluacion)="actualizar_evaluacion_reevaluacion($event.campo, $event.event)"
+       (tipoRegionalActualizado)="actualizar_tipo_regional_reevaluacion($event)"
+        (actualizarCondicionEvolutiva)="actualizar_condicion_evolutiva($event)"
+        (solicitar_carga_hospitalizacion)="cargar_hospitalizacion()"
+       (guardarHospitalizacion)="guardar_hospitalizacion($event)"
+       (guardarLaboratorio)="guardar_laboratorio({ ...$event, eva_medica_id: evaluacion_reevaluacion()?.evaluacion_id ?? null })"
+        (emitirHospitalizacion)="emitir_hospitalizacion()"
+        (eliminarHospitalizacion)="eliminar_hospitalizacion($event)"
+       (solicitar_alta_ambulatoria)="abrir_finalizacion()"
+       (solicitarGuardadoEvaluacion)="guardar_evaluacion($event)"
     />
   } @else {
     <app-emergency-patient-card
@@ -138,7 +170,8 @@
         (actualizarDiagnostico)="actualizar_diagnostico($event)"
         (eliminarDiagnostico)="eliminar_diagnostico($event)"
         (buscarServicioImagen)="buscar_servicios_imagen($event)"
-        (guardarApoyoImagen)="guardar_apoyo_imagen($event)"
+         (guardarApoyoImagen)="guardar_apoyo_imagen($event)"
+         (guardarApoyoImagenMultiple)="guardar_apoyo_imagen_multiple($event)"
         (guardarLaboratorio)="guardar_laboratorio($event)"
         (eliminarLaboratorio)="eliminar_laboratorio($event)"
         (cargarHistorialLaboratorio)="cargar_historial_laboratorio()"
@@ -239,26 +272,20 @@
   #modalAlta
   title="Alta médica"
   icon="fa-solid fa-house-medical-circle-check"
-  size="xxl"
+   size="xl"
   customClass="modal-alta-paciente"
   [scrollable]="true"
   [showFooter]="true"
   [footerEstandar]="true"
 >
-  <div modal-header class="modal-alta-paciente__paciente-header">
-    <span class="modal-alta-paciente__separador">|</span>
-    <span class="modal-alta-paciente__nombre">{{ paciente_alta_nombre() }}</span>
-    @if (paciente_alta_datos()) {
-      <span class="modal-alta-paciente__punto">&middot;</span>
-      <span class="modal-alta-paciente__datos">{{ paciente_alta_datos() }}</span>
-    }
-  </div>
-
   <app-alta-paciente
     #altaPaciente
     [detalle]="detalle"
     [formulario]="evaluacion_form()"
+    [ultimaReevaluacion]="evaluacion_reevaluacion_form()"
     [diagnosticos]="diagnosticos()"
+    [tipos_diagnostico]="tipos_diagnostico()"
+    [clasificaciones_diagnostico]="clasificaciones_diagnostico()"
     [destinoCodigo]="destino_finalizacion()?.toString() ?? ''"
     [guardando]="guardandoAlta()"
     (guardar_alta)="ejecutar_guardar_alta($event)"

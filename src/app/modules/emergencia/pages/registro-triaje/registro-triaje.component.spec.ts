@@ -48,7 +48,7 @@ describe('RegistroTriajeComponent', () => {
 
     const detail_request = http_testing.expectOne(
       (request) =>
-        request.url === `${environment.baseUrl}v1/emergencia/atencion/contexto_medico` &&
+        request.url === `${environment.baseUrl}v1/emergencia/atencion/datos_atencion_medica` &&
         request.params.get('atencion_id') === '101',
     );
     detail_request.flush({

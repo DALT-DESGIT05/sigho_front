@@ -13,6 +13,7 @@ import {
   ListadoAtencionesTriajeRequest,
   AtencionTriaje,
   TriajeTicket,
+  IniciarAtencionResponse,
 } from '../../interfaces/emergencia/triaje.interface';
 import { Paginado, ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
@@ -73,7 +74,7 @@ export class TriajeService {
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
-  obtener_contexto_medico(
+  obtener_datos_atencion_medica(
     atencion_id: number,
     mostrar_loading = false,
   ): Observable<ResponseInteface<DetalleAtencionResponse>> {
@@ -81,7 +82,7 @@ export class TriajeService {
 
     return this.httpClient
       .get<ResponseInteface<DetalleAtencionResponse>>(
-        `${this.baseUrl}v1/emergencia/atencion/contexto_medico`,
+        `${this.baseUrl}v1/emergencia/atencion/datos_atencion_medica`,
         {
           params,
           context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
@@ -93,9 +94,9 @@ export class TriajeService {
   iniciar_atencion(
     atencion_id: number,
     mostrar_loading = false,
-  ): Observable<ResponseInteface<{ atencion_id: number; iniciada: boolean }>> {
+  ): Observable<ResponseInteface<IniciarAtencionResponse>> {
     return this.httpClient
-      .post<ResponseInteface<{ atencion_id: number; iniciada: boolean }>>(
+      .post<ResponseInteface<IniciarAtencionResponse>>(
         `${this.baseUrl}v1/emergencia/atencion/iniciar`,
         { atencion_id },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },

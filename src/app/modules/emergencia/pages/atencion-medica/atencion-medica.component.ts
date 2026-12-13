@@ -67,6 +67,7 @@ export class AtencionMedicaComponent {
   readonly pagina = signal<Paginado<AtencionTriaje> | null>(null);
   readonly pagina_actual = signal(1);
   readonly cargando = signal(false);
+  readonly iniciando_atencion_id = signal<number | null>(null);
 
   readonly columns: TableColumn<AtencionTriaje>[] = [
     { key: 'codigo_episodio', label: 'Registro' },
@@ -237,9 +238,35 @@ export class AtencionMedicaComponent {
 
     if (event.action !== 'atender') return;
 
-    void this.router.navigate(['/emergencia/atencion-medica', event.row.atencion_id], {
-      state: { iniciar_atencion: true },
-    });
+    if (this.iniciando_atencion_id() !== null) return;
+
+    const atencion_id = event.row.atencion_id;
+    this.iniciando_atencion_id.set(atencion_id);
+    this.triajeService
+      .iniciar_atencion(atencion_id, true)
+      .pipe(finalize(() => this.iniciando_atencion_id.set(null)))
+      .subscribe({
+        next: ({ data }) => {
+          this.atenciones.update((atenciones) =>
+            atenciones.map((atencion) =>
+              atencion.atencion_id === atencion_id
+                ? {
+                    ...atencion,
+                    estado_codigo: data.estado_codigo,
+                    estado_nombre: data.estado_nombre,
+                    fecha_hora_llamada_med: data.fecha_hora_llamada_med,
+                  }
+                : atencion,
+            ),
+          );
+
+          void this.router.navigate(['/emergencia/atencion-medica', atencion_id]);
+        },
+        error: (error: { message?: string }) =>
+          this.utilService.mostrar_error(
+            error.message ?? 'No se pudo iniciar la atención médica.',
+          ),
+      });
   }
 
   cargar_cola_medica(): void {

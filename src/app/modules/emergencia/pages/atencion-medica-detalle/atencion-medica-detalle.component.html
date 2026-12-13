@@ -87,13 +87,13 @@
       <app-antecedentes
         #antecedentes
         [atencionId]="detalle.atencion_id"
-        [habilitado]="!!detalle.fecha_hora_llamada_med"
+        [habilitado]="atencion_iniciada()"
         (alergiasChange)="alergias.set($event)"
       />
       <app-hoja-lesiones-modal
         #hojaLesionesModal
         [atencionId]="detalle.atencion_id"
-        [habilitado]="!!detalle.fecha_hora_llamada_med"
+        [habilitado]="atencion_iniciada()"
         (guardado)="on_hoja_lesiones_guardada()"
       />
       <app-referencia-modal />
@@ -108,7 +108,7 @@
       [edad]="detalle.paciente.edad"
       [cargando]="cargandoSignosVitales()"
       [guardando]="guardandoSignosVitales()"
-      [habilitado]="!!detalle.fecha_hora_llamada_med"
+       [habilitado]="atencion_iniciada()"
       [errorGuardado]="errorGuardadoSignosVitales()"
       (registrar)="guardar_signos_vitales($event)"
       (actualizar)="actualizar_signos_vitales($event)"

@@ -580,7 +580,7 @@ export class RegistroTriajeComponent implements OnInit {
 
     this.atencion_id_resuelta = atencion_id;
     this.triajeService
-      .obtener_contexto_medico(atencion_id)
+      .obtener_datos_atencion_medica(atencion_id)
       .pipe(finalize(() => this.cargando_detalle.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {

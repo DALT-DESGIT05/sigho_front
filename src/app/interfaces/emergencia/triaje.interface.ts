@@ -1,4 +1,4 @@
-﻿import { PrioridadOrdenMedica } from './interconsulta.interface';
+import { PrioridadOrdenMedica } from './interconsulta.interface';
 import { TriajeDetalleRequest } from './signos-vitales.interface';
 
 export type PrioridadTriaje = 'I' | 'II' | 'III' | 'IV' | 'V';
@@ -189,6 +189,14 @@ export interface DetalleAtencionResponse {
   motivo_consulta?: string | null;
   paciente: DetalleAtencionPaciente;
   atencion: DetalleAtencionDatos;
+}
+
+export interface IniciarAtencionResponse {
+  atencion_id: number;
+  iniciada: boolean;
+  estado_codigo: string;
+  estado_nombre: string;
+  fecha_hora_llamada_med: string;
 }
 
 export interface RegistrarTriajeRequest {

@@ -226,6 +226,8 @@ export class AtencionMedicaDetalleComponent {
   readonly pestana_activa = signal('enfermedad');
   readonly detalle_vista = computed(() => this.atencion() ?? DETALLE_ATENCION_INICIAL);
 
+  readonly atencion_iniciada = computed(() => Boolean(this.detalle_vista().fecha_hora_llamada_med));
+
   readonly atencion_cerrada = computed(() => this.detalle_vista().fecha_hora_egr !== null);
 
   readonly fecha_egreso_formateada = computed(() => {
@@ -653,7 +655,7 @@ export class AtencionMedicaDetalleComponent {
       return;
     }
 
-    if (!this.atencion()?.fecha_hora_llamada_med) {
+    if (!this.atencion_iniciada()) {
       this.mostrar_alerta('Debe iniciar la atención desde la cola médica.', 'warning');
       return;
     }
@@ -716,7 +718,7 @@ export class AtencionMedicaDetalleComponent {
   private cargar_atencion(): void {
     this.cargando.set(true);
     this.triajeService
-      .obtener_contexto_medico(this.atencionId)
+      .obtener_datos_atencion_medica(this.atencionId)
       .pipe(finalize(() => this.cargando.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
@@ -826,7 +828,21 @@ export class AtencionMedicaDetalleComponent {
       .iniciar_atencion(this.atencionId, true)
       .pipe(finalize(() => this.iniciando_atencion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => this.cargar_atencion(),
+        next: ({ data }) => {
+          const atencion_actual = this.atencion();
+
+          if (!atencion_actual) {
+            this.cargar_atencion();
+            return;
+          }
+
+          this.atencion.set({
+            ...atencion_actual,
+            estado_codigo: data.estado_codigo,
+            estado_nombre: data.estado_nombre,
+            fecha_hora_llamada_med: data.fecha_hora_llamada_med,
+          });
+        },
         error: (error: { message?: string }) =>
           this.mostrar_error(error.message ?? 'No se pudo iniciar la atención médica.'),
       });

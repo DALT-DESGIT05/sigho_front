@@ -4,8 +4,9 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import { ControlVitalHistorial } from '../../../../../interfaces/emergencia/signos-vitales.interface';
-import { DetalleAtencionResponse } from '../../../../../interfaces/emergencia/triaje.interface';
+import { DetalleAtencionResponse, EvaluacionMedicaData } from '../../../../../interfaces/emergencia/triaje.interface';
 import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
+import { DocumentoVisorService } from '../../../../../services/documento-visor.service';
 import { ReevaluacionMedicaComponent } from './reevaluacion-medica.component';
 
 describe('ReevaluacionMedicaComponent', () => {
@@ -93,6 +94,7 @@ describe('ReevaluacionMedicaComponent', () => {
 
   const ultimo_control: ControlVitalHistorial = {
     id_control_vital: 1,
+    id_eva_medica: null,
     fecha_hora: '30/11/2026 08:20',
     observaciones: null,
     origen_codigo: 'EMERGENCIA',
@@ -109,6 +111,16 @@ describe('ReevaluacionMedicaComponent', () => {
     }],
   };
 
+  const evaluacion_form: EvaluacionMedicaData = {
+    tiempo_enfermedad: '',
+    motivo_consulta: '',
+    anamnesis: '',
+    examen_regional: '',
+    signos_y_sintomas: '',
+    relato: '',
+    tipo_reg_evaluac: 2,
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReevaluacionMedicaComponent],
@@ -121,12 +133,21 @@ describe('ReevaluacionMedicaComponent', () => {
             obtenerSignosVitales: () => of({ data: { parametros: [parametro_fc] } }),
           },
         },
+        DocumentoVisorService,
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ReevaluacionMedicaComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('detalle', mockDetalle);
+    fixture.componentRef.setInput('evaluacion_form', evaluacion_form);
+    fixture.componentRef.setInput('evaluacion_inicial', evaluacion_form);
+    fixture.componentRef.setInput('tipos_reevaluacion', [{
+      id: 1,
+      codigo: 'RE001',
+      nombre: 'Programada',
+      finalidad: null,
+    }]);
     fixture.detectChanges();
   });
 
@@ -141,7 +162,12 @@ describe('ReevaluacionMedicaComponent', () => {
   });
 
   it('should add and remove ordenes', () => {
-    component.agregar_orden();
+    component.ordenes.set([{
+      numero: 1,
+      tipo: 'Laboratorio',
+      descripcion: 'Hemograma',
+      estado: 'Pendiente',
+    }]);
     expect(component.ordenes().length).toBe(1);
 
     component.eliminar_orden(0);

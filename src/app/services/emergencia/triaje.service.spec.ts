@@ -73,9 +73,9 @@ describe('TriajeService', () => {
   });
 
   it('loads an attention detail using the attention id query parameter', async () => {
-    const responsePromise = firstValueFrom(service.obtener_contexto_medico(101));
+    const responsePromise = firstValueFrom(service.obtener_datos_atencion_medica(101));
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/contexto_medico`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/datos_atencion_medica`,
     );
 
     expect(request.request.method).toBe('GET');

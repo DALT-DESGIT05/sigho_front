@@ -1,6 +1,7 @@
 ﻿import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../../environments/environments';
@@ -164,6 +165,36 @@ describe('AtencionMedicaComponent', () => {
     expect(element.querySelector('app-badge .purple')?.textContent?.trim()).toBe(
       'En espera de resultados',
     );
+  });
+
+  it('updates the row state from the start-attention response before navigating', () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.ejecutar_accion({
+      action: 'atender',
+      row: atenciones[0],
+    } as never);
+
+    const request = httpTesting.expectOne(
+      `${environment.baseUrl}v1/emergencia/atencion/iniciar`,
+    );
+    request.flush({
+      data: {
+        atencion_id: 1,
+        iniciada: true,
+        estado_codigo: 'SIAT_03',
+        estado_nombre: 'En atención',
+        fecha_hora_llamada_med: '2026-11-05 10:15:00',
+      },
+    });
+
+    expect(fixture.componentInstance.atenciones()[0]).toMatchObject({
+      estado_codigo: 'SIAT_03',
+      estado_nombre: 'En atención',
+      fecha_hora_llamada_med: '2026-11-05 10:15:00',
+    });
+    expect(router.navigate).toHaveBeenCalledWith(['/emergencia/atencion-medica', 1]);
   });
 });
 

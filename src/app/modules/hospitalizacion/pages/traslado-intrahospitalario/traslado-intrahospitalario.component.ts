@@ -190,7 +190,7 @@ export class TrasladoIntrahospitalarioComponent {
       return;
     }
 
-    this.triajeService.obtener_contexto_medico(paciente.atencion_id, false).subscribe({
+    this.triajeService.obtener_datos_atencion_medica(paciente.atencion_id, false).subscribe({
       next: (response) => {
         this.datosPaciente.set(response.data.paciente);
         this.datosAtencion.set(response.data);

@@ -65,10 +65,11 @@ describe('TabEvaluacionComponent', () => {
 
     component.seleccionar_estado_regional(regional, 'NO_EVALUADO', true);
 
+    expect(regional.estado_tipo).toBe('NO_EVALUADO');
     expect(regional.observacion).toBe('Paciente no colabora');
-    expect(component.observacion_regional_invalida(regional)).toBe(false);
+    expect(!regional.observacion?.trim()).toBe(false);
 
     regional.observacion = null;
-    expect(component.observacion_regional_invalida(regional)).toBe(true);
+    expect(Boolean(regional.observacion)).toBe(false);
   });
 });

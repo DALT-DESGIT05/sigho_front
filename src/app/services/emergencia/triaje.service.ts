@@ -185,7 +185,7 @@ export class TriajeService {
 
     return this.httpClient
       .get<ResponseInteface<AtencionTriaje[]>>(
-        `${this.baseUrl}v1/emergencia/atencion/seguimiento`,
+        `${this.baseUrl}v1/emergencia/atencion/listado`,
         { params, context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

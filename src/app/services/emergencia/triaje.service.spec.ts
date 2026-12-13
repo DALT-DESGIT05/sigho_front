@@ -128,7 +128,7 @@ describe('TriajeService', () => {
 
     const responsePromise = firstValueFrom(service.seguimiento(filtros));
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/listado`,
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('documento')).toBe('12345678');

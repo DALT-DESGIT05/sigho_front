@@ -122,8 +122,9 @@ describe('PacientesTriajeComponent', () => {
     httpTesting
       .expectOne(
         (request) =>
-          request.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento` &&
-          request.params.get('limite') === '50',
+          request.url === `${environment.baseUrl}v1/emergencia/atencion/listado` &&
+          request.params.get('page') === '1' &&
+          request.params.get('per_page') === '25',
       )
       .flush({ data: seguimientos });
     fixture.detectChanges();
@@ -192,7 +193,7 @@ describe('PacientesTriajeComponent', () => {
     component.consultar();
 
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/listado`,
     );
     expect(request.request.params.get('documento')).toBe('7021');
     expect(request.request.params.get('estado')).toBe('TRIADO');
@@ -201,7 +202,7 @@ describe('PacientesTriajeComponent', () => {
     request.flush({ data: [seguimientos[0]] });
     fixture.detectChanges();
 
-    expect(component.seguimientos()).toHaveLength(1);
+    expect(component.listado()).toHaveLength(1);
   });
 
   it('consults directly without confirmation when filters are provided', () => {
@@ -212,7 +213,7 @@ describe('PacientesTriajeComponent', () => {
     component.consultar(new Event('submit'));
 
     const request = httpTesting.expectOne(
-      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento`,
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/listado`,
     );
     request.flush({ data: [] });
   });
@@ -234,15 +235,16 @@ describe('PacientesTriajeComponent', () => {
       prioridad: 'II',
       personal: 'RAMÍREZ SOTO LUIS',
     }));
-    component.seguimientos.set([]);
+    component.listado.set([]);
 
     component.limpiar_consulta();
 
     httpTesting
       .expectOne(
         (request) =>
-          request.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento` &&
-          request.params.get('limite') === '50',
+          request.url === `${environment.baseUrl}v1/emergencia/atencion/listado` &&
+          request.params.get('page') === '1' &&
+          request.params.get('per_page') === '25',
       )
       .flush({ data: seguimientos });
 
@@ -255,7 +257,7 @@ describe('PacientesTriajeComponent', () => {
       personal: '',
       limite: 50,
     });
-    expect(component.seguimientos()).toEqual(seguimientos);
+    expect(component.listado()).toEqual(seguimientos);
   });
 
   it('shows priority and tracking status badges', () => {
@@ -286,7 +288,7 @@ describe('PacientesTriajeComponent', () => {
       '.table-actions app-button button',
     );
 
-    expect(action_buttons).toHaveLength(2);
+    expect(action_buttons).toHaveLength(4);
     expect(Array.from(action_buttons).map((button) => button.getAttribute('title'))).toEqual(
       expect.arrayContaining(['Triar', 'Ver ticket']),
     );
@@ -335,8 +337,9 @@ describe('PacientesTriajeComponent', () => {
     httpTesting
       .expectOne(
         (request) =>
-          request.url === `${environment.baseUrl}v1/emergencia/atencion/seguimiento` &&
-          request.params.get('limite') === '50',
+          request.url === `${environment.baseUrl}v1/emergencia/atencion/listado` &&
+          request.params.get('page') === '1' &&
+          request.params.get('per_page') === '25',
       )
       .flush({ data: seguimientos });
     component.cerrar_modal_triaje();

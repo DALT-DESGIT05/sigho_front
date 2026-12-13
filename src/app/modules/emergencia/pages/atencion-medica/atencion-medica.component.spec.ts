@@ -167,6 +167,36 @@ describe('AtencionMedicaComponent', () => {
     );
   });
 
+  it('loads the medical queue with its default pagination and forced state', () => {
+    fixture.componentInstance.cargar_cola_medica();
+
+    const request = httpTesting.expectOne(
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/listado_medico`,
+    );
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('estado')).toBe('ATENCION_MEDICA');
+    expect(request.request.params.get('page')).toBe('1');
+    expect(request.request.params.get('per_page')).toBe('25');
+
+    request.flush({ data: { data: [], current_page: 1, per_page: 25, total: 0 } });
+  });
+
+  it('requests the selected medical queue page', () => {
+    fixture.componentInstance.al_cambiar_pagina('http://localhost/emergencia/atencion-medica?page=2');
+
+    const request = httpTesting.expectOne(
+      (candidate) => candidate.url === `${environment.baseUrl}v1/emergencia/atencion/listado_medico`,
+    );
+
+    expect(fixture.componentInstance.pagina_actual()).toBe(2);
+    expect(request.request.params.get('estado')).toBe('ATENCION_MEDICA');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('per_page')).toBe('25');
+
+    request.flush({ data: { data: [], current_page: 2, per_page: 25, total: 0 } });
+  });
+
   it('updates the row state from the start-attention response before navigating', () => {
     const router = TestBed.inject(Router);
     vi.spyOn(router, 'navigate').mockResolvedValue(true);

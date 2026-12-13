@@ -12,24 +12,19 @@ const MAPA_ESTADOS_TRIAJE: Readonly<Record<string, EstadoAtencionVisual>> = {
     descripcion: 'Etapa de triaje finalizada satisfactoriamente.',
   },
   REEV: {
-    clase: 'warning',
+    clase: 'danger',
     texto_fallback: 'Requiere reevaluación',
     descripcion: 'El paciente necesita una nueva revisión en triaje.',
   },
   PTRI: {
-    clase: 'secondary',
+    clase: 'warning',
     texto_fallback: 'Por triar',
     descripcion: 'Caso pendiente de clasificación en triaje.',
   },
   ANU: {
-    clase: 'danger',
+    clase: 'secondary',
     texto_fallback: 'Anulado',
     descripcion: 'Registro de triaje anulado.',
-  },
-  SIAT_10: {
-    clase: 'danger',
-    texto_fallback: 'Anulado',
-    descripcion: 'Atención anulada.',
   },
 };
 

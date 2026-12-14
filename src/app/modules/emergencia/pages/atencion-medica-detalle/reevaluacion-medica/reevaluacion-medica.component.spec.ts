@@ -2,10 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { EvaluacionMedicaData } from '../../../../../interfaces/emergencia/evaluacion.interface';
 import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import { ControlVitalHistorial } from '../../../../../interfaces/emergencia/signos-vitales.interface';
 import { DetalleAtencionResponse } from '../../../../../interfaces/emergencia/triaje.interface';
 import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
+import { DocumentoVisorService } from '../../../../../services/documento-visor.service';
 import { ReevaluacionMedicaComponent } from './reevaluacion-medica.component';
 
 describe('ReevaluacionMedicaComponent', () => {
@@ -93,6 +95,7 @@ describe('ReevaluacionMedicaComponent', () => {
 
   const ultimo_control: ControlVitalHistorial = {
     id_control_vital: 1,
+    id_eva_medica: null,
     fecha_hora: '30/11/2026 08:20',
     observaciones: null,
     origen_codigo: 'EMERGENCIA',
@@ -109,12 +112,25 @@ describe('ReevaluacionMedicaComponent', () => {
     }],
   };
 
+  const evaluacion_vacia: EvaluacionMedicaData = {
+    tiempo_enfermedad: '',
+    motivo_consulta: '',
+    anamnesis: '',
+    examen_regional: '',
+    signos_y_sintomas: '',
+    relato: '',
+    plan_tratamiento: '',
+    tipo_reg_evaluac: 1,
+    condi_evolutiva: undefined,
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReevaluacionMedicaComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        DocumentoVisorService,
         {
           provide: CatalogoEmergenciaService,
           useValue: {
@@ -127,6 +143,11 @@ describe('ReevaluacionMedicaComponent', () => {
     fixture = TestBed.createComponent(ReevaluacionMedicaComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('detalle', mockDetalle);
+    fixture.componentRef.setInput('evaluacion_form', evaluacion_vacia);
+    fixture.componentRef.setInput('evaluacion_inicial', evaluacion_vacia);
+    fixture.componentRef.setInput('tipos_reevaluacion', [
+      { id: 1, codigo: 'PROG', nombre: 'Programada', finalidad: null },
+    ]);
     fixture.detectChanges();
   });
 
@@ -140,12 +161,16 @@ describe('ReevaluacionMedicaComponent', () => {
     expect(component.diagnosticos_registrados()).toEqual([]);
   });
 
-  it('should add and remove ordenes', () => {
-    component.agregar_orden();
-    expect(component.ordenes().length).toBe(1);
+  it('should remove an orden and renumber the remaining ones', () => {
+    component.ordenes.set([
+      { numero: 1, tipo: 'Laboratorio', descripcion: 'Hemograma', estado: 'Pendiente' },
+      { numero: 2, tipo: 'Imagen', descripcion: 'Radiografía de tórax', estado: 'Pendiente' },
+    ]);
 
     component.eliminar_orden(0);
-    expect(component.ordenes().length).toBe(0);
+    expect(component.ordenes().length).toBe(1);
+    expect(component.ordenes()[0].numero).toBe(1);
+    expect(component.ordenes()[0].descripcion).toBe('Radiografía de tórax');
   });
 
   it('should classify the latest vital sign using database ranges', () => {

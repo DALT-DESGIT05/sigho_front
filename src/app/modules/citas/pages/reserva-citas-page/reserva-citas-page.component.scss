@@ -74,7 +74,8 @@
   }
 
   &__afiliado {
-    width: 100%;
+    flex: 0 1 calc((100% - 3rem) / 4);
+    min-width: 0;
     max-width: 410px;
   }
 
@@ -186,7 +187,17 @@
   }
 }
 
+@media (max-width: 1199.98px) {
+  .reserva-citas__afiliado {
+    flex-basis: calc((100% - 1rem) / 2);
+  }
+}
+
 @media (max-width: 575.98px) {
+
+  .reserva-citas__afiliado {
+    flex-basis: 100%;
+  }
 
   .reserva-citas__alert-indicacion {
     width: 100%;

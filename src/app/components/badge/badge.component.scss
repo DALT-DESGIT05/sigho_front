@@ -39,9 +39,9 @@
 }
 
 .warning {
-  color: var(--palette-warning-800) !important;
+  color: var(--palette-warning-text) !important;
   background-color: var(--palette-warning-100);
-  border: 1px solid var(--palette-warning-300);
+  border: 1px solid var(--palette-warning-200);
 }
 
 .secondary {

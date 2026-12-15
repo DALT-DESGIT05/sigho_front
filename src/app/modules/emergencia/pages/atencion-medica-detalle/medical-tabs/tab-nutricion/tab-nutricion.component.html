@@ -27,21 +27,45 @@
   titulo="Registrar orden de Dieta / Nutrición"
   icon="fa-solid fa-apple-whole"
   size="xl"
+  dialogClass="modal-nutricion"
   [showFooter]="true"
   [footerEstandar]="true"
 >
-  <div class="nutricion-form row g-2">
-    <div class="col-md-6">
-      <app-select label="Prioridad" size="sm" [requerido]="true"
-        [apiItems]="prioridades_orden().slice()" valueField="prioridad_id" labelField="nombre"
-        [searchable]="true" [selectedValue]="prioridad_id()"
-        (selectedValueChange)="prioridad_id.set($event === null ? null : +$event)" />
+  <div class="nutricion-patient-summary">
+    <app-summary-card-group-1
+      titulo=""
+      [itemCabecera]="paciente_cabecera()"
+      [itemsIzquierda]="paciente_izquierda()"
+      [itemsCabeceraFilas]="paciente_cabecera_filas()"
+      [itemsCentro]="paciente_centro()"
+      [itemsDerecha]="paciente_derecha()"
+    />
+    <div class="nutricion-allergy-summary" [class.has-allergies]="alergias().length > 0">
+      <i [class]="alergias().length ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-check'" aria-hidden="true"></i>
+      @if (alergias().length) {
+        <strong>Alérgico a:</strong>
+        @for (alergia of alergias(); track alergia.alergia_id) {
+          <span>{{ alergia.sustancia_nombre }} ({{ alergia.gravedad_nombre }})</span>
+        }
+      } @else {
+        <strong>Sin alergias registradas</strong>
+      }
     </div>
-    <div class="col-md-6">
-      <app-select label="Tipo de orden nutricional" size="sm" [requerido]="true"
-        [apiItems]="catalogos()?.tipos_orden_nutricional ?? []" valueField="id_tipo_ord_nut" labelField="nombre"
-        [searchable]="true" [selectedValue]="tipo_orden_id()"
-        (selectedValueChange)="tipo_orden_id.set($event === null ? null : +$event)" />
+  </div>
+  <div class="nutricion-form row g-2">
+    <div class="col-12 nutricion-order-header">
+      <div>
+        <app-select label="Prioridad" size="sm" [requerido]="true"
+          [apiItems]="prioridades_orden().slice()" valueField="prioridad_id" labelField="nombre"
+          [searchable]="true" [selectedValue]="prioridad_id()"
+          (selectedValueChange)="prioridad_id.set($event === null ? null : +$event)" />
+      </div>
+      <div>
+        <app-select label="Tipo de orden nutricional" size="sm" [requerido]="true"
+          [apiItems]="catalogos()?.tipos_orden_nutricional ?? []" valueField="id_tipo_ord_nut" labelField="nombre"
+          [searchable]="true" [selectedValue]="tipo_orden_id()"
+          (selectedValueChange)="tipo_orden_id.set($event === null ? null : +$event)" />
+      </div>
     </div>
     <div class="col-12">
       <div class="nutricion-section-title">
@@ -49,46 +73,28 @@
         <span>Detalle de la orden</span>
       </div>
     </div>
-    <div class="col-md-4">
-      <app-select
-        label="Tipo de dieta"
-        [requerido]="true"
-        size="sm"
-         [options]="tipos_dieta()"
-         [selectedValue]="tipo_dieta()"
-        (selectedValueChange)="actualizar_valor('tipo_dieta', $event)"
-      />
+    <div class="col-12 nutricion-detail-selects">
+      <div><app-select label="Tipo de dieta" [requerido]="true" size="sm" [options]="tipos_dieta()"
+        [selectedValue]="tipo_dieta()" (selectedValueChange)="actualizar_valor('tipo_dieta', $event)" /></div>
+      <div><app-select label="Consistencia" [requerido]="true" size="sm" [options]="consistencias()"
+        [selectedValue]="consistencia()" (selectedValueChange)="actualizar_valor('consistencia', $event)" /></div>
+      <div><app-select label="Vía de administración" [requerido]="true" size="sm" [options]="vias_administracion()"
+        [selectedValue]="via_administracion()" (selectedValueChange)="actualizar_valor('via_administracion', $event)" /></div>
+      <div><app-select label="Textura" size="sm" [options]="texturas()" [selectedValue]="textura()"
+        (selectedValueChange)="actualizar_valor('textura', $event)" /></div>
     </div>
-    <div class="col-md-4">
-      <app-select
-        label="Consistencia"
-        [requerido]="true"
+    <div class="col-12 nutricion-calculation-primary">
+      <div>
+      <app-input-text
+        label="Peso de referencia (kg)"
+        type="number"
         size="sm"
-         [options]="consistencias()"
-        [selectedValue]="consistencia()"
-        (selectedValueChange)="actualizar_valor('consistencia', $event)"
+        [required]="true"
+        [value]="peso_referencia()"
+        (valueChange)="actualizar_parametro_calculo('peso_referencia', $event)"
       />
-    </div>
-    <div class="col-md-4">
-      <app-select
-        label="Vía de administración"
-        [requerido]="true"
-        size="sm"
-         [options]="vias_administracion()"
-        [selectedValue]="via_administracion()"
-        (selectedValueChange)="actualizar_valor('via_administracion', $event)"
-      />
-    </div>
-    <div class="col-md-4">
-      <app-select
-        label="Textura"
-        size="sm"
-         [options]="texturas()"
-        [selectedValue]="textura()"
-        (selectedValueChange)="actualizar_valor('textura', $event)"
-      />
-    </div>
-    <div class="col-md-4">
+      </div>
+      <div>
       <app-input-text
         label="Caloría indicada (Kcal/día)"
         type="number"
@@ -96,69 +102,148 @@
         [value]="caloria_indicada()"
         (valueChange)="actualizar_caloria($event)"
       />
-    </div>
-    <div class="col-md-4">
+      </div>
+      <div>
+        <app-input-text
+          label="Factor proteico (g/kg/día)"
+          type="number"
+          size="sm"
+          min="0.8"
+          max="2.0"
+          step="0.1"
+          [allowNegative]="false"
+          [invalid]="factor_proteico_error() !== null"
+          [value]="factor_proteico()"
+          (valueChange)="actualizar_parametro_calculo('factor_proteico', $event)"
+          (blur)="normalizar_factor_proteico()"
+        />
+      </div>
+      <div>
+      <app-input-text
+        label="Grasas (% de kcal)"
+        type="number"
+        size="sm"
+        min="20"
+        max="40"
+        step="1"
+        [allowNegative]="false"
+        [invalid]="grasas_porcentaje_error() !== null"
+        [value]="grasas_porcentaje()"
+        (valueChange)="actualizar_parametro_calculo('grasas_porcentaje', $event)"
+        (blur)="normalizar_grasas_porcentaje()"
+      />
+      </div>
+      <div>
       <app-select
         label="Distribución"
         size="sm"
          [options]="distribuciones()"
         [selectedValue]="distribucion()"
-        (selectedValueChange)="actualizar_valor('distribucion', $event)"
+        (selectedValueChange)="actualizar_distribucion_principal($event)"
       />
+      </div>
     </div>
-    <div class="col-md-3">
-      <app-input-text label="Proteínas (g/día)" type="number" size="sm" [value]="proteinas()" (valueChange)="proteinas.set($event == null ? '' : '' + $event)" />
+    <div class="col-12 nutricion-calculation-secondary">
+      <div>
+        <app-input-text
+          label="Densidad energética (kcal/ml)"
+          type="number"
+          size="sm"
+          [value]="densidad_energetica()"
+          (valueChange)="actualizar_parametro_calculo('densidad_energetica', $event)"
+        />
+      </div>
+      <div class="nutricion-protein-result">
+        <app-input-text
+          label="Proteínas requeridas (g/día)"
+          type="number"
+          size="sm"
+          [readonly]="true"
+          [value]="proteinas_requeridas() === null ? '' : (proteinas_requeridas()! | number:'1.1-1')"
+        />
+      </div>
     </div>
-    <div class="col-md-3">
-      <app-input-text label="Carbohidratos (g/día)" type="number" size="sm" [value]="carbohidratos()" (valueChange)="carbohidratos.set($event == null ? '' : '' + $event)" />
-    </div>
-    <div class="col-md-3">
-      <app-input-text label="Grasas (g/día)" type="number" size="sm" [value]="grasas()" (valueChange)="grasas.set($event == null ? '' : '' + $event)" />
-    </div>
-    <div class="col-md-3">
-      <app-input-text label="Volumen (ml/día)" type="number" size="sm" [value]="volumen()" (valueChange)="volumen.set($event == null ? '' : '' + $event)" />
+    <div class="col-12">
+      <div class="nutricion-manual-toggle">
+        <app-check
+          label="Editar resultados nutricionales"
+          size="sm"
+          [checked]="edicion_manual_calculos()"
+          [disabled]="calculo_nutricional() === null"
+          (checkedChange)="alternar_edicion_manual_calculos($event)"
+        />
+      </div>
+      @if (edicion_manual_calculos()) {
+        <div class="nutricion-manual-results">
+          <app-input-text label="Proteínas (g/día)" type="number" size="sm" min="0" [allowNegative]="false"
+            [value]="proteinas_manual()" (valueChange)="actualizar_resultado_manual('proteinas_manual', $event)" />
+          <app-input-text label="Carbohidratos (g/día)" type="number" size="sm" min="0" [allowNegative]="false"
+            [value]="carbohidratos_manual()" (valueChange)="actualizar_resultado_manual('carbohidratos_manual', $event)" />
+          <app-input-text label="Grasas (g/día)" type="number" size="sm" min="0" [allowNegative]="false"
+            [value]="grasas_manual()" (valueChange)="actualizar_resultado_manual('grasas_manual', $event)" />
+          <app-input-text label="Volumen de fórmula (ml/día)" type="number" size="sm" min="0" [allowNegative]="false"
+            [value]="volumen_manual()" (valueChange)="actualizar_resultado_manual('volumen_manual', $event)" />
+        </div>
+      } @else {
+        <div class="nutricion-results" [class.is-invalid]="calorias_diarias() > 0 && calculo_nutricional() === null">
+          <div><span>Proteínas</span><strong>{{ calculo_nutricional()?.proteinasGramos ?? 0 | number:'1.0-2' }} g/día</strong></div>
+          <div><span>Carbohidratos</span><strong>{{ calculo_nutricional()?.carbohidratosGramos ?? 0 | number:'1.0-2' }} g/día</strong></div>
+          <div><span>Grasas</span><strong>{{ calculo_nutricional()?.grasasGramos ?? 0 | number:'1.0-2' }} g/día</strong></div>
+          <div><span>Volumen de fórmula</span><strong>{{ calculo_nutricional()?.volumenMililitros === null || calculo_nutricional()?.volumenMililitros === undefined ? 'No calculado' : (calculo_nutricional()!.volumenMililitros | number:'1.0-0') + ' ml/día' }}</strong></div>
+        </div>
+      }
+      @if (calorias_diarias() > 0 && calculo_nutricional() === null) {
+        <div class="nutricion-calculation-error">Revise peso, calorías, factor proteico y porcentaje de grasas. La energía asignada no puede superar las calorías indicadas.</div>
+      }
     </div>
     <div class="col-12 nutricion-subsection">
       <div class="nutricion-subsection-header">
         <div class="nutricion-field-label">Distribución detallada de comidas</div>
-        <app-button action="create" texto="Agregar horario" color="indigo" size="xs" (clicked)="agregar_distribucion()" />
       </div>
-      @for (detalle of distribuciones_detalle(); track $index; let indice = $index) {
-        <div class="row g-2 nutricion-detail-row">
-          <div class="col-md-3">
-            <app-select label="Momento" size="sm" [searchable]="true"
-              [apiItems]="catalogos()?.momentos_comida ?? []" valueField="id_momento" labelField="nombre"
-              [selectedValue]="detalle.id_momento" (selectedValueChange)="actualizar_distribucion(indice, 'id_momento', $event)" />
-          </div>
-          <div class="col-md-2">
-            <app-input-date label="Hora" type="time" size="sm" [value]="detalle.hora_programada"
-              (valueChange)="actualizar_distribucion(indice, 'hora_programada', $event)" />
-          </div>
-          <div class="col-md-2">
-            <app-input-text label="Calorías (%)" type="number" size="sm" [value]="detalle.porcentaje_caloria"
-              (valueChange)="actualizar_distribucion(indice, 'porcentaje_caloria', $event)" />
-          </div>
-          <div class="col-md-4">
-            <app-input-text label="Observación" size="sm" [value]="detalle.observacion"
-              (valueChange)="actualizar_distribucion(indice, 'observacion', $event)" />
-          </div>
-          <div class="col-md-1 nutricion-delete">
-            <app-button action="delete" size="sm" [soloIcono]="true" title="Quitar horario" (clicked)="eliminar_distribucion(indice)" />
-          </div>
+      @for (detalle of distribuciones_detalle(); track detalle.id_param_distri; let indice = $index) {
+        <div class="nutricion-param-row">
+          <app-input-text label="Momento" size="sm" [value]="detalle.nombre"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'nombre', $event)" />
+          <app-input-date label="Hora" type="time" size="sm" [value]="detalle.hora_programada"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'hora_programada', $event)" />
+          <app-input-text label="Porcentaje (%)" type="number" size="sm" [value]="detalle.porcentaje_caloria"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'porcentaje_caloria', $event)" />
+          <app-input-text label="Calorías (kcal)" type="number" size="sm" [value]="calorias_de_distribucion(detalle)"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'calorias', $event)" />
+          <app-input-text label="Proteínas (g)" type="number" size="sm" [value]="proteinas_de_distribucion(detalle)"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'proteinas', $event)" />
+          <app-input-text label="Carbohidratos (g)" type="number" size="sm" [value]="carbohidratos_de_distribucion(detalle)"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'carbohidratos', $event)" />
+          <app-input-text label="Grasas (g)" type="number" size="sm" [value]="grasas_de_distribucion(detalle)"
+            (valueChange)="actualizar_parametro_distribucion(indice, 'grasas', $event)" />
         </div>
+      }
+      @if (distribuciones_detalle().length) {
+        @if (porcentaje_distribuido() === 100) {
+          <div class="nutricion-calorie-summary is-valid">
+            <span><strong>Correcto:</strong> Suma de distribución: {{ porcentaje_distribuido() | number:'1.0-2' }}% — correcta</span>
+          </div>
+        } @else {
+          <div class="nutricion-calorie-summary is-over">
+            <span><strong>Incorrecto:</strong> Suma de distribución: {{ porcentaje_distribuido() | number:'1.0-2' }}% — debe ser exactamente 100%</span>
+          </div>
+        }
+      }
+      @if (!distribuciones_detalle().length) {
+        <div class="nutricion-calculation-error">La distribución seleccionada no tiene parámetros configurados.</div>
       }
     </div>
     <div class="col-12">
       <div class="nutricion-field-label">Restricciones / Modificaciones</div>
-      <app-auto-complete
-        #restriccionAutocomplete
-        placeholder="Buscar y agregar una restricción"
+      <app-select
+        class="w-100"
+        placeholder="-- Agregar restricción --"
+        searchPlaceholder="Buscar restricción..."
         size="sm"
-        labelKey="nombre"
-        valueKey="id_restriccion"
-        [debounceTime]="0"
-        [dataSource]="buscar_restricciones"
-        (optionSelected)="agregar_restriccion($event); restriccionAutocomplete.clear()"
+        [searchable]="true"
+        [options]="restricciones_disponibles()"
+        [selectedValue]="restriccion_por_agregar()"
+        (selectedValueChange)="agregar_restriccion($event)"
       />
       <div class="nutricion-compact-table nutricion-compact-table--restricciones">
         @if (restricciones_seleccionadas().length) {
@@ -183,15 +268,15 @@
     </div>
     <div class="col-12">
       <div class="nutricion-field-label">Suplementos</div>
-      <app-auto-complete
-        #suplementoAutocomplete
-        placeholder="Buscar y agregar un suplemento"
+      <app-select
+        class="w-100"
+        placeholder="-- Agregar suplemento --"
+        searchPlaceholder="Buscar suplemento..."
         size="sm"
-        labelKey="nombre"
-        valueKey="id_suplemento"
-        [debounceTime]="0"
-        [dataSource]="buscar_suplementos"
-        (optionSelected)="agregar_suplemento($event); suplementoAutocomplete.clear()"
+        [searchable]="true"
+        [options]="suplementos_disponibles()"
+        [selectedValue]="suplemento_por_agregar()"
+        (selectedValueChange)="agregar_suplemento($event)"
       />
       <div class="nutricion-compact-table nutricion-compact-table--suplementos">
         @if (suplementos_seleccionados().length) {
@@ -232,6 +317,6 @@
   </div>
   <div modal-footer>
     <app-button modal-footer-close action="close" size="sm" (clicked)="cerrar_modal()" />
-     <app-button texto="Registrar" action="save" color="primary" size="sm" [disabled]="guardando()" (clicked)="guardar_orden()" />
+     <app-button texto="Registrar" action="save" color="primary" size="sm" [disabled]="guardando() || !distribucion_valida() || !calculo_nutricional_valido()" (clicked)="guardar_orden()" />
   </div>
 </app-modal>

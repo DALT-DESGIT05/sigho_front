@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { environment } from '../../../../../../environments/environments';
+import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { AlergiaContexto } from '../../../../../interfaces/emergencia/alergia.interface';
 import { UtilService } from '../../../../../services/util.service';
 import { AntecedentesAlergiasComponent } from './antecedentes-alergias.component';
@@ -11,6 +12,7 @@ describe('AntecedentesAlergiasComponent', () => {
   let fixture: ComponentFixture<AntecedentesAlergiasComponent>;
   let component: AntecedentesAlergiasComponent;
   let httpTesting: HttpTestingController;
+  let dialogOpenSpy: ReturnType<typeof vi.spyOn>;
   let utilServiceMock: {
     confirmar_accion: ReturnType<typeof vi.fn>;
     confirmar_eliminacion: ReturnType<typeof vi.fn>;
@@ -54,6 +56,7 @@ describe('AntecedentesAlergiasComponent', () => {
   };
 
   beforeEach(async () => {
+    dialogOpenSpy = vi.spyOn(AlertDialogComponent.prototype, 'open').mockResolvedValue(true);
     utilServiceMock = {
       confirmar_accion: vi.fn().mockResolvedValue(true),
       confirmar_eliminacion: vi.fn().mockResolvedValue(true),
@@ -87,13 +90,17 @@ describe('AntecedentesAlergiasComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => httpTesting.verify());
+  afterEach(() => {
+    httpTesting.verify();
+    vi.restoreAllMocks();
+  });
 
   it('uses standard shared form controls without app-input-group and filters registered substances', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector('app-input-group')).toBeNull();
-    expect(element.querySelectorAll('app-select')).toHaveLength(4);
+    expect(element.querySelectorAll('app-auto-complete')).toHaveLength(3);
+    expect(element.querySelectorAll('app-select')).toHaveLength(1);
     expect(element.querySelectorAll('app-input-text')).toHaveLength(2);
     expect(element.querySelectorAll('app-input-date')).toHaveLength(1);
     expect(element.querySelectorAll('app-text-area')).toHaveLength(1);
@@ -110,7 +117,7 @@ describe('AntecedentesAlergiasComponent', () => {
     expect(component.error_campo('sustancia_id')).toBe('Seleccione una sustancia.');
     expect(component.error_campo('gravedad_id')).toBe('Seleccione la gravedad.');
     expect(component.error_campo('reaccion')).toBe('Ingrese la reacción producida.');
-    expect(utilServiceMock.confirmar_accion).not.toHaveBeenCalled();
+    expect(dialogOpenSpy).not.toHaveBeenCalled();
 
     component.actualizarTexto('edad_reaccion', '200');
     component.actualizarTexto('fecha_ultima_reaccion', '2999-01-01');
@@ -127,7 +134,7 @@ describe('AntecedentesAlergiasComponent', () => {
     component.actualizarTexto('descripcion_adicional', 'Sin hospitalización');
 
     const promesa = component.guardar();
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve));
 
     const postReq = httpTesting.expectOne(
       (request) =>
@@ -148,7 +155,7 @@ describe('AntecedentesAlergiasComponent', () => {
     postReq.flush({ data: contextoInicial, message: 'Alergia registrada.' });
     await promesa;
 
-    expect(utilServiceMock.confirmar_accion).toHaveBeenCalledTimes(1);
+    expect(dialogOpenSpy).toHaveBeenCalledTimes(1);
     expect(utilServiceMock.mostrar_alerta).toHaveBeenCalledWith('Alergia registrada.', 'success');
     expect(component.alergia_model().reaccion).toBe('');
   });
@@ -159,7 +166,7 @@ describe('AntecedentesAlergiasComponent', () => {
     expect(component.alergia_model().sustancia_id).toBe(10);
 
     const promesaDelete = component.eliminar(contextoInicial.alergias[0]);
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve));
 
     const deleteReq = httpTesting.expectOne(
       (request) =>

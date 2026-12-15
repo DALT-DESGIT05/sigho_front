@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { EvaluacionMedicaData } from '../../../../../interfaces/emergencia/evaluacion.interface';
 import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
 import { ControlVitalHistorial } from '../../../../../interfaces/emergencia/signos-vitales.interface';
-import { DetalleAtencionResponse, EvaluacionMedicaData } from '../../../../../interfaces/emergencia/triaje.interface';
+import { DetalleAtencionResponse } from '../../../../../interfaces/emergencia/triaje.interface';
 import { CatalogoEmergenciaService } from '../../../../../services/emergencia/catalogo-emergencia.service';
 import { DocumentoVisorService } from '../../../../../services/documento-visor.service';
 import { ReevaluacionMedicaComponent } from './reevaluacion-medica.component';
@@ -119,6 +120,8 @@ describe('ReevaluacionMedicaComponent', () => {
     signos_y_sintomas: '',
     relato: '',
     tipo_reg_evaluac: 2,
+    plan_tratamiento: '',
+    condi_evolutiva: undefined,
   };
 
   beforeEach(async () => {
@@ -166,17 +169,23 @@ describe('ReevaluacionMedicaComponent', () => {
     expect(component.diagnosticos_registrados()).toEqual([]);
   });
 
-  it('should add and remove ordenes', () => {
+  it('should remove an orden and renumber the remaining ones', () => {
     component.ordenes.set([{
       numero: 1,
       tipo: 'Laboratorio',
       descripcion: 'Hemograma',
       estado: 'Pendiente',
+    }, {
+      numero: 2,
+      tipo: 'Imagen',
+      descripcion: 'Radiografía de tórax',
+      estado: 'Pendiente',
     }]);
-    expect(component.ordenes().length).toBe(1);
 
     component.eliminar_orden(0);
-    expect(component.ordenes().length).toBe(0);
+    expect(component.ordenes().length).toBe(1);
+    expect(component.ordenes()[0].numero).toBe(1);
+    expect(component.ordenes()[0].descripcion).toBe('Radiografía de tórax');
   });
 
   it('should classify the latest vital sign using database ranges', () => {

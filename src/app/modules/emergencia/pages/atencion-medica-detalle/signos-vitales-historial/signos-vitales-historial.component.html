@@ -1,10 +1,10 @@
 @if (!soloModal()) {
 <div class="vitales-layout" [class.vitales-layout--sin-grafico]="!mostrarGrafico()">
-  <div class="vitales-tabla-col">
-    <div class="vitales-strip-card">
-      <div class="vitales-strip__header">
-        <span class="vitales-strip__title">Signos Vitales</span>
-        @if (registroActivo(); as reg) {
+    <div class="vitales-tabla-col">
+     <fieldset class="vitales-strip-card clinical-section-card">
+       <legend>Signos Vitales</legend>
+       <div class="vitales-strip__header">
+         @if (registroActivo(); as reg) {
           <span class="vitales-strip__sub">
             <span class="vitales-strip__origin">{{ reg.origen_nombre || 'Atención' }}</span>
             <span>{{ formatearFecha(reg.fecha_hora) }} · {{ formatearHora(reg.fecha_hora) }} (Última toma de signos vitales)</span>
@@ -14,16 +14,16 @@
         } @else {
           <span class="vitales-strip__sub">Sin registros</span>
         }
-      </div>
+       </div>
 
       <div class="vitales-strip">
         @if (registroActivo(); as reg) {
         <div class="vitales-tiles">
           <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'TEMP')">
             <span class="vitales-tile__label">T°</span>
-            <strong class="vitales-tile__val">{{ valor(reg.detalles, 'TEMP') ?? '-' }} °C</strong>
-          </div>
-          <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'PA', 'PAS')">
+             <strong class="vitales-tile__val">{{ valor(reg.detalles, 'TEMP') ?? '-' }} °C</strong>
+           </div>
+           <div class="vitales-tile" [ngClass]="'vitales-tile--' + colorAlerta(reg.detalles, 'PA', 'PAS')">
             <span class="vitales-tile__label">PA</span>
             <strong class="vitales-tile__val">{{ valor(reg.detalles, 'PA', 'PAS') ?? '-' }}/{{ valor(reg.detalles, 'PA', 'PAD') ?? '-' }}</strong>
           </div>
@@ -49,12 +49,12 @@
           </div>
           <div class="vitales-tile" [ngClass]="'vitales-tile--' + imcColorFila(reg)">
             <span class="vitales-tile__label">IMC</span>
-            <strong class="vitales-tile__val">
-              {{ imcFila(reg) }}{{ imcCategoriaFila(reg) ? ' - ' + imcCategoriaFila(reg) : '' }}
-            </strong>
+           <strong class="vitales-tile__val">
+             {{ imcFila(reg) }}{{ imcCategoriaFila(reg) ? ' - ' + imcCategoriaFila(reg) : '' }}
+           </strong>
           </div>
         </div>
-      }
+       }
 
       <div class="vitales-strip__actions">
         @if (mostrarGrafico()) {
@@ -68,18 +68,6 @@
           (clicked)="abrirModalGrafico()"
         />
         }
-        @if (mostrarEditar() && registroActivo(); as reg) {
-          <app-button
-            action="edit"
-            color="fap"
-            variant="outline"
-            size="md"
-            [soloIcono]="true"
-            title="Editar registro actual"
-            [disabled]="!habilitado() || guardando()"
-            (clicked)="editar_registro(reg)"
-          />
-        }
         <app-button
           action="create"
           color="fap"
@@ -90,10 +78,10 @@
           [disabled]="!habilitado()"
           (clicked)="abrir_modal()"
         />
-      </div>
-      </div>
+       </div>
+       </div>
+     </fieldset>
     </div>
-  </div>
 
   @if (mostrarGrafico()) {
     <div class="vitales-grafico-col">
@@ -165,14 +153,6 @@
 <ng-template #accionesTpl let-fila>
   <div class="d-flex justify-content-center gap-1">
     <app-button
-      action="edit"
-      size="xs"
-      [soloIcono]="true"
-      title="Editar signos vitales"
-      [disabled]="!habilitado() || guardando()"
-      (clicked)="editar_registro(fila)"
-    />
-    <app-button
       action="delete"
       size="xs"
       [soloIcono]="true"
@@ -195,6 +175,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="Temperatura (°C)"
+        [required]="requiereSignosCompletos()"
         type="number"
         suffix="°C"
         [value]="temperatura"
@@ -214,6 +195,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="PAS (mmHg)"
+        [required]="requiereSignosCompletos() || !!(paSistolica || paDiastolica)"
         type="number"
         suffix="mmHg"
         [value]="paSistolica"
@@ -233,6 +215,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="PAD (mmHg)"
+        [required]="requiereSignosCompletos() || !!(paSistolica || paDiastolica)"
         type="number"
         suffix="mmHg"
         [value]="paDiastolica"
@@ -252,6 +235,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="Sat. O₂ (%)"
+        [required]="requiereSignosCompletos()"
         type="number"
         suffix="%"
         [value]="saturacion"
@@ -271,6 +255,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="Fr. cardíaca (lpm)"
+        [required]="requiereSignosCompletos()"
         type="number"
         suffix="lpm"
         [value]="fc"
@@ -290,6 +275,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="Fr. respiratoria (rpm)"
+        [required]="requiereSignosCompletos()"
         type="number"
         suffix="rpm"
         [value]="fr"
@@ -309,6 +295,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="Peso (kg)"
+        [required]="requiereSignosCompletos()"
         type="number"
         suffix="kg"
         [step]="0.1"
@@ -322,6 +309,7 @@
     <div class="col-6 col-lg-3">
       <app-input-group
         label="Talla (cm)"
+        [required]="requiereSignosCompletos()"
         type="number"
         suffix="cm"
         [step]="0.1"
@@ -351,21 +339,14 @@
       </div>
     </div>
     <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center">
-        <label class="form-label mb-1" for="sv-observaciones">Observaciones</label>
-        <small class="text-muted" style="font-size: 0.72rem"
-          >{{ observaciones.length }} / 200</small
-        >
-      </div>
-      <input
-        type="text"
-        id="sv-observaciones"
-        class="form-control"
-        maxlength="200"
+      <app-input-group
+        label="Observaciones"
         placeholder="Observaciones adicionales opcionales..."
+        [maxlength]="200"
         [value]="observaciones"
-        (input)="actualizar_observaciones($event)"
+        (valueChange)="actualizar_campo_observaciones($event)"
       />
+      <small class="text-muted">{{ observaciones.length }} / 200</small>
     </div>
   </div>
   <div modal-footer>

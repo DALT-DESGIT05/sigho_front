@@ -23,9 +23,28 @@
   padding-right: 0.45rem;
 }
 
+.tab-enfermedad-v2 table th,
+.tab-enfermedad-v2 table td,
+.tab-enfermedad-v2 .v2-link-btn {
+  font-size: 0.75rem;
+}
+
 .tab-enfermedad-v2 table th:first-child,
 .tab-enfermedad-v2 table td:first-child {
   width: 28%;
+}
+
+.tab-enfermedad-v2 .toggle-all-header {
+  cursor: pointer;
+  user-select: none;
+}
+
+.tab-enfermedad-v2 .toggle-all-header:hover:not(.disabled) {
+  color: var(--palette-primary-fap);
+}
+
+.tab-enfermedad-v2 .toggle-all-header.disabled {
+  cursor: not-allowed;
 }
 
 .tab-enfermedad-v2 app-estado-clinico {
@@ -64,7 +83,7 @@
 
 .eva-extreme-badge {
   color: var(--palette-gray-600);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 

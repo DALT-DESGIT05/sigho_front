@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { EvaluacionMedicaData } from '../../../../../../interfaces/emergencia/triaje.interface';
 import { PaletteColor } from '../../../../../../interfaces/util.interface';
 
@@ -39,7 +39,6 @@ export class TabEnfermedadV2Component {
   readonly guardando = input(false);
   readonly mostrar_guardar = input(true);
 
-  readonly mostrarSeleccionarTodos = input(true);
   readonly estadoOcultaDetalle = input('CONSERVADO');
   readonly formulario = input<EvaluacionMedicaData | null>(null);
 
@@ -125,12 +124,6 @@ export class TabEnfermedadV2Component {
       .toUpperCase();
   }
 
-  readonly todo_conservado = computed(() => {
-    const lista = this.funciones();
-    const oculta = this.estadoOcultaDetalle();
-    return lista.length > 0 && lista.every((f) => f.estado === oculta);
-  });
-
   toggle_sintoma(sintoma: string): void {
     if (!this.habilitado()) return;
     this.sintomas_seleccionados.update((lista) =>
@@ -147,14 +140,14 @@ export class TabEnfermedadV2Component {
     return this.sintomas_seleccionados().includes(sintoma);
   }
 
-  seleccionar_todo_conservado(): void {
+  seleccionar_todas_funciones(codigoEstado: string): void {
     if (!this.habilitado()) return;
     const oculta = this.estadoOcultaDetalle();
     this.funciones.update((lista) =>
       lista.map((item) => ({
         ...item,
-        estado: oculta,
-        observacion: '',
+        estado: codigoEstado,
+        observacion: codigoEstado === oculta ? '' : item.observacion,
       })),
     );
   }

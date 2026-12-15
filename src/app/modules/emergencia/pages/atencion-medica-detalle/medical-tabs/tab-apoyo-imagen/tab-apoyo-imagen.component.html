@@ -1,15 +1,22 @@
+@if (mostrarListado()) {
 <div class="tab-pane-content apoyo-diagnostico-pane">
   <div class="apoyo-imagen-categorias row g-2 mb-3">
     @for (categoria of categorias_apoyo_imagen; track categoria.id) {
       <div class="col-12 col-sm-6 col-lg">
         <button
           type="button"
-          class="apoyo-imagen-cat-btn"
+          class="orden-medica-card"
           [class.is-selected]="categoria_apoyo_imagen() === categoria.id"
           (click)="seleccionar_categoria(categoria.id)"
         >
-          <span class="apoyo-imagen-cat-label">{{ categoria.nombre }}</span>
-          <i [class]="categoria.icono" aria-hidden="true"></i>
+          <span class="orden-medica-card__icon">
+            <i [class]="categoria.icono" aria-hidden="true"></i>
+          </span>
+          <span class="orden-medica-card__divider" aria-hidden="true"></span>
+          <span class="orden-medica-card__content">
+            <span class="orden-medica-card__title">{{ categoria.nombre }}</span>
+            <span class="orden-medica-card__desc">Tipo de estudio</span>
+          </span>
         </button>
       </div>
     }
@@ -109,22 +116,56 @@
     </div>
   </div>
 </div>
+}
 
 <app-modal
   #modal
   title="Solicitud de imágenes"
   icon="fa-solid fa-x-ray"
-  size="lg"
+  size="xl"
+  dialogClass="apoyo-imagen-modal"
   [showFooter]="true"
   [footerEstandar]="true"
 >
   <div class="row g-3">
+    @if (modoMultiple()) {
+      <div class="col-12">
+        <div class="apoyo-imagen-categorias apoyo-imagen-categorias--modal">
+          @for (categoria of categorias_apoyo_imagen; track categoria.id) {
+            <button
+              type="button"
+              class="orden-medica-card"
+              [class.is-selected]="categoria_apoyo_imagen() === categoria.id"
+              (click)="seleccionar_categoria(categoria.id)"
+            >
+              <span class="orden-medica-card__icon">
+                <i [class]="categoria.icono" aria-hidden="true"></i>
+              </span>
+              <span class="orden-medica-card__divider" aria-hidden="true"></span>
+              <span class="orden-medica-card__content">
+                <span class="orden-medica-card__title">{{ categoria.nombre }}</span>
+                <span class="orden-medica-card__desc">Tipo de estudio</span>
+              </span>
+              @if (categoria_apoyo_imagen() === categoria.id) {
+                <span class="apoyo-imagen-cat-selected" aria-label="Categoría seleccionada">
+                  <i class="fa-solid fa-check" aria-hidden="true"></i>
+                  Seleccionada
+                </span>
+              }
+            </button>
+          }
+        </div>
+      </div>
+    }
     <div class="col-12 position-relative">
       @if (servicio_imagen_seleccionado()) {
         <app-label texto="Estudio de imágenes" [required]="true" color="primary" />
         <div class="selected-diagnostico">
           <strong>{{ servicio_imagen_seleccionado()!.codigo }}</strong>
-          <span>{{ servicio_imagen_seleccionado()!.nombre }}</span>
+          <span>
+            {{ servicio_imagen_seleccionado()!.nombre }}
+            · {{ categoria_apoyo_imagen_actual()?.nombre || 'Imágenes' }}
+          </span>
           <button
             type="button"
             class="btn-close"
@@ -147,7 +188,7 @@
           [menuMaxHeight]="320"
           [menuZIndex]="1080"
           [multilineOptions]="true"
-          size="md"
+           size="sm"
           (optionSelected)="seleccionar_servicio($event)"
         />
       }
@@ -160,7 +201,7 @@
         [options]="diagnosticosOptions()"
         [showEmptyOption]="true"
         emptyOptionLabel="-- Seleccione diagnóstico --"
-        size="md"
+         size="sm"
         [disabled]="!habilitado() || guardando()"
         [selectedValue]="diagnostico_apoyo_id()"
         (selectedValueChange)="actualizar_diagnostico($event)"
@@ -174,7 +215,7 @@
         [options]="prioridadesOptions()"
         [showEmptyOption]="true"
         emptyOptionLabel="-- Seleccione prioridad --"
-        size="md"
+         size="sm"
         [disabled]="true"
         [selectedValue]="prioridad_apoyo_id()"
         (selectedValueChange)="actualizar_prioridad($event)"
@@ -183,7 +224,7 @@
     <div class="col-12">
       <app-input-text
         label="Datos clínicos"
-        size="md"
+         size="sm"
         [maxlength]="2000"
         placeholder="Indicación clínica del estudio..."
         [value]="datos_clinicos_apoyo()"
@@ -194,7 +235,7 @@
     <div [class]="permite_contraste() ? 'col-md-8' : 'col-12'">
       <app-input-text
         label="Observación"
-        size="md"
+         size="sm"
         [maxlength]="2000"
         placeholder="Observación opcional..."
         [value]="observacion_apoyo()"
@@ -213,21 +254,53 @@
       </div>
     }
   </div>
+  @if (modoMultiple() && solicitudes_pendientes().length > 0) {
+    <div class="mt-3">
+      <app-label texto="Estudios agregados" color="primary" />
+      <div class="table-responsive estudios-agregados-table-wrapper">
+        <table class="table table-sm table-bordered align-middle mb-0 estudios-agregados-table">
+          <thead>
+            <tr>
+              <th scope="col">Diagnóstico</th>
+              <th scope="col">Prioridad</th>
+              <th scope="col">Datos clínicos</th>
+              <th scope="col">Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (solicitud of solicitudes_pendientes(); track solicitud.servicio_codigo) {
+              <tr>
+                <td>{{ solicitud.diagnostico_nombre || 'Diagnóstico no disponible' }}</td>
+                <td>{{ solicitud.prioridad_nombre || 'Prioridad no disponible' }}</td>
+                <td>{{ solicitud.datos_clinicos || 'Sin datos clínicos' }}</td>
+                <td>{{ solicitud.observacion || 'Sin observaciones' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
   <div modal-footer>
     <app-button modal-footer-close action="close" size="sm" (clicked)="cerrar_modal()" />
+    @if (modoMultiple()) {
+      <app-button
+        texto="Agregar estudio"
+        action="create"
+        color="secondary"
+        size="sm"
+        [disabled]="!servicio_imagen_seleccionado() || !prioridad_apoyo_id() || !diagnostico_apoyo_id()"
+        (clicked)="guardar()"
+      />
+    }
     <app-button
       texto="Guardar"
       action="save"
       color="primary"
       size="sm"
       [loading]="guardando()"
-      [disabled]="
-        !habilitado() ||
-        !servicio_imagen_seleccionado() ||
-        prioridad_apoyo_id() === null ||
-        diagnostico_apoyo_id() === null
-      "
-      (clicked)="guardar()"
+      [disabled]="modoMultiple() ? solicitudes_pendientes().length === 0 : (!habilitado() || !servicio_imagen_seleccionado() || prioridad_apoyo_id() === null || diagnostico_apoyo_id() === null)"
+      (clicked)="modoMultiple() ? guardar_todas() : guardar()"
     />
   </div>
 </app-modal>

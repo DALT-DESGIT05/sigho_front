@@ -16,10 +16,12 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ButtonComponent } from '../../../../../components/button/button.component';
+import { LabelComponent } from '../../../../../components/label/label.component';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
 import { InputDateComponent } from '../../../../../components/input-date/input-date.component';
 import { ModalComponent } from '../../../../../components/modal/modal.component';
 import { AltaPacienteService } from '../../../../../services/hospitalizacion/alta-paciente.service';
+import { TextAreaComponent } from '../../../../../components/text-area/text-area.component';
 import { DestinoEgreso } from '../../../../../interfaces/hospitalizacion/alta-paciente.interface';
 import {
   MotivoHospitalizacion,
@@ -29,7 +31,7 @@ import {
   TipoEstanciaHospitalizacion,
 } from '../../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { LoadingService } from '../../../../../services/loading.service';
-import { SelectComponent, SelectOption, SelectValue } from '../../../../../components/select/select.component';
+import { SelectOption, SelectValue } from '../../../../../components/select/select.component';
 import { TabItem, TabsComponent } from '../../../../../components/tabs/tabs.component';
 import { Diagnostico, TipoDiagnostico } from '../../../../../interfaces/emergencia/diagnostico.interface';
 import { CatalogoParametroClinico } from '../../../../../interfaces/emergencia/catalogo-emergencia.interface';
@@ -39,6 +41,7 @@ import { CatalogoEmergenciaService } from '../../../../../services/emergencia/ca
 import { estado_desde_maestro } from '../../../utils/rango-signo-vital.util';
 import {
   EvaluacionMedicaResumen,
+  EvaluacionMedicaHistorial,
   EvolucionMedica,
   EvolucionMedicaContexto,
 } from '../../../../../interfaces/emergencia/evolucion-medica.interface';
@@ -60,7 +63,7 @@ import {
 import { EvolucionMedicaService } from '../../../../../services/emergencia/evolucion-medica.service';
 import { EvaluacionService } from '../../../../../services/emergencia/evaluacion.service';
 import { UtilService } from '../../../../../services/util.service';
-import { MESSAGE_CONFIRMATION_DEFAULT, TITLE_MODAL } from '../../../../../config/constants';
+import { TITLE_MODAL } from '../../../../../config/constants';
 import { EmergencyPatientCardComponent } from '../emergency-patient-card/emergency-patient-card.component';
 import {
   DiagnosticoItemPayload,
@@ -92,6 +95,8 @@ export interface OrdenReevaluacion {
   descripcion: string;
   estado: string;
 }
+
+const TIPO_REEVALUACION_POR_DEFECTO = 'Evolución clínica';
 
 
 function formatearGruposPorEstado(items: readonly { estado: string; etiqueta: string }[]): string {
@@ -137,6 +142,7 @@ function formatearExamenesRegionales(
 
 interface EvolucionTimelineItem {
   id: string;
+  fecha_orden: string;
   tipo: 'MÉDICA' | 'INGRESO';
   tipo_etiqueta: string;
   fecha_hora: string;
@@ -154,8 +160,9 @@ interface EvolucionTimelineItem {
     CommonModule,
     AlertDialogComponent,
     ButtonComponent,
+    LabelComponent,
     ModalComponent,
-    SelectComponent,
+    TextAreaComponent,
     TabsComponent,
     EmergencyPatientCardComponent,
     TabDiagnosticosComponent,
@@ -227,6 +234,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
   readonly cargando_evoluciones = signal(false);
   readonly evaluacion_medica_resumen = signal<EvaluacionMedicaResumen | null>(null);
   readonly evoluciones = signal<EvolucionMedica[]>([]);
+  readonly evaluaciones_medicas = signal<EvaluacionMedicaHistorial[]>([]);
 
   private formatear_fecha_corta(valor: string | null | undefined): string {
     if (!valor) return '—';
@@ -239,8 +247,14 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
   readonly lista_evoluciones_timeline = computed<EvolucionTimelineItem[]>(() => {
     const medicoDefault = this.nombre_medico_tratante() || 'Médico tratante';
-    const items: EvolucionTimelineItem[] = this.evoluciones().map((ev) => ({
+    const idsEvaluaciones = new Set(
+      this.evaluaciones_medicas().map((evaluacion) => evaluacion.id_eva_medica),
+    );
+    const items: EvolucionTimelineItem[] = this.evoluciones()
+      .filter((ev) => !idsEvaluaciones.has(ev.id_eva_medica))
+      .map((ev) => ({
       id: `evol-${ev.id_evolucion}`,
+      fecha_orden: ev.fecha_hora || ev.fecha_registro,
       tipo: 'MÉDICA',
       tipo_etiqueta: 'Evolución Médica',
       fecha_hora: this.formatear_fecha_corta(ev.fecha_hora || ev.fecha_registro),
@@ -249,7 +263,28 @@ export class ReevaluacionMedicaComponent implements OnInit {
       objetivo: ev.objetivo || 'Sin registro.',
       analisis: ev.analisis || 'Sin registro.',
       plan: ev.plan || 'Sin registro.',
-    }));
+      }));
+
+    this.evaluaciones_medicas()
+      .filter((evaluacion) => evaluacion.id_tipo_nota === 4)
+      .forEach((evaluacion) => {
+        items.push({
+          id: `reevaluacion-${evaluacion.id_eva_medica}`,
+          fecha_orden: evaluacion.fecha_hora || '',
+          tipo: 'MÉDICA',
+          tipo_etiqueta: 'Reevaluación Médica',
+          fecha_hora: this.formatear_fecha_corta(evaluacion.fecha_hora),
+          profesional: medicoDefault,
+          subjetivo: [evaluacion.motivo_consulta, evaluacion.anamnesis, evaluacion.signos_y_sintomas, evaluacion.relato]
+            .filter(Boolean)
+            .join('\n') || 'Sin registro.',
+          objetivo: evaluacion.examen_regional || 'Sin registro.',
+          analisis: [evaluacion.hallazgos_clinicos, evaluacion.conclusiones_medicas]
+            .filter(Boolean)
+            .join('\n') || 'Sin registro.',
+          plan: evaluacion.plan_tratamiento || 'Sin registro.',
+        });
+      });
 
     const evalIni = this.evaluacion_medica_resumen();
     if (evalIni) {
@@ -333,6 +368,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
       items.push({
         id: `ingreso-${evalIni.id_eva_medica}`,
+        fecha_orden: evalIni.fecha_hora || '',
         tipo: 'INGRESO',
         tipo_etiqueta: 'Evaluación Inicial',
         fecha_hora: this.formatear_fecha_corta(
@@ -346,7 +382,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
       });
     }
 
-    return items;
+    return items.sort((a, b) => a.fecha_orden.localeCompare(b.fecha_orden));
   });
 
   readonly numero_nueva_evolucion = computed(() =>
@@ -402,12 +438,6 @@ export class ReevaluacionMedicaComponent implements OnInit {
   readonly evaluacion_inicial = input.required<EvaluacionMedicaData>();
   readonly condiciones_evolutivas = input<readonly { value: CondicionEvolutiva; label: string }[]>([]);
   readonly tipos_reevaluacion = input<readonly TipoReevaluacion[]>([]);
-  readonly tipos_reevaluacion_options = computed<SelectOption[]>(() =>
-    this.tipos_reevaluacion().map((tipo) => ({ value: tipo.id, label: tipo.nombre })),
-  );
-  readonly tipo_reevaluacion_id = computed<number | null>(() =>
-    this.tipos_reevaluacion().find((tipo) => tipo.nombre === this.tipo_reevaluacion())?.id ?? null,
-  );
   readonly funciones_biologicas = input<readonly FuncionBiologica[]>([]);
   readonly funciones_biologicas_iniciales = input<readonly FuncionBiologica[]>([]);
   readonly funciones_biologicas_actuales = signal<FuncionBiologica[]>([]);
@@ -585,6 +615,22 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
   private readonly tabDiagnosticos = viewChild<TabDiagnosticosComponent>('tabDiagnosticos');
   private readonly alerta_dialog = viewChild.required<AlertDialogComponent>('alerta_dialog');
+
+  private mostrar_alerta_error(mensaje: string): void {
+    void this.alerta_dialog().open({
+      tipo: 'error',
+      titulo: TITLE_MODAL,
+      mensaje,
+    });
+  }
+
+  private mostrar_alerta_exito(mensaje: string): void {
+    void this.alerta_dialog().open({
+      tipo: 'success',
+      titulo: TITLE_MODAL,
+      mensaje,
+    });
+  }
   private readonly tabEnfermedad = viewChild(TabEnfermedadV2Component);
   private readonly evaluacionService = inject(EvaluacionService);
   readonly evaluacion_reevaluacion = signal<EvaluacionMedicaData>({
@@ -736,8 +782,8 @@ export class ReevaluacionMedicaComponent implements OnInit {
       this.tipo_reevaluacion.set(tipo_persistido.nombre);
       return;
     }
-    if (tipos[0] && !this.tipo_reevaluacion()) {
-      this.tipo_reevaluacion.set(tipos[0].nombre);
+    if (!this.tipo_reevaluacion()) {
+      this.tipo_reevaluacion.set(TIPO_REEVALUACION_POR_DEFECTO);
     }
   });
 
@@ -840,8 +886,9 @@ export class ReevaluacionMedicaComponent implements OnInit {
     return this.extraer_valor_vital('GLUCOSA')?.toString() ?? '-';
   });
 
-  readonly estado_pas = computed(() => this.estado_detalle_vital('PA', 'PAS'));
-  readonly estado_pad = computed(() => this.estado_detalle_vital('PA', 'PAD'));
+  readonly estado_presion_arterial = computed(
+    () => this.estado_detalle_vital('PA', 'PAS') ?? this.estado_detalle_vital('PA', 'PAD'),
+  );
   readonly estado_fc = computed(() => this.estado_detalle_vital('FC'));
   readonly estado_fr = computed(() => this.estado_detalle_vital('FR'));
   readonly estado_temp = computed(() => this.estado_detalle_vital('TEMP'));
@@ -1076,7 +1123,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
       .subscribe({
         next: ({ data }) => this.aplicar_contexto_evolucion(data),
         error: (error: { message?: string }) =>
-          this.utilService.mostrar_error(
+          this.mostrar_alerta_error(
             error.message ?? 'No se pudieron cargar las evoluciones médicas.',
           ),
       });
@@ -1103,11 +1150,6 @@ export class ReevaluacionMedicaComponent implements OnInit {
     );
     return detalle ? Number(detalle.valor) : null;
   });
-
-  actualizar_tipo_reevaluacion(valor: SelectValue): void {
-    const tipo = this.tipos_reevaluacion().find((item) => item.id === Number(valor));
-    this.tipo_reevaluacion.set(tipo?.nombre ?? '');
-  }
 
   registrar_signos_vitales_reevaluacion(evento: {
     detalles: TriajeDetalleRequest[];
@@ -1263,7 +1305,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
 
         if (examenes_invalidos.length > 0) {
           this.guardando_pestana.set(false);
-          this.utilService.mostrar_error(
+          this.mostrar_alerta_error(
             `Complete la clasificación y los datos requeridos de ${examenes_invalidos.length} sistema${examenes_invalidos.length === 1 ? '' : 's'} corporal${examenes_invalidos.length === 1 ? '' : 'es'}.`,
           );
           return;
@@ -1282,31 +1324,20 @@ export class ReevaluacionMedicaComponent implements OnInit {
       const sintesis = this.sintesis_clinica().trim();
       if (!sintesis) {
         this.guardando_pestana.set(false);
-        this.utilService.mostrar_error('Ingrese la síntesis e interpretación clínica antes de continuar.');
+          this.mostrar_alerta_error('Ingrese la síntesis e interpretación clínica antes de continuar.');
         return;
       }
 
       if (sintesis.length > 200) {
         this.guardando_pestana.set(false);
-        this.utilService.mostrar_error('La síntesis e interpretación clínica no puede superar los 200 caracteres.');
+        this.mostrar_alerta_error('La síntesis e interpretación clínica no puede superar los 200 caracteres.');
         return;
       }
     }
 
     if ((tab === 'subjetivo' && !subjetivo) || (tab === 'objetivo' && !objetivo) || (tab === 'analisis' && !this.sintesis_clinica().trim()) || (tab === 'plan' && !plan)) {
       this.guardando_pestana.set(false);
-      this.utilService.mostrar_error(`Complete la pestaña ${tab} antes de continuar.`);
-      return;
-    }
-
-    const confirmado = await this.alerta_dialog().open({
-      tipo: 'confirm',
-      titulo: TITLE_MODAL,
-      mensaje: MESSAGE_CONFIRMATION_DEFAULT,
-    });
-
-    if (!confirmado) {
-      this.guardando_pestana.set(false);
+      this.mostrar_alerta_error(`Complete la pestaña ${tab} antes de continuar.`);
       return;
     }
 
@@ -1315,7 +1346,7 @@ export class ReevaluacionMedicaComponent implements OnInit {
     )?.id ?? null;
     if (id_tipo_evaluac === null) {
       this.guardando_pestana.set(false);
-      this.utilService.mostrar_error('Seleccione el tipo de reevaluación médica.');
+      this.mostrar_alerta_error('No se encontró el tipo de reevaluación médica predeterminado.');
       return;
     }
     const evaluacion: EvaluacionMedicaData = {
@@ -1389,9 +1420,9 @@ export class ReevaluacionMedicaComponent implements OnInit {
             this.analisis_guardado.set(true);
             this.soap_tab_activo.set('plan');
           }
-          this.utilService.mostrar_alerta('Pestaña guardada correctamente.', 'success');
+          this.mostrar_alerta_exito('Pestaña guardada correctamente.');
         },
-        error: (error: { message?: string }) => this.utilService.mostrar_error(error.message ?? 'No se pudo guardar la reevaluación.'),
+        error: (error: { message?: string }) => this.mostrar_alerta_error(error.message ?? 'No se pudo guardar la reevaluación.'),
       });
   }
 
@@ -1506,10 +1537,11 @@ export class ReevaluacionMedicaComponent implements OnInit {
   private aplicar_contexto_evolucion(contexto: EvolucionMedicaContexto | null | undefined): void {
     this.evaluacion_medica_resumen.set(contexto?.evaluacion_medica ?? null);
     this.evoluciones.set(contexto?.evoluciones ?? []);
+    this.evaluaciones_medicas.set(contexto?.evaluaciones_medicas ?? []);
   }
 
   private limpiar_formulario_evolucion(): void {
-    this.tipo_reevaluacion.set(this.tipos_reevaluacion()[0]?.nombre ?? '');
+    this.tipo_reevaluacion.set(TIPO_REEVALUACION_POR_DEFECTO);
     this.motivo.set('');
     this.subjetivo.set('');
     this.interrogatorio_antecedentes.set('');
@@ -1686,6 +1718,21 @@ export class ReevaluacionMedicaComponent implements OnInit {
       clasificacion_id: evento.fila.clasificacion_id,
       observacion: evento.fila.observacion ?? '',
       situ_dx: evento.situ_dx,
+      eva_medica_id: this.reevaluacion_id(),
+    });
+  }
+
+  actualizar_diagnostico(payload: {
+    diagnostico_id: number;
+    cie10_id: number;
+    tipo_id: number;
+    clasificacion_id: number | null;
+    observacion: string;
+    situ_dx?: 'PERSISTE' | 'RESUELTO' | 'DESCARTADO' | 'MODIFICADO';
+    cie10_mod_id?: number | null;
+  }): void {
+    this.actualizarDiagnostico.emit({
+      ...payload,
       eva_medica_id: this.reevaluacion_id(),
     });
   }

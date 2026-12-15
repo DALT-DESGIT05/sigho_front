@@ -147,13 +147,18 @@ describe('ReevaluacionMedicaComponent', () => {
       codigo: 'RE001',
       nombre: 'Programada',
       finalidad: null,
+    }, {
+      id: 2,
+      codigo: 'RE002',
+      nombre: 'Evolución clínica',
+      finalidad: null,
     }]);
     fixture.detectChanges();
   });
 
   it('should create and render header', () => {
     expect(component).toBeTruthy();
-    expect(component.tipo_reevaluacion()).toBe('Programada');
+    expect(component.tipo_reevaluacion()).toBe('Evolución clínica');
   });
 
   it('should expose diagnoses through the existing diagnosis component contract', () => {
@@ -180,5 +185,19 @@ describe('ReevaluacionMedicaComponent', () => {
 
     expect(component.estado_fc()).toBe('success');
     expect(component.vital_fc()).toBe('85');
+  });
+
+  it('should use the newest control even when it only contains a non-card vital detail', () => {
+    fixture.componentRef.setInput('signos_vitales', [
+      {
+        ...ultimo_control,
+        id_control_vital: 2,
+        detalles: [],
+      },
+      ultimo_control,
+    ]);
+    fixture.detectChanges();
+
+    expect(component.vital_fc()).toBe('—');
   });
 });

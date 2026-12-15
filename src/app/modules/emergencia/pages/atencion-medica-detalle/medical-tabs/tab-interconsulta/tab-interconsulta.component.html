@@ -40,12 +40,13 @@
     title="Registrar Interconsulta"
     icon="fa-solid fa-user-doctor"
     size="lg"
+    dialogClass="interconsulta-modal"
     [showFooter]="true"
     [footerEstandar]="true"
   >
     <div class="interconsultation-form">
     <fieldset class="interconsultation-section">
-      <legend>Destino de la interconsulta</legend>
+      <legend>Destino de la Interconsulta</legend>
       <div class="interconsultation-destination-grid">
         <div class="interconsultation-field">
           <app-select
@@ -105,7 +106,7 @@
     </fieldset>
 
     <fieldset class="interconsultation-section">
-      <legend>Diagnóstico relacionado <span class="text-danger">*</span></legend>
+      <legend>Diagnóstico Relacionado <span class="text-danger">*</span></legend>
       <app-select
         placeholder="-- Seleccione diagnóstico --"
         [requerido]="true"
@@ -123,7 +124,7 @@
 
     <div class="interconsultation-options-grid">
       <fieldset class="interconsultation-section">
-        <legend>Solicita examen de</legend>
+        <legend>Solicita Examen de</legend>
         <div class="interconsultation-choices">
           @for (solicita of solicitas; track solicita.id) {
             <label
@@ -147,7 +148,7 @@
       </fieldset>
 
       <fieldset class="interconsultation-section">
-        <legend>Clase de consulta</legend>
+        <legend>Clase de Consulta</legend>
         <div class="interconsultation-choices interconsultation-choices--two-columns">
           @for (clase of clases; track clase.id) {
             <label
@@ -170,7 +171,7 @@
     </div>
 
     <fieldset class="interconsultation-section">
-      <legend>Información clínica</legend>
+        <legend>Información Clínica</legend>
       <div class="interconsultation-field mb-3">
         <app-input-text
           label="Qué se solicita"

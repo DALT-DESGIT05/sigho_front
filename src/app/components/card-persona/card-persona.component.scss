@@ -29,7 +29,7 @@
   // Borde azul suave
   border-color: var(--palette-primary-fap-200, #c9def5);
 
-  // Elevación 3D original
+  // ElevaciÃ³n 3D original
   box-shadow: 0 0.65rem 1.35rem rgba(16, 24, 40, 0.14);
   transform: translateY(-0.2rem);
 }
@@ -73,7 +73,7 @@
 
 .card-persona__name {
   color: var(--palette-gray-800);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.25;
   overflow: hidden;

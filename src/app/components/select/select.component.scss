@@ -13,16 +13,16 @@
 }
 :host(.form-select-sm) .select-trigger,
 :host(.form-control-sm) .select-trigger,
-:host(.select-sm) .select-trigger { font-size: .8rem; min-height: calc(1.5em + .5rem + 2px); padding: .25rem .5rem; }
+:host(.select-sm) .select-trigger { font-size: 0.75rem; min-height: var(--app-size-sm-min-height); padding: var(--app-size-sm-padding); }
 :host(.form-select-sm) .select-option,
 :host(.form-control-sm) .select-option,
-:host(.select-sm) .select-option { font-size: .8rem; padding: .4rem .5rem; }
+:host(.select-sm) .select-option { font-size: 0.75rem; padding: var(--app-size-sm-padding); }
 :host(.form-select-lg) .select-trigger,
 :host(.form-control-lg) .select-trigger,
-:host(.select-lg) .select-trigger { font-size: 1.25rem; min-height: calc(1.5em + 1rem + 2px); padding: .5rem 1rem; }
+:host(.select-lg) .select-trigger { font-size: 0.75rem; min-height: var(--app-size-lg-min-height); padding: var(--app-size-lg-padding); }
 :host(.form-select-lg) .select-option,
 :host(.form-control-lg) .select-option,
-:host(.select-lg) .select-option { font-size: 1.25rem; padding: .7rem 1rem; }
+:host(.select-lg) .select-option { font-size: 0.75rem; padding: var(--app-size-lg-padding); }
 .app-select { max-width: 100%; min-width: 0; position: relative; width: 100%; }
 .app-select.has-floating-label .select-trigger { min-height: 3.25rem; padding-top: 1.15rem; }
 .app-select__floating-label { color: var(--palette-secondary-700); font-size: .75rem; left: .65rem; line-height: 1; opacity: .65; pointer-events: none; position: absolute; top: .38rem; z-index: 1; }
@@ -30,10 +30,10 @@
 .app-select.size-xs .app-select__floating-label { font-size: .6rem; left: .35rem; top: .18rem; }
 .app-select.size-xs .select-trigger { font-size: .6rem; min-height: 1.7rem; padding: .15rem .35rem; }
 .app-select.size-xs .select-option { font-size: .6rem; padding: .3rem .35rem; }
-.app-select.size-sm .select-trigger { font-size: .8rem; min-height: calc(1.5em + .5rem + 2px); padding: .25rem .5rem; }
-.app-select.size-sm .select-option { font-size: .8rem; padding: .4rem .5rem; }
-.app-select.size-lg .select-trigger { font-size: 1.25rem; min-height: calc(1.5em + 1rem + 2px); padding: .5rem 1rem; }
-.app-select.size-lg .select-option { font-size: 1.25rem; padding: .7rem 1rem; }
+.app-select.size-sm .select-trigger { font-size: 0.75rem; min-height: var(--app-size-sm-min-height); padding: var(--app-size-sm-padding); }
+.app-select.size-sm .select-option { font-size: 0.75rem; padding: var(--app-size-sm-padding); }
+.app-select.size-lg .select-trigger { font-size: 0.75rem; min-height: var(--app-size-lg-min-height); padding: var(--app-size-lg-padding); }
+.app-select.size-lg .select-option { font-size: 0.75rem; padding: var(--app-size-lg-padding); }
 .select-trigger, .select-option { align-items: center; box-sizing: border-box; display: flex; font: inherit; justify-content: flex-start; max-width: 100%; text-align: left; width: 100%; }
 .select-trigger { background: var(--palette-white); border: 1px solid var(--palette-secondary-200); border-radius: .375rem; gap: .55rem; min-height: 2.45rem; padding: .4rem .65rem; }
 .app-select.is-invalid .select-trigger { border-color: var(--palette-danger); }

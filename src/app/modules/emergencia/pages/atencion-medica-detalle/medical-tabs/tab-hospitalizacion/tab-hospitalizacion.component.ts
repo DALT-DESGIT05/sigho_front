@@ -55,6 +55,7 @@ export interface GuardarHospitalizacionPayload {
   tipo_reposo: string | null;
   ind_aislamiento: number | null;
   observacion: string;
+  emitir_despues_de_guardar?: boolean;
 }
 
 function normalizar_texto(valor: string): string {
@@ -76,7 +77,7 @@ function normalizar_texto(valor: string): string {
     ModalComponent,
   ],
   templateUrl: './tab-hospitalizacion.component.html',
-  styleUrl: '../medical-tabs.component.scss',
+  styleUrls: ['../medical-tabs.component.scss', './tab-hospitalizacion.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabHospitalizacionComponent {
@@ -117,7 +118,7 @@ export class TabHospitalizacionComponent {
   );
 
   readonly orden_emitida = computed<boolean>(
-    () => this.orden_hospitalizacion_actual()?.orden_estado_codigo === 'FIR',
+    () => ['REG', 'FIR'].includes(this.orden_hospitalizacion_actual()?.orden_estado_codigo ?? ''),
   );
 
   readonly accion_en_curso = signal<'guardar' | 'emitir' | 'anular' | null>(null);
@@ -502,7 +503,7 @@ export class TabHospitalizacionComponent {
     this.motivo_hospitalizacion_id.update((prev) => (prev === motivo_id ? null : motivo_id));
   }
 
-  guardar(): void {
+  guardar(emitir_despues_de_guardar = false): void {
     const diagnostico_ids = this.diagnosticos_hospitalizacion_ids();
     const prioridad_id = this.prioridad_id();
     const motivo_id = this.motivo_hospitalizacion_id();
@@ -539,11 +540,12 @@ export class TabHospitalizacionComponent {
       tipo_reposo: this.reposo_hospitalizacion(),
       ind_aislamiento,
       observacion,
+      emitir_despues_de_guardar,
     });
   }
 
   abrir_modal_confirmacion_emision(): void {
-    if (!this.orden_hospitalizacion_actual() || this.orden_emitida() || this.tiene_cambios_sin_guardar()) {
+    if (this.orden_emitida() || !this.formulario_valido()) {
       return;
     }
     this.modal_confirmacion_emision()?.open();
@@ -554,12 +556,29 @@ export class TabHospitalizacionComponent {
   }
 
   confirmar_emision(): void {
-    if (!this.orden_hospitalizacion_actual() || this.orden_emitida()) {
+    if (this.orden_emitida() || !this.formulario_valido()) {
       return;
     }
-    this.accion_en_curso.set('emitir');
+
+    if (!this.orden_hospitalizacion_actual() || this.tiene_cambios_sin_guardar()) {
+      this.guardar(false);
+      this.modal_confirmacion_emision()?.close();
+      return;
+    }
+
     this.modal_confirmacion_emision()?.close();
-    this.emitirHospitalizacion.emit();
+  }
+
+  formulario_valido(): boolean {
+    return this.diagnosticos_hospitalizacion_ids().length > 0
+      && this.prioridad_id() !== null
+      && this.motivo_hospitalizacion_id() !== null
+      && this.tipo_estancia_id() !== null
+      && this.servicio_destino_id() !== null
+      && this.estado_clinico_hospitalizacion() !== null
+      && this.dieta_hospitalizacion() !== null
+      && this.aislamiento_hospitalizacion() !== null
+      && !!this.observacion_hospitalizacion().trim();
   }
 
   async anular(): Promise<void> {

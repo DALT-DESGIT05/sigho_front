@@ -4,6 +4,7 @@
     <app-emergency-patient-card
       class="alta-paciente__paciente-card"
       [paciente]="detalle().paciente"
+      [detalle]="detalle()"
       titulo="Datos del Paciente"
       [mostrar_prefijo_nombre]="false"
       [mostrarContacto]="false"
@@ -12,7 +13,7 @@
     />
   </div>
 
-  <fieldset class="alta-paciente__seccion">
+  <fieldset class="clinical-section-card alta-paciente__seccion">
     <legend>Datos de egreso</legend>
 
     <div class="alta-paciente__grid alta-paciente__grid--egreso">
@@ -92,7 +93,7 @@
 
   </fieldset>
 
-  <fieldset class="alta-paciente__seccion">
+  <fieldset class="clinical-section-card alta-paciente__seccion">
     <legend>Resumen clínico</legend>
 
     <div class="alta-paciente__grid alta-paciente__grid--diagnosticos">
@@ -185,7 +186,7 @@
   </fieldset>
 
   @if (es_alta_fallecimiento()) {
-    <fieldset class="alta-paciente__seccion">
+    <fieldset class="clinical-section-card alta-paciente__seccion">
       <legend>Datos del fallecimiento</legend>
 
       <div class="alta-paciente__grid alta-paciente__grid--diagnostico-fallecimiento">
@@ -239,7 +240,7 @@
 
 
   @if (es_alta_ambulatoria()) {
-  <fieldset class="alta-paciente__seccion alta-paciente__seccion--descanso">
+  <fieldset class="clinical-section-card alta-paciente__seccion alta-paciente__seccion--descanso">
     <legend>
       <i class="fa-solid fa-bed-pulse me-1"></i>
       Descanso Médico (Opcional)

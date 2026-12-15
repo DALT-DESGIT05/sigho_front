@@ -44,8 +44,12 @@ import { UtilService } from '../../../../../../services/util.service';
 
 export interface GuardarApoyoImagenPayload {
   prioridad_id: number;
+  prioridad_nombre?: string;
   diagnostico_id: number;
+  diagnostico_nombre?: string;
   servicio_codigo: string;
+  servicio_nombre?: string;
+  area_nombre?: string;
   requiere_contraste: boolean;
   datos_clinicos: string;
   observacion: string;
@@ -67,7 +71,7 @@ export interface GuardarApoyoImagenPayload {
     InputTextComponent,
   ],
   templateUrl: './tab-apoyo-imagen.component.html',
-  styleUrl: '../medical-tabs.component.scss',
+  styleUrls: ['../medical-tabs.component.scss', './tab-apoyo-imagen.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabApoyoImagenComponent {
@@ -88,8 +92,12 @@ export class TabApoyoImagenComponent {
   guardando = input<boolean>(false);
   pacienteNombre = input<string>('');
   pacienteHistoria = input<string>('');
+  mostrarListado = input(true);
+  modoMultiple = input(false);
 
   guardarSolicitud = output<GuardarApoyoImagenPayload>();
+  guardarSolicitudes = output<GuardarApoyoImagenPayload[]>();
+  readonly solicitudes_pendientes = signal<GuardarApoyoImagenPayload[]>([]);
 
   private readonly estadoTpl = viewChild<TemplateRef<TableCellContext<OrdenImagen>>>('estadoTpl');
   private readonly accionesTpl =
@@ -171,7 +179,6 @@ export class TabApoyoImagenComponent {
     },
     { id: 'tomografias', nombre: 'Tomografías', icono: 'fa-solid fa-brain', area_codigo: '014' },
     { id: 'resonancias', nombre: 'Resonancias', icono: 'fa-solid fa-magnet', area_codigo: '013' },
-    { id: 'mamografias', nombre: 'Mamografías', icono: 'fa-solid fa-ribbon', area_codigo: '008' },
   ];
 
   readonly categoria_apoyo_imagen_actual = computed(
@@ -274,8 +281,23 @@ export class TabApoyoImagenComponent {
     this.modal()?.open();
   }
 
+  abrir_modal_categoria(categoria: CategoriaApoyoImagen): void {
+    this.categoria_apoyo_imagen.set(categoria);
+    this.solicitudes_pendientes.set([]);
+    this.limpiar_formulario();
+    this.modal()?.open();
+  }
+
+  abrir_modal_multiple(): void {
+    this.categoria_apoyo_imagen.set(null);
+    this.solicitudes_pendientes.set([]);
+    this.limpiar_formulario();
+    this.modal()?.open();
+  }
+
   cerrar_modal(): void {
     this.limpiar_formulario();
+    this.solicitudes_pendientes.set([]);
     this.modal()?.close();
   }
 
@@ -297,17 +319,43 @@ export class TabApoyoImagenComponent {
       return;
     }
 
-    this.guardarSolicitud.emit({
+    const solicitud: GuardarApoyoImagenPayload = {
       prioridad_id: prioridadId,
+      prioridad_nombre:
+        this.prioridades_orden().find((item) => item.prioridad_id === prioridadId)?.nombre ?? '',
       diagnostico_id: diagnosticoId,
+      diagnostico_nombre:
+        this.diagnosticos().find((item) => item.diagnostico_id === diagnosticoId)?.descripcion ?? '',
       servicio_codigo: servicio.codigo,
+      servicio_nombre: servicio.nombre,
+      area_nombre: servicio.area_codigo,
       requiere_contraste: this.permite_contraste() ? this.requiere_contraste() : false,
       datos_clinicos: this.datos_clinicos_apoyo().trim(),
       observacion: this.observacion_apoyo().trim(),
-    });
+    };
+
+    if (this.modoMultiple()) {
+      this.solicitudes_pendientes.update((actuales) => [
+        ...actuales.filter((item) => item.servicio_codigo !== solicitud.servicio_codigo),
+        solicitud,
+      ]);
+      this.limpiar_formulario();
+      return;
+    }
+
+    this.guardarSolicitud.emit(solicitud);
 
     this.limpiar_formulario();
     this.modal()?.close();
+  }
+
+  guardar_todas(): void {
+    if (this.solicitudes_pendientes().length === 0) {
+      return;
+    }
+
+    this.guardarSolicitudes.emit(this.solicitudes_pendientes());
+    this.cerrar_modal();
   }
 
   estado_badge_class(estado: string | null | undefined): string {

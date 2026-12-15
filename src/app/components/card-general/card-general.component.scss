@@ -5,7 +5,7 @@
 .app-card-general__header::before { background-color: var(--palette-white); border-radius: 999px; bottom: .7rem; content: ''; left: .55rem; opacity: .72; position: absolute; top: .7rem; width: .14rem; }
 .app-card-general__header-content, .app-card-general__header-actions { align-items: center; display: flex; gap: .75rem; }
 .app-card-general__header-actions { margin-left: auto; }
-.app-card-general__title { font-size: 0.875rem; font-weight: 400; margin: 0; }
+.app-card-general__title { font-size: 0.75rem; font-weight: 400; margin: 0; }
 .app-card-general__header-content :is(.app-card-general__title, small) { color: inherit !important; }
 .app-card-general__footer { background-color: var(--palette-gray-50); border-top-color: var(--palette-gray-100); color: var(--palette-primary-fap-text); }
 .app-card-general__footer-content { align-items: center; display: flex; flex-wrap: wrap; justify-content: flex-end; width: 100%; }

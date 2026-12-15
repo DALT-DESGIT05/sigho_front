@@ -1,9 +1,9 @@
 @if (!soloModal()) {
   <div class="tab-pane-content diagnosticos-pane">
-    <section class="clinical-section-card">
-      <div class="clinical-list-header">
-        <div class="clinical-title-actions">
-          <h3>Diagnósticos Registrados</h3>
+    <fieldset [class]="modoReevaluacion() ? 'reevaluacion-seccion reevaluacion-seccion--diagnosticos' : 'clinical-section-card'">
+      @if (modoReevaluacion()) {
+        <legend class="diagnosticos-section__legend">
+          <span>Diagnósticos Registrados</span>
           <app-button
             action="create"
             color="primary"
@@ -13,6 +13,22 @@
             [disabled]="!habilitado()"
             (clicked)="abrir_modal()"
           />
+        </legend>
+      }
+      <div class="clinical-list-header">
+        <div class="clinical-title-actions">
+          @if (!modoReevaluacion()) {
+            <h3>Diagnósticos Registrados</h3>
+            <app-button
+              action="create"
+              color="primary"
+              size="sm"
+              [soloIcono]="true"
+              title="Registrar diagnóstico"
+              [disabled]="!habilitado()"
+              (clicked)="abrir_modal()"
+            />
+          }
         </div>
       </div>
       <app-table
@@ -24,7 +40,7 @@
         [loading]="cargando()"
         emptyMessage="No se han registrado diagnósticos."
       />
-    </section>
+    </fieldset>
   </div>
 }
 
@@ -263,7 +279,7 @@
     </small>
     @if (diagnostico_editando()) {
       <app-button
-        texto="Actualizar"
+        texto="Guardar"
         action="save"
         color="primary"
         size="sm"

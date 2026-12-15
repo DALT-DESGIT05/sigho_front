@@ -147,6 +147,7 @@ export interface DetalleAtencionPaciente {
   titular_nombre?: string | null;
   titular_grado?: string | null;
   titular_unidad?: string | null;
+  grupo_sanguineo?: string | null;
   es_nn: boolean;
   es_discapacitado?: boolean | null;
   ind_discapacitado?: boolean | number | null;
@@ -158,7 +159,10 @@ export interface DetalleAtencionPaciente {
 
 export interface DetalleAtencionDatos {
   tipo_paciente_id: number;
+  tipo_paciente_nombre?: string | null;
   especialidad_id: number;
+  servicio_nombre?: string | null;
+  upss_nombre?: string | null;
   procedencia_id: number;
   numero_historia: string | null;
 }
@@ -184,6 +188,9 @@ export interface DetalleAtencionResponse {
   estado_nombre: string | null;
   estado_seguimiento: EstadoAtencionTriaje;
   triaje_registrado: boolean;
+  triaje_upss_nombre?: string | null;
+  triaje_area_nombre?: string | null;
+  triaje_especialidad_nombre?: string | null;
   motivo_ingreso_id?: number | null;
   motivo_ingreso?: string | null;
   motivo_consulta?: string | null;

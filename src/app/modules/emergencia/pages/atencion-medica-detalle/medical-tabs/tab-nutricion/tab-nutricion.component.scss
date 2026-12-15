@@ -1,0 +1,145 @@
+.nutricion-section-title {
+  align-items: center;
+  border-bottom: 1px solid var(--palette-primary-fap-100);
+  color: var(--palette-primary-fap);
+  display: flex;
+  font-size: 0.75rem;
+  font-weight: 700;
+  gap: 0.45rem;
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.45rem;
+}
+
+.nutricion-field-label {
+  color: var(--palette-gray-800);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.nutricion-badges {
+  align-items: center;
+  background: var(--palette-primary-fap-10);
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.nutricion-option {
+  background: transparent;
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: 0.35rem;
+  color: var(--palette-primary-fap);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.65rem;
+}
+
+.nutricion-option-selected {
+  background: var(--palette-primary-fap-100);
+}
+
+.nutricion-option i {
+  margin-left: 0.3rem;
+}
+
+.nutricion-empty {
+  color: var(--palette-gray-600);
+  font-size: 0.75rem;
+}
+
+.nutricion-subsection,
+.nutricion-selected-detail {
+  border: 1px solid var(--palette-primary-fap-100);
+  border-radius: 0.35rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+}
+
+.nutricion-subsection-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.nutricion-detail-row {
+  align-items: end;
+  border-top: 1px solid var(--palette-primary-fap-100);
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+.nutricion-delete {
+  align-items: end;
+  display: flex;
+  padding-bottom: 0.1rem;
+}
+
+.nutricion-compact-table {
+  margin-top: 0.4rem;
+  overflow-x: auto;
+}
+
+.nutricion-compact-header,
+.nutricion-compact-row {
+  align-items: center;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 48rem;
+}
+
+.nutricion-compact-table--restricciones :is(.nutricion-compact-header, .nutricion-compact-row) {
+  grid-template-columns: minmax(14rem, 0.8fr) minmax(22rem, 1.8fr) 2.25rem;
+}
+
+.nutricion-compact-table--suplementos :is(.nutricion-compact-header, .nutricion-compact-row) {
+  grid-template-columns: minmax(13rem, 1.4fr) minmax(9rem, 1fr) 5rem 9rem 9rem minmax(13rem, 1.3fr) 2.25rem;
+  min-width: 72rem;
+}
+
+.nutricion-compact-header {
+  color: var(--palette-gray-700);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.25rem 0.45rem;
+  text-transform: uppercase;
+}
+
+.nutricion-compact-row {
+  border-top: 1px solid var(--palette-primary-fap-100);
+  padding: 0.4rem 0.45rem;
+  scroll-margin: 1rem;
+  transition: background-color 0.25s ease;
+}
+
+.nutricion-compact-row strong {
+  color: var(--palette-primary-fap-text);
+  font-size: 0.75rem;
+}
+
+.nutricion-compact-row.is-new {
+  background: var(--palette-primary-fap-10);
+}
+
+.nutricion-empty-state {
+  color: var(--palette-gray-600);
+  font-size: 0.75rem;
+}
+
+.nutricion-empty-state {
+  background: var(--palette-gray-50);
+  border: 1px dashed var(--palette-gray-300);
+  border-radius: 0.4rem;
+  padding: 0.65rem;
+  text-align: center;
+}
+
+:host ::ng-deep .nutricion-pane .clinical-section-card {
+  min-height: 8rem;
+}

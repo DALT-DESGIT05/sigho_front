@@ -72,7 +72,7 @@
 .current-location__grid span {
   color: var(--palette-secondary-600);
   flex: 0 0 auto;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -80,7 +80,7 @@
 .current-location__grid strong {
   overflow: hidden;
   color: var(--palette-secondary-900);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -90,7 +90,7 @@
   margin-bottom: 1rem;
   padding-bottom: 0.75rem;
   color: var(--palette-secondary-800);
-  font-size: 0.95rem;
+  font-size: 0.75rem;
   font-weight: 700;
   border-bottom: 1px solid var(--palette-gray-200);
 }
@@ -115,7 +115,7 @@
   margin-left: auto;
   padding: 0.25rem 0.5rem;
   color: var(--palette-secondary-700);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   background: var(--palette-gray-50);
   border: 1px solid var(--palette-gray-200);
@@ -134,7 +134,7 @@
   gap: 0.35rem;
   margin-bottom: 0.75rem;
   color: var(--palette-secondary-700);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -211,13 +211,13 @@
 
 .patient-option__content strong {
   max-width: 100%;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
 .patient-option__content small,
 .patient-option > i {
   color: var(--palette-secondary-600);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .patient-summary {
@@ -247,7 +247,7 @@
 .patient-summary__header strong {
   margin-top: 0.2rem;
   color: var(--palette-secondary-900);
-  font-size: 0.95rem;
+  font-size: 0.75rem;
 }
 
 .patient-summary__header small {
@@ -264,7 +264,7 @@
 .field-caption {
   display: block;
   color: var(--palette-secondary-500);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -273,7 +273,7 @@
 .patient-summary__diagnosis strong {
   margin-top: 0.25rem;
   color: var(--palette-secondary-800);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
 .patient-location {
@@ -288,14 +288,14 @@
   gap: 0.75rem;
   margin-bottom: 0.6rem;
   color: var(--palette-info-300);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .patient-location__heading small {
   color: var(--palette-primary-fap-200);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 400;
   text-transform: none;
 }
@@ -318,7 +318,7 @@
 
 .patient-location__grid span {
   color: var(--palette-primary-fap-200);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 
@@ -380,7 +380,7 @@
 
 .movement-types small {
   color: var(--palette-secondary-600);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .destination-filters {
@@ -463,7 +463,7 @@
 .bed-card span:not(.bed-card__icon),
 .bed-card small {
   color: var(--palette-secondary-600);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
 .bed-card__status {
@@ -484,14 +484,14 @@
 .transfer-help {
   margin-top: 0.8rem;
   color: var(--palette-secondary-600);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .transfer-empty {
   margin: 0;
   padding: 1rem;
   color: var(--palette-secondary-600);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   text-align: center;
   background: var(--palette-gray-50);
   border: 1px dashed var(--palette-gray-300);
@@ -521,13 +521,13 @@
 
 .transfer-confirmation strong {
   color: var(--palette-secondary-900);
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }
 
 .transfer-confirmation p {
   margin-top: 0.2rem;
   color: var(--palette-secondary-600);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .transfer-confirmation__actions {

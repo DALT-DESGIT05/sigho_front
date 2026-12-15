@@ -1013,7 +1013,10 @@ export class RegistroTriajeComponent implements OnInit {
       'talla',
     ] as const;
 
-    return camposVitales.some((campo) => !!this.error_signo_vital(campo));
+    return camposVitales.some((campo) => {
+      const valor = this.triaje_model()[campo];
+      return String(valor ?? '').trim() === '' || !!this.error_signo_vital(campo);
+    }) || String(this.triaje_model().eva ?? '').trim() === '';
   });
 
   readonly formulario_completo_y_valido = computed(() => {

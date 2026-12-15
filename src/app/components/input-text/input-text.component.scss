@@ -20,9 +20,9 @@
 .app-input-text__help, .app-input-text__error { font-size: 0.75rem; margin-top: .28rem; }
 .app-input-text__help { color: var(--palette-gray-500); }
 .app-input-text__error { color: var(--palette-danger); }
-.app-input-text--xs .app-input-text__control { font-size: var(--app-size-xs-font-size, .6rem); min-height: var(--app-size-xs-min-height, 25px); padding: var(--app-size-xs-padding, .15rem .4rem); }
-.app-input-text--sm .app-input-text__control { font-size: var(--app-size-sm-font-size, .75rem); min-height: var(--app-size-sm-min-height, 30px); padding: var(--app-size-sm-padding, .25rem .55rem); }
-.app-input-text--lg .app-input-text__control { font-size: var(--app-size-lg-font-size, 1rem); min-height: var(--app-size-lg-min-height, 44px); padding: var(--app-size-lg-padding, .55rem 1rem); }
+.app-input-text--xs .app-input-text__control { font-size: 0.75rem; min-height: var(--app-size-xs-min-height, 25px); padding: var(--app-size-xs-padding, .15rem .4rem); }
+.app-input-text--sm .app-input-text__control { font-size: 0.75rem; min-height: var(--app-size-sm-min-height, 30px); padding: var(--app-size-sm-padding, .25rem .55rem); }
+.app-input-text--lg .app-input-text__control { font-size: 0.75rem; min-height: var(--app-size-lg-min-height, 44px); padding: var(--app-size-lg-padding, .55rem 1rem); }
 .app-input-text--primary { --app-input-text-color: var(--palette-primary); --app-input-text-glow: var(--palette-primary-100); }
 .app-input-text--danger { --app-input-text-color: var(--palette-danger); --app-input-text-glow: var(--palette-danger-100); }
 .app-input-text--success { --app-input-text-color: var(--palette-success); --app-input-text-glow: var(--palette-success-100); }
@@ -39,7 +39,7 @@
 .app-input-text--text-info { color: var(--palette-info-text) !important; }
 .app-input-text--text-purple { color: var(--palette-purple) !important; }
 .app-input-text--text-fuchsia { color: var(--palette-fuchsia) !important; }
-.app-input-text--md .app-input-text__control { font-size: var(--app-size-md-font-size, .875rem); min-height: var(--app-size-md-min-height, 38px); padding: var(--app-size-md-padding, .375rem .75rem); }
+.app-input-text--md .app-input-text__control { font-size: 0.75rem; min-height: var(--app-size-md-min-height); padding: var(--app-size-md-padding); }
 /* ==================================================
    COLOR INSTITUCIONAL FAP
 ================================================== */
@@ -124,7 +124,7 @@
   padding-inline-end: 4rem;
 }
 
-/* Evitar superposición con etiquetas flotantes */
+/* Evitar superposiciÃ³n con etiquetas flotantes */
 
 .app-input-text__wrapper--prefix.form-floating
   > .app-input-text__floating-label {
@@ -140,7 +140,7 @@
 }
 
 /* ==================================================
-   TAMAÑOS DE ICONOS Y UNIDADES
+   TAMAÃ‘OS DE ICONOS Y UNIDADES
 ================================================== */
 
 .app-input-text--xs {
@@ -182,7 +182,7 @@
 }
 
 /* ==================================================
-   INPUT NUMÉRICO CON UNIDAD DE MEDIDA
+   INPUT NUMÃ‰RICO CON UNIDAD DE MEDIDA
 ================================================== */
 
 .app-input-text__wrapper--suffix {

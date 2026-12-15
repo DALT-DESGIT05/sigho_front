@@ -53,7 +53,7 @@
   }
 
   // ==========================================
-  // ETIQUETA DEL MÓDULO
+  // ETIQUETA DEL MÃ“DULO
   // ==========================================
 
   .card-dashboard__etiqueta {
@@ -72,7 +72,7 @@
     background-color: #9bafbf;
     color: var(--dashboard-primary);
 
-    font-size: .65rem;
+    font-size: 0.75rem;
     font-weight: 700;
     line-height: 1;
 
@@ -127,24 +127,24 @@
     border-left: 1px solid var(--palette-gray-300);
   }
 
-  // TÍTULO
+  // TÃTULO
 
   .card-dashboard__titulo {
     color: var(--dashboard-primary);
 
-    font-size: .85rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.35;
 
     overflow-wrap: anywhere;
   }
 
-  // DESCRIPCIÓN
+  // DESCRIPCIÃ“N
 
   .card-dashboard__descripcion {
     color: var(--palette-gray-600);
 
-    font-size: .7rem;
+    font-size: 0.75rem;
     font-weight: 400;
     line-height: 1.4;
 
@@ -167,7 +167,7 @@
   }
 
   // ==========================================
-  // BOTÓN VISUAL INGRESAR
+  // BOTÃ“N VISUAL INGRESAR
   // ==========================================
 
 
@@ -184,21 +184,21 @@
     background-color: transparent;
     color: var(--palette-gray-600);
 
-    font-size: .75rem;
+    font-size: 0.75rem;
     font-weight: 600;
 
     transition: color .25s ease;
 
     i {
       display: inline-block;
-      font-size: .75rem;
+      font-size: 0.75rem;
 
       transition: transform .25s ease;
     }
   }
 
   // ==========================================
-  // IMAGEN MÉDICA
+  // IMAGEN MÃ‰DICA
   // ==========================================
 
   .card-dashboard__imagen-contenedor {
@@ -256,7 +256,7 @@
       }
     }
 
-    // Animación del enlace Ingresar
+    // AnimaciÃ³n del enlace Ingresar
     .card-dashboard__ingresar {
       color: var(--dashboard-primary);
 
@@ -284,7 +284,7 @@
 }
 
 // ==========================================
-// ELEVACIÓN 3D PARA DASHBOARD
+// ELEVACIÃ“N 3D PARA DASHBOARD
 // ==========================================
 
 .card-custom--dashboard.card-custom--elevacion {
@@ -311,7 +311,7 @@
       0 8px 12px rgba(16, 24, 40, .08),
       0 18px 30px rgba(16, 24, 40, .15);
 
-    // ELEVACIÓN DE IMAGEN
+    // ELEVACIÃ“N DE IMAGEN
 
     .card-dashboard__imagen {
       transform:
@@ -353,11 +353,11 @@
     }
 
     .card-dashboard__titulo {
-      font-size: .8rem;
+      font-size: 0.75rem;
     }
 
     .card-dashboard__descripcion {
-      font-size: .68rem;
+      font-size: 0.75rem;
     }
   }
 }

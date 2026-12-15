@@ -80,7 +80,7 @@
   </section>
 </main>
 
-<app-modal #modalDetalle title="Detalle de la solicitud" icon="fa-solid fa-clipboard-list" size="xxl" [scrollable]="true" [showFooter]="false">
+<app-modal #modalDetalle [title]="modoModal() === 'edicion' ? 'Editar orden de hospitalización' : 'Detalle de la solicitud'" icon="fa-solid fa-clipboard-list" size="xl" dialogClass="hospitalization-consultation-modal" [scrollable]="true" [showFooter]="false">
   @if (ordenSeleccionada(); as orden) {
     @if (tarjetaPaciente(); as tarjeta) {
       <app-summary-card-group-1
@@ -90,41 +90,46 @@
         [itemsIzquierda]="tarjeta.izquierda"
       />
     }
-    @if (detalleOrdenSeleccionada(); as detalle) {
-      @if (modoModal() === 'consulta') {
+    @if (modoModal() === 'consulta') {
+      @if (detalleOrdenSeleccionada(); as detalle) {
         <section class="hospitalization-readonly-view" aria-label="Información de la orden de hospitalización">
-          <header class="readonly-view-header">
-            <div>
-              <span class="readonly-view-eyebrow">Orden de hospitalización</span>
-              <h3>{{ nombrePaciente(orden) }}</h3>
+          <div class="readonly-summary-grid">
+            <div class="readonly-field">
+              <span class="readonly-label">Tipo de hospitalización</span>
+              <span class="readonly-value">{{ orden.tipo_estancia_nombre || '-' }}</span>
             </div>
-            <span class="status-badge" [class.status-badge--success]="orden.emitida">
-              {{ orden.hospitalizacion_id ? 'Hospitalizado' : (orden.orden_estado_nombre || 'Registrada') }}
-            </span>
-          </header>
-
-          <div class="readonly-form-row">
-            <fieldset class="readonly-form-section">
-              <legend>Tipo de hospitalización</legend>
-              <div class="readonly-choice-list">
-                <span class="readonly-choice readonly-choice--selected"><span class="readonly-checkbox">✓</span>{{ orden.tipo_estancia_nombre || '-' }}</span>
-              </div>
-            </fieldset>
-            <fieldset class="readonly-form-section">
-              <legend>Servicio de destino</legend>
-              <div class="readonly-select">{{ orden.servicio_destino_nombre || '-' }}</div>
-            </fieldset>
+            <div class="readonly-field">
+              <span class="readonly-label">Servicio de destino</span>
+              <span class="readonly-value">{{ orden.servicio_destino_nombre || '-' }}</span>
+            </div>
+            <div class="readonly-field">
+              <span class="readonly-label">Motivo de hospitalización</span>
+              <span class="readonly-value">{{ orden.motivo_nombre || '-' }}</span>
+            </div>
+            <div class="readonly-field">
+              <span class="readonly-label">Estado general</span>
+              <span class="readonly-value">{{ orden.estado_clinico || '-' }}</span>
+            </div>
+            <div class="readonly-field">
+              <span class="readonly-label">Dieta</span>
+              <span class="readonly-value">{{ orden.tipo_dieta_nombre || '-' }}</span>
+            </div>
+            <div class="readonly-field">
+              <span class="readonly-label">Reposo</span>
+              <span class="readonly-value">{{ orden.tipo_reposo || '-' }}</span>
+            </div>
+            <div class="readonly-field">
+              <span class="readonly-label">Prioridad</span>
+              <span class="readonly-value">{{ orden.prioridad_nombre || '-' }}</span>
+            </div>
+            <div class="readonly-field">
+              <span class="readonly-label">Aislamiento</span>
+              <span class="readonly-value">{{ orden.ind_aislamiento === 1 ? 'Sí' : 'No' }}</span>
+            </div>
           </div>
 
-          <fieldset class="readonly-form-section">
-            <legend>Motivo de hospitalización</legend>
-            <div class="readonly-choice-list readonly-choice-list--inline">
-              <span class="readonly-choice readonly-choice--selected"><span class="readonly-checkbox">✓</span>{{ orden.motivo_nombre || '-' }}</span>
-            </div>
-          </fieldset>
-
-          <fieldset class="readonly-form-section">
-            <legend>Diagnóstico de hospitalización</legend>
+          <div class="readonly-detail-block">
+            <span class="readonly-label">Diagnóstico de hospitalización</span>
             <div class="readonly-diagnosis-list">
               @for (diagnostico of diagnosticosOrdenSeleccionada(); track diagnostico.diagnostico_id) {
                 <div class="readonly-diagnosis" [class.readonly-diagnosis--principal]="esDiagnosticoPrincipal(diagnostico)">
@@ -133,45 +138,29 @@
                 </div>
               }
             </div>
-          </fieldset>
-
-          <fieldset class="readonly-form-section">
-            <legend>Información clínica</legend>
-            <div class="readonly-value readonly-value--multiline">{{ orden.observacion || '-' }}</div>
-          </fieldset>
-
-          <div class="readonly-form-row readonly-form-row--clinical">
-            <fieldset class="readonly-form-section"><legend>Estado general</legend><div class="readonly-select">{{ orden.estado_clinico || '-' }}</div></fieldset>
-            <fieldset class="readonly-form-section"><legend>Dieta</legend><div class="readonly-select">{{ orden.tipo_dieta_nombre || '-' }}</div></fieldset>
-            <fieldset class="readonly-form-section"><legend>Reposo</legend><div class="readonly-select">{{ orden.tipo_reposo || '-' }}</div></fieldset>
-            <fieldset class="readonly-form-section"><legend>Prioridad</legend><div class="readonly-select">{{ orden.prioridad_nombre || '-' }}</div></fieldset>
           </div>
 
-          <fieldset class="readonly-form-section readonly-form-section--isolation">
-            <legend>Aislamiento</legend>
-            <div class="readonly-choice-list">
-              <span class="readonly-choice" [class.readonly-choice--selected]="orden.ind_aislamiento === 1"><span class="readonly-checkbox">{{ orden.ind_aislamiento === 1 ? '✓' : '' }}</span>Sí</span>
-              <span class="readonly-choice" [class.readonly-choice--selected]="orden.ind_aislamiento === 0"><span class="readonly-checkbox">{{ orden.ind_aislamiento === 0 ? '✓' : '' }}</span>No</span>
-            </div>
-          </fieldset>
+          <div class="readonly-detail-block">
+            <span class="readonly-label">Información clínica</span>
+            <span class="readonly-value readonly-value--multiline">{{ orden.observacion || '-' }}</span>
+          </div>
         </section>
-      } @else {
-        <app-tab-hospitalizacion
-          [detalle]="detalle"
-          [ordenes_hospitalizacion]="diagnosticosOrdenSeleccionada()"
-          [prioridades_orden]="prioridadesParaOrden()"
-          [motivos_hospitalizacion]="motivosParaOrden()"
-          [tipos_estancia]="tiposEstanciaParaOrden()"
-          [servicios_destino]="serviciosDestinoParaOrden()"
-          [tipos_dieta]="dietasParaOrden()"
-          [diagnosticos]="diagnosticosParaOrden()"
-          [guardando_hospitalizacion]="guardandoOrden()"
-          [mostrar_acciones]="true"
-          [solo_lectura]="false"
-          [bloquear_diagnosticos]="true"
-          (guardarHospitalizacion)="guardarOrden($event)"
-        />
       }
+    } @else {
+      <app-tab-hospitalizacion
+        [detalle]="detalleOrdenSeleccionada()!"
+        [ordenes_hospitalizacion]="diagnosticosOrdenSeleccionada()"
+        [prioridades_orden]="prioridadesParaOrden()"
+        [motivos_hospitalizacion]="motivosParaOrden()"
+        [tipos_estancia]="tiposEstanciaParaOrden()"
+        [servicios_destino]="serviciosDestinoParaOrden()"
+        [tipos_dieta]="dietasParaOrden()"
+        [diagnosticos]="diagnosticosParaOrden()"
+        [guardando_hospitalizacion]="guardandoOrden()"
+        [mostrar_acciones]="true"
+        [solo_lectura]="false"
+        (guardarHospitalizacion)="guardarOrden($event)"
+      />
     }
   }
 </app-modal>

@@ -1,7 +1,7 @@
 <div class="tab-pane-content">
   @if (modo_conducta()) {
     <fieldset class="conducta-terapeutica">
-      <legend>Conducta terapéutica</legend>
+      <legend>Conducta Terapéutica</legend>
       <div class="conducta-terapeutica__acciones">
         <button type="button" class="conducta-terapeutica__boton" [class.is-active]="!modo_ajuste_tratamiento()" (click)="modo_ajuste_tratamiento.set(false)">Continuar tratamiento inicial</button>
         <button type="button" class="conducta-terapeutica__boton" [class.is-active]="modo_ajuste_tratamiento()" (click)="alternar_ajuste_tratamiento()">Ajustar o agregar tratamiento</button>
@@ -53,7 +53,7 @@
     </fieldset>
 
     <fieldset class="conducta-terapeutica__cuidados">
-      <legend>Indicaciones y cuidados</legend>
+      <legend>Indicaciones y Cuidados</legend>
       <div>
         <app-text-area
           label=""

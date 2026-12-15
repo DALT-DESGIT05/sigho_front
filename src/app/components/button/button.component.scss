@@ -9,10 +9,10 @@
   justify-content: center;
 }
 
-.app-button--sm { font-size: .75rem; min-height: 30px; padding: .25rem .55rem; }
-.app-button--xs { font-size: .6rem; min-height: 24px; padding: .12rem .35rem; }
-.app-button--md { font-size: .75rem; min-height: 36px; padding: .375rem .8rem; }
-.app-button--lg { font-size: 1rem; min-height: 44px; padding: .55rem 1rem; }
+.app-button--sm { font-size: 0.75rem; min-height: var(--app-size-sm-min-height); padding: var(--app-size-sm-padding); }
+.app-button--xs { font-size: 0.75rem; min-height: var(--app-size-xs-min-height); padding: var(--app-size-xs-padding); }
+.app-button--md { font-size: 0.75rem; min-height: var(--app-size-md-min-height); padding: var(--app-size-md-padding); }
+.app-button--lg { font-size: 0.75rem; min-height: var(--app-size-lg-min-height); padding: var(--app-size-lg-padding); }
 .app-button--block { width: 100%; }
 .app-button--icon-only { gap: 0; justify-content: center; padding-left: 0; padding-right: 0; width: 36px; }
 .app-button--icon-only.app-button--sm { width: 30px; }

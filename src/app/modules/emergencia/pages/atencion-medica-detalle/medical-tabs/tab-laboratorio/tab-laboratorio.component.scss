@@ -19,7 +19,7 @@
 }
 
 .clinical-list-title {
-  font-size: 1.1rem;
+  font-size: 0.75rem;
   font-weight: 600;
   margin: 0;
   color: var(--palette-gray-800, #1e293b);
@@ -35,7 +35,7 @@
   background: none;
   border: none;
   padding: 0.5rem 1rem;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--palette-gray-500, #64748b);
   cursor: pointer;
@@ -89,7 +89,7 @@
     border-bottom: 1px solid var(--palette-gray-200, #e2e8f0);
 
     .modal-title {
-      font-size: 1.125rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--palette-gray-900, #0f172a);
       margin: 0;
@@ -128,7 +128,7 @@
   flex-direction: column;
 
   .laboratory-areas-header h6 {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: none;
     color: var(--palette-gray-500, #64748b);
@@ -153,7 +153,7 @@
   border: none;
   background: transparent;
   border-radius: 0.375rem;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   color: var(--palette-gray-700, #334155);
   text-align: left;
   cursor: pointer;
@@ -183,7 +183,7 @@
     white-space: nowrap;
 
     i {
-      font-size: 0.875rem;
+      font-size: 0.75rem;
       width: 16px;
       text-align: center;
     }
@@ -210,9 +210,9 @@
     background: var(--palette-info-10, #f4f9fd);
     color: var(--palette-primary-fap-text, #002060);
     float: none;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: normal;
     margin: -1.75rem 0 0.75rem;
     padding: 0 0.4rem;
     text-transform: none;
@@ -232,9 +232,9 @@
     > thead > tr > th {
       background: var(--palette-primary-200, #bdd7ee) !important;
       color: var(--palette-primary-fap-text, #002060) !important;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: normal;
       padding: 0.6rem 0.7rem;
     text-transform: none;
       vertical-align: middle;
@@ -243,7 +243,7 @@
     > tbody > tr > td {
       border-color: var(--palette-primary-200, #d5e2ee);
       color: #1f2937;
-      font-size: 12px;
+      font-size: 0.75rem;
       padding: 0.5rem 0.7rem;
       vertical-align: middle;
     }

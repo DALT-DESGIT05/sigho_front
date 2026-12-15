@@ -36,7 +36,7 @@
 
 .app-modal__header,
 .app-modal__header :is(h1, h2, h3, h4, h5, h6, p, span, label, small, strong, b, em, a, button, input, select, textarea, [modal-header]) {
-  font-size: 0.875rem !important;
+  font-size: 0.75rem !important;
 }
 
 .app-modal__title-row {
@@ -106,7 +106,7 @@
 
 
 modal-container:has(.app-modal--separated)::before {
-  background: rgba(10, 30, 55, .42);
+  background: color-mix(in srgb, var(--palette-primary-fap) 42%, transparent);
   content: '';
   inset: 0;
   pointer-events: auto;
@@ -161,8 +161,8 @@ modal-container:has(.app-modal--separated)::before {
   }
 
   .clinical-section-card--compact {
-    background: #f4f9fd;
-    border: 1px solid #bdd7ee;
+    background: var(--palette-info-10);
+    border: 1px solid var(--palette-primary-200);
     border-radius: 0.5rem;
     margin: 0.4rem 0 0;
     padding: 0.45rem 0.6rem;
@@ -173,8 +173,8 @@ modal-container:has(.app-modal--separated)::before {
 
     .clinical-list-title,
     h4 {
-      color: #002060;
-      font-size: 0.8rem;
+      color: var(--palette-primary-fap-text);
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.02em;
       text-transform: uppercase;
@@ -202,15 +202,16 @@ modal-container:has(.app-modal--separated)::before {
 
   .modal-alta-paciente__paciente-header {
     align-items: center;
-    color: var(--palette-primary-fap-50, #f0f6fc);
+    color: var(--palette-primary-fap-50);
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.55rem;
   }
 
   .modal-alta-paciente__separador {
-    color: rgba(255, 255, 255, 0.45);
+    color: var(--palette-white);
     font-weight: 300;
+    opacity: 0.45;
   }
 
   .modal-alta-paciente__nombre {
@@ -220,7 +221,8 @@ modal-container:has(.app-modal--separated)::before {
   }
 
   .modal-alta-paciente__punto {
-    color: rgba(255, 255, 255, 0.65);
+    color: var(--palette-white);
+    opacity: 0.65;
   }
 
   .modal-alta-paciente__datos {

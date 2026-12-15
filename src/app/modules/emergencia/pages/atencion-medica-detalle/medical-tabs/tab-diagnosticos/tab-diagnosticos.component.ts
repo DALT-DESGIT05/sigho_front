@@ -175,15 +175,15 @@ export class TabDiagnosticosComponent {
   >(): TableColumn<T>[] {
     return [
       { key: 'codigo', label: 'CIE-10', formatter: (_val, fila) => fila.codigo || '-' },
-      { key: 'descripcion', label: 'DIAGNÓSTICO', formatter: (_val, fila) => fila.descripcion || '-' },
-      { key: 'tipo_nombre', label: 'TIPO', formatter: (_val, fila) => fila.tipo_nombre || '-' },
+      { key: 'descripcion', label: 'Diagnóstico', formatter: (_val, fila) => fila.descripcion || '-' },
+      { key: 'tipo_nombre', label: 'Tipo', formatter: (_val, fila) => fila.tipo_nombre || '-' },
       {
         key: 'clasificacion_nombre',
-        label: 'CLASIFICACIÓN',
+        label: 'Clasificación',
         formatter: (_val, fila) => fila.clasificacion_nombre || '-',
       },
-      { key: 'observacion', label: 'DESCRIPCIÓN', formatter: (_val, fila) => fila.observacion || '-' },
-      { key: 'acciones', label: 'ACCIONES', align: 'center' },
+      { key: 'observacion', label: 'Descripción', formatter: (_val, fila) => fila.observacion || '-' },
+      { key: 'acciones', label: 'Acciones', align: 'center' },
     ];
   }
 
@@ -196,7 +196,7 @@ export class TabDiagnosticosComponent {
     const sinAcciones = base.slice(0, -1).filter((col) => col.key !== 'observacion');
     return [
       ...sinAcciones,
-      { key: 'situ_dx', label: 'SITUACIÓN', align: 'center' },
+      { key: 'situ_dx', label: 'Situación', align: 'center' },
       base[base.length - 1],
     ];
   });
@@ -310,6 +310,7 @@ export class TabDiagnosticosComponent {
       tipo_id: tipoId,
       clasificacion_id: clasificacionId,
       observacion: this.observacion_diagnostico().trim(),
+      ...(this.modoReevaluacion() ? { situ_dx: 'MODIFICADO' as const } : {}),
     });
 
     this.cerrar_modal();

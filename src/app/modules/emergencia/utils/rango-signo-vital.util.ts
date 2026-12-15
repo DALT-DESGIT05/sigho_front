@@ -392,13 +392,13 @@ export function imc_descripcion(valor: unknown): string {
   const numero = Number(limpiar_numero(valor).toFixed(2));
 
   if (numero === 0) return '';
-  if (numero < 18.5) return 'Bajo peso';
-  if (numero < 25) return 'Peso normal';
+  if (numero < 18.5) return 'Bajo Peso';
+  if (numero < 25) return 'Peso Normal';
   if (numero < 30) return 'Sobrepeso';
-  if (numero < 35) return 'Obesidad grado I';
-  if (numero < 40) return 'Obesidad grado II';
+  if (numero < 35) return 'Obesidad Grado I';
+  if (numero < 40) return 'Obesidad Grado II';
 
-  return 'Obesidad grado III';
+  return 'Obesidad Grado III';
 }
 
 export function calculate_imc(peso: unknown, talla: unknown): number {

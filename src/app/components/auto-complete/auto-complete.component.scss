@@ -10,7 +10,7 @@
   padding: 0 !important;
 }
 
-.auto-complete { font-size: .875rem; max-width: 100%; min-width: 0; position: relative; width: 100%; }
+.auto-complete { font-size: 0.75rem; max-width: 100%; min-width: 0; position: relative; width: 100%; }
 .auto-complete.has-floating-label .auto-complete__control { min-height: 3.25rem; }
 .auto-complete.has-floating-label .auto-complete__input { padding-top: 1.15rem; }
 .auto-complete__floating-label { color: var(--palette-secondary-700); font-size: .75rem; left: .65rem; line-height: 1; opacity: .65; pointer-events: none; position: absolute; top: .38rem; z-index: 1; }
@@ -40,13 +40,12 @@
 .auto-complete.size-xs.has-floating-label .auto-complete__control { min-height: 2.2rem; }
 .auto-complete.size-xs.has-floating-label .auto-complete__input { padding-top: .75rem; }
 .auto-complete.size-xs .auto-complete__floating-label { font-size: .6rem; left: .35rem; top: .18rem; }
-.auto-complete.size-sm, :host(.form-select-sm) .auto-complete, :host(.form-control-sm) .auto-complete, :host(.select-sm) .auto-complete { font-size: .8rem; }
+.auto-complete.size-sm, :host(.form-select-sm) .auto-complete, :host(.form-control-sm) .auto-complete, :host(.select-sm) .auto-complete { font-size: 0.75rem; }
 .auto-complete.size-sm .auto-complete__control, :host(.form-select-sm) .auto-complete__control, :host(.form-control-sm) .auto-complete__control, :host(.select-sm) .auto-complete__control { min-height: calc(1.5em + .5rem + 2px); }
 .auto-complete.size-sm .auto-complete__input, :host(.form-select-sm) .auto-complete__input, :host(.form-control-sm) .auto-complete__input, :host(.select-sm) .auto-complete__input { padding: .25rem .5rem; }
 .auto-complete.size-sm .auto-complete__option, :host(.form-select-sm) .auto-complete__option, :host(.form-control-sm) .auto-complete__option, :host(.select-sm) .auto-complete__option { padding: .4rem .5rem; }
 
-.auto-complete.size-lg, :host(.form-select-lg) .auto-complete, :host(.form-control-lg) .auto-complete, :host(.select-lg) .auto-complete { font-size: 1.25rem; }
+.auto-complete.size-lg, :host(.form-select-lg) .auto-complete, :host(.form-control-lg) .auto-complete, :host(.select-lg) .auto-complete { font-size: 0.75rem; }
 .auto-complete.size-lg .auto-complete__control, :host(.form-select-lg) .auto-complete__control, :host(.form-control-lg) .auto-complete__control, :host(.select-lg) .auto-complete__control { min-height: calc(1.5em + 1rem + 2px); }
 .auto-complete.size-lg .auto-complete__input, :host(.form-select-lg) .auto-complete__input, :host(.form-control-lg) .auto-complete__input, :host(.select-lg) .auto-complete__input { padding: .5rem 1rem; }
 .auto-complete.size-lg .auto-complete__option, :host(.form-select-lg) .auto-complete__option, :host(.form-control-lg) .auto-complete__option, :host(.select-lg) .auto-complete__option { padding: .7rem 1rem; }
-

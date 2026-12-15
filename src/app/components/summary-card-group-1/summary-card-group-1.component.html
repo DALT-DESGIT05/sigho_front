@@ -82,6 +82,25 @@
               </dd>
             </div>
           }
+          @for (fila of itemsCabeceraFilas(); track $index) {
+            <div class="summary-card-1__header-row summary-card-1__header-secondary-row">
+              @for (item of fila; track item.label + item.value) {
+                <div class="summary-card-1__header-item">
+                  @if (item.icon) {
+                    <i [class]="item.icon + ' summary-card-1__icon'" aria-hidden="true"></i>
+                  }
+                  @if (item.label) {
+                    <span class="summary-card-1__header-label">{{ item.label }}:</span>
+                  }
+                  @if (item.badgeClass) {
+                    <span [class]="item.badgeClass">{{ item.value || '-' }}</span>
+                  } @else {
+                    <span [class]="item.valueClass || ''">{{ item.value || '-' }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
         </dl>
       }
 
@@ -95,7 +114,21 @@
                 }
                 {{ item.label }}:
               </dt>
-              <dd>{{ item.value || '-' }}</dd>
+              <dd>
+                <span [class]="item.valueClass || ''">{{ item.value || '-' }}</span>
+                @if (item.actionIcon && item.onAction) {
+                  <button
+                    type="button"
+                    class="summary-card-1__edit-btn"
+                    [attr.aria-label]="item.actionLabel || 'Actualizar'"
+                    [title]="item.actionLabel || 'Actualizar'"
+                    (click)="item.onAction!()"
+                  >
+                    <i [class]="item.actionIcon" aria-hidden="true"></i>
+                    <span>Editar</span>
+                  </button>
+                }
+              </dd>
             </div>
           }
         </dl>

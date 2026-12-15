@@ -5,7 +5,7 @@
 
 .app-input-filter {
   --filter-height: 42px;
-  --filter-font-size: .875rem;
+  --filter-font-size: .75rem;
   --filter-padding: .875rem;
   --filter-color: var(--palette-primary-fap);
 
@@ -32,7 +32,7 @@
   }
 }
 
-// ÍCONO
+// ÃCONO
 .app-input-filter__icon {
   color: var(--filter-color);
   font-size: var(--filter-font-size);
@@ -61,10 +61,10 @@
   }
 }
 
-// TAMAÑOS
+// TAMAÃ‘OS
 .app-input-filter--xs {
   --filter-height: 30px;
-  --filter-font-size: .7rem;
+  --filter-font-size: .75rem;
   --filter-padding: .5rem;
 }
 
@@ -76,13 +76,13 @@
 
 .app-input-filter--md {
   --filter-height: 42px;
-  --filter-font-size: .875rem;
+  --filter-font-size: .75rem;
   --filter-padding: .875rem;
 }
 
 .app-input-filter--lg {
   --filter-height: 48px;
-  --filter-font-size: 1rem;
+  --filter-font-size: .75rem;
   --filter-padding: 1rem;
 }
 

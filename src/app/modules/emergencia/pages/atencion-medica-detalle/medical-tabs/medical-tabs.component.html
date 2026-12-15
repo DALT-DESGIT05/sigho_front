@@ -113,9 +113,9 @@
 
             <app-modal
               #modalImagenes
-              title="Órdenes de imágenes"
+               title="Tipo de estudio de imágenes"
               icon="fa-solid fa-x-ray"
-              size="fullscreen"
+               size="lg"
               [showFooter]="true"
               [footerEstandar]="true"
             >
@@ -125,74 +125,48 @@
                     [class.has-selected-panel]="imagenes_seleccionadas_lista().length > 0"
                   >
                     <fieldset class="laboratory-fieldset laboratory-fieldset--areas">
-                      <legend><i class="fa-solid fa-list-check" aria-hidden="true"></i>Categorías</legend>
-                      <nav class="laboratory-area-nav" aria-label="Categorías de imágenes">
-                        <div class="laboratory-area-list">
-                          <button
-                            type="button"
-                            class="laboratory-area-item"
-                            [class.active]="imagenes_categoria_activa() === null"
-                            (click)="seleccionar_categoria_imagenes(null)"
-                          >
-                            <span class="laboratory-area-info">
-                              <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-                              <span>Todas las categorías</span>
-                            </span>
-                          </button>
-                          @for (cat of categorias_imagenes_modal; track cat.id) {
+                      <legend><i class="fa-solid fa-list-check" aria-hidden="true"></i>Tipo de imagen</legend>
+                      <div class="apoyo-imagen-categorias row g-2">
+                        @for (cat of categorias_imagenes_modal; track cat.id) {
+                          <div class="col-12 col-sm-6 col-lg-4">
                             <button
                               type="button"
-                              class="laboratory-area-item"
-                              [class.active]="imagenes_categoria_activa() === cat.id"
-                              (click)="seleccionar_categoria_imagenes(cat.id)"
+                              class="orden-medica-card"
+                              [class.is-selected]="imagenes_categoria_activa() === cat.id"
+                              (click)="abrir_modal_imagen_por_categoria(cat.id)"
                             >
-                              <span class="laboratory-area-info">
+                              <span class="orden-medica-card__icon">
                                 <i [class]="cat.icono" aria-hidden="true"></i>
-                                <span>{{ cat.nombre }}</span>
+                              </span>
+                              <span class="orden-medica-card__divider" aria-hidden="true"></span>
+                              <span class="orden-medica-card__content">
+                                <span class="orden-medica-card__title">{{ cat.nombre }}</span>
+                                <span class="orden-medica-card__desc">Tipo de estudio</span>
                               </span>
                             </button>
-                          }
-                        </div>
-                      </nav>
+                          </div>
+                        }
+                      </div>
                     </fieldset>
                     <fieldset class="laboratory-fieldset laboratory-fieldset--exams">
-                      <legend><i class="fa-solid fa-x-ray" aria-hidden="true"></i>Exámenes Disponibles</legend>
+                      <legend><i class="fa-solid fa-x-ray" aria-hidden="true"></i>Buscar estudio</legend>
                       <div class="laboratory-tab-content">
-                        <div class="laboratory-search mb-3">
-                          <span class="laboratory-search-icon">
-                            <i class="fa fa-search" aria-hidden="true"></i>
-                          </span>
-                          <input
-                            type="search"
-                            class="form-control"
-                            placeholder="Buscar examen por código o descripción..."
-                            [value]="imagenes_filtro()"
-                            (input)="imagenes_filtro.set($any($event.target).value)"
+                        @if (imagenes_categoria_activa()) {
+                          <app-auto-complete
+                            label="Estudio de imágenes"
+                            [required]="true"
+                            placeholder="Buscar por código o descripción..."
+                            [dataSource]="buscar_servicio_imagen_datasource"
+                            [displayWith]="mostrar_servicio_imagen"
+                            [minLength]="2"
+                            [debounceTime]="400"
+                            [menuMaxHeight]="320"
+                            [multilineOptions]="true"
+                            size="md"
+                            (optionSelected)="seleccionar_servicio_imagen($event)"
                           />
-                        </div>
-                        @if (servicios_imagenes_filtrados().length === 0) {
-                          <p class="text-muted mb-0">No se encontraron servicios para esta categoría.</p>
                         } @else {
-                          <div class="row g-3 laboratory-service-columns">
-                            @for (columna of columnas_servicios_imagenes(); track $index; let columna_index = $index) {
-                              <div class="col-12 col-xl-6">
-                                <ul class="list-group">
-                                  @for (servicio of columna; track servicio.codigo; let servicio_index = $index) {
-                                    <li class="list-group-item d-flex align-items-center">
-                                      <span class="me-2">{{ indice_imagen(columna_index, servicio_index) + 1 }}.</span>
-                                      <input
-                                        type="checkbox"
-                                        class="form-check-input me-2 mt-0"
-                                        [checked]="esta_imagen_seleccionada(servicio.codigo)"
-                                         (change)="seleccionar_servicio_imagen(servicio)"
-                                      />
-                                      <span class="form-check-label">{{ servicio.codigo + ' - ' + servicio.nombre }}</span>
-                                    </li>
-                                  }
-                                </ul>
-                              </div>
-                            }
-                          </div>
+                          <p class="text-muted mb-0">Seleccione un tipo de imagen para buscar estudios.</p>
                         }
                       </div>
                     </fieldset>
@@ -206,7 +180,7 @@
                           <button
                             type="button"
                             class="btn btn-link btn-sm text-danger text-decoration-none p-0 fw-normal"
-                            style="font-size: 11px"
+                             style="font-size: 0.75rem"
                             title="Quitar todas las selecciones"
                             (click)="limpiar_imagenes_seleccionadas()"
                           >
@@ -221,7 +195,7 @@
                                 <button
                                   type="button"
                                   class="btn-close"
-                                  style="font-size: 0.65rem;"
+                                   style="font-size: 0.75rem;"
                                   aria-label="Quitar"
                                   (click)="toggle_servicio_imagen(sel.servicio)"
                                 ></button>
@@ -293,6 +267,18 @@
                   />
                 </div>
              </app-modal>
+
+             <app-tab-apoyo-imagen
+               #tabApoyoImagenModal
+               [mostrarListado]="false"
+               [modoMultiple]="true"
+               [detalle]="detalle()"
+               [diagnosticos]="diagnosticos()"
+               [prioridades_orden]="prioridades_orden()"
+               [habilitado]="!!detalle().fecha_hora_llamada_med"
+               [guardando]="guardando_apoyo_diagnostico()"
+               (guardarSolicitudes)="guardar_solicitudes_imagenes($event)"
+             />
 
             <app-modal
               #modalDetalleImagen
@@ -520,10 +506,10 @@
               />
             }
             @case ('nutricion') {
-              <fieldset class="clinical-section-card">
-                <legend>Órdenes de Nutrición</legend>
-                <p class="text-muted mb-0">No se registran órdenes de nutrición.</p>
-              </fieldset>
+              <app-tab-nutricion
+                [atencion_id]="detalle().atencion_id"
+                [prioridades_orden]="prioridades_orden()"
+              />
             }
             @case ('terapia_rehabilitacion') {
               <fieldset class="clinical-section-card">
@@ -533,20 +519,6 @@
             }
           }
         </div>
-      }
-      @case ('apoyo') {
-        <app-tab-apoyo-imagen
-          [detalle]="detalle()"
-          [ordenes_imagen]="ordenes_imagen()"
-          [diagnosticos]="diagnosticos()"
-          [prioridades_orden]="prioridades_orden()"
-          [habilitado]="!!detalle().fecha_hora_llamada_med"
-          [cargando]="cargando_apoyos_diagnosticos()"
-          [guardando]="guardando_apoyo_diagnostico()"
-          [pacienteNombre]="detalle().paciente.nombre_completo"
-          [pacienteHistoria]="detalle().paciente.numero_historia || '-'"
-          (guardarSolicitud)="guardarApoyoImagen.emit($event)"
-        />
       }
       @case ('hospitalizacion') {
         <app-tab-hospitalizacion

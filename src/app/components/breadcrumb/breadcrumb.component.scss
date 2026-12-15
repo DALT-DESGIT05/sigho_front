@@ -4,7 +4,7 @@
 
 .app-breadcrumb {
   --breadcrumb-gap: .5rem;
-  --breadcrumb-font-size: .875rem;
+  --breadcrumb-font-size: 0.75rem;
   margin: 0;
   padding: 0;
   width: 100%;
@@ -45,10 +45,10 @@ a.app-breadcrumb__item:hover {
 .app-breadcrumb__item--current { cursor: default; font-weight: 700; }
 .app-breadcrumb__separator { color: var(--palette-gray-500); font-size: .9em; user-select: none; }
 
-.app-breadcrumb--xs { --breadcrumb-font-size: .6rem; --breadcrumb-gap: .3rem; }
-.app-breadcrumb--sm { --breadcrumb-font-size: .75rem; --breadcrumb-gap: .4rem; }
-.app-breadcrumb--md { --breadcrumb-font-size: .875rem; --breadcrumb-gap: .5rem; }
-.app-breadcrumb--lg { --breadcrumb-font-size: 1rem; --breadcrumb-gap: .6rem; }
+.app-breadcrumb--xs { --breadcrumb-font-size: 0.75rem; --breadcrumb-gap: .3rem; }
+.app-breadcrumb--sm { --breadcrumb-font-size: 0.75rem; --breadcrumb-gap: .4rem; }
+.app-breadcrumb--md { --breadcrumb-font-size: 0.75rem; --breadcrumb-gap: .5rem; }
+.app-breadcrumb--lg { --breadcrumb-font-size: 0.75rem; --breadcrumb-gap: .6rem; }
 
 .app-breadcrumb__item--primary { color: var(--palette-primary-fap); }
 .app-breadcrumb__item--danger { color: var(--palette-danger); }
@@ -95,7 +95,7 @@ a.app-breadcrumb__item:hover {
 
   .app-breadcrumb__separator {
     color: var(--palette-primary-fap);
-    font-size: .7rem;
+    font-size: 0.75rem;
   }
 }
 

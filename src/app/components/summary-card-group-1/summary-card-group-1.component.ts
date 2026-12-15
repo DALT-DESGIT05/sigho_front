@@ -33,5 +33,6 @@ export class SummaryCardGroup1Component {
   readonly itemsCentro = input<SummaryCardGroup1Item[]>([]);
   readonly itemsDerecha = input<SummaryCardGroup1Item[]>([]);
   readonly itemsExtra = input<SummaryCardGroup1Item[]>([]);
+  readonly itemsCabeceraFilas = input<SummaryCardGroup1Item[][]>([]);
   readonly itemCabecera = input<SummaryCardGroup1Item | null>(null);
 }

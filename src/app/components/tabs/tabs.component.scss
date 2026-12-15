@@ -73,7 +73,7 @@
   background: transparent;
   color: #9caaba;
 
-  font-size: .7rem;
+  font-size: .75rem;
   font-weight: 600;
   cursor: pointer;
 
@@ -94,7 +94,7 @@
   background: #f0f4f8;
   color: #9caaba;
 
-  font-size: .65rem;
+  font-size: .75rem;
 }
 
 .app-stepper__label {
@@ -151,7 +151,7 @@
   padding: 8px 12px 0;
   background: var(--palette-white, #fff);
 
-  // BASE DE LAS PESTAÑAS
+  // BASE DE LAS PESTAÃ‘AS
   .app-stepper__button {
     min-height: 46px;
     padding: 10px 5px;
@@ -166,7 +166,7 @@
       background-color .2s ease;
   }
 
-  // NÚMERO DEL PASO
+  // NÃšMERO DEL PASO
   .app-stepper__number {
     width: 21px;
     height: 21px;
@@ -189,7 +189,7 @@
     border-radius: 6px 6px 0 0;
     border-bottom: 3px solid transparent;
 
-    // CÍRCULO BLANCO CON NÚMERO AZUL
+    // CÃRCULO BLANCO CON NÃšMERO AZUL
     .app-stepper__number {
       background-color: var(--palette-white, #fff);
       color: var(--palette-primary-fap);
@@ -202,7 +202,7 @@
       font-weight: 700;
     }
 
-    // LÍNEA INFERIOR MÁS LARGA
+    // LÃNEA INFERIOR MÃS LARGA
     &::after {
       content: '';
       position: absolute;
@@ -232,7 +232,7 @@
       font-weight: 600;
     }
 
-    // Círculo verde
+    // CÃ­rculo verde
     .app-stepper__number {
       background-color: var(--palette-success-100, #d1e7dd);
       color: var(--palette-success-800, #146c43);

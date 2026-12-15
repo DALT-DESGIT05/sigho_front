@@ -1,0 +1,62 @@
+.hospitalization-confirmation {
+  color: var(--palette-gray-800);
+  font-size: 0.75rem;
+}
+
+.hospitalization-confirmation__patient {
+  color: var(--palette-primary-fap);
+  font-size: 0.75rem;
+}
+
+.hospitalization-confirmation__badge {
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.hospitalization-confirmation__badge--history {
+  background: var(--palette-primary-50);
+  border-color: var(--palette-primary-200);
+  color: var(--palette-primary-fap-text);
+}
+
+.hospitalization-confirmation__badge--relationship {
+  background: var(--palette-info-10);
+  border-color: var(--palette-info-200);
+  color: var(--palette-info-700);
+}
+
+.hospitalization-confirmation__badge--status {
+  background: var(--palette-success-50);
+  border-color: var(--palette-success-200);
+  color: var(--palette-success-text);
+}
+
+.hospitalization-confirmation__patient-details {
+  color: var(--palette-gray-700);
+}
+
+.hospitalization-confirmation__label,
+.hospitalization-confirmation__value {
+  font-size: 0.75rem;
+}
+
+.hospitalization-confirmation__label {
+  color: var(--palette-primary-fap-text);
+  font-weight: 500;
+}
+
+.hospitalization-confirmation__value {
+  color: var(--palette-gray-800);
+}
+
+.hospitalization-confirmation__diagnosis-badge {
+  background: var(--palette-gray-100);
+  color: var(--palette-gray-700);
+  font-size: 0.75rem;
+}
+
+.hospitalization-confirmation__diagnosis-badge--principal {
+  background: var(--palette-primary-100);
+  color: var(--palette-primary-fap-text);
+}

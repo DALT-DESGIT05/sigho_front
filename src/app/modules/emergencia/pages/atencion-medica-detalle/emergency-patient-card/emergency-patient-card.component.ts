@@ -5,6 +5,7 @@ import { disabled, email, form, FormField, required } from '@angular/forms/signa
 import {
   AlergiaPaciente,
   DetalleAtencionPaciente,
+  DetalleAtencionResponse,
 } from '../../../../../interfaces/emergencia/triaje.interface';
 import { PaletteColor } from '../../../../../interfaces/util.interface';
 import { ButtonComponent } from '../../../../../components/button/button.component';
@@ -34,12 +35,13 @@ import { badge_estado_atencion } from '../../../utils/estado-atencion.util';
 })
 export class EmergencyPatientCardComponent {
   readonly paciente = input.required<DetalleAtencionPaciente>();
+  readonly detalle = input<DetalleAtencionResponse | null>(null);
   readonly titulo = input('Paciente');
   readonly mostrarTitulo = input(true);
   readonly mostrarContenedor = input(true);
   readonly mostrarFoto = input(true);
   readonly mostrarResumenContenedor = input(true);
-  readonly mostrar_prefijo_nombre = input(true);
+  readonly mostrar_prefijo_nombre = input(false);
   readonly alergias = input<AlergiaPaciente[]>([]);
   readonly estadoCodigo = input<string | null>(null);
   readonly estadoNombre = input<string | null>(null);
@@ -70,6 +72,70 @@ export class EmergencyPatientCardComponent {
   readonly contactEmail = computed(
     () => this.correo_override() ?? this.paciente().correo_electronico,
   );
+  readonly items_datos_ingreso = computed<SummaryCardGroup1Item[]>(() => {
+    const detalle = this.detalle();
+
+    return [
+      {
+        label: 'N.° de atención',
+        value: detalle?.codigo_episodio || 'No registrado',
+      },
+      { label: 'Ingreso', value: this.formatear_fecha_ingreso(detalle?.fecha_hora_ingreso) },
+    ];
+  });
+
+  readonly items_datos_clinicos = computed<SummaryCardGroup1Item[]>(() => {
+    const detalle = this.detalle();
+    const items: SummaryCardGroup1Item[] = [];
+
+    if (detalle?.medico_tratante?.nombre_completo) {
+      items.push({
+        label: 'Médico tratante',
+        icon: 'fa-solid fa-user-doctor',
+        value: detalle.medico_tratante.nombre_completo,
+      });
+    }
+
+    items.push({
+      label: 'UPSS',
+      icon: 'fa-solid fa-hospital',
+      value: detalle?.triaje_upss_nombre || '-',
+    });
+
+    items.push({
+      label: 'Área',
+      icon: 'fa-solid fa-location-dot',
+      value: detalle?.triaje_area_nombre || '-',
+    });
+
+    items.push({
+      label: 'Especialidad',
+      icon: 'fa-solid fa-stethoscope',
+      value: detalle?.triaje_especialidad_nombre || '-',
+    });
+
+    return items;
+  });
+
+  readonly items_filas_paciente = computed<SummaryCardGroup1Item[][]>(() => {
+    const paciente = this.paciente();
+    const filas: SummaryCardGroup1Item[][] = [];
+    const edad = paciente.edad === null || paciente.edad === undefined
+      ? 'No registrada'
+      : `${paciente.edad} años`;
+    const sexo_normalizado = paciente.sexo?.trim().toUpperCase();
+    const sexo = sexo_normalizado?.startsWith('F')
+      ? 'F'
+      : sexo_normalizado?.startsWith('M')
+        ? 'M'
+        : 'No registrado';
+
+    filas.push([{ label: 'Edad / Sexo', icon: 'fa-solid fa-calendar-user', value: `${edad} - ${sexo}` }]);
+    filas.push([{ label: 'Asegurador', icon: 'fa-solid fa-user', value: this.badge_iafas_header() || 'No registrado' }]);
+    filas.push([{ label: 'Plan de Cobertura', icon: 'fa-solid fa-shield-halved', value: '—' }]);
+
+    return filas;
+  });
 
   readonly es_afiliado_paciente = computed(() => {
     const pac = this.paciente();
@@ -102,6 +168,25 @@ export class EmergencyPatientCardComponent {
   readonly titulo_card_paciente = computed(() => `Paciente (${this.tipo_paciente_texto()})`);
 
   readonly etiqueta_paciente = computed(() => `Paciente ${this.tipo_paciente_texto()}`);
+
+  formatear_fecha_ingreso(fecha: string | null | undefined): string {
+    if (!fecha) {
+      return 'No registrado';
+    }
+
+    const valor = new Date(fecha.replace(' ', 'T'));
+    if (Number.isNaN(valor.getTime())) {
+      return fecha;
+    }
+
+    return new Intl.DateTimeFormat('es-PE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(valor);
+  }
 
   readonly nombre_paciente_formateado = computed(() => {
     const pac = this.paciente();

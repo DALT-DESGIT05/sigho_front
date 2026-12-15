@@ -68,6 +68,26 @@ export class TriajePayloadMapper {
     model: RegistroTriajeFormValue,
     disponibles: Set<string>,
   ): { detalles: TriajeDetalleRequest[] | null; error?: string } {
+    const campos_obligatorios = [
+      ['temperatura', model.temperatura],
+      ['frecuencia cardíaca', model.fc],
+      ['frecuencia respiratoria', model.fr],
+      ['saturación de oxígeno', model.saturacion],
+      ['peso', model.peso],
+      ['talla', model.talla],
+      ['escala de dolor EVA', model.eva],
+      ['presión sistólica', model.paSistolica],
+      ['presión diastólica', model.paDiastolica],
+    ] as const;
+
+    const campo_faltante = campos_obligatorios.find(([, valor]) => String(valor ?? '').trim() === '');
+    if (campo_faltante) {
+      return {
+        detalles: null,
+        error: `El campo ${campo_faltante[0]} es obligatorio.`,
+      };
+    }
+
     const detalles: TriajeDetalleRequest[] = [];
     let parametroNoDisponible: string | null = null;
 

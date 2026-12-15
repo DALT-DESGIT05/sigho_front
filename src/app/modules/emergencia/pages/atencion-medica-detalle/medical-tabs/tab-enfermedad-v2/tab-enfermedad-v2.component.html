@@ -20,7 +20,7 @@
           </div>
 
           <div class="mb-2">
-            <span class="form-label v2-label d-block">Tiempo de Enfermedad</span>
+              <app-label texto="Tiempo de Enfermedad" size="md" />
             <div class="d-flex flex-wrap align-items-center gap-2">
               <div style="width: 80px;">
                 <app-input-text
@@ -50,7 +50,7 @@
           </div>
 
           <div class="mb-2">
-            <span class="form-label v2-label d-block">Síntomas Principales</span>
+            <app-label texto="Síntomas Principales" size="md" />
             <div class="v2-chips">
               @for (sintoma of sintomasCatalogo(); track sintoma) {
                 <button
@@ -90,7 +90,7 @@
 
           @if (mostrar_eva()) {
             <div class="eva-control">
-              <label for="tab-enfermedad-eva-range">Escala de Dolor (EVA)</label>
+              <app-label texto="Escala de Dolor (EVA)" forId="tab-enfermedad-eva-range" size="md" />
               <div class="eva-layout">
                 <div class="eva-input-box">
                   <app-input-text
@@ -152,26 +152,17 @@
       <div class="col-12 col-xl-6">
         <fieldset class="clinical-section-card h-100">
           <legend>Funciones Biológicas</legend>
-          @if (mostrarSeleccionarTodos()) {
-            <div class="d-flex justify-content-end mb-2">
-              <button
-                type="button"
-                class="v2-link-btn"
-                [disabled]="!habilitado() || todo_conservado()"
-                (click)="seleccionar_todo_conservado()"
-              >
-                Todo conservado
-              </button>
-            </div>
-          }
-
-          <div class="table-responsive">
+           <div class="table-responsive">
             <table class="table table-sm table-bordered table-hover align-middle mb-0">
               <thead>
                 <tr>
                   <th style="width: 24%;">Función</th>
-                  @for (est of estadosFunciones(); track est.codigo) {
-                    <th class="text-center">{{ est.nombre }}</th>
+                   @for (est of estadosFunciones(); track est.codigo) {
+                     <th
+                       class="text-center toggle-all-header"
+                       [class.disabled]="!habilitado()"
+                       (click)="seleccionar_todas_funciones(est.codigo)"
+                     >{{ est.nombre }}</th>
                   }
                 </tr>
               </thead>

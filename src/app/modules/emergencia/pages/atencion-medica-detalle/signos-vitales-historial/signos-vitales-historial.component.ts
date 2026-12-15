@@ -82,7 +82,7 @@ export class SignosVitalesHistorialComponent {
   readonly habilitado = input(false);
   readonly errorGuardado = input<string | null>(null);
   readonly mostrarGrafico = input(true);
-  readonly mostrarEditar = input(true);
+  readonly requiereSignosCompletos = input(true);
   /** Renderiza solo los modales (gráfico/historial); el disparador vive en el componente padre. */
   readonly soloModal = input(false);
   /** Vista de preview: el historial se muestra sin acciones de edición ni eliminación. */
@@ -141,9 +141,7 @@ export class SignosVitalesHistorialComponent {
       .filter((control) => this.es_control_signos_vitales(control))
       .reverse(),
   );
-  readonly registroActivo = computed(
-    () => this.historial().find((control) => this.es_control_signos_vitales(control)) ?? null,
-  );
+  readonly registroActivo = computed(() => this.historial()[0] ?? null);
 
   readonly opcionesGraficoEvolucion = computed<EChartsOption>(() => {
     const lista = this.historial_grafico_ascendente();
@@ -696,8 +694,8 @@ export class SignosVitalesHistorialComponent {
     this[campo] = valor == null ? '' : String(valor);
   }
 
-  actualizar_observaciones(event: Event): void {
-    this.observaciones = (event.target as HTMLTextAreaElement).value;
+  actualizar_campo_observaciones(valor: string | number | null | undefined): void {
+    this.observaciones = valor == null ? '' : String(valor);
   }
 
   progressBarClasses(color: PaletteColor): string {
@@ -750,6 +748,29 @@ export class SignosVitalesHistorialComponent {
 
   agregar(): void {
     if (this.guardando()) return;
+
+    if (this.requiereSignosCompletos()) {
+      const campos_faltantes = [
+        ['temperatura', this.temperatura],
+        ['PA sistólica', this.paSistolica],
+        ['PA diastólica', this.paDiastolica],
+        ['saturación de oxígeno', this.saturacion],
+        ['frecuencia cardíaca', this.fc],
+        ['frecuencia respiratoria', this.fr],
+        ['peso', this.peso],
+        ['talla', this.talla],
+      ]
+        .filter(([, valor]) => valor.trim() === '')
+        .map(([campo]) => campo);
+
+      if (campos_faltantes.length > 0) {
+        this.utilService.mostrar_alerta(
+          `Complete los signos vitales obligatorios: ${campos_faltantes.join(', ')}.`,
+          'warning',
+        );
+        return;
+      }
+    }
 
     const camposFueraDeRango = this.camposFueraDeRango();
     if (camposFueraDeRango.length > 0) {

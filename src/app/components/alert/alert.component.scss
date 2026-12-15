@@ -23,10 +23,10 @@
 .app-alert__content { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .app-alert__close { flex: 0 0 auto; margin: -.18rem -.18rem -.18rem 0; }
 
-.app-alert--xs { font-size: .65rem; padding: .35rem .5rem; }
-.app-alert--sm { font-size: .75rem; padding: .45rem .6rem; }
-.app-alert--md { font-size: .875rem; padding: .6rem .75rem; }
-.app-alert--lg { font-size: 1rem; padding: .8rem 1rem; }
+.app-alert--xs { font-size: 0.75rem; padding: .35rem .5rem; }
+.app-alert--sm { font-size: 0.75rem; padding: .45rem .6rem; }
+.app-alert--md { font-size: 0.75rem; padding: .6rem .75rem; }
+.app-alert--lg { font-size: 0.75rem; padding: .8rem 1rem; }
 
 .app-alert--primary { --alert-background: var(--palette-primary-100); --alert-border: var(--palette-primary-200); --alert-text: var(--palette-primary-text); }
 .app-alert--danger { --alert-background: var(--palette-danger-100); --alert-border: var(--palette-danger-200); --alert-text: var(--palette-danger-text); }
@@ -79,7 +79,7 @@
   display: block;
   margin-bottom: .4rem;
   color: var(--palette-primary-fap);
-  font-size: .65rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;

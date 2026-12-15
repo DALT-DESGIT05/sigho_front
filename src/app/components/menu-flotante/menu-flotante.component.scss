@@ -139,7 +139,7 @@
   color: var(--palette-white);
   cursor: pointer;
   display: flex;
-  font-size: 0.84rem;
+  font-size: 0.75rem;
   gap: 0.7rem;
   min-height: 2.65rem;
   padding: 0.55rem 0.75rem;
@@ -158,7 +158,7 @@
 }
 .menu-flotante__option-icon {
   flex: 0 0 1.25rem;
-  font-size: 1rem;
+  font-size: 0.75rem;
   text-align: center;
 }
 .menu-flotante__option--destacada {
@@ -201,7 +201,7 @@
   padding: 0.55rem 0.8rem;
 }
 .menu-flotante__reopen-label {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   max-width: 9rem;
   overflow: hidden;

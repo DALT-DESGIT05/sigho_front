@@ -55,7 +55,7 @@ describe('SignosVitalesHistorialComponent', () => {
     expect(component.modalGraficoVisible()).toBe(true);
   });
 
-  it('keeps an EVA-only control from replacing the latest visible vital signs', () => {
+  it('uses the latest control even when it only contains EVA', () => {
     const control_eva: ControlVitalHistorial = {
       id_control_vital: 2,
       id_eva_medica: 8,
@@ -97,7 +97,7 @@ describe('SignosVitalesHistorialComponent', () => {
     fixture.componentRef.setInput('historial', [control_eva, control_clinico]);
     fixture.detectChanges();
 
-    expect(component.registroActivo()?.id_control_vital).toBe(1);
+    expect(component.registroActivo()?.id_control_vital).toBe(2);
     expect(component.historial_grafico_ascendente().map((control) => control.id_control_vital)).toEqual([1]);
     expect(component.historialAscendente().map((control) => control.id_control_vital)).toEqual([1, 2]);
   });

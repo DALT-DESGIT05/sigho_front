@@ -1373,8 +1373,9 @@ export class AtencionMedicaDetalleComponent {
     estado_clinico?: string | null;
     tipo_dieta_id?: number | null;
     tipo_reposo?: string | null;
-    ind_aislamiento?: number | null;
-    observacion: string;
+     ind_aislamiento?: number | null;
+     observacion: string;
+     emitir_despues_de_guardar?: boolean;
   }): void {
     if (this.guardandoHospitalizacion()) return;
 
@@ -1399,15 +1400,20 @@ export class AtencionMedicaDetalleComponent {
       .pipe(finalize(() => this.guardandoHospitalizacion.set(false)), takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {
-          this.actualizar_hospitalizacion(data);
-          this.mostrar_alerta(
-            'Borrador de orden de hospitalización guardado correctamente.',
+           this.actualizar_hospitalizacion(data);
+           if (evento.emitir_despues_de_guardar) {
+             this.guardandoHospitalizacion.set(false);
+             this.emitir_hospitalizacion();
+             return;
+           }
+            this.mostrar_alerta(
+             'Orden de hospitalización registrada correctamente.',
             'success',
           );
         },
         error: (error: { message?: string }) =>
           this.mostrar_error(
-            error.message ?? 'No se pudo guardar el borrador de hospitalización.',
+             error.message ?? 'No se pudo registrar la orden de hospitalización.',
           ),
       });
   }

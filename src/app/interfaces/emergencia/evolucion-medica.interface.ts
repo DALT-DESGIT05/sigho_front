@@ -23,6 +23,23 @@ export interface EvolucionMedica {
 export interface EvolucionMedicaContexto {
   evaluacion_medica: EvaluacionMedicaResumen | null;
   evoluciones: EvolucionMedica[];
+  evaluaciones_medicas: EvaluacionMedicaHistorial[];
+}
+
+export interface EvaluacionMedicaHistorial {
+  id_eva_medica: number;
+  id_aten: number;
+  id_tipo_nota: number;
+  id_tipo_evaluac: number | null;
+  fecha_hora: string | null;
+  motivo_consulta: string | null;
+  anamnesis: string | null;
+  signos_y_sintomas: string | null;
+  relato: string | null;
+  examen_regional: string | null;
+  hallazgos_clinicos: string | null;
+  conclusiones_medicas: string | null;
+  plan_tratamiento: string | null;
 }
 
 export interface RegistrarEvolucionMedicaRequest {

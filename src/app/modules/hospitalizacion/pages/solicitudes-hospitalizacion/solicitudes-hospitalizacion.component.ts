@@ -18,6 +18,7 @@ import {
 } from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { PrioridadOrdenMedica } from '../../../../interfaces/emergencia/interconsulta.interface';
 import { HospitalizacionService } from '../../../../services/hospitalizacion/hospitalizacion.service';
+import { DocumentoVisorService } from '../../../../services/documento-visor.service';
 import { OrdenHospitalizacion } from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { PacienteService } from '../../../../services/pacientes/paciente.service';
 import { TableColumn } from '../../../../interfaces/util.interface';
@@ -40,6 +41,7 @@ type FiltroTarjeta = 'total' | 'pendientes' | 'urgentes' | 'asignadas_hoy' | 'ob
   imports: [BandejaHospitalizacionComponent, CardGeneralComponent, DropdownActionsComponent, ModalComponent, SummaryCardGroup1Component, TableComponent, TabHospitalizacionComponent],
   templateUrl: './solicitudes-hospitalizacion.component.html',
   styleUrl: './solicitudes-hospitalizacion.component.scss',
+  providers: [DocumentoVisorService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SolicitudesHospitalizacionComponent {
@@ -355,6 +357,30 @@ export class SolicitudesHospitalizacionComponent {
         tipo_reposo: evento.tipo_reposo,
         ind_aislamiento: evento.ind_aislamiento,
       }, true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ data }) => {
+           this.ordenes.set(this.normalizarEstados(data.ordenes));
+           this.ordenSeleccionada.set(data.ordenes[0] ?? null);
+           if (evento.emitir_despues_de_guardar) {
+             this.guardandoOrden.set(false);
+             this.emitirOrden();
+           }
+        },
+        complete: () => this.guardandoOrden.set(false),
+        error: () => this.guardandoOrden.set(false),
+      });
+  }
+
+  private emitirOrden(): void {
+    const orden = this.ordenSeleccionada();
+    if (!orden || this.guardandoOrden()) {
+      return;
+    }
+
+    this.guardandoOrden.set(true);
+    this.hospitalizacionService
+      .emitir_hospitalizacion(orden.atencion_id, true)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ data }) => {

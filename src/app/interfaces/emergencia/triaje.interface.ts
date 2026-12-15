@@ -191,6 +191,7 @@ export interface DetalleAtencionResponse {
   triaje_upss_nombre?: string | null;
   triaje_area_nombre?: string | null;
   triaje_especialidad_nombre?: string | null;
+  peso_kg?: number | null;
   motivo_ingreso_id?: number | null;
   motivo_ingreso?: string | null;
   motivo_consulta?: string | null;

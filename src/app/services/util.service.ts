@@ -122,6 +122,41 @@ export class UtilService {
     return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
   }
 
+  to_title_case(value: unknown): string {
+    return this.clear_null(value)
+      .split(/\s+/)
+      .map(word => this.to_capitalized(word))
+      .join(' ');
+  }
+
+  format_full_name(nombres: unknown,apellido_paterno: unknown = '',apellido_materno: unknown = '',prefijo: unknown = ''): string {
+
+    const texto = this.clear_null(nombres);
+
+    // Cuando llega una cadena completa separada por coma.
+    if ( arguments.length === 1 &&texto.includes(',')) {
+
+      const posicion = texto.indexOf(',');
+      const apellidos = texto.slice(0, posicion).trim();
+      const nombre = texto.slice(posicion + 1).trim();
+      const prefijo_medico = apellidos.match(/^(Dr\.|Dra\.)\s+/i);
+
+      return this.format_full_name(
+        nombre, prefijo_medico? apellidos.slice(prefijo_medico[0].length):
+        apellidos,'',prefijo_medico? prefijo_medico[1].toLowerCase() === 'dr.' ? 'Dr.' : 'Dra.': ''
+      );
+    }
+
+    if (arguments.length === 1) return texto;
+
+    // Formato existente para campos independientes.
+    const apellidos = [this.to_upper(apellido_paterno),this.to_upper(apellido_materno)].filter(Boolean).join(' ');
+    const nombre = this.to_title_case(nombres);
+    const nombre_completo = [apellidos,nombre].filter(Boolean).join(', ');
+
+    return [this.clear_null(prefijo),nombre_completo ].filter(Boolean).join(' ');
+  }
+
   clear_null(value: unknown): string {
     return value == null ? '' : String(value).trim();
   }

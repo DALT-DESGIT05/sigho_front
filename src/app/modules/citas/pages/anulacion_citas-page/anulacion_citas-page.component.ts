@@ -8,6 +8,7 @@ import { CitaService } from '../../../../services/citas/cita.service';
 import { HistorialCita } from '../../../../interfaces/citas/cita.inteface';
 import {Links,PaginationMeta} from '../../../../interfaces/response.interface';
 import {TableColumn,TableRowAction, TableActionEvent} from '../../../../interfaces/util.interface';
+import { UtilService } from '../../../../services/util.service';
 
 @Component({
   selector: 'app-anulacion-citas-page',
@@ -24,6 +25,7 @@ import {TableColumn,TableRowAction, TableActionEvent} from '../../../../interfac
 export class AnulacionCitasPage implements OnInit {
 
   private readonly citaService = inject(CitaService);
+  private readonly utilService = inject(UtilService);
   readonly alertaAnulacion =viewChild.required<AlertDialogComponent>('alertaAnulacion');
   readonly citas = signal<HistorialCita[]>([]);
   readonly links = signal<Links[]>([]);
@@ -140,9 +142,10 @@ export class AnulacionCitasPage implements OnInit {
       label: 'IPRESS',
       align: 'center'
     },
-    {
+   {
       key: 'paciente',
-      label: 'PACIENTE'
+      label: 'PACIENTE',
+      formatter: value => this.utilService.format_full_name(value)
     },
     {
       key: 'especialidad',
@@ -150,7 +153,8 @@ export class AnulacionCitasPage implements OnInit {
     },
     {
       key: 'medico',
-      label: 'MÉDICO'
+      label: 'MÉDICO',
+      formatter: value => this.utilService.format_full_name(value)
     },
     {
       key: 'actividad',

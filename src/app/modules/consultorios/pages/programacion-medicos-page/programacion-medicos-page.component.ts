@@ -16,6 +16,7 @@ import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-
 import { UpssService } from '../../../../services/consultorios/upss.service';
 import { Upss } from '../../../../interfaces/consultorios/upss.interface';
 import { Especialidad } from '../../../../interfaces/consultorios/especialidad.interface';
+import { UtilService } from '../../../../services/util.service';
 
 
 @Component({
@@ -34,6 +35,7 @@ export class ProgramacionMedicosPage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly especialidadService = inject(EspecialidadService);
   private readonly personalService = inject(PersonalService);
+  private readonly utilService = inject(UtilService);
   readonly modalProgramacionHijo = viewChild<ModalProgramacionComponent>('modalProgramacionHijo');
   readonly programaciones = signal<ProgramacionMedico[]>([]);
   readonly consultaRealizada = signal(false);
@@ -198,10 +200,12 @@ export class ProgramacionMedicosPage implements OnInit {
   }
 
   cambiarEspecialidad(codigo_especialidad: number | null): void {
+
     const solicitud_actual = ++this.solicitudMedicos;
     const controlMedico = this.filtrosForm.controls.medico;
     controlMedico.reset(null, { emitEvent: false });
     controlMedico.disable({ emitEvent: false });
+
     this.medicos.set([]);
     this.cargandoMedicos.set(false);
 
@@ -209,37 +213,66 @@ export class ProgramacionMedicosPage implements OnInit {
 
     this.cargandoMedicos.set(true);
     this.personalService.find_medico_by_especialidad(codigo_especialidad, true)
-    .subscribe({
-      next: ({ data }) => {
-        if (solicitud_actual !== this.solicitudMedicos) return;
+      .subscribe({
 
-        const medicos_ordenados = [...data].sort((primero, segundo) => {
-          const nombre_primero = [primero.nombres, primero.apellido_paterno, primero.apellido_materno].filter(Boolean).join(' ').trim();
-          const nombre_segundo = [segundo.nombres, segundo.apellido_paterno, segundo.apellido_materno].filter(Boolean).join(' ').trim();
+        next: ({ data }) => {
 
-          return nombre_primero.localeCompare(nombre_segundo, 'es', { sensitivity: 'base' });
-        });
+          if (solicitud_actual !== this.solicitudMedicos) return;
 
-        this.medicos.set(medicos_ordenados.map(medico => ({
-            value: medico.codigo_persona,
-            label: [medico.prefijo,medico.nombres, medico.apellido_paterno, medico.apellido_materno].filter(Boolean).join(' ')
-          }))
-        );
+          // ORDENAR POR APELLIDOS Y NOMBRES
 
-        if (data.length > 0) {
-          controlMedico.enable({ emitEvent: false });
+          const medicos_ordenados = [...data].sort((primero, segundo) => {
+
+            const nombre_primero = [
+              primero.apellido_paterno,
+              primero.apellido_materno,
+              primero.nombres
+            ].filter(Boolean).join(' ').trim();
+
+            const nombre_segundo = [
+              segundo.apellido_paterno,
+              segundo.apellido_materno,
+              segundo.nombres
+            ].filter(Boolean).join(' ').trim();
+
+            return nombre_primero.localeCompare( nombre_segundo, 'es',{ sensitivity: 'base' });
+
+          });
+
+          // FORMATEAR MEDIANTE UTIL SERVICE
+
+          this.medicos.set(
+            medicos_ordenados.map(medico => ({
+              value: medico.codigo_persona,
+              label: this.utilService.format_full_name(
+                medico.nombres,
+                medico.apellido_paterno,
+                medico.apellido_materno,
+                medico.prefijo
+              )
+            }))
+          );
+
+          if (data.length > 0) {
+            controlMedico.enable({ emitEvent: false });
+          }
+
+          this.cargandoMedicos.set(false);
+
+        },
+
+        error: (error) => {
+
+          if (solicitud_actual !== this.solicitudMedicos) return;
+
+          console.error('Error al cargar médicos:', error);
+
+          this.medicos.set([]);
+          this.cargandoMedicos.set(false);
+
         }
 
-        this.cargandoMedicos.set(false);
-      },
-      error: (error) => {
-        if (solicitud_actual !== this.solicitudMedicos) return;
-
-        console.error('Error al cargar médicos:', error);
-        this.medicos.set([]);
-        this.cargandoMedicos.set(false);
-      }
-    });
+      });
   }
 
   consultar(): void {
@@ -421,6 +454,15 @@ export class ProgramacionMedicosPage implements OnInit {
 
   readonly columnasProgramacion = [
     {
+      key: 'ipress',
+      label: 'IPRESS',
+      align: 'center' as const,
+      badge: {
+        clases: 'primary-fap',
+        size: 'sm' as const
+      }
+    },
+    {
       key: 'fecha',
       label: 'FECHA',
       align: 'center' as const
@@ -433,11 +475,6 @@ export class ProgramacionMedicosPage implements OnInit {
     {
       key: 'actividad_medica',
       label: 'ACTIVIDAD MÉDICA',
-      align: 'center' as const
-    },
-    {
-      key: 'ipress',
-      label: 'IPRESS',
       align: 'center' as const
     },
     {
@@ -467,15 +504,6 @@ export class ProgramacionMedicosPage implements OnInit {
       align: 'center' as const,
       badge: {
         clases: 'warning',
-        size: 'sm' as const
-      }
-    },
-    {
-      key: 'disponibles',
-      label: 'DISPONIBLES',
-      align: 'center' as const,
-      badge: {
-        clases: 'success',
         size: 'sm' as const
       }
     }

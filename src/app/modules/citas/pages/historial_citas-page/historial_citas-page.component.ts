@@ -8,6 +8,7 @@ import { HistorialCita } from '../../../../interfaces/citas/cita.inteface';
 import {Links,PaginationMeta} from '../../../../interfaces/response.interface';
 import {TableColumn,TableRowAction,TableActionEvent} from '../../../../interfaces/util.interface';
 import { ModalComprobanteCitaComponent } from '../../components/historial-citas-page/modal-comprobante-cita/modal-comprobante-cita.component';
+import { UtilService } from '../../../../services/util.service';
 
 @Component({
   selector: 'app-historial-citas-page',
@@ -23,6 +24,7 @@ import { ModalComprobanteCitaComponent } from '../../components/historial-citas-
 export class HistorialCitasPage implements OnInit {
 
   private readonly citaService = inject(CitaService);
+  private readonly utilService = inject(UtilService);
   readonly citas = signal<HistorialCita[]>([]);
   readonly links = signal<Links[]>([]);
   readonly meta = signal<PaginationMeta | null>(null);
@@ -126,7 +128,8 @@ export class HistorialCitasPage implements OnInit {
     },
     {
       key: 'paciente',
-      label: 'PACIENTE'
+      label: 'PACIENTE',
+      formatter: value => this.utilService.format_full_name(value)
     },
     {
       key: 'especialidad',
@@ -134,7 +137,8 @@ export class HistorialCitasPage implements OnInit {
     },
     {
       key: 'medico',
-      label: 'MÉDICO'
+      label: 'MÉDICO',
+      formatter: value => this.utilService.format_full_name(value)
     },
     {
       key: 'actividad',

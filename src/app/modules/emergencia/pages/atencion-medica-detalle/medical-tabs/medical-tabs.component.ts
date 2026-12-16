@@ -75,6 +75,7 @@ import {
   ServicioLaboratorio,
 } from '../../../../../interfaces/laboratorio/laboratorio.interface';
 import {
+  AlergiaPaciente,
   AreaInterconsulta,
   DetalleAtencionResponse,
   Diagnostico,
@@ -140,6 +141,7 @@ export class MedicalTabsComponent {
   };
 
   readonly detalle = input.required<DetalleAtencionResponse>();
+  readonly alergias = input<readonly AlergiaPaciente[]>([]);
   readonly formulario = input.required<EvaluacionMedicaData>();
   readonly evaluacion_registrada = input(false);
   readonly funciones_biologicas = input<readonly FuncionBiologica[]>([]);

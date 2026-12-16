@@ -15,19 +15,6 @@ const LOCAL_FEATURE_MENU: MenuItem[] = [
     ],
   },
   {
-    id_modulo: 'local-pacientes',
-    label: 'Pacientes',
-    icon: 'fa-solid fa-users',
-    children: [
-      {
-        id_formulario: 'local-pacientes-tablero',
-        label: 'Panel de Pacientes',
-        link: '/emergencia/atencion-medica',
-        icon: 'fa-solid fa-hospital-user',
-      },
-    ],
-  },
-  {
     id_modulo: 'local-admision',
     label: 'Admisión',
     icon: 'fa-solid fa-clipboard-list',

@@ -508,6 +508,8 @@
             @case ('nutricion') {
               <app-tab-nutricion
                 [atencion_id]="detalle().atencion_id"
+                [detalle]="detalle()"
+                [alergias]="alergias()"
                 [prioridades_orden]="prioridades_orden()"
               />
             }

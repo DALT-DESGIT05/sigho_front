@@ -196,6 +196,21 @@
       </div>
       <div class="col-12 col-md-6 col-lg-3">
         <fieldset class="hospitalization-section h-100">
+          <legend>Días Aprox. de Hospitalización</legend>
+          <app-input-text
+            type="number"
+            size="sm"
+            min="1"
+            max="999"
+            placeholder="Ej. 3"
+            [disabled]="formulario_bloqueado()"
+            [value]="dias_aprox_hos()"
+            (valueChange)="dias_aprox_hos.set($event == null ? '' : '' + $event)"
+          />
+        </fieldset>
+      </div>
+      <div class="col-md-6">
+        <fieldset class="hospitalization-section h-100">
           <legend>Aislamiento <span class="text-danger">*</span></legend>
           <div class="hospitalization-choices">
             @for (opcion of aislamientos_hospitalizacion; track opcion.value) {

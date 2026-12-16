@@ -54,6 +54,7 @@ export interface GuardarHospitalizacionPayload {
   tipo_dieta_id: number | null;
   tipo_reposo: string | null;
   ind_aislamiento: number | null;
+  dias_aprox_hos?: number | null;
   observacion: string;
   emitir_despues_de_guardar?: boolean;
 }
@@ -233,6 +234,7 @@ export class TabHospitalizacionComponent {
   readonly dieta_hospitalizacion = signal<number | null>(null);
   readonly reposo_hospitalizacion = signal<string | null>(null);
   readonly aislamiento_hospitalizacion = signal<number | null>(null);
+  readonly dias_aprox_hos = signal<string>('');
   readonly diagnosticos_hospitalizacion_ids = signal<number[]>([]);
   readonly diagnostico_selector_id = signal<number | null>(null);
   readonly motivo_hospitalizacion_id = signal<number | null>(null);
@@ -539,6 +541,7 @@ export class TabHospitalizacionComponent {
       tipo_dieta_id,
       tipo_reposo: this.reposo_hospitalizacion(),
       ind_aislamiento,
+      dias_aprox_hos: this.dias_aprox_hos().trim() ? Number(this.dias_aprox_hos()) : null,
       observacion,
       emitir_despues_de_guardar,
     });

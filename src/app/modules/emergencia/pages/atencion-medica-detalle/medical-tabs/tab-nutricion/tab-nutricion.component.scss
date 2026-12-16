@@ -33,20 +33,22 @@
 
 .nutricion-detail-selects {
   grid-template-columns:
-    minmax(11rem, 1.2fr)
-    minmax(10rem, 1fr)
-    minmax(12rem, 1.1fr)
-    minmax(9rem, 0.8fr);
+    minmax(9.5rem, 1.1fr)
+    minmax(8.5rem, 0.95fr)
+    minmax(10rem, 1.05fr)
+    minmax(7.5rem, 0.75fr)
+    minmax(5.5rem, 0.5fr)
+    minmax(6rem, 0.6fr);
 }
 
 .nutricion-calculation-primary {
   align-items: start;
   grid-template-columns:
-    minmax(9rem, 0.9fr)
-    minmax(10rem, 1fr)
-    minmax(11rem, 1.1fr)
-    minmax(9rem, 0.9fr)
-    minmax(11rem, 1.1fr);
+    minmax(6.5rem, 0.7fr)
+    minmax(9.5rem, 1fr)
+    minmax(8rem, 0.85fr)
+    minmax(9.5rem, 1fr)
+    minmax(9.5rem, 1fr);
 }
 
 .nutricion-calculation-secondary {
@@ -162,25 +164,22 @@
 }
 
 .nutricion-calorie-summary {
-  background: var(--palette-warning-50);
-  border: 1px solid var(--palette-warning-200);
   border-radius: 0.35rem;
   display: flex;
   flex-wrap: wrap;
   font-size: 0.75rem;
+  font-weight: 600;
   gap: 0.6rem 1.25rem;
   margin-top: 0.5rem;
   padding: 0.45rem 0.6rem;
 }
 
 .nutricion-calorie-summary.is-valid {
-  background: var(--palette-success-50);
-  border-color: var(--palette-success-200);
+  color: var(--palette-success-700);
 }
 
 .nutricion-calorie-summary.is-over {
-  background: var(--palette-danger-50);
-  border-color: var(--palette-danger-200);
+  color: var(--palette-danger-700);
 }
 
 .nutricion-calculated-field {
@@ -388,4 +387,119 @@
   .nutricion-param-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.nutricion-preview-subtitle {
+  color: #0f3d75;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.nutricion-preview-table {
+  border: 1px solid var(--palette-gray-200);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.nutricion-preview-row {
+  border-bottom: 1px solid var(--palette-gray-200);
+  display: grid;
+  grid-template-columns: 11rem 1fr 11rem 1fr;
+}
+
+.nutricion-preview-row:last-child {
+  border-bottom: 0;
+}
+
+.nutricion-preview-row--full {
+  grid-template-columns: 11rem 1fr;
+}
+
+.nutricion-preview-label {
+  background: var(--palette-gray-50);
+  color: var(--palette-gray-700);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.5rem 0.7rem;
+}
+
+.nutricion-preview-value {
+  color: var(--palette-gray-900);
+  font-size: 0.76rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.nutricion-pane {
+  gap: 0.25rem;
+  padding-top: 0;
+}
+
+.nutricion-patient-summary ::ng-deep .summary-card-1,
+.nutricion-patient-summary ::ng-deep .summary-card-1 * {
+  font-size: 12px;
+}
+
+.nutricion-pane .hospitalization-section {
+  margin-top: 0;
+}
+
+.nutricion-pane ::ng-deep .table-responsive,
+.nutricion-pane ::ng-deep .table-container,
+.nutricion-pane ::ng-deep .p-datatable-wrapper {
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+.nutricion-compact-summary {
+  display: grid;
+  gap: 0.4rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.nutricion-compact-summary > div {
+  background: var(--palette-gray-50);
+  border: 1px solid var(--palette-gray-200);
+  border-radius: 0.35rem;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.35rem 0.55rem;
+}
+
+.nutricion-compact-summary span {
+  opacity: 0.75;
+}
+
+.nutricion-dist-list {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.nutricion-dist-item {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--palette-gray-200);
+  border-radius: 0.35rem;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: 1.2fr 0.7fr 0.6fr 0.8fr 0.9fr 0.9fr 0.9fr;
+  padding: 0.4rem 0.6rem;
+}
+
+.nutricion-compact-box {
+  background: var(--palette-gray-50);
+  border: 1px solid var(--palette-gray-200);
+  border-radius: 0.35rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.nutricion-compact-box-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.nutricion-manual-toggle ::ng-deep .check-box,
+.nutricion-manual-toggle ::ng-deep input[type='checkbox'] {
+  border-color: var(--palette-gray-600) !important;
+  border-width: 1.5px !important;
 }

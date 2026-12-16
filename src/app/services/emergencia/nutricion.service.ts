@@ -29,9 +29,19 @@ export class NutricionService {
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
-  guardar(request: NutricionStoreRequest, mostrar_loading = false): Observable<ResponseInteface<NutricionOrder>> {
+  guardar(request: NutricionStoreRequest, mostrar_loading = true): Observable<ResponseInteface<NutricionOrder>> {
     return this.httpClient
       .post<ResponseInteface<NutricionOrder>>(`${this.baseUrl}v1/emergencia/nutricion/store`, request, {
+        context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+      })
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  descargar_reporte_pdf(atencion_id: number, mostrar_loading = true): Observable<Blob> {
+    return this.httpClient
+      .get(`${this.baseUrl}v1/emergencia/nutricion/pdf`, {
+        params: { atencion_id },
+        responseType: 'blob',
         context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
       })
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));

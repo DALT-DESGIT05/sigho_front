@@ -57,6 +57,13 @@ export interface NutricionStoreRequest {
   carbohidratos_g_dia: number;
   grasas_g_dia: number;
   volumen_ml_dia: number | null;
+  distribuciones?: Array<{
+    hora_programada: string | null;
+    porcentaje_caloria: number;
+    proteinas_g: number | null;
+    carbohidratos_g: number | null;
+    grasas_g: number | null;
+  }>;
   restricciones: Array<{ id_restriccion: number; observacion: string | null }>;
   suplementos: Array<{
     id_suplemento: number;
@@ -78,4 +85,29 @@ export interface NutricionOrder {
   id_dist_comida: number;
   id_via_adm: number;
   calorias_kcal_dia: number | null;
+  proteinas_g_dia?: number | null;
+  carbohidratos_g_dia?: number | null;
+  grasas_g_dia?: number | null;
+  distribuciones?: Array<{
+    id_distribucion: number;
+    hora_programada: string | null;
+    porcentaje_caloria: number | null;
+    proteinas_g: number | null;
+    carbohidratos_g: number | null;
+    grasas_g: number | null;
+  }>;
+  restricciones?: Array<{
+    id_orden_dieta_rest: number;
+    id_restriccion: number;
+    observacion: string | null;
+  }>;
+  suplementos?: Array<{
+    id_orden_suplement: number;
+    id_suplemento: number;
+    id_via_adm: number;
+    dosis_decimal: number | null;
+    fecha_inicio: string | null;
+    fecha_fin: string | null;
+    indicaciones: string | null;
+  }>;
 }

@@ -1,30 +1,93 @@
 <div class="tab-pane-content nutricion-pane">
-  <section class="clinical-section-card">
-    <div class="clinical-list-header">
-      <div class="clinical-title-actions">
-        <h3>Órdenes de Nutrición</h3>
+  <fieldset class="hospitalization-section">
+    <legend class="d-inline-flex align-items-center gap-2">
+      <span>Órdenes de Nutrición</span>
+      <app-button
+        action="create"
+        color="primary"
+        size="sm"
+        [soloIcono]="true"
+        title="Agregar orden de dieta"
+        [disabled]="!habilitado() || orden() !== null"
+        (clicked)="abrir_modal()"
+      />
+      @if (orden() !== null) {
         <app-button
-          action="create"
-          color="primary"
+          texto="Imprimir"
+          action="print"
+          color="secondary"
           size="sm"
-          [soloIcono]="true"
-          title="Agregar orden de dieta"
-          [disabled]="!habilitado()"
-          (clicked)="abrir_modal()"
+          title="Imprimir orden de nutrición"
+          (clicked)="imprimir_orden()"
         />
+      }
+    </legend>
+    @if (resumen_orden(); as resumen) {
+      <div class="nutricion-compact-summary mt-2">
+        <div><span>N° Orden</span><strong>{{ resumen.nro_orden }}</strong></div>
+        <div><span>Tipo de Orden</span><strong>{{ resumen.tipo_orden }}</strong></div>
+        <div><span>Tipo de Dieta</span><strong>{{ resumen.dieta }}</strong></div>
+        <div><span>Vía de Administración</span><strong>{{ resumen.via }}</strong></div>
+        <div><span>Consistencia</span><strong>{{ resumen.consistencia }}</strong></div>
+        <div><span>Textura</span><strong>{{ resumen.textura }}</strong></div>
+        <div><span>Calorías Prescritas</span><strong>{{ resumen.calorias }}</strong></div>
       </div>
-    </div>
-    @if (orden() === null) {
-      <p class="text-muted mb-0">No se registran órdenes de nutrición.</p>
+
+      @if (filas_distribucion_orden().length) {
+        <div class="nutricion-dist-list mt-2">
+          @for (d of filas_distribucion_orden(); track d.comida) {
+            <div class="nutricion-dist-item">
+              <strong class="nutricion-dist-name">{{ d.comida }}</strong>
+              <span>{{ d.horario }}</span>
+              <span>{{ d.distribucion }}</span>
+              <span>{{ d.kcal }} kcal</span>
+              <span>P: {{ d.proteinas }} g</span>
+              <span>C: {{ d.carbohidratos }} g</span>
+              <span>G: {{ d.grasas }} g</span>
+            </div>
+          }
+        </div>
+      }
+
+      <div class="row g-2 mt-2">
+        <div class="col-md-6">
+          <div class="nutricion-compact-box">
+            <div class="nutricion-compact-box-title">Restricciones / Modificaciones</div>
+            @for (r of filas_restricciones_orden(); track r.restriccion) {
+              <div class="nutricion-compact-box-row">
+                <strong>{{ r.restriccion }}</strong>
+                @if (r.observacion !== '-') {
+                  <span> — {{ r.observacion }}</span>
+                }
+              </div>
+            } @empty {
+              <div class="text-muted small">Sin restricciones registradas.</div>
+            }
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="nutricion-compact-box">
+            <div class="nutricion-compact-box-title">Suplementos</div>
+            @for (s of filas_suplementos_orden(); track s.suplemento) {
+              <div class="nutricion-compact-box-row">
+                <strong>{{ s.suplemento }}</strong>
+                <span> · {{ s.via }} · Dosis: {{ s.dosis }}</span>
+              </div>
+            } @empty {
+              <div class="text-muted small">Sin suplementos registrados.</div>
+            }
+          </div>
+        </div>
+      </div>
     } @else {
-      <p class="text-muted mb-0">Existe una orden de nutrición registrada para esta atención.</p>
+      <p class="mb-0">No se registran órdenes de nutrición.</p>
     }
-  </section>
+  </fieldset>
 </div>
 
 <app-modal
   #modal
-  titulo="Registrar orden de Dieta / Nutrición"
+  titulo="Registrar Orden de Dieta / Nutrición"
   icon="fa-solid fa-apple-whole"
   size="xl"
   dialogClass="modal-nutricion"
@@ -53,59 +116,67 @@
     </div>
   </div>
   <div class="nutricion-form row g-2">
-    <div class="col-12 nutricion-order-header">
-      <div>
-        <app-select label="Prioridad" size="sm" [requerido]="true"
-          [apiItems]="prioridades_orden().slice()" valueField="prioridad_id" labelField="nombre"
-          [searchable]="true" [selectedValue]="prioridad_id()"
-          (selectedValueChange)="prioridad_id.set($event === null ? null : +$event)" />
-      </div>
-      <div>
-        <app-select label="Tipo de orden nutricional" size="sm" [requerido]="true"
-          [apiItems]="catalogos()?.tipos_orden_nutricional ?? []" valueField="id_tipo_ord_nut" labelField="nombre"
-          [searchable]="true" [selectedValue]="tipo_orden_id()"
-          (selectedValueChange)="tipo_orden_id.set($event === null ? null : +$event)" />
-      </div>
-    </div>
     <div class="col-12">
-      <div class="nutricion-section-title">
-        <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i>
-        <span>Detalle de la orden</span>
-      </div>
-    </div>
-    <div class="col-12 nutricion-detail-selects">
-      <div><app-select label="Tipo de dieta" [requerido]="true" size="sm" [options]="tipos_dieta()"
+      <fieldset class="hospitalization-section h-100">
+        <legend>Detalle de la Orden <span class="text-danger">*</span></legend>
+        <div class="nutricion-order-header">
+          <div>
+            <app-select label="Prioridad" size="sm" [requerido]="true"
+              [apiItems]="prioridades_orden().slice()" valueField="prioridad_id" labelField="nombre"
+              [searchable]="true" [selectedValue]="prioridad_id()"
+              (selectedValueChange)="prioridad_id.set($event === null ? null : +$event)" />
+          </div>
+          <div>
+            <app-select label="Tipo de Orden Nutricional" size="sm" [requerido]="true"
+              [apiItems]="catalogos()?.tipos_orden_nutricional ?? []" valueField="id_tipo_ord_nut" labelField="nombre"
+              [searchable]="true" [selectedValue]="tipo_orden_id()"
+              (selectedValueChange)="tipo_orden_id.set($event === null ? null : +$event)" />
+          </div>
+        </div>
+    <div class="col-12 nutricion-detail-selects mt-2">
+      <div><app-select label="Tipo de Dieta" [requerido]="true" size="sm" [options]="tipos_dieta()"
         [selectedValue]="tipo_dieta()" (selectedValueChange)="actualizar_valor('tipo_dieta', $event)" /></div>
       <div><app-select label="Consistencia" [requerido]="true" size="sm" [options]="consistencias()"
         [selectedValue]="consistencia()" (selectedValueChange)="actualizar_valor('consistencia', $event)" /></div>
-      <div><app-select label="Vía de administración" [requerido]="true" size="sm" [options]="vias_administracion()"
+      <div><app-select label="Vía de Administración" [requerido]="true" size="sm" [options]="vias_administracion()"
         [selectedValue]="via_administracion()" (selectedValueChange)="actualizar_valor('via_administracion', $event)" /></div>
       <div><app-select label="Textura" size="sm" [options]="texturas()" [selectedValue]="textura()"
         (selectedValueChange)="actualizar_valor('textura', $event)" /></div>
-    </div>
-    <div class="col-12 nutricion-calculation-primary">
       <div>
-      <app-input-text
-        label="Peso de referencia (kg)"
-        type="number"
-        size="sm"
-        [required]="true"
-        [value]="peso_referencia()"
-        (valueChange)="actualizar_parametro_calculo('peso_referencia', $event)"
-      />
-      </div>
-      <div>
-      <app-input-text
-        label="Caloría indicada (Kcal/día)"
-        type="number"
-        size="sm"
-        [value]="caloria_indicada()"
-        (valueChange)="actualizar_caloria($event)"
-      />
+        <app-input-text
+          label="Peso"
+          type="number"
+          size="sm"
+          [disabled]="true"
+          [required]="true"
+          [value]="peso_referencia()"
+          (valueChange)="actualizar_parametro_calculo('peso_referencia', $event)"
+        />
       </div>
       <div>
         <app-input-text
-          label="Factor proteico (g/kg/día)"
+          label="Caloría"
+          type="number"
+          size="sm"
+          [value]="caloria_indicada()"
+          (valueChange)="actualizar_caloria($event)"
+        />
+      </div>
+      @if (orden() !== null) {
+        <app-button
+          texto="Imprimir"
+          action="print"
+          color="secondary"
+          size="sm"
+          title="Imprimir orden de nutrición"
+          (clicked)="imprimir_orden()"
+        />
+      }
+    </div>
+    <div class="col-12 nutricion-calculation-primary mt-2">
+      <div>
+        <app-input-text
+          label="Factor Proteico (g/kg/día)"
           type="number"
           size="sm"
           min="0.8"
@@ -142,36 +213,55 @@
         (selectedValueChange)="actualizar_distribucion_principal($event)"
       />
       </div>
-    </div>
-    <div class="col-12 nutricion-calculation-secondary">
       <div>
         <app-input-text
-          label="Densidad energética (kcal/ml)"
+          label="Densidad Energética (kcal/ml)"
           type="number"
           size="sm"
           [value]="densidad_energetica()"
           (valueChange)="actualizar_parametro_calculo('densidad_energetica', $event)"
         />
       </div>
+      @if (orden() !== null) {
+        <app-button
+          texto="Imprimir"
+          action="print"
+          color="secondary"
+          size="sm"
+          title="Imprimir orden de nutrición"
+          (clicked)="imprimir_orden()"
+        />
+      }
       <div class="nutricion-protein-result">
         <app-input-text
-          label="Proteínas requeridas (g/día)"
+          label="Proteínas"
           type="number"
           size="sm"
           [readonly]="true"
           [value]="proteinas_requeridas() === null ? '' : (proteinas_requeridas()! | number:'1.1-1')"
         />
       </div>
-    </div>
-    <div class="col-12">
-      <div class="nutricion-manual-toggle">
-        <app-check
-          label="Editar resultados nutricionales"
+      @if (orden() !== null) {
+        <app-button
+          texto="Imprimir"
+          action="print"
+          color="secondary"
           size="sm"
-          [checked]="edicion_manual_calculos()"
-          [disabled]="calculo_nutricional() === null"
-          (checkedChange)="alternar_edicion_manual_calculos($event)"
+          title="Imprimir orden de nutrición"
+          (clicked)="imprimir_orden()"
         />
+      }
+    </div>
+    <div class="col-12 mt-2">
+      <div class="nutricion-manual-toggle">
+        <button
+          type="button"
+          class="btn btn-link btn-sm p-0 text-primary d-inline-flex align-items-center gap-1 text-decoration-none"
+          (click)="alternar_edicion_manual_calculos(!edicion_manual_calculos())"
+        >
+          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+          <span>Editar</span>
+        </button>
       </div>
       @if (edicion_manual_calculos()) {
         <div class="nutricion-manual-results">
@@ -181,25 +271,30 @@
             [value]="carbohidratos_manual()" (valueChange)="actualizar_resultado_manual('carbohidratos_manual', $event)" />
           <app-input-text label="Grasas (g/día)" type="number" size="sm" min="0" [allowNegative]="false"
             [value]="grasas_manual()" (valueChange)="actualizar_resultado_manual('grasas_manual', $event)" />
-          <app-input-text label="Volumen de fórmula (ml/día)" type="number" size="sm" min="0" [allowNegative]="false"
+          <app-input-text label="Volumen de Fórmula (ml/día)" type="number" size="sm" min="0" [allowNegative]="false"
             [value]="volumen_manual()" (valueChange)="actualizar_resultado_manual('volumen_manual', $event)" />
         </div>
       } @else {
-        <div class="nutricion-results" [class.is-invalid]="calorias_diarias() > 0 && calculo_nutricional() === null">
-          <div><span>Proteínas</span><strong>{{ calculo_nutricional()?.proteinasGramos ?? 0 | number:'1.0-2' }} g/día</strong></div>
-          <div><span>Carbohidratos</span><strong>{{ calculo_nutricional()?.carbohidratosGramos ?? 0 | number:'1.0-2' }} g/día</strong></div>
-          <div><span>Grasas</span><strong>{{ calculo_nutricional()?.grasasGramos ?? 0 | number:'1.0-2' }} g/día</strong></div>
-          <div><span>Volumen de fórmula</span><strong>{{ calculo_nutricional()?.volumenMililitros === null || calculo_nutricional()?.volumenMililitros === undefined ? 'No calculado' : (calculo_nutricional()!.volumenMililitros | number:'1.0-0') + ' ml/día' }}</strong></div>
+        <div class="nutricion-manual-results">
+          <app-input-text label="Proteínas (g/día)" size="sm" [disabled]="true"
+            [value]="(calculo_nutricional()?.proteinasGramos ?? 0 | number:'1.0-2') ?? '0'" />
+          <app-input-text label="Carbohidratos (g/día)" size="sm" [disabled]="true"
+            [value]="(calculo_nutricional()?.carbohidratosGramos ?? 0 | number:'1.0-2') ?? '0'" />
+          <app-input-text label="Grasas (g/día)" size="sm" [disabled]="true"
+            [value]="(calculo_nutricional()?.grasasGramos ?? 0 | number:'1.0-2') ?? '0'" />
+          <app-input-text label="Volumen de Fórmula (ml/día)" size="sm" [disabled]="true"
+            [value]="calculo_nutricional()?.volumenMililitros === null || calculo_nutricional()?.volumenMililitros === undefined ? 'No calculado' : (calculo_nutricional()!.volumenMililitros | number:'1.0-0')" />
         </div>
       }
       @if (calorias_diarias() > 0 && calculo_nutricional() === null) {
         <div class="nutricion-calculation-error">Revise peso, calorías, factor proteico y porcentaje de grasas. La energía asignada no puede superar las calorías indicadas.</div>
       }
     </div>
-    <div class="col-12 nutricion-subsection">
-      <div class="nutricion-subsection-header">
-        <div class="nutricion-field-label">Distribución detallada de comidas</div>
-      </div>
+      </fieldset>
+    </div>
+    <div class="col-12">
+      <fieldset class="hospitalization-section h-100">
+        <legend>Distribución Detallada de Comidas</legend>
       @for (detalle of distribuciones_detalle(); track detalle.id_param_distri; let indice = $index) {
         <div class="nutricion-param-row">
           <app-input-text label="Momento" size="sm" [value]="detalle.nombre"
@@ -232,9 +327,11 @@
       @if (!distribuciones_detalle().length) {
         <div class="nutricion-calculation-error">La distribución seleccionada no tiene parámetros configurados.</div>
       }
+      </fieldset>
     </div>
     <div class="col-12">
-      <div class="nutricion-field-label">Restricciones / Modificaciones</div>
+      <fieldset class="hospitalization-section h-100">
+        <legend>Restricciones / Modificaciones</legend>
       <app-select
         class="w-100"
         placeholder="-- Agregar restricción --"
@@ -265,9 +362,21 @@
           <div class="nutricion-empty-state">No hay restricciones agregadas.</div>
         }
       </div>
+      @if (orden() !== null) {
+        <app-button
+          texto="Imprimir"
+          action="print"
+          color="secondary"
+          size="sm"
+          title="Imprimir orden de nutrición"
+          (clicked)="imprimir_orden()"
+        />
+      }
+      </fieldset>
     </div>
     <div class="col-12">
-      <div class="nutricion-field-label">Suplementos</div>
+      <fieldset class="hospitalization-section h-100">
+        <legend>Suplementos</legend>
       <app-select
         class="w-100"
         placeholder="-- Agregar suplemento --"
@@ -304,19 +413,118 @@
           <div class="nutricion-empty-state">No hay suplementos agregados.</div>
         }
       </div>
+      @if (orden() !== null) {
+        <app-button
+          texto="Imprimir"
+          action="print"
+          color="secondary"
+          size="sm"
+          title="Imprimir orden de nutrición"
+          (clicked)="imprimir_orden()"
+        />
+      }
+      </fieldset>
     </div>
     <div class="col-12">
+      <fieldset class="hospitalization-section h-100">
+        <legend>Indicaciones Adicionales</legend>
       <app-text-area
-        label="Indicaciones adicionales"
+        label=""
         size="sm"
         [rows]="2"
          [value]="indicaciones()"
          (valueChange)="actualizar_indicaciones($event)"
       />
+      </fieldset>
     </div>
   </div>
   <div modal-footer>
     <app-button modal-footer-close action="close" size="sm" (clicked)="cerrar_modal()" />
-     <app-button texto="Registrar" action="save" color="primary" size="sm" [disabled]="guardando() || !distribucion_valida() || !calculo_nutricional_valido()" (clicked)="guardar_orden()" />
+     <app-button texto="Guardar" action="save" color="primary" size="sm" [disabled]="guardando() || !distribucion_valida() || !calculo_nutricional_valido()" (clicked)="solicitar_confirmacion()" />
   </div>
 </app-modal>
+
+<app-alert-dialog #alertaDialog />
+
+<app-modal
+  #modalConfirmacion
+  titulo="Resumen de Orden Nutricional"
+  icon="fa-solid fa-clipboard-check"
+  size="lg"
+  [showFooter]="true"
+  [footerEstandar]="true"
+>
+  <p class="nutricion-preview-subtitle">Consolidado de Indicaciones y Requerimientos Nutricionales Diarios</p>
+  <div class="nutricion-preview-table">
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Prioridad</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().prioridad }}</div>
+      <div class="nutricion-preview-label">Tipo de Orden</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().tipo_orden }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Dieta</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().dieta }}</div>
+      <div class="nutricion-preview-label">Vía</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().via }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Consistencia</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().consistencia }}</div>
+      <div class="nutricion-preview-label">Textura</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().textura }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Distribución</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().distribucion }}</div>
+      <div class="nutricion-preview-label">Factor Proteico</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().factor_proteico }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Grasas (% de Kcal)</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().grasas_porcentaje }}</div>
+      <div class="nutricion-preview-label">Densidad Energética</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().densidad }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Calorías Prescritas</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().calorias }}</div>
+      <div class="nutricion-preview-label">Peso de Referencia</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().peso }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Proteínas</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().proteinas }}</div>
+      <div class="nutricion-preview-label">Carbohidratos</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().carbohidratos }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Grasas</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().grasas }}</div>
+      <div class="nutricion-preview-label">Volumen de Fórmula</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().volumen }}</div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Horarios de Alimentación</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().horarios }}</div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Restricciones</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().restricciones }}</div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Suplementos</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().suplementos }}</div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Indicaciones</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().indicaciones }}</div>
+    </div>
+  </div>
+  <div modal-footer class="d-flex justify-content-between align-items-center w-100">
+    <app-button texto="Cerrar" action="close" color="danger" size="sm" (clicked)="cerrar_confirmacion()" />
+    <app-button texto="Guardar" action="save" color="primary" size="sm" [disabled]="guardando()" (clicked)="guardar_orden()" />
+  </div>
+</app-modal>
+
+<app-alert-dialog #alertaDialog />

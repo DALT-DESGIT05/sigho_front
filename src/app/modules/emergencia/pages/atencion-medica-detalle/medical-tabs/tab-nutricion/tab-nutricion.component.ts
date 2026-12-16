@@ -9,11 +9,13 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { AlertDialogComponent } from '../../../../../../components/alert-dialog/alert-dialog.component';
 import { ButtonComponent } from '../../../../../../components/button/button.component';
 import { CheckComponent } from '../../../../../../components/check/check.component';
 import { InputDateComponent } from '../../../../../../components/input-date/input-date.component';
 import { InputTextComponent } from '../../../../../../components/input-text/input-text.component';
 import { ModalComponent } from '../../../../../../components/modal/modal.component';
+import { TableComponent } from '../../../../../../components/table/table.component';
 import {
   SelectComponent,
   SelectOption,
@@ -22,8 +24,9 @@ import { TextAreaComponent } from '../../../../../../components/text-area/text-a
 import { SummaryCardGroup1Component, SummaryCardGroup1Item } from '../../../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { PrioridadOrdenMedica } from '../../../../../../interfaces/emergencia/interconsulta.interface';
 import { AlergiaPaciente, DetalleAtencionResponse } from '../../../../../../interfaces/emergencia/triaje.interface';
-import { NutricionCatalogos, NutricionDistribucionForm } from '../../../../../../interfaces/emergencia/nutricion.interface';
+import { NutricionCatalogos, NutricionDistribucionForm, NutricionOrder } from '../../../../../../interfaces/emergencia/nutricion.interface';
 import { NutricionService } from '../../../../../../services/emergencia/nutricion.service';
+import { DocumentoVisorService } from '../../../../../../services/documento-visor.service';
 import { UtilService } from '../../../../../../services/util.service';
 import {
   calcular_proteinas_requeridas,
@@ -40,7 +43,9 @@ import {
   standalone: true,
   imports: [
     CommonModule,
+    AlertDialogComponent,
     ButtonComponent,
+    TableComponent,
     CheckComponent,
     InputDateComponent,
     InputTextComponent,
@@ -55,12 +60,15 @@ import {
 })
 export class TabNutricionComponent {
   readonly modal = viewChild<ModalComponent>('modal');
+  readonly modalConfirmacion = viewChild<ModalComponent>('modalConfirmacion');
+  readonly alertaDialog = viewChild<AlertDialogComponent>('alertaDialog');
   readonly habilitado = input(true);
   readonly atencion_id = input.required<number>();
   readonly detalle = input.required<DetalleAtencionResponse>();
   readonly alergias = input<readonly AlergiaPaciente[]>([]);
   readonly prioridades_orden = input<readonly PrioridadOrdenMedica[]>([]);
   private readonly nutricionService = inject(NutricionService);
+  private readonly documentoVisor = inject(DocumentoVisorService);
   private readonly utilService = inject(UtilService);
   readonly catalogos = signal<NutricionCatalogos | null>(null);
   readonly orden = signal<unknown>(null);
@@ -100,6 +108,101 @@ export class TabNutricionComponent {
   }>>({});
   readonly indicaciones = signal('');
 
+  readonly columnasDistribucionOrden = [
+    { key: 'comida', header: 'COMIDA' },
+    { key: 'horario', header: 'HORARIO' },
+    { key: 'distribucion', header: 'DISTRIBUCIÓN' },
+    { key: 'kcal', header: 'KCAL' },
+    { key: 'proteinas', header: 'PROTEÍNAS (G)' },
+    { key: 'carbohidratos', header: 'CARBOHIDRATOS (G)' },
+    { key: 'grasas', header: 'GRASAS (G)' },
+  ];
+
+  readonly columnasRestriccionesOrden = [
+    { key: 'restriccion', header: 'RESTRICCIÓN' },
+    { key: 'observacion', header: 'OBSERVACIÓN' },
+  ];
+
+  readonly columnasSuplementosOrden = [
+    { key: 'suplemento', header: 'SUPLEMENTO' },
+    { key: 'via', header: 'VÍA' },
+    { key: 'dosis', header: 'DOSIS' },
+    { key: 'fecha_inicio', header: 'INICIO' },
+    { key: 'fecha_fin', header: 'FIN' },
+    { key: 'indicaciones', header: 'INDICACIONES' },
+  ];
+
+  readonly resumen_orden = computed(() => {
+    const orden = this.orden() as NutricionOrder | null;
+    const catalogos = this.catalogos();
+    if (!orden) return null;
+    const tipo_orden = catalogos?.tipos_orden_nutricional.find((item) => item.id_tipo_ord_nut === orden.id_tipo_ord_nut)?.nombre ?? '-';
+    const dieta = catalogos?.tipos_dieta.find((item) => item.id_tip_dieta === orden.id_tip_dieta)?.nombre ?? `#${orden.id_tip_dieta}`;
+    const consistencia = catalogos?.consistencias.find((item) => item.id_consistencia === orden.id_consistencia)?.nombre ?? `#${orden.id_consistencia}`;
+    const textura = orden.id_text_alim !== null
+      ? (catalogos?.textos_alimento.find((item) => item.id_text_alim === orden.id_text_alim)?.nombre ?? '-')
+      : '-';
+    const via = catalogos?.vias_administracion.find((item) => item.id_via_adm === orden.id_via_adm)?.nombre ?? `#${orden.id_via_adm}`;
+    const calorias = Number(orden.calorias_kcal_dia ?? 0);
+
+    return {
+      nro_orden: orden.id_orden_medica,
+      tipo_orden,
+      dieta,
+      consistencia,
+      textura,
+      via,
+      calorias: `${calorias.toLocaleString('es-PE', { maximumFractionDigits: 2 })} kcal/día`,
+    };
+  });
+
+  readonly filas_distribucion_orden = computed(() => {
+    const orden = this.orden() as NutricionOrder | null;
+    const catalogos = this.catalogos();
+    if (!orden || !catalogos) return [];
+    const dist = catalogos.distribuciones_comida.find((item) => item.id_dist_comida === orden.id_dist_comida);
+    const guardadas = orden.distribuciones ?? [];
+    if (!guardadas.length) return [];
+    const calorias = Number(orden.calorias_kcal_dia ?? 0);
+    return guardadas.map((guardada, idx) => {
+      const param = dist?.parametros?.[idx];
+      const pct = Number(guardada.porcentaje_caloria ?? param?.porcentaje ?? 0);
+      return {
+        comida: param?.nombre ?? `#${idx + 1}`,
+        horario: guardada.hora_programada ?? param?.hora_programada ?? '--:--',
+        distribucion: `${pct}%`,
+        kcal: ((calorias * pct) / 100).toFixed(0),
+        proteinas: guardada.proteinas_g !== null ? guardada.proteinas_g.toFixed(2) : '-',
+        carbohidratos: guardada.carbohidratos_g !== null ? guardada.carbohidratos_g.toFixed(2) : '-',
+        grasas: guardada.grasas_g !== null ? guardada.grasas_g.toFixed(2) : '-',
+      };
+    });
+  });
+
+  readonly filas_restricciones_orden = computed(() => {
+    const orden = this.orden() as NutricionOrder | null;
+    const catalogos = this.catalogos();
+    if (!orden?.restricciones?.length) return [];
+    return orden.restricciones.map((r) => ({
+      restriccion: catalogos?.restricciones.find((item) => item.id_restriccion === r.id_restriccion)?.nombre ?? `#${r.id_restriccion}`,
+      observacion: r.observacion ?? '-',
+    }));
+  });
+
+  readonly filas_suplementos_orden = computed(() => {
+    const orden = this.orden() as NutricionOrder | null;
+    const catalogos = this.catalogos();
+    if (!orden?.suplementos?.length) return [];
+    return orden.suplementos.map((s) => ({
+      suplemento: catalogos?.suplementos.find((item) => item.id_suplemento === s.id_suplemento)?.nombre ?? `#${s.id_suplemento}`,
+      via: catalogos?.vias_administracion.find((item) => item.id_via_adm === s.id_via_adm)?.nombre ?? `#${s.id_via_adm}`,
+      dosis: s.dosis_decimal ?? '-',
+      fecha_inicio: s.fecha_inicio ?? '-',
+      fecha_fin: s.fecha_fin ?? '-',
+      indicaciones: s.indicaciones ?? '-',
+    }));
+  });
+
   readonly tipos_dieta = signal<SelectOption[]>([]);
 
   readonly consistencias = signal<SelectOption[]>([]);
@@ -115,14 +218,21 @@ export class TabNutricionComponent {
     const grado = paciente.grado_codigo?.trim().toUpperCase();
     const retiro = paciente.situacion?.trim().toUpperCase() === 'RETIRO' ? '(r)' : '';
     const nombre = [grado, retiro, paciente.nombre_completo].filter(Boolean).join(' ');
+    const titular = paciente.parentesco
+      ? paciente.parentesco.charAt(0).toUpperCase() + paciente.parentesco.slice(1).toLowerCase()
+      : '';
+    const situacion = paciente.situacion
+      ? paciente.situacion.charAt(0).toUpperCase() + paciente.situacion.slice(1).toLowerCase()
+      : '';
+    const grupo_familiar = (paciente as { grupo_familiar?: string | null }).grupo_familiar?.trim() ?? '';
     return {
       label: '',
       value: nombre,
       valueClass: 'summary-card-1__patient-name',
       inlineBadges: [
-        ...(paciente.nsa ? [{ text: `HC: ${paciente.nsa}`, class: 'badge-nsa' }] : []),
-        ...(paciente.parentesco ? [{ text: paciente.parentesco, class: 'badge-titular' }] : []),
-        ...(paciente.situacion ? [{ text: paciente.situacion, class: 'badge-situacion-retiro' }] : []),
+        ...(paciente.nsa ? [{ text: `HC: ${paciente.nsa}${grupo_familiar}`, class: 'badge-nsa' }] : []),
+        ...(titular ? [{ text: titular, class: 'badge-titular' }] : []),
+        ...(situacion ? [{ text: situacion, class: 'badge-situacion-retiro' }] : []),
         ...(paciente.grupo_sanguineo ? [{ text: paciente.grupo_sanguineo, class: 'badge-grupo-sanguineo' }] : []),
       ],
     };
@@ -225,7 +335,11 @@ export class TabNutricionComponent {
       this.consistencias.set(data.consistencias.map((item) => ({ value: item.id_consistencia, label: item.nombre })));
       this.texturas.set(data.textos_alimento.map((item) => ({ value: item.id_text_alim, label: item.nombre })));
       this.distribuciones.set(data.distribuciones_comida.map((item) => ({ value: item.id_dist_comida, label: item.nombre })));
-      this.vias_administracion.set(data.vias_administracion.map((item) => ({ value: item.id_via_adm, label: item.nombre })));
+      this.vias_administracion.set(
+        data.vias_administracion
+          .filter((item) => ['ORAL', 'POR SONDA ENTERAL', 'INTRAVENOSA'].includes(item.nombre.trim().toUpperCase()))
+          .map((item) => ({ value: item.id_via_adm, label: item.nombre })),
+      );
       this.tipo_dieta.set(data.tipos_dieta[0]?.id_tip_dieta ?? null);
       this.consistencia.set(data.consistencias[0]?.id_consistencia ?? null);
       this.textura.set(data.textos_alimento[0]?.id_text_alim ?? null);
@@ -299,10 +413,10 @@ export class TabNutricionComponent {
     this.edicion_manual_calculos.set(habilitar);
     if (!habilitar || calculo === null) return;
 
-    this.proteinas_manual.set(calculo.proteinasGramos.toFixed(2));
-    this.carbohidratos_manual.set(calculo.carbohidratosGramos.toFixed(2));
-    this.grasas_manual.set(calculo.grasasGramos.toFixed(2));
-    this.volumen_manual.set(calculo.volumenMililitros?.toFixed(2) ?? '');
+    if (!this.proteinas_manual()) this.proteinas_manual.set(calculo.proteinasGramos.toFixed(2));
+    if (!this.carbohidratos_manual()) this.carbohidratos_manual.set(calculo.carbohidratosGramos.toFixed(2));
+    if (!this.grasas_manual()) this.grasas_manual.set(calculo.grasasGramos.toFixed(2));
+    if (!this.volumen_manual()) this.volumen_manual.set(calculo.volumenMililitros?.toFixed(2) ?? '');
   }
 
   actualizar_resultado_manual(
@@ -374,25 +488,25 @@ export class TabNutricionComponent {
 
   calorias_de_distribucion(detalle: NutricionDistribucionForm): number {
     if (detalle.calorias !== null && detalle.calorias !== undefined) return detalle.calorias;
-    return calcular_valor_distribuido(this.calorias_diarias(), detalle.porcentaje_caloria);
+    return Number(calcular_valor_distribuido(this.calorias_diarias(), detalle.porcentaje_caloria).toFixed(2));
   }
 
   proteinas_de_distribucion(detalle: NutricionDistribucionForm): number {
     if (detalle.proteinas !== null && detalle.proteinas !== undefined) return detalle.proteinas;
     const total = this.edicion_manual_calculos() ? this.numero(this.proteinas_manual()) : this.calculo_nutricional()?.proteinasGramos ?? 0;
-    return calcular_valor_distribuido(total, detalle.porcentaje_caloria);
+    return Number(calcular_valor_distribuido(total, detalle.porcentaje_caloria).toFixed(2));
   }
 
   carbohidratos_de_distribucion(detalle: NutricionDistribucionForm): number {
     if (detalle.carbohidratos !== null && detalle.carbohidratos !== undefined) return detalle.carbohidratos;
     const total = this.edicion_manual_calculos() ? this.numero(this.carbohidratos_manual()) : this.calculo_nutricional()?.carbohidratosGramos ?? 0;
-    return calcular_valor_distribuido(total, detalle.porcentaje_caloria);
+    return Number(calcular_valor_distribuido(total, detalle.porcentaje_caloria).toFixed(2));
   }
 
   grasas_de_distribucion(detalle: NutricionDistribucionForm): number {
     if (detalle.grasas !== null && detalle.grasas !== undefined) return detalle.grasas;
     const total = this.edicion_manual_calculos() ? this.numero(this.grasas_manual()) : this.calculo_nutricional()?.grasasGramos ?? 0;
-    return calcular_valor_distribuido(total, detalle.porcentaje_caloria);
+    return Number(calcular_valor_distribuido(total, detalle.porcentaje_caloria).toFixed(2));
   }
 
   actualizar_parametro_distribucion(
@@ -452,6 +566,97 @@ export class TabNutricionComponent {
     return this.catalogos()?.suplementos.find((item) => item.id_suplemento === id)?.nombre ?? '';
   }
 
+  readonly resumen_preview = computed(() => {
+    const catalogos = this.catalogos();
+    const calculo = this.calculo_nutricional();
+    const prioridad = this.prioridades_orden().find((item) => item.prioridad_id === this.prioridad_id())?.nombre ?? '-';
+    const tipo_orden = catalogos?.tipos_orden_nutricional.find((item) => item.id_tipo_ord_nut === this.tipo_orden_id())?.nombre ?? '-';
+    const dieta = this.tipos_dieta().find((item) => item.value === this.tipo_dieta())?.label ?? '-';
+    const consistencia = this.consistencias().find((item) => item.value === this.consistencia())?.label ?? '-';
+    const textura = this.texturas().find((item) => item.value === this.textura())?.label ?? '-';
+    const distribucion = this.distribuciones().find((item) => item.value === this.distribucion())?.label ?? '-';
+    const via = this.vias_administracion().find((item) => item.value === this.via_administracion())?.label ?? '-';
+    const proteinas = this.edicion_manual_calculos() ? this.numero(this.proteinas_manual()) : (calculo?.proteinasGramos ?? 0);
+    const carbohidratos = this.edicion_manual_calculos() ? this.numero(this.carbohidratos_manual()) : (calculo?.carbohidratosGramos ?? 0);
+    const grasas = this.edicion_manual_calculos() ? this.numero(this.grasas_manual()) : (calculo?.grasasGramos ?? 0);
+    const volumen = this.edicion_manual_calculos() ? this.numero_opcional(this.volumen_manual()) : (calculo?.volumenMililitros ?? null);
+    const densidad = this.numero_opcional(this.densidad_energetica());
+    const horarios = this.distribuciones_detalle()
+      .map((item) => `${item.nombre} (${item.porcentaje_caloria}%): ${item.hora_programada || '--:--'}`)
+      .join(' · ');
+    const restricciones = this.restricciones_seleccionadas()
+      .map((id) => this.nombre_restriccion(id))
+      .filter(Boolean)
+      .join(', ');
+    const suplementos = this.suplementos_seleccionados()
+      .map((id) => this.nombre_suplemento(id))
+      .filter(Boolean)
+      .join(', ');
+
+    return {
+      prioridad,
+      tipo_orden,
+      dieta,
+      consistencia,
+      textura,
+      distribucion,
+      via,
+      calorias: `${this.calorias_diarias().toLocaleString('es-PE', { maximumFractionDigits: 2 })} kcal/día`,
+      peso: `${this.numero(this.peso_referencia()).toFixed(1)} kg`,
+      factor_proteico: `${this.factor_proteico() || '-'} g/kg/día`,
+      grasas_porcentaje: `${this.grasas_porcentaje() || '-'}%`,
+      densidad: densidad !== null ? `${densidad} kcal/ml` : '-',
+      proteinas: `${proteinas.toFixed(2)} g/día`,
+      carbohidratos: `${carbohidratos.toFixed(2)} g/día`,
+      grasas: `${grasas.toFixed(2)} g/día`,
+      volumen: volumen !== null ? `${volumen.toLocaleString('es-PE', { maximumFractionDigits: 0 })} ml/día` : '-',
+      horarios: horarios || '-',
+      restricciones: restricciones || 'Sin restricciones',
+      suplementos: suplementos || 'Sin suplementos',
+      indicaciones: this.indicaciones().trim() || 'Sin indicaciones adicionales',
+    };
+  });
+
+  solicitar_confirmacion(): void {
+    const prioridad_id = this.prioridad_id();
+    const catalogos = this.catalogos();
+    const tipo_orden_id = this.tipo_orden_id();
+    const calculo = this.calculo_nutricional();
+    const resultados_validos = this.edicion_manual_calculos()
+      ? this.resultados_manuales_validos()
+      : calculo?.esConsistente === true;
+    if (!prioridad_id || !tipo_orden_id || !catalogos || !calculo || !resultados_validos || !this.tipo_dieta() || !this.consistencia() || !this.distribucion() || !this.via_administracion() || !this.distribucion_valida()) {
+      void this.alertaDialog()?.open({
+        tipo: 'warning',
+        titulo: 'SIGHO WEB FAP',
+        mensaje: 'Complete los campos obligatorios y verifique los cálculos y la distribución al 100%.',
+      });
+      return;
+    }
+    this.modalConfirmacion()?.open();
+  }
+
+  cerrar_confirmacion(): void {
+    this.modalConfirmacion()?.close();
+  }
+
+  imprimir_orden(): void {
+    const atencionId = this.atencion_id();
+    if (!atencionId) return;
+    this.nutricionService.descargar_reporte_pdf(atencionId, true).subscribe({
+      next: (blob) => {
+        this.documentoVisor.abrir(blob, `orden_nutricion_${atencionId}.pdf`);
+      },
+      error: () => {
+        void this.alertaDialog()?.open({
+          tipo: 'error',
+          titulo: 'SIGHO WEB FAP',
+          mensaje: 'No se pudo generar el PDF de la orden nutricional.',
+        });
+      },
+    });
+  }
+
   guardar_orden(): void {
     const prioridad_id = this.prioridad_id();
     const catalogos = this.catalogos();
@@ -460,7 +665,14 @@ export class TabNutricionComponent {
     const resultados_validos = this.edicion_manual_calculos()
       ? this.resultados_manuales_validos()
       : calculo?.esConsistente === true;
-    if (!prioridad_id || !tipo_orden_id || !catalogos || !calculo || !resultados_validos || !this.tipo_dieta() || !this.consistencia() || !this.distribucion() || !this.via_administracion() || !this.distribucion_valida()) return;
+    if (!prioridad_id || !tipo_orden_id || !catalogos || !calculo || !resultados_validos || !this.tipo_dieta() || !this.consistencia() || !this.distribucion() || !this.via_administracion() || !this.distribucion_valida()) {
+      void this.alertaDialog()?.open({
+        tipo: 'warning',
+        titulo: 'SIGHO WEB FAP',
+        mensaje: 'Complete los campos obligatorios y verifique los cálculos y la distribución al 100%.',
+      });
+      return;
+    }
     const proteinas = this.edicion_manual_calculos() ? this.numero(this.proteinas_manual()) : calculo.proteinasGramos;
     const carbohidratos = this.edicion_manual_calculos() ? this.numero(this.carbohidratos_manual()) : calculo.carbohidratosGramos;
     const grasas = this.edicion_manual_calculos() ? this.numero(this.grasas_manual()) : calculo.grasasGramos;
@@ -481,6 +693,18 @@ export class TabNutricionComponent {
       carbohidratos_g_dia: carbohidratos,
       grasas_g_dia: grasas,
       volumen_ml_dia: volumen,
+      distribuciones: this.distribuciones_detalle().map((item) => {
+        const prot_total = this.edicion_manual_calculos() ? this.numero(this.proteinas_manual()) : (calculo.proteinasGramos ?? 0);
+        const carb_total = this.edicion_manual_calculos() ? this.numero(this.carbohidratos_manual()) : (calculo.carbohidratosGramos ?? 0);
+        const gras_total = this.edicion_manual_calculos() ? this.numero(this.grasas_manual()) : (calculo.grasasGramos ?? 0);
+        return {
+          hora_programada: item.hora_programada,
+          porcentaje_caloria: item.porcentaje_caloria,
+          proteinas_g: item.proteinas ?? calcular_valor_distribuido(prot_total, item.porcentaje_caloria),
+          carbohidratos_g: item.carbohidratos ?? calcular_valor_distribuido(carb_total, item.porcentaje_caloria),
+          grasas_g: item.grasas ?? calcular_valor_distribuido(gras_total, item.porcentaje_caloria),
+        };
+      }),
       restricciones: this.restricciones_seleccionadas().map((id_restriccion) => ({
         id_restriccion, observacion: this.observaciones_restriccion()[id_restriccion]?.trim() || null,
       })),
@@ -493,7 +717,29 @@ export class TabNutricionComponent {
         fecha_fin: this.detalle_suplementos()[id_suplemento]?.fecha_fin || null,
         indicaciones: this.detalle_suplementos()[id_suplemento]?.indicaciones.trim() || null,
       })),
-    }).subscribe({ next: ({ data }) => { this.orden.set(data); this.cerrar_modal(); }, complete: () => this.guardando.set(false), error: () => this.guardando.set(false) });
+    }).subscribe({
+      next: () => {
+        this.cerrar_confirmacion();
+        this.cerrar_modal();
+        this.nutricionService.obtener(this.atencion_id(), false).subscribe({
+          next: (res) => this.orden.set(res.data ?? null),
+        });
+        void this.alertaDialog()?.open({
+          tipo: 'success',
+          titulo: 'SIGHO WEB FAP',
+          mensaje: 'Orden nutricional registrada correctamente.',
+        });
+      },
+      complete: () => this.guardando.set(false),
+      error: () => {
+        this.guardando.set(false);
+        void this.alertaDialog()?.open({
+          tipo: 'error',
+          titulo: 'SIGHO WEB FAP',
+          mensaje: 'No se pudo registrar la orden nutricional.',
+        });
+      },
+    });
   }
 
   private numero(value: string): number {

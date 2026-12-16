@@ -61,7 +61,7 @@ $clinical-text: var(--palette-gray-800);
 
 .tab-pane-content {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.25rem;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 

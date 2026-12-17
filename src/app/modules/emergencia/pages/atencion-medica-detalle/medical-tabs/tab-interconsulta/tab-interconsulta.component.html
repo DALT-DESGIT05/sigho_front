@@ -50,6 +50,20 @@
       <div class="interconsultation-destination-grid">
         <div class="interconsultation-field">
           <app-select
+            label="UPSS"
+            [requerido]="true"
+            placeholder="-- Seleccione UPSS --"
+            [options]="upssOptions"
+            [showEmptyOption]="true"
+            emptyOptionLabel="-- Seleccione UPSS --"
+            size="sm"
+            [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
+            [selectedValue]="upss_id()"
+            (selectedValueChange)="actualizar_upss($event)"
+          />
+        </div>
+        <!-- <div class="interconsultation-field">
+          <app-select
             label="Área destino"
             [requerido]="true"
             placeholder="-- Seleccione área --"
@@ -57,11 +71,15 @@
             [showEmptyOption]="true"
             emptyOptionLabel="-- Seleccione área --"
             size="sm"
-            [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
+            [disabled]="
+              !detalle().fecha_hora_llamada_med ||
+              guardando_interconsulta() ||
+              upss_id() === null
+            "
             [selectedValue]="area_interconsulta_id()"
             (selectedValueChange)="actualizar_area($event)"
           />
-        </div>
+        </div> -->
         <div class="interconsultation-field">
           <app-select
             label="Especialidad destino"
@@ -82,26 +100,28 @@
             (selectedValueChange)="actualizar_especialidad($event)"
           />
         </div>
-        <div class="interconsultation-field">
-          <app-select
-            label="Médico destino"
-            [requerido]="true"
-            placeholder="-- Seleccione médico --"
-            [options]="personalOptions()"
-            [showEmptyOption]="true"
-            emptyOptionLabel="-- Seleccione médico --"
-            [searchable]="true"
-            searchPlaceholder="Buscar médico..."
-            size="sm"
-            [disabled]="
-              !detalle().fecha_hora_llamada_med ||
-              guardando_interconsulta() ||
-              especialidad_interconsulta_id() === null
-            "
-            [selectedValue]="programacion_personal_interconsulta_id()"
-            (selectedValueChange)="actualizar_personal($event)"
-          />
-        </div>
+        @if (upss_id() === 1) {
+          <div class="interconsultation-field">
+            <app-select
+              label="Médico destino"
+              [requerido]="true"
+              placeholder="-- Seleccione médico --"
+              [options]="personalOptions()"
+              [showEmptyOption]="true"
+              emptyOptionLabel="-- Seleccione médico --"
+              [searchable]="true"
+              searchPlaceholder="Buscar médico..."
+              size="sm"
+              [disabled]="
+                !detalle().fecha_hora_llamada_med ||
+                guardando_interconsulta() ||
+                especialidad_interconsulta_id() === null
+              "
+              [selectedValue]="programacion_personal_interconsulta_id()"
+              (selectedValueChange)="actualizar_personal($event)"
+            />
+          </div>
+        }
       </div>
     </fieldset>
 
@@ -227,8 +247,7 @@
   <ng-template #especialidadTpl let-fila>
     <span class="interconsultation-specialty-name">{{ fila.especialidad_nombre }}</span>
     <span class="interconsultation-doctor">
-      <i class="fa-solid fa-user-doctor" aria-hidden="true"></i>
-      {{ fila.personal_nombre }}
+      {{ formatear_nombre_medico(fila.personal_nombre) }}
     </span>
   </ng-template>
 
@@ -241,7 +260,7 @@
   </ng-template>
 
   <ng-template #accionesTpl let-fila>
-    <div class="d-flex justify-content-center gap-1">
+    <div class="d-flex justify-content-center gap-2">
       <app-button
         action="delete"
         size="sm"

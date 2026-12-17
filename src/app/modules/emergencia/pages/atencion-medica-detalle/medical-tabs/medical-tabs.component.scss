@@ -1042,18 +1042,16 @@ $clinical-text: var(--palette-gray-800);
   font-size: 0.75rem;
   margin: 0.15rem 0 0;
 }
-.interconsultation-form,
-.hospitalization-form {
+.interconsultation-form {
   display: grid;
-  gap: 1.5rem;
+  gap: 0.75rem;
 }
-.interconsultation-section,
-.hospitalization-section {
+.interconsultation-section {
   background: var(--palette-info-10);
   border: 1px solid var(--palette-primary-200);
-  border-radius: 0.7rem;
+  border-radius: 0.5rem;
   margin: 0;
-  padding: 1.35rem 1.2rem 1.15rem;
+  padding: 0.75rem 0.9rem;
 }
 .interconsultation-section > legend,
 .hospitalization-section > legend {
@@ -1071,12 +1069,12 @@ $clinical-text: var(--palette-gray-800);
 .interconsultation-destination-grid,
 .interconsultation-options-grid {
   display: grid;
-  gap: 1.25rem;
+  gap: 0.75rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .interconsultation-choices {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .interconsultation-choices,
@@ -1113,6 +1111,7 @@ $clinical-text: var(--palette-gray-800);
   color: var(--palette-gray-text) !important;
   cursor: pointer;
   display: grid;
+  gap: 0.5rem;
   grid-template-columns: auto minmax(0, 1fr) auto;
   margin: 0;
   padding: 0.6rem 0.7rem;
@@ -1127,23 +1126,15 @@ $clinical-text: var(--palette-gray-800);
 .interconsultation-specialty-name {
   color: var(--palette-gray-900);
   display: block;
-  font-weight: 600;
+  font-weight: 400;
 }
 .interconsultation-doctor {
-  align-items: center;
-  background: var(--palette-primary-fap-50);
-  border: 1px solid var(--palette-primary-fap-100);
-  border-radius: 0.35rem;
-  color: var(--palette-primary-fap);
-  display: inline-flex;
+  color: var(--palette-gray-700);
+  display: block;
   font-size: 0.75rem;
-  font-weight: 600;
-  gap: 0.35rem;
+  font-weight: 400;
   line-height: 1.3;
-  margin-top: 0.3rem;
-  padding: 0.25rem 0.45rem;
 }
-
 
 .hospitalization-diagnosis {
   align-items: center;
@@ -1377,13 +1368,8 @@ $clinical-text: var(--palette-gray-800);
 }
 
 .interconsultation-choice {
-  min-height: 3.25rem;
-  padding: 0.8rem 1rem;
-}
-
-::ng-deep .interconsulta-modal.modal-dialog {
-  max-width: 75rem;
-  width: calc(100vw - 4rem);
+  min-height: 2.25rem;
+  padding: 0.45rem 0.75rem;
 }
 
 .interconsultation-choice:hover,

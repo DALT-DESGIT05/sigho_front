@@ -106,43 +106,46 @@ export class TabInterconsultaComponent {
   readonly columnasOrdenes: TableColumn<OrdenInterconsulta>[] = [
     {
       key: 'prioridad_nombre',
-      label: 'CLASE',
+      label: 'Clase',
       formatter: (_val, fila) => fila.prioridad_nombre || fila.prioridad_codigo || '-',
     },
     {
       key: 'area_nombre',
-      label: 'ÁREA',
+      label: 'Área',
       formatter: (_val, fila) => fila.area_nombre || '-',
     },
     {
       key: 'especialidad',
-      label: 'ESPECIALIDAD / MÉDICO',
+      label: 'Especialidad / Médico',
     },
     {
       key: 'diagnostico',
-      label: 'DX RELACIONADO',
-      formatter: (_val, fila) =>
-        fila.diagnostico_codigo
-          ? `${fila.diagnostico_codigo} - ${fila.diagnostico_nombre}`
-          : fila.diagnostico_nombre || '-',
+      label: 'Dx Relacionado',
+      formatter: (_val, fila) => {
+        const clasif = (fila as { diagnostico_clasif?: string | null }).diagnostico_clasif;
+        const prefijo = clasif ? `(${clasif}) ` : '';
+        return fila.diagnostico_codigo
+          ? `${prefijo}${fila.diagnostico_codigo} - ${fila.diagnostico_nombre}`
+          : `${prefijo}${fila.diagnostico_nombre || '-'}`;
+      },
     },
     {
       key: 'que_solicita',
-      label: 'QUÉ SE SOLICITA',
+      label: 'Qué se Solicita',
       formatter: (_val, fila) => fila.que_solicita || '-',
     },
     {
       key: 'estado',
-      label: 'ESTADO',
+      label: 'Estado',
     },
     {
       key: 'fecha_hora_orden',
-      label: 'FECHA',
+      label: 'Fecha',
       formatter: (_val, fila) => fila.fecha_hora_orden || '-',
     },
     {
       key: 'acciones',
-      label: 'ACCIONES',
+      label: 'Acciones',
       align: 'center',
     },
   ];
@@ -230,10 +233,15 @@ export class TabInterconsultaComponent {
 
   readonly especialidades_filtradas = computed(() => {
     const areaId = this.area_interconsulta_id();
+    const upssId = this.upss_id();
     if (areaId === null) {
       return [];
     }
-    return this.especialidades_admisibles().filter((esp) => esp.area_id === areaId);
+    return this.especialidades_admisibles().filter((esp) => {
+      const espUpss = (esp as { id_upss?: number | string | null }).id_upss;
+      const coincideUpss = upssId === null || espUpss === undefined || espUpss === null || Number(espUpss) === upssId;
+      return esp.area_id === areaId && coincideUpss;
+    });
   });
 
   readonly personal_interconsulta_filtrado = computed(() => {
@@ -253,11 +261,20 @@ export class TabInterconsultaComponent {
     );
   });
 
+  readonly upss_id = signal<number | null>(null);
+  readonly formatear_nombre_medico = formatear_nombre_medico;
+  readonly upssOptions: SelectOption[] = [
+    { value: 1, label: 'Emergencia' },
+    { value: 3, label: 'Consulta Externa' },
+  ];
+
   readonly areasOptions = computed<SelectOption[]>(() => {
-    return this.areas_filtradas().map((a) => ({
-      value: a.area_id,
-      label: a.nombre,
-    }));
+    return this.areas_filtradas()
+      .filter((a) => a.area_id === 8 || a.nombre.toLowerCase().includes('consultorios'))
+      .map((a) => ({
+        value: a.area_id,
+        label: a.nombre,
+      }));
   });
 
   readonly especialidadesOptions = computed<SelectOption[]>(() => {
@@ -282,6 +299,17 @@ export class TabInterconsultaComponent {
         : `${d.codigo} - ${d.descripcion}`,
     }));
   });
+
+  actualizar_upss(value: SelectValue): void {
+    const id = value ? Number(value) : null;
+    this.upss_id.set(id);
+    const consultorios = this.areas_filtradas().find(
+      (a) => a.area_id === 8 || a.nombre.toLowerCase().includes('consultorios'),
+    );
+    this.area_interconsulta_id.set(id !== null ? (consultorios?.area_id ?? 8) : null);
+    this.especialidad_interconsulta_id.set(null);
+    this.programacion_personal_interconsulta_id.set(null);
+  }
 
   actualizar_area(value: SelectValue): void {
     this.area_interconsulta_id.set(value ? Number(value) : null);
@@ -374,7 +402,7 @@ export class TabInterconsultaComponent {
   }
 
   cerrar_modal_interconsulta(): void {
-    this.cerrar_modal_interconsulta();
+    this.modalInterconsulta()?.close();
   }
 
   limpiar(): void {

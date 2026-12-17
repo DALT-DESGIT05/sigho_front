@@ -146,14 +146,60 @@ export class TabNutricionComponent {
     const calorias = Number(orden.calorias_kcal_dia ?? 0);
 
     return {
-      nro_orden: orden.id_orden_medica,
+      nro_orden: `NUT-${String(orden.id_orden_medica).padStart(6, '0')}`,
       tipo_orden,
       dieta,
       consistencia,
       textura,
       via,
       calorias: `${calorias.toLocaleString('es-PE', { maximumFractionDigits: 2 })} kcal/día`,
+      estado: (orden as { estado_orden?: string }).estado_orden || 'Por Revisar',
     };
+  });
+
+  estado_badge_clase(estado: string): string {
+    const normalizado = estado.trim().toLowerCase();
+    if (normalizado.includes('revisar') || normalizado.includes('pendiente')) {
+      return 'nutricion-estado-badge--warning';
+    }
+    if (normalizado.includes('aprobad') || normalizado.includes('ejecuci')) {
+      return 'nutricion-estado-badge--success';
+    }
+    if (normalizado.includes('programad')) {
+      return 'nutricion-estado-badge--info';
+    }
+    if (normalizado.includes('suspendid') || normalizado.includes('sin efecto') || normalizado.includes('anulad')) {
+      return 'nutricion-estado-badge--danger';
+    }
+    return 'nutricion-estado-badge--neutral';
+  }
+
+  readonly orden_resumen_izquierda = computed<SummaryCardGroup1Item[]>(() => {
+    const r = this.resumen_orden();
+    if (!r) return [];
+    return [
+      { label: 'N° Orden', icon: 'fa-solid fa-hashtag', value: String(r.nro_orden) },
+      { label: 'Tipo de Orden', icon: 'fa-solid fa-file-medical', value: r.tipo_orden },
+      { label: 'Tipo de Dieta', icon: 'fa-solid fa-utensils', value: r.dieta },
+    ];
+  });
+
+  readonly orden_resumen_centro = computed<SummaryCardGroup1Item[]>(() => {
+    const r = this.resumen_orden();
+    if (!r) return [];
+    return [
+      { label: 'Vía de Administración', icon: 'fa-solid fa-route', value: r.via },
+      { label: 'Consistencia', icon: 'fa-solid fa-droplet', value: r.consistencia },
+    ];
+  });
+
+  readonly orden_resumen_derecha = computed<SummaryCardGroup1Item[]>(() => {
+    const r = this.resumen_orden();
+    if (!r) return [];
+    return [
+      { label: 'Textura', icon: 'fa-solid fa-layer-group', value: r.textura },
+      { label: 'Calorías Prescritas', icon: 'fa-solid fa-fire', value: r.calorias },
+    ];
   });
 
   readonly filas_distribucion_orden = computed(() => {

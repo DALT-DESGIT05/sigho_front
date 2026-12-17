@@ -15,7 +15,7 @@
         <app-button
           texto="Imprimir"
           action="print"
-          color="secondary"
+          color="indigo"
           size="sm"
           title="Imprimir orden de nutrición"
           (clicked)="imprimir_orden()"
@@ -23,27 +23,56 @@
       }
     </legend>
     @if (resumen_orden(); as resumen) {
-      <div class="nutricion-compact-summary mt-2">
-        <div><span>N° Orden</span><strong>{{ resumen.nro_orden }}</strong></div>
-        <div><span>Tipo de Orden</span><strong>{{ resumen.tipo_orden }}</strong></div>
-        <div><span>Tipo de Dieta</span><strong>{{ resumen.dieta }}</strong></div>
-        <div><span>Vía de Administración</span><strong>{{ resumen.via }}</strong></div>
-        <div><span>Consistencia</span><strong>{{ resumen.consistencia }}</strong></div>
-        <div><span>Textura</span><strong>{{ resumen.textura }}</strong></div>
-        <div><span>Calorías Prescritas</span><strong>{{ resumen.calorias }}</strong></div>
+      <div class="nutricion-preview-table mt-2">
+        <div class="nutricion-preview-row">
+          <div class="nutricion-preview-label">N° de Solicitud</div>
+          <div class="nutricion-preview-value d-flex align-items-center justify-content-between gap-2">
+            <span class="fw-semibold">{{ resumen.nro_orden }}</span>
+            <span class="nutricion-estado-badge" [class]="estado_badge_clase(resumen.estado)">
+              {{ resumen.estado }}
+            </span>
+          </div>
+          <div class="nutricion-preview-label">Tipo de Orden</div>
+          <div class="nutricion-preview-value">{{ resumen.tipo_orden }}</div>
+        </div>
+        <div class="nutricion-preview-row">
+          <div class="nutricion-preview-label">Tipo de Dieta</div>
+          <div class="nutricion-preview-value">{{ resumen.dieta }}</div>
+          <div class="nutricion-preview-label">Vía de Administración</div>
+          <div class="nutricion-preview-value">{{ resumen.via }}</div>
+        </div>
+        <div class="nutricion-preview-row">
+          <div class="nutricion-preview-label">Consistencia</div>
+          <div class="nutricion-preview-value">{{ resumen.consistencia }}</div>
+          <div class="nutricion-preview-label">Textura</div>
+          <div class="nutricion-preview-value">{{ resumen.textura }}</div>
+        </div>
+        <div class="nutricion-preview-row nutricion-preview-row--full">
+          <div class="nutricion-preview-label">Calorías Prescritas</div>
+          <div class="nutricion-preview-value">{{ resumen.calorias }}</div>
+        </div>
       </div>
 
       @if (filas_distribucion_orden().length) {
-        <div class="nutricion-dist-list mt-2">
+        <div class="nutricion-preview-table nutricion-dist-table mt-2">
+          <div class="nutricion-dist-row nutricion-dist-row--header">
+            <div class="nutricion-preview-label">Comida</div>
+            <div class="nutricion-preview-label">Horario</div>
+            <div class="nutricion-preview-label">Distribución</div>
+            <div class="nutricion-preview-label">Calorías</div>
+            <div class="nutricion-preview-label">Proteínas</div>
+            <div class="nutricion-preview-label">Carbohidratos</div>
+            <div class="nutricion-preview-label">Grasas</div>
+          </div>
           @for (d of filas_distribucion_orden(); track d.comida) {
-            <div class="nutricion-dist-item">
-              <strong class="nutricion-dist-name">{{ d.comida }}</strong>
-              <span>{{ d.horario }}</span>
-              <span>{{ d.distribucion }}</span>
-              <span>{{ d.kcal }} kcal</span>
-              <span>P: {{ d.proteinas }} g</span>
-              <span>C: {{ d.carbohidratos }} g</span>
-              <span>G: {{ d.grasas }} g</span>
+            <div class="nutricion-dist-row">
+              <div class="nutricion-preview-value fw-semibold">{{ d.comida }}</div>
+              <div class="nutricion-preview-value">{{ d.horario }}</div>
+              <div class="nutricion-preview-value">{{ d.distribucion }}</div>
+              <div class="nutricion-preview-value">{{ d.kcal }} kcal</div>
+              <div class="nutricion-preview-value">{{ d.proteinas }} g</div>
+              <div class="nutricion-preview-value">{{ d.carbohidratos }} g</div>
+              <div class="nutricion-preview-value">{{ d.grasas }} g</div>
             </div>
           }
         </div>
@@ -80,7 +109,11 @@
         </div>
       </div>
     } @else {
-      <p class="mb-0">No se registran órdenes de nutrición.</p>
+      <div class="nutricion-empty-state">
+        <i class="fa-solid fa-utensils nutricion-empty-icon" aria-hidden="true"></i>
+        <p class="nutricion-empty-title mb-1">No se registran órdenes de nutrición</p>
+        <p class="nutricion-empty-subtitle mb-0">Presioná el botón + para registrar una nueva orden nutricional.</p>
+      </div>
     }
   </fieldset>
 </div>
@@ -166,7 +199,7 @@
         <app-button
           texto="Imprimir"
           action="print"
-          color="secondary"
+          color="indigo"
           size="sm"
           title="Imprimir orden de nutrición"
           (clicked)="imprimir_orden()"
@@ -226,7 +259,7 @@
         <app-button
           texto="Imprimir"
           action="print"
-          color="secondary"
+          color="indigo"
           size="sm"
           title="Imprimir orden de nutrición"
           (clicked)="imprimir_orden()"
@@ -245,7 +278,7 @@
         <app-button
           texto="Imprimir"
           action="print"
-          color="secondary"
+          color="indigo"
           size="sm"
           title="Imprimir orden de nutrición"
           (clicked)="imprimir_orden()"
@@ -366,7 +399,7 @@
         <app-button
           texto="Imprimir"
           action="print"
-          color="secondary"
+          color="indigo"
           size="sm"
           title="Imprimir orden de nutrición"
           (clicked)="imprimir_orden()"
@@ -417,7 +450,7 @@
         <app-button
           texto="Imprimir"
           action="print"
-          color="secondary"
+          color="indigo"
           size="sm"
           title="Imprimir orden de nutrición"
           (clicked)="imprimir_orden()"

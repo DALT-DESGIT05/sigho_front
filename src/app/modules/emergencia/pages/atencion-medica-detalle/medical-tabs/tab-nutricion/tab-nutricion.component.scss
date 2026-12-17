@@ -417,7 +417,8 @@
 }
 
 .nutricion-preview-label {
-  background: var(--palette-gray-50);
+  background: #e8eef5;
+  border-right: 1px solid var(--palette-gray-200);
   color: var(--palette-gray-700);
   font-size: 0.76rem;
   font-weight: 600;
@@ -428,6 +429,10 @@
   color: var(--palette-gray-900);
   font-size: 0.76rem;
   padding: 0.5rem 0.7rem;
+}
+
+.nutricion-preview-value:not(:last-child) {
+  border-right: 1px solid var(--palette-gray-200);
 }
 
 .nutricion-pane {
@@ -470,27 +475,103 @@
   opacity: 0.75;
 }
 
-.nutricion-dist-list {
+.nutricion-dist-row {
+  border-bottom: 1px solid var(--palette-gray-200);
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: 1.2fr 0.7fr 0.8fr 0.8fr 0.9fr 0.9fr 0.9fr;
 }
 
-.nutricion-dist-item {
+.nutricion-dist-row:last-child {
+  border-bottom: 0;
+}
+
+.nutricion-dist-row .nutricion-preview-label:last-child {
+  border-right: 0;
+}
+
+.nutricion-estado-badge {
+  border: 1px solid var(--palette-gray-300);
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.15rem 0.6rem;
+}
+
+.nutricion-estado-badge--neutral {
+  background: var(--palette-gray-50);
+  border-color: var(--palette-gray-300);
+  color: var(--palette-gray-700);
+}
+
+.nutricion-estado-badge--warning {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+.nutricion-estado-badge--success {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+.nutricion-estado-badge--info {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+.nutricion-estado-badge--danger {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.nutricion-empty-state {
   align-items: center;
-  background: #fff;
-  border: 1px solid var(--palette-gray-200);
-  border-radius: 0.35rem;
-  display: grid;
-  gap: 0.5rem;
-  grid-template-columns: 1.2fr 0.7fr 0.6fr 0.8fr 0.9fr 0.9fr 0.9fr;
-  padding: 0.4rem 0.6rem;
+  background: var(--palette-gray-50);
+  border: 1px dashed var(--palette-gray-300);
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.nutricion-empty-icon {
+  color: var(--palette-primary-fap-text);
+  font-size: 1.4rem;
+  margin-bottom: 0.45rem;
+  opacity: 0.75;
+}
+
+.nutricion-empty-title {
+  color: var(--palette-gray-800);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.nutricion-empty-subtitle {
+  color: var(--palette-gray-600);
+  font-size: 0.76rem;
 }
 
 .nutricion-compact-box {
   background: var(--palette-gray-50);
   border: 1px solid var(--palette-gray-200);
   border-radius: 0.35rem;
+  color: var(--palette-gray-900);
+  font-size: 0.76rem;
   padding: 0.45rem 0.6rem;
+}
+
+.nutricion-compact-box strong {
+  color: var(--palette-gray-700);
+  font-weight: 600;
 }
 
 .nutricion-compact-box-title {

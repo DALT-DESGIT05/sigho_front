@@ -18,4 +18,339 @@
 .app-radio .form-check-input { border: 1px solid var(--palette-gray-400);border-radius: 50%; background-color: var(--palette-white);}
 .app-radio .form-check-label::before,
 .app-radio .form-check-label::after {content: none !important;display: none !important;}
+/* =========================================
+   VARIANTE SEGMENTED
+========================================= */
 
+.app-radio.app-radio--segmented {
+  position: relative;
+  display: flex;
+  width: 100%;
+  gap: 0;
+
+  --radio-segment-bg: var(--palette-primary-100);
+  --radio-segment-text: var(--palette-primary-text);
+
+  /* INPUT NATIVO OCULTO VISUALMENTE */
+
+  .form-check-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+  }
+
+  /* OPCIÓN */
+
+  .form-check-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 30px;
+
+    gap: .35rem;
+    padding: .4rem .65rem !important;
+
+    border: 1px solid transparent;
+    border-radius: .3rem;
+
+    background: transparent;
+    color: var(--palette-gray-600);
+
+    font-size: inherit;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+
+    cursor: pointer;
+    user-select: none;
+
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  /* ICONO DE SELECCIÓN */
+
+  .app-radio__indicator {
+    display: none;
+    font-size: .65rem;
+  }
+
+  /* OPCIÓN SELECCIONADA */
+
+  .form-check-input:checked + .form-check-label {
+    background: var(--radio-segment-bg);
+    color: var(--radio-segment-text);
+    font-weight: 600;
+
+    .app-radio__indicator {
+      display: inline-block;
+    }
+  }
+
+  /* HOVER */
+
+  .form-check-input:not(:checked):not(:disabled)
+    + .form-check-label:hover {
+
+    background: var(--palette-gray-100);
+    color: var(--radio-segment-text);
+  }
+
+  /* ACCESIBILIDAD */
+
+  .form-check-input:focus-visible + .form-check-label {
+    outline: 2px solid var(--radio-segment-text);
+    outline-offset: -2px;
+  }
+
+  /* DESHABILITADO */
+
+  .form-check-input:disabled + .form-check-label {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}
+
+/* =========================================
+   COLORES DE LA VARIANTE SEGMENTED
+========================================= */
+
+@each $color in
+  'primary',
+  'secondary',
+  'success',
+  'danger',
+  'warning',
+  'info',
+  'purple',
+  'fuchsia',
+  'fap' {
+
+  $palette: $color;
+
+  @if $color == 'fap' {
+    $palette: primary-fap;
+  }
+
+  .app-radio--segmented.app-radio--#{$color} {
+    --radio-segment-bg: var(--palette-#{$palette}-100);
+    --radio-segment-text: var(--palette-#{$palette}-text);
+  }
+}
+
+/* =========================================
+   TAMAÑOS
+========================================= */
+
+.app-radio--segmented.app-radio--xs .form-check-label {
+  min-height: 24px;
+  padding: .25rem .4rem !important;
+}
+
+.app-radio--segmented.app-radio--sm .form-check-label {
+  min-height: 28px;
+  padding: .3rem .5rem !important;
+}
+
+.app-radio--segmented.app-radio--lg .form-check-label {
+  min-height: 36px;
+  padding: .5rem .75rem !important;
+}
+
+/* =========================================
+   REDUCIR ANIMACIONES
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .app-radio--segmented .form-check-label {
+    transition: none;
+  }
+}
+
+/* =========================================
+   VARIANTE UNDERLINE
+========================================= */
+
+.app-radio.app-radio--underline {
+
+  position: relative;
+  display: flex;
+  width: 100%;
+  gap: 0;
+
+  --radio-underline-color: var(--palette-primary);
+  --radio-underline-text: var(--palette-primary-text);
+
+  /* INPUT NATIVO OCULTO VISUALMENTE */
+
+  .form-check-input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+    margin: 0;
+
+    overflow: hidden;
+    clip-path: inset(50%);
+    opacity: 0;
+  }
+
+  /* OPCIÓN */
+
+  .form-check-label {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 32px;
+
+    padding: .4rem .5rem !important;
+
+    background: transparent;
+
+    border: 0;
+    border-bottom: 2px solid
+      var(--palette-gray-200, #e5e9ed);
+
+    border-radius: 0;
+
+    color: var(--palette-gray-600);
+
+    font-size: inherit;
+    font-weight: 500;
+    line-height: 1.2;
+
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+
+    transition:
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  /* OPCIÓN SELECCIONADA */
+
+  .form-check-input:checked + .form-check-label {
+
+    color: var(--radio-underline-text);
+
+    border-bottom-color:
+      var(--radio-underline-color);
+
+    font-weight: 600;
+  }
+
+  /* HOVER */
+
+  .form-check-input:not(:checked):not(:disabled)
+    + .form-check-label:hover {
+
+    color: var(--radio-underline-text);
+
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--radio-underline-color) 45%,
+      transparent
+    );
+  }
+
+  /* ACCESIBILIDAD */
+
+  .form-check-input:focus-visible + .form-check-label {
+
+    outline: 2px solid var(--radio-underline-color);
+    outline-offset: -2px;
+  }
+
+  /* DESHABILITADO */
+
+  .form-check-input:disabled + .form-check-label {
+
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}
+
+/* =========================================
+   COLORES DE LA VARIANTE UNDERLINE
+========================================= */
+
+@each $color in
+  'primary',
+  'secondary',
+  'success',
+  'danger',
+  'warning',
+  'info',
+  'purple',
+  'fuchsia',
+  'fap',
+  'primary-fap' {
+
+  $palette: $color;
+
+  @if $color == 'fap' {
+    $palette: primary-fap;
+  }
+
+  .app-radio--underline.app-radio--#{$color} {
+
+    --radio-underline-color:
+      var(--palette-#{$palette}, var(--palette-primary));
+
+    --radio-underline-text:
+      var(--palette-#{$palette}-text, var(--palette-primary-text));
+  }
+}
+
+/* =========================================
+   TAMAÑOS UNDERLINE
+========================================= */
+
+.app-radio--underline.app-radio--xs .form-check-label {
+
+  min-height: 24px;
+  padding: .25rem .3rem !important;
+}
+
+.app-radio--underline.app-radio--sm .form-check-label {
+
+  min-height: 28px;
+  padding: .3rem .4rem !important;
+}
+
+.app-radio--underline.app-radio--md .form-check-label {
+
+  min-height: 32px;
+  padding: .4rem .5rem !important;
+}
+
+.app-radio--underline.app-radio--lg .form-check-label {
+
+  min-height: 36px;
+  padding: .5rem .75rem !important;
+}
+
+/* =========================================
+   REDUCIR ANIMACIONES
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .app-radio--underline .form-check-label {
+    transition: none;
+  }
+}

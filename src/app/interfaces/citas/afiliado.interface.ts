@@ -30,17 +30,36 @@ export interface List_afiliados_by_text{
 }
 
 export interface Ficha_afiliado {
+  // Propiedades originales
   cod_afiliado: string;
   dni: string;
   historia: string;
   parentesco: string;
   telefono: string | null;
-  telefonos: string [];
+  telefonos: string[];
   correo: string | null;
   situacion: string;
   apellido_paterno: string;
   apellido_materno: string;
   nombres: string;
+
+  // Identificación adicional
+  sexo?: string | null;
+  edad?: number | null;
+  fecha_nacimiento?: string | null;
+  grupo_sanquineo?: string | null;
+  condicion_especial?: string | null;
+
+  // Aseguramiento
+  tipo_asegurado?: string | null;
+  plan_salud?: string | null;
+  upss_atencion?: string | null;
+
+  // Información del titular
+  es_titular?: boolean;
+  nombre_titular?: string | null;
+  grado_titular?: string | null;
+  unidad?: string | null;
 }
 
 export interface Find_afiliado {

@@ -1,8 +1,10 @@
 <section
   class="patient-summary"
   [class.patient-summary--compact]="variant() === 'compact'"
+  [class.patient-summary--cards-compact]="variant() === 'cards' && compactLayout()"
   [class.patient-summary--cards]="variant() === 'cards'"
   [class.patient-summary--without-photo]="!showPhoto()"
+  [class.patient-summary--elevacion]="elevacion()"
   [class.patient-summary--without-divider]="!showDivider()"
   aria-label="Información del paciente">
 
@@ -90,11 +92,28 @@
           </span>
         }
 
-      </div>
+           </div>
 
     </div>
 
+      <!-- BOTÓN VER DATOS: VARIANTE CARDS -->
+        @if (variant() === 'cards' && showDetailsButton()) {
+          <app-button
+            class="patient-summary__details-button ms-0 ms-sm-auto"
+            accion="view"
+            texto="Ver datos"
+            color="primary"
+            [variant]="detailsButtonVariant()"
+            [outlineHover]="detailsButtonOutlineHover()"
+            size="sm"
+            title="Consultar datos del paciente"
+            ariaLabel="Ver datos del paciente"
+            (clicked)="detailsClick.emit()">
+          </app-button>
+        }
   </div>
+
+
 
   <!-- INFORMACIÓN COMPLEMENTARIA -->
   <dl class="patient-summary__grid">
@@ -360,7 +379,7 @@
     }
 
     <!-- TITULAR RESPONSABLE -->
-    @if (variant() === 'cards' || !isHolder()) {
+    @if (showResponsible() && (variant() === 'cards' || !isHolder())) {
       <div
         class="patient-summary__item
                patient-summary__item--responsible">

@@ -1,8 +1,20 @@
 <div class="app-patient-identity">
+
+  <!-- ==========================================
+       FOTOGRAFÍA
+  =========================================== -->
+
   <div class="app-patient-identity__avatar">
+
     @if (fotoNoDisponible()) {
-      <i class="fa-solid fa-user" aria-hidden="true"></i>
+
+      <i
+        class="fa-solid fa-user"
+        aria-hidden="true">
+      </i>
+
     } @else {
+
       <app-image-lazy
         [tipo]="tipoImagen()"
         [identificador]="identificador()"
@@ -10,24 +22,72 @@
         imageClass="app-patient-identity__image"
         objectFit="contain"
         (imageError)="marcarFotoNoDisponible()"
-      >
-      </app-image-lazy>
+      />
+
     }
+
   </div>
 
+  <!-- ==========================================
+       INFORMACIÓN DEL PACIENTE
+  =========================================== -->
+
   <div class="app-patient-identity__details">
-    <span class="app-patient-identity__label">{{ etiqueta() }}</span>
+
+    <span class="app-patient-identity__label">
+      {{ etiqueta() }}
+    </span>
+
     <div class="app-patient-identity__data">
-      <strong class="app-patient-identity__name" [title]="nombre()">{{ nombre() }}</strong>
+
+      <!-- NOMBRE -->
+
+      <strong
+        class="app-patient-identity__name"
+        [title]="nombre()"
+      >
+        {{ nombre() }}
+      </strong>
+
+      <!-- PARENTESCO -->
+
       @if (parentesco()) {
-        <span class="app-patient-identity__kinship" [title]="parentesco()">{{ parentesco() }}</span>
+
+        <span
+          class="app-patient-identity__kinship"
+          [title]="parentesco()"
+        >
+          {{ parentesco() }}
+        </span>
+
       }
+
+      <!-- NSA -->
+
       @if (nsaLetra()) {
-        <span class="app-patient-identity__hc-badge" [title]="'NSA ' + nsaLetra()!">{{ nsaLetra() }}</span>
+
+        <span
+          class="app-patient-identity__hc-badge"
+          [title]="'NSA ' + nsaLetra()!"
+        >
+          {{ nsaLetra() }}
+        </span>
+
       } @else if (hcNsa()) {
-        <span class="app-patient-identity__hc-badge" [title]="hcNsa()!">{{ hcNsa() }}</span>
+
+        <span
+          class="app-patient-identity__hc-badge"
+          [title]="hcNsa()!"
+        >
+          {{ hcNsa() }}
+        </span>
+
       }
+
+      <!-- ESTADO DE AFILIACIÓN -->
+
       @if (mostrarAfiliacion()) {
+
         <span
           class="app-patient-identity__affiliation"
           [class.app-patient-identity__affiliation--active]="esAfiliado()"
@@ -36,8 +96,16 @@
         >
           {{ textoAfiliacion() }}
         </span>
+
       }
-      @for (condicion of listaCondicionesEspeciales(); track condicion) {
+
+      <!-- CONDICIONES ESPECIALES -->
+
+      @for (
+        condicion of listaCondicionesEspeciales();
+        track condicion
+      ) {
+
         <span
           class="app-patient-identity__special-badge"
           [class.app-patient-identity__special-badge--discapacitado]="condicion === 'DISCAPACITADO'"
@@ -46,21 +114,45 @@
         >
           {{ condicion }}
         </span>
+
       }
+
+      <!-- IDENTIFICADORES -->
+
       <span class="app-patient-identity__identifiers">
+
         @if (historia() !== null && historia() !== '') {
-          <span class="app-patient-identity__history" [title]="'Historia Clinica ' + historia()"
-            >HC {{ historia() }}</span
+
+          <span
+            class="app-patient-identity__history"
+            [title]="'Historia Clinica ' + historia()"
           >
+            HC {{ historia() }}
+          </span>
+
         }
+
         @if (codigoAfiliado()) {
+
           <span
             class="app-patient-identity__history"
             [title]="'Código de afiliado ' + codigoAfiliado()"
-            >CA {{ codigoAfiliado() }}</span
           >
+            CA {{ codigoAfiliado() }}
+          </span>
+
         }
+
       </span>
+
+      <!-- ==========================================
+           CONTENIDO ADICIONAL PROYECTADO
+      =========================================== -->
+
+      <ng-content select="[patient-identity-extra]"/>
+
     </div>
+
   </div>
+
 </div>

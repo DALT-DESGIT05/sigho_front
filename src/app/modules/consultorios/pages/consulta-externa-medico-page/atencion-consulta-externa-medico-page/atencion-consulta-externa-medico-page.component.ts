@@ -6,9 +6,9 @@ import { ButtonComponent } from '../../../../../components/button/button.compone
 import { TableComponent } from '../../../../../components/table/table.component';
 import { DropdownAction } from '../../../../../components/dropdown-actions/dropdown-actions.component';
 import { TableColumn, PaletteColor } from '../../../../../interfaces/util.interface';
-
 import { AccionesPacienteCitadoComponent } from '../../../components/consulta-externa-enfermera-page/acciones_paciente_citado/acciones-paciente-citado.component';
 import { AlertDialogComponent } from '../../../../../components/alert-dialog/alert-dialog.component';
+import { ActivatedRoute, Router } from '@angular/router';
 
 // MODELO TEMPORAL DE PACIENTES CITADOS
 
@@ -47,6 +47,8 @@ export class AtencionConsultaExternaMedicoPageComponent {
 
   private readonly fb = inject(FormBuilder);
   private readonly alerta = viewChild.required(AlertDialogComponent);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   // FORMULARIO DE CONSULTA
 
@@ -463,9 +465,7 @@ export class AtencionConsultaExternaMedicoPageComponent {
 
   private abrirHce(paciente: PacienteCitado): void {
 
-    // Pendiente: implementación de HCE - CE.
-
-    console.log('Abrir HCE - CE:', paciente);
+    void this.router.navigate(['../atencion-medica'],{relativeTo: this.route });
 
   }
 

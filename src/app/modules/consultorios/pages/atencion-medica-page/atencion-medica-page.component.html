@@ -1,0 +1,192 @@
+<!-- ==========================================
+     MENÚ LATERAL DE ACCIONES CLÍNICAS
+=========================================== -->
+
+<app-menu-flotante
+  variant="clinical"
+  titulo="ACCIONES CLÍNICAS"
+  subtitulo="Consulta externa"
+  codigo="HCE – CE"
+  etiqueta="Atención médica"
+  iconoCabecera="fa-solid fa-notes-medical"
+  sidebarWidth="260px"
+  [opciones]="accionesClinicas"
+  [abierto]="true"
+  [visible]="true"
+  [showChevron]="true"
+  [activeOptionId]="accionActiva()"
+  [mostrarBotonColapsar]="false"
+  (seleccionar)="seleccionarAccion($event)"
+
+/>
+
+<div class="atencion-medica">
+
+  <!-- ==========================================
+       INFORMACIÓN DEL PACIENTE
+  =========================================== -->
+
+
+      <div class="atencion-medica__paciente">
+
+        <app-datos-paciente
+          [paciente]="paciente()"
+          [personaId]="personaId()"
+          (contactoActualizado)="actualizarContacto($event)"
+        />
+
+      </div>
+
+
+  <!-- ==========================================
+       CONTENIDO PRINCIPAL
+  =========================================== -->
+
+  <div class="atencion-medica__contenido">
+
+    @if (mostrarPestanas()) {
+
+      <!-- PESTAÑAS CLÍNICAS -->
+
+      <div class="atencion-medica__tabs">
+
+        <app-tabs
+          variant="clinical"
+          [tabs]="tabsClinicas"
+          [activeTabId]="tabActiva()"
+          (tabSelected)="seleccionarTab($event)"
+        />
+
+      </div>
+
+      <!-- CONTENIDO DE LAS PESTAÑAS -->
+
+      <div class="atencion-medica__panel">
+
+        @switch (tabActiva()) {
+
+          @case ('enfermedad-actual') {
+            <app-enfermedad-actual />
+          }
+
+          @case ('evaluacion') {
+            <div class="atencion-medica__placeholder">
+              Evaluación
+            </div>
+          }
+
+          @case ('diagnosticos-procedimientos') {
+            <div class="atencion-medica__placeholder">
+              Diagnósticos y Procedimiento
+            </div>
+          }
+
+          @case ('ordenes-medicas') {
+            <div class="atencion-medica__placeholder">
+              Órdenes Médicas
+            </div>
+          }
+
+          @case ('interconsulta') {
+            <div class="atencion-medica__placeholder">
+              Interconsulta
+            </div>
+          }
+
+          @case ('hospitalizacion') {
+            <div class="atencion-medica__placeholder">
+              Hospitalización
+            </div>
+          }
+
+          @case ('receta-medica') {
+            <div class="atencion-medica__placeholder">
+              Receta Médica
+            </div>
+          }
+
+          @case ('cronico') {
+            <div class="atencion-medica__placeholder">
+              Crónico
+            </div>
+          }
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- ==========================================
+           ACCIONES CLÍNICAS
+      =========================================== -->
+
+      <div class="atencion-medica__acciones">
+
+        <!-- REGRESAR A LA ATENCIÓN -->
+
+        <div class="atencion-medica__acciones-header">
+
+          <button
+            type="button"
+            class="atencion-medica__volver"
+            (click)="volverAtencion()"
+          >
+            <i
+              class="fa-solid fa-arrow-left"
+              aria-hidden="true"
+            ></i>
+
+            <span>Volver a atención</span>
+          </button>
+
+        </div>
+
+        <!-- CONTENIDO DE LA ACCIÓN SELECCIONADA -->
+
+        <div class="atencion-medica__panel">
+
+          @switch (accionActiva()) {
+
+            @case ('antecedentes') {
+              <div class="atencion-medica__placeholder">
+                Antecedentes
+              </div>
+            }
+
+            @case ('historial-medico') {
+              <div class="atencion-medica__placeholder">
+                Historial médico
+              </div>
+            }
+
+            @case ('resultados') {
+              <div class="atencion-medica__placeholder">
+                Resultados
+              </div>
+            }
+
+            @case ('hoja-atencion') {
+              <div class="atencion-medica__placeholder">
+                Hoja de atención
+              </div>
+            }
+
+            @case ('medicamentos-dispensados') {
+              <div class="atencion-medica__placeholder">
+                Medicamentos dispensados
+              </div>
+            }
+
+          }
+
+        </div>
+
+      </div>
+
+    }
+
+  </div>
+
+</div>
+

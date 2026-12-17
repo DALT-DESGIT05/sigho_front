@@ -1,0 +1,367 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+// ==========================================
+// DISTRIBUCIÓN GENERAL
+// ==========================================
+
+.enfermedad-actual {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 1rem;
+
+  > app-fieldset {
+    display: block;
+    min-width: 0;
+  }
+}
+
+// ==========================================
+// MOTIVO Y CUADRO CLÍNICO
+// ==========================================
+
+.cuadro-clinico {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.campo-clinico {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+}
+
+.campo-clinico__label {
+  color: var(--palette-gray-600, #64707c);
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+// ==========================================
+// TIEMPO DE ENFERMEDAD
+// ==========================================
+
+.tiempo-enfermedad {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.tiempo-enfermedad__cantidad {
+  flex: 0 0 65px;
+  min-width: 0;
+}
+
+.tiempo-enfermedad__unidades {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  flex: 1;
+  gap: .25rem;
+  min-width: 0;
+
+  app-radio {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+// ==========================================
+// SIGNOS Y SÍNTOMAS
+// ==========================================
+
+.sintomas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+}
+
+.sintoma-item {
+  display: flex;
+  align-items: stretch;
+
+  min-height: 32px;
+  padding: 0;
+
+  background-color: var(--palette-white, #fff);
+
+  border: 1px solid var(--palette-gray-200, #dce0e4);
+  border-radius: .3rem;
+
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+
+  app-check {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+
+    ::ng-deep .app-check {
+      width: 100%;
+      padding: .3rem .55rem .3rem 1.8rem;
+    }
+  }
+
+  &:hover {
+    border-color: var(--palette-primary-300);
+    background-color: var(--palette-primary-50, #f5f9fc);
+  }
+
+  &--seleccionado {
+    background-color: var(--palette-primary-50, #eaf2f9);
+    border-color: var(--palette-primary-200);
+  }
+}
+
+// ==========================================
+// FUNCIONES BIOLÓGICAS
+// ==========================================
+
+.funciones-biologicas {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+
+.funciones-biologicas__acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+// ==========================================
+// FUNCIÓN BIOLÓGICA
+// ==========================================
+
+.funcion-biologica {
+  display: grid;
+  grid-template-columns: minmax(120px, 27%) minmax(0, 1fr);
+  align-items: center;
+
+  gap: .75rem;
+  min-width: 0;
+
+  padding: .55rem 0;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid
+      var(--palette-gray-200, #e5e9ed);
+  }
+}
+
+// ==========================================
+// IDENTIFICACIÓN
+// ==========================================
+
+.funcion-biologica__identificacion {
+  display: flex;
+  align-items: center;
+
+  gap: .5rem;
+  min-width: 0;
+
+  padding-right: .65rem;
+
+  border-right: 1px solid
+    var(--palette-gray-200, #e5e9ed);
+}
+
+.funcion-biologica__icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 28px;
+
+  width: 28px;
+  height: 28px;
+
+  background-color:
+    var(--palette-primary-50, #edf3f7);
+
+  color: var(--palette-primary-fap-text);
+
+  border-radius: .4rem;
+
+  font-size: .8rem;
+}
+
+// ==========================================
+// SELECTOR DE ESTADO
+// ==========================================
+
+.funcion-biologica__opciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  min-width: 0;
+
+  background-color:
+    var(--palette-gray-100, #f4f5f6);
+
+  border: 1px solid
+    var(--palette-gray-200, #dce0e4);
+
+  border-radius: .5rem;
+
+  padding: 3px;
+  gap: 3px;
+
+  app-radio {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .funcion-biologica__opcion-corta {
+    display: none;
+  }
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@container (max-width: 32rem) {
+
+  .funcion-biologica {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .4rem;
+  }
+
+  .funcion-biologica__identificacion {
+    border-right: 0;
+    padding-right: 0;
+  }
+
+  .funcion-biologica__opciones {
+    .funcion-biologica__opcion-completa { display: none; }
+    .funcion-biologica__opcion-corta { display: block; }
+  }
+
+}
+// ==========================================
+// RESPONSIVE - TABLET
+// ==========================================
+
+@media (max-width: 991.98px) {
+
+  .enfermedad-actual {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+
+}
+
+// ==========================================
+// RESPONSIVE - MÓVIL
+// ==========================================
+
+@media (max-width: 575.98px) {
+
+  .enfermedad-actual {
+    gap: .65rem;
+  }
+
+  .cuadro-clinico {
+    gap: .85rem;
+  }
+
+  .tiempo-enfermedad {
+    gap: .35rem;
+  }
+
+  .tiempo-enfermedad__cantidad {
+    flex-basis: 50px;
+  }
+
+  .funciones-biologicas {
+    gap: .65rem;
+  }
+
+  .sintomas-grid {
+    gap: .3rem;
+  }
+
+
+}
+
+// ==========================================
+// REDUCIR ANIMACIONES
+// ==========================================
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sintoma-item {
+    transition: none;
+  }
+
+}
+
+// ==========================================
+// OBSERVACIÓN DE FUNCIÓN BIOLÓGICA
+// ==========================================
+
+.funcion-biologica__observacion {
+  grid-column: 1 / -1;
+
+  display: flex;
+  align-items: center;
+
+  gap: .5rem;
+  min-width: 0;
+
+  padding-left: .5rem;
+
+  > i {
+    flex-shrink: 0;
+
+    color: var(--palette-gray-400, #aab4be);
+
+    font-size: .7rem;
+  }
+
+  app-input-text {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+}
+// ==========================================
+// FOOTER DE ACCIONES
+// ==========================================
+
+.enfermedad-actual__footer {
+  bottom: 0;
+  z-index: 10;
+
+  width: 100%;
+
+  margin-top: 1rem;
+  padding: .75rem 2rem;
+
+  background-color: var(--palette-white, #fff);
+  border-top: 1px solid var(--palette-gray-200);
+
+  // Extensión del fondo inferior
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    height: 100px;
+
+    background-color: var(--palette-white, #fff);
+    pointer-events: none;
+  }
+}

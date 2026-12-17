@@ -14,7 +14,7 @@ export class BadgeComponent {
   readonly title = input('');
   readonly size = input<ComponentSize>('md');
   readonly icon = input<string>('');
-  readonly variante = input<'normal' | 'texto-valor'>('normal');
+  readonly variante = input<'normal' |'texto-valor' |'texto-valor-separado'>('normal');
   readonly valor = input<string>('');
   readonly width = input<string | null>(null);
   readonly shouldRender = computed(() => {

@@ -1,57 +1,325 @@
 <app-modal
   #modalFicha
-  titulo="Ficha del paciente"
+  [titulo]="variant() === 'clinical'? 'Información del Afiliado': 'Ficha del paciente'"
   size="lg"
   [centered]="true"
   [scrollable]="true"
-  [showFooter]="true" [footerEstandar]="true"
+  [showFooter]="true"
+  [ignoreBackdropClick]="true"
+  [footerEstandar]="true"
   (closed)="cerrarFicha()">
 
-    @if (cargando()) {
-      <div class="estado-contenido">
-        <div class="spinner"></div>
-        <p>Cargando ficha del paciente...</p>
-      </div>
-    }
+  <!-- ESTADO DE CARGA -->
 
-    @if (error()) {
-      <div class="mensaje-error">
-        {{ error() }}
-      </div>
-    }
-
-    @let paciente = ficha();
-
-    @if (paciente && !cargando()) {
-      <div class="ficha-contenido">
-        <app-patient-identity
-          [identificador]="paciente.cod_afiliado"
-          [nombre]="paciente.nombres + ' ' + paciente.apellido_paterno + ' ' + paciente.apellido_materno"
-          [historia]="paciente.historia"
-          [codigoAfiliado]="paciente.cod_afiliado"
-          [vertical]="true">
-        </app-patient-identity>
-
-        <section class="informacion-paciente">
-          <h3>Información General</h3>
-
-          <app-summary-card-group>
-            <app-summary-card etiqueta="Situación" [valor]="paciente.situacion || 'No registrada'" icon="fa-solid fa-circle-check" [color]="colorSituacion(paciente.situacion || '')" [iconColor]="colorSituacion(paciente.situacion || '')"></app-summary-card>
-            <app-summary-card etiqueta="DNI" [valor]="paciente.dni || 'No registrado'" icon="fa-regular fa-address-card"></app-summary-card>
-            <app-summary-card etiqueta="Parentesco" [valor]="paciente.parentesco || 'No registrado'" icon="fa-solid fa-people-roof"></app-summary-card>
-            <app-summary-card [wide]="true" etiqueta="Correo electrónico" [valor]="paciente.correo || 'No registrado'" icon="fa-regular fa-envelope"></app-summary-card>
-            <app-summary-card  [wide]="true" etiqueta="Teléfonos"  [valor]="paciente.telefonos.length? paciente.telefonos.join(' / ') : (paciente.telefono || 'No registrado')" icon="fa-solid fa-phone"></app-summary-card>
-
-          </app-summary-card-group>
-        </section>
-      </div>
-    }
-    <div modal-footer>
-    <app-button modal-footer-close
-        action="close"
-        (clicked)="modalFicha.close()">
-      </app-button>
-
+  @if (cargando()) {
+    <div class="estado-contenido">
+      <div class="spinner"></div>
+      <p>Cargando ficha del paciente...</p>
     </div>
+  }
+
+  <!-- MENSAJE DE ERROR -->
+
+  @if (error()) {
+    <div class="mensaje-error">
+      {{ error() }}
+    </div>
+  }
+
+  @let paciente = ficha();
+
+  @if (paciente && !cargando()) {
+
+    @switch (variant()) {
+
+      <!-- ===================================== -->
+      <!-- VARIANTE ORIGINAL                     -->
+      <!-- ===================================== -->
+
+      @case ('default') {
+
+        <div class="ficha-contenido">
+
+          <app-patient-identity
+            [identificador]="paciente.cod_afiliado"
+            [nombre]="paciente.nombres + ' ' +paciente.apellido_paterno + ' ' +paciente.apellido_materno"
+            [historia]="paciente.historia"
+            [codigoAfiliado]="paciente.cod_afiliado"
+            [vertical]="true">
+          </app-patient-identity>
+
+          <section class="informacion-paciente">
+
+            <h3>Información General</h3>
+
+            <app-summary-card-group>
+
+              <app-summary-card
+                etiqueta="Situación"
+                [valor]="paciente.situacion || 'No registrada'"
+                icon="fa-solid fa-circle-check"
+                [color]="colorSituacion(paciente.situacion || '')"
+                [iconColor]="colorSituacion(paciente.situacion || '')">
+              </app-summary-card>
+
+              <app-summary-card
+                etiqueta="DNI"
+                [valor]="paciente.dni || 'No registrado'"
+                icon="fa-regular fa-address-card">
+              </app-summary-card>
+
+              <app-summary-card
+                etiqueta="Parentesco"
+                [valor]="paciente.parentesco || 'No registrado'"
+                icon="fa-solid fa-people-roof">
+              </app-summary-card>
+
+              <app-summary-card
+                [wide]="true"
+                etiqueta="Correo electrónico"
+                [valor]="paciente.correo || 'No registrado'"
+                icon="fa-regular fa-envelope">
+              </app-summary-card>
+
+              <app-summary-card
+                [wide]="true"
+                etiqueta="Teléfonos"
+                [valor]="paciente.telefonos.length
+                  ? paciente.telefonos.join(' / ')
+                  : (paciente.telefono || 'No registrado')"
+                icon="fa-solid fa-phone">
+              </app-summary-card>
+
+            </app-summary-card-group>
+
+          </section>
+
+        </div>
+
+      }
+
+      <!-- ===================================== -->
+      <!-- VARIANTE CLÍNICA                       -->
+      <!-- ===================================== -->
+
+      @case ('clinical') {
+
+        <div class="ficha-clinica">
+
+          <!-- CABECERA DEL PACIENTE -->
+
+          <section class="ficha-clinica__cabecera">
+
+            <div class="ficha-clinica__identidad">
+
+              <app-patient-identity
+                variant="clinical"
+                [identificador]="paciente.cod_afiliado"
+                [nombre]="nombreCompleto(paciente)"
+                [historia]="paciente.historia"
+                [vertical]="false"
+              >
+
+                <div
+                  patient-identity-extra
+                  class="ficha-clinica__estado"
+                >
+
+                  <app-badge
+                    [texto]="paciente.situacion"
+                    [clases]="colorSituacion(paciente.situacion)"
+                    size="sm"
+                  />
+
+                  @if (esTitular(paciente)) {
+
+                    <app-badge
+                      texto="TITULAR"
+                      clases="success"
+                      icon="fa-solid fa-user-check"
+                      size="sm"
+                    />
+
+                  } @else {
+
+                    <div class="ficha-clinica__titular">
+
+                      <i class="fa-solid fa-user"></i>
+
+                      <span>Titular:</span>
+
+                      <strong>
+                        {{ paciente.nombre_titular || 'No registrado' }}
+                      </strong>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </app-patient-identity>
+
+            </div>
+
+            <!-- GRUPO SANGUÍNEO -->
+
+            <div class="ficha-clinica__grupo-sanguineo">
+
+              <app-badge
+                texto="Grupo sanguíneo"
+                [valor]="paciente.grupo_sanquineo || 'No registrado'"
+                clases="danger"
+                variante="texto-valor-separado"
+                icon="fa-solid fa-droplet"
+                size="sm"
+              />
+
+            </div>
+
+          </section>
+
+          <!-- IDENTIFICACIÓN Y CONTACTO -->
+
+          <app-fieldset
+            titulo="Identificación y contacto"
+            icono="fa-regular fa-address-card"
+            color="fap"
+            variant="outline"
+            size="sm">
+
+            <dl class="ficha-clinica__grid">
+
+              <div class="ficha-clinica__dato">
+                <dt>DNI:</dt>
+                <dd>{{ paciente.dni || 'No registrado' }}</dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Sexo:</dt>
+                <dd>{{ paciente.sexo || 'No registrado' }}</dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Fecha de nacimiento:</dt>
+                <dd>
+                  {{ paciente.fecha_nacimiento || 'No registrada' }}
+                </dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Edad:</dt>
+                <dd>
+                  {{
+                    paciente.edad != null ?
+                    paciente.edad + ' años': 'No registrada'
+                  }}
+                </dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Teléfonos:</dt>
+                <dd>{{ obtenerTelefonos(paciente) }}</dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Condición especial:</dt>
+                <dd>
+                  {{ paciente.condicion_especial || 'No registrada' }}
+                </dd>
+              </div>
+
+              <div class="ficha-clinica__dato
+                          ficha-clinica__dato--completo">
+                <dt>Correo electrónico:</dt>
+                <dd>{{ paciente.correo || 'No registrado' }}</dd>
+              </div>
+
+            </dl>
+
+          </app-fieldset>
+
+          <!-- ASEGURAMIENTO -->
+
+          <app-fieldset
+            titulo="Aseguramiento"
+            icono="fa-solid fa-shield-halved"
+            color="fap"
+            variant="outline"
+            size="sm">
+
+            <dl class="ficha-clinica__grid">
+
+              <div class="ficha-clinica__dato">
+                <dt>Tipo de asegurado:</dt>
+                <dd>
+                  {{ paciente.tipo_asegurado || 'No registrado' }}
+                </dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Plan:</dt>
+                <dd>
+                  {{ paciente.plan_salud || 'No registrado' }}
+                </dd>
+              </div>
+
+              <div class="ficha-clinica__dato ficha-clinica__dato--completo">
+                <dt>UPSS de atención:</dt>
+                <dd>
+                  {{ paciente.upss_atencion || 'No registrada' }}
+                </dd>
+              </div>
+
+            </dl>
+
+          </app-fieldset>
+
+          <!-- DATOS DEL TITULAR -->
+
+          <app-fieldset
+            titulo="Datos del titular"
+            icono="fa-solid fa-user-shield"
+            color="fap"
+            variant="outline"
+            size="sm">
+
+            <dl class="ficha-clinica__grid">
+
+              <div class="ficha-clinica__dato">
+                <dt>Grado:</dt>
+                <dd>
+                  {{ paciente.grado_titular || 'No registrado' }}
+                </dd>
+              </div>
+
+              <div class="ficha-clinica__dato">
+                <dt>Unidad:</dt>
+                <dd>{{ paciente.unidad || 'No registrada' }}</dd>
+              </div>
+
+            </dl>
+
+          </app-fieldset>
+
+        </div>
+
+      }
+
+    }
+
+  }
+
+  <!-- FOOTER COMPARTIDO -->
+
+  <div modal-footer>
+
+    <app-button
+      modal-footer-close
+      action="close"
+      (clicked)="modalFicha.close()">
+    </app-button>
+
+  </div>
 
 </app-modal>

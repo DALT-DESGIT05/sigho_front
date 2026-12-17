@@ -11,8 +11,11 @@ import { PatientSummaryComponent,PatientSummaryData } from '../../../../componen
 
 import { Horario_grid_item } from '../../../../interfaces/citas/horario-grid.interface';
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
-import { ModalComponent } from '../../../../components/modal/modal.component';
-import { InputTextComponent } from '../../../../components/input-text/input-text.component';
+import {
+  ContactoActualizado,
+  ModalActualizarContactoComponent,
+  TipoContacto,
+} from '../../../../components/modal-actualizar-contacto/modal-actualizar-contacto.component';
 import { ModalProgramacionInterconsultaComponent, ProgramacionInterconsulta } from '../../components/interconsulta-page/modal-programacion-interconsulta/modal-programacion-interconsulta.component';
 import { ModalHorariosInterconsultaComponent } from '../../components/interconsulta-page/modal-horarios-interconsulta/modal-horarios-interconsulta.component';
 
@@ -32,7 +35,7 @@ interface PacienteInterconsulta {
   standalone: true,
   imports:[
             ReactiveFormsModule,CardGeneralComponent,AutoCompleteComponent,ButtonComponent,PatientSummaryComponent,SelectComponent
-            ,AlertDialogComponent,ModalComponent,InputTextComponent,ModalProgramacionInterconsultaComponent,  ModalHorariosInterconsultaComponent,
+            ,AlertDialogComponent,ModalActualizarContactoComponent,ModalProgramacionInterconsultaComponent,  ModalHorariosInterconsultaComponent,
           ],
   templateUrl: './interconsulta-page.component.html',
   styleUrl: './interconsulta-page.component.scss'
@@ -281,69 +284,40 @@ readonly consultorios = signal<SelectOption[]>([
   }
 
   // MODAL DE ACTUALIZACIÓN DE CONTACTO
-  readonly modalActualizarContacto =viewChild<ModalComponent>('modalActualizarContacto');
-  readonly tipoContacto = signal<'celular' | 'correo'>('celular');
-  readonly contactoControl = new FormControl('', {nonNullable: true,validators: [Validators.required]});
-  readonly tituloModalContacto = computed(() =>this.tipoContacto() === 'celular'  ? 'Actualizar celular': 'Actualizar correo electrónico');
-  readonly iconoModalContacto = computed(() => this.tipoContacto() === 'celular' ? 'fa-solid fa-phone'  : 'fa-regular fa-envelope');
-  readonly labelContacto = computed(() =>this.tipoContacto() === 'celular'? 'Número de celular': 'Correo electrónico' );
+  private readonly modal_contacto = viewChild.required(ModalActualizarContactoComponent);
 
-
-  abrirModalContacto(tipo: 'celular' | 'correo'): void {
-
+  abrirModalContacto(tipo: TipoContacto): void {
     const paciente = this.pacienteConsultado();
-
-    if (!paciente) return;
-
-    this.tipoContacto.set(tipo);
-
-    if (tipo === 'celular') {
-
-      this.contactoControl.setValidators([Validators.required,Validators.pattern(/^9[0-9]{8}$/) ]);
-      this.contactoControl.reset(paciente.celular);
-    } else {
-
-      this.contactoControl.setValidators([  Validators.required, Validators.email ]);
-      this.contactoControl.reset(paciente.email);
-
+    if (!paciente) {
+      return;
     }
-
-    this.contactoControl.updateValueAndValidity();
-    this.modalActualizarContacto()?.open();
+    const valor_actual = tipo === 'celular' ? paciente.celular : paciente.email;
+    this.modal_contacto().abrir(tipo, paciente.codigo_paciente, valor_actual);
   }
-  async actualizarContacto(): Promise<void> {
 
+  async actualizarContacto(datos: ContactoActualizado): Promise<void> {
     const paciente = this.pacienteConsultado();
-
-    if (!paciente) return;
-
-    if (this.contactoControl.invalid) {this.contactoControl.markAsTouched();
+    if (!paciente || paciente.codigo_paciente !== datos.persona_id) {
       return;
     }
 
-    const valor = this.contactoControl.value.trim();
-
-    // SIMULACIÓN: posteriormente se actualizará mediante el backend.
-    const pacienteActualizado: PacienteInterconsulta = {...paciente, ...(this.tipoContacto() === 'celular'? { celular: valor } : { email: valor }) };
-
-    // Actualizar los datos ficticios.
-    const indice = this.pacientesMock.findIndex(item => item.codigo_paciente === paciente.codigo_paciente );
-
+    const paciente_actualizado: PacienteInterconsulta = {
+      ...paciente,
+      ...(datos.tipo === 'celular' ? { celular: datos.valor } : { email: datos.valor }),
+    };
+    const indice = this.pacientesMock.findIndex(item => item.codigo_paciente === paciente.codigo_paciente);
     if (indice !== -1) {
-      this.pacientesMock[indice] = pacienteActualizado;
+      this.pacientesMock[indice] = paciente_actualizado;
     }
-
-    // Actualizar las señales.
-    this.pacienteConsultado.set(pacienteActualizado);
-    this.pacienteSeleccionado.set(pacienteActualizado);
-    this.pacienteControl.setValue(pacienteActualizado, { emitEvent: false});
-    this.modalActualizarContacto()?.close();
+    this.pacienteConsultado.set(paciente_actualizado);
+    this.pacienteSeleccionado.set(paciente_actualizado);
+    this.pacienteControl.setValue(paciente_actualizado, { emitEvent: false });
 
     await this.alertDialog()?.open({
       tipo: 'success',
       diseno: 'centrado',
       titulo: 'Actualización exitosa',
-      mensaje: this.tipoContacto() === 'celular'
+      mensaje: datos.tipo === 'celular'
         ? 'El número de celular se actualizó correctamente.'
         : 'El correo electrónico se actualizó correctamente.',
       imagen: 'icono_de_aceptacion',
@@ -353,8 +327,5 @@ readonly consultorios = signal<SelectOption[]>([
       cerrar_fuera: false,
       cerrar_escape: false
     });
-
-
   }
-
 }

@@ -1,31 +1,62 @@
-
 @if (shouldRender()) {
+
   <span
-    [class.app-badge--texto-valor]="variante() === 'texto-valor'"
     class="badge app-badge"
     [class]="clases()"
+    [class.app-badge--texto-valor]="variante() === 'texto-valor' "
+    [class.app-badge--texto-valor-separado]=" variante() === 'texto-valor-separado'"
     [class.app-badge--xs]="size() === 'xs'"
     [class.app-badge--sm]="size() === 'sm'"
     [class.app-badge--md]="size() === 'md'"
     [class.app-badge--lg]="size() === 'lg'"
     [style.width]="width()"
-    [title]="title()">
+    [title]="title()"
+  >
 
-    @if (icon()) {
-      <i
-        [class]="icon()"
-        class="me-1"
-        aria-hidden="true">
-      </i>
-    }
+    @if (variante() === 'texto-valor-separado') {
 
-    {{ texto() }}
+      <!-- NUEVA VARIANTE: TEXTO Y VALOR SEPARADOS -->
 
-    @if (variante() === 'texto-valor' && valor()) {
-      <span class="app-badge__valor">
-        {{ valor() }}
+      <span class="app-badge__texto">
+
+        @if (icon()) {
+          <i [class]="icon()"aria-hidden="true"></i>
+        }
+
+        <span>{{ texto() }}</span>
+
       </span>
+
+      @if (valor()) {
+
+        <span class="app-badge__valor">
+          {{ valor() }}
+        </span>
+
+      }
+
+    } @else {
+
+      <!-- VARIANTES ORIGINALES -->
+
+      @if (icon()) {
+
+        <i [class]="icon()" class="me-1"aria-hidden="true" ></i>
+
+      }
+
+      {{ texto() }}
+
+      @if (variante() === 'texto-valor' && valor()) {
+
+        <span class="app-badge__valor">
+          {{ valor() }}
+        </span>
+
+      }
+
     }
 
   </span>
+
 }

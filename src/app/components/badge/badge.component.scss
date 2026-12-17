@@ -2,6 +2,10 @@
   display: inline-block;
 }
 
+// ==========================================
+// ESTILOS BASE
+// ==========================================
+
 .app-badge {
   align-items: center;
   display: inline-flex;
@@ -11,19 +15,44 @@
   font-weight: 600;
 }
 
-.app-badge--sm { font-size: .75rem; min-width: 5rem; }
-.app-badge--xs { font-size: 0.75rem; min-width: 4rem; }
-.app-badge--lg { font-size: 0.75rem; min-width: 8rem; }
+// ==========================================
+// TAMAÑOS
+// ==========================================
+
+.app-badge--xs {
+  font-size: 0.75rem;
+  min-width: 4rem;
+}
+
+.app-badge--sm {
+  font-size: 0.75rem;
+  min-width: 5rem;
+}
+
+.app-badge--md {
+  font-size: 0.75rem;
+  min-width: 7rem;
+}
+
+.app-badge--lg {
+  font-size: 0.75rem;
+  min-width: 8rem;
+}
+
+// ==========================================
+// PALETA DE COLORES
+// ==========================================
 
 .primary {
-    color:var(--palette-primary-text) !important;
-    background-color: var(--palette-primary-100);
-    border: 1px solid var(--palette-primary-200);
+  color: var(--palette-primary-text) !important;
+  background-color: var(--palette-primary-100);
+  border: 1px solid var(--palette-primary-200);
 }
+
 .primary-fap {
-    color:var(--palette-primary-fap-text) !important;
-    background-color: var(--palette-primary-fap-100);
-    border: 1px solid var(--palette-primary-fap-200);
+  color: var(--palette-primary-fap-text) !important;
+  background-color: var(--palette-primary-fap-100);
+  border: 1px solid var(--palette-primary-fap-200);
 }
 
 .danger {
@@ -45,25 +74,25 @@
 }
 
 .secondary {
-  color:var(--palette-secondary-text) !important;
+  color: var(--palette-secondary-text) !important;
   background-color: var(--palette-secondary-100);
   border: 1px solid var(--palette-secondary-200);
 }
 
 .info {
-  color:var(--palette-info-text) !important;
+  color: var(--palette-info-text) !important;
   background-color: var(--palette-info-100);
   border: 1px solid var(--palette-info-200);
 }
 
 .purple {
-  color:var(--palette-purple-text-700) !important;
+  color: var(--palette-purple-text-700) !important;
   background-color: var(--palette-purple-100);
   border: 1px solid var(--palette-purple-200);
 }
 
 .fuchsia {
-  color:var(--palette-fuchsia) !important;
+  color: var(--palette-fuchsia) !important;
   background-color: var(--palette-fuchsia-100);
   border: 1px solid var(--palette-fuchsia-200);
 }
@@ -91,7 +120,10 @@
   background-color: var(--palette-danger-200);
   border: 1px solid var(--palette-danger-300);
 }
-.app-badge--md { font-size: 0.75rem; min-width: 7rem; }
+
+// ==========================================
+// VARIANTE ORIGINAL: TEXTO - VALOR
+// ==========================================
 
 .app-badge--texto-valor {
   gap: 4px;
@@ -100,5 +132,126 @@
   .app-badge__valor {
     color: #000;
     font-weight: 700;
+  }
+}
+
+// ==========================================
+// NUEVA VARIANTE: TEXTO - VALOR SEPARADO
+// ==========================================
+
+.app-badge--texto-valor-separado {
+
+  --badge-padding-x: 0.65rem;
+  --badge-padding-y: 0.4rem;
+  --badge-valor-padding-x: 0.75rem;
+  --badge-valor-font-size: 0.9rem;
+
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: flex-start;
+
+  padding: 0;
+  gap: 0;
+
+  border-radius: 0.375rem;
+  overflow: hidden;
+
+  white-space: nowrap;
+
+  // ==========================================
+  // SECCIÓN DEL TEXTO
+  // ==========================================
+
+  .app-badge__texto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 1 1 auto;
+
+    gap: 0.35rem;
+
+    padding:
+      var(--badge-padding-y)
+      var(--badge-padding-x);
+
+    line-height: 1.2;
+
+    i {
+      flex-shrink: 0;
+    }
+  }
+
+  // ==========================================
+  // SECCIÓN DEL VALOR
+  // ==========================================
+
+  .app-badge__valor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+
+    min-width: 2.25rem;
+
+    padding:
+      var(--badge-padding-y)
+      var(--badge-valor-padding-x);
+
+    border-left: 1px solid;
+    border-left-color: inherit;
+
+    background-color: rgba(255, 255, 255, 0.65);
+
+    color: inherit;
+
+    font-size: var(--badge-valor-font-size);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  // ==========================================
+  // TAMAÑO XS
+  // ==========================================
+
+  &.app-badge--xs {
+    --badge-padding-x: 0.4rem;
+    --badge-padding-y: 0.25rem;
+    --badge-valor-padding-x: 0.5rem;
+    --badge-valor-font-size: 0.75rem;
+  }
+
+  // ==========================================
+  // TAMAÑO SM
+  // ==========================================
+
+  &.app-badge--sm {
+    --badge-padding-x: 0.55rem;
+    --badge-padding-y: 0.35rem;
+    --badge-valor-padding-x: 0.65rem;
+    --badge-valor-font-size: 0.85rem;
+  }
+
+  // ==========================================
+  // TAMAÑO MD
+  // ==========================================
+
+  &.app-badge--md {
+    --badge-padding-x: 0.65rem;
+    --badge-padding-y: 0.4rem;
+    --badge-valor-padding-x: 0.75rem;
+    --badge-valor-font-size: 0.9rem;
+  }
+
+  // ==========================================
+  // TAMAÑO LG
+  // ==========================================
+
+  &.app-badge--lg {
+    --badge-padding-x: 0.85rem;
+    --badge-padding-y: 0.5rem;
+    --badge-valor-padding-x: 0.95rem;
+    --badge-valor-font-size: 1rem;
   }
 }

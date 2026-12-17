@@ -292,3 +292,74 @@
     transition: none;
   }
 }
+
+// ==========================================
+// VARIANTE CLINICAL
+// ==========================================
+
+.app-stepper.app-stepper--clinical {
+  padding: 6px 12px 0;
+  overflow-x: auto;
+
+  .app-stepper__list {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    min-width: max-content;
+  }
+
+  .app-stepper__item {
+    flex: 1 0 auto;
+    min-width: max-content;
+  }
+
+  .app-stepper__button {
+    min-height: 40px;
+    padding: 9px 12px;
+
+    color: var(--palette-primary-fap);
+
+    font-size: .75rem;
+    font-weight: 600;
+
+    border-radius: 6px 6px 0 0;
+  }
+
+  .app-stepper__label {
+    overflow: visible;
+    text-overflow: initial;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  // PESTAÑA ACTIVA
+  .app-stepper__button--active {
+    background-color: var(--palette-primary-fap);
+    color: var(--palette-white, #fff);
+
+    .app-stepper__label {
+      color: var(--palette-white, #fff);
+      font-weight: 700;
+    }
+
+    &::after {
+      left: -6px;
+      right: -6px;
+      height: 3px;
+    }
+  }
+
+  // HOVER
+  .app-stepper__button:hover:not(:disabled):not(
+    .app-stepper__button--active
+  ) {
+    background-color: var(--palette-primary-fap-50);
+    color: var(--palette-primary-fap);
+  }
+
+  // DESHABILITADO
+  .app-stepper__button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+}

@@ -4,6 +4,10 @@
   min-width: 0;
 }
 
+// ==========================================
+// CONTENEDOR PRINCIPAL
+// ==========================================
+
 .app-patient-identity {
   align-items: center;
   display: flex;
@@ -11,6 +15,11 @@
   max-width: 100%;
   min-width: 0;
 }
+
+// ==========================================
+// FOTOGRAFÍA
+// ==========================================
+
 .app-patient-identity__avatar {
   align-items: center;
   background: var(--palette-primary-100);
@@ -24,19 +33,27 @@
   overflow: hidden;
   width: 3rem;
 }
+
 .app-patient-identity__avatar app-image-lazy {
   display: block;
   height: 100%;
   width: 100%;
 }
+
 :host ::ng-deep .app-patient-identity__image {
   height: 100%;
   object-fit: contain;
   width: 100%;
 }
+
+// ==========================================
+// INFORMACIÓN DEL PACIENTE
+// ==========================================
+
 .app-patient-identity__details {
   min-width: 0;
 }
+
 .app-patient-identity__label {
   color: var(--palette-secondary-700);
   display: block;
@@ -45,6 +62,7 @@
   line-height: 1.2;
   text-transform: uppercase;
 }
+
 .app-patient-identity__data {
   align-items: center;
   display: flex;
@@ -53,6 +71,7 @@
   margin-top: 0.2rem;
   min-width: 0;
 }
+
 .app-patient-identity__name {
   align-items: center;
   color: var(--palette-primary-fap-text);
@@ -64,6 +83,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+// ==========================================
+// PARENTESCO
+// ==========================================
+
 .app-patient-identity__kinship {
   background: var(--palette-primary-10, #ebf5ff);
   border: 1px solid var(--palette-primary-200, #b6d4fe);
@@ -77,6 +101,11 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+// ==========================================
+// NSA
+// ==========================================
+
 .app-patient-identity__hc-badge {
   background: var(--palette-primary-100, #ebf5ff);
   border: 1px solid var(--palette-primary-200, #b6d4fe);
@@ -90,6 +119,11 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+
+// ==========================================
+// ESTADO DE AFILIACIÓN
+// ==========================================
+
 .app-patient-identity__affiliation {
   border-radius: 999px;
   font-size: 0.75rem;
@@ -112,6 +146,11 @@
     color: var(--palette-danger-text, #842029);
   }
 }
+
+// ==========================================
+// CONDICIONES ESPECIALES
+// ==========================================
+
 .app-patient-identity__special-badge {
   background: var(--palette-info-100, #cff4fc);
   border: 1px solid var(--palette-info-300, #9eeaf9);
@@ -125,16 +164,23 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+
 .app-patient-identity__special-badge--discapacitado {
   background: var(--palette-gray-200, #e5e7eb);
   border-color: var(--palette-gray-400, #9ca3af);
   color: var(--palette-gray-800, #1f2937);
 }
+
 .app-patient-identity__special-badge--defensor {
   background: var(--palette-info-100, #cff4fc);
   border-color: var(--palette-info-300, #9eeaf9);
   color: var(--palette-info-900, #055160);
 }
+
+// ==========================================
+// IDENTIFICADORES
+// ==========================================
+
 .app-patient-identity__identifiers {
   align-items: center;
   display: inline-flex;
@@ -142,6 +188,7 @@
   gap: 0.65rem;
   white-space: nowrap;
 }
+
 .app-patient-identity__history {
   border: 1px solid var(--palette-primary-200);
   border-radius: 999px;
@@ -152,23 +199,176 @@
   white-space: nowrap;
 }
 
-:host.app-patient-identity--vertical .app-patient-identity {
-  align-items: center;
-  flex-direction: column;
-  gap: 0.45rem;
-  text-align: center;
+// ==========================================
+// VARIANTE VERTICAL ORIGINAL
+// ==========================================
+
+:host.app-patient-identity--vertical {
+
+  .app-patient-identity {
+    align-items: center;
+    flex-direction: column;
+    gap: 0.45rem;
+    text-align: center;
+  }
+
+  .app-patient-identity__data {
+    align-items: center;
+    flex-direction: column;
+    gap: 0.35rem;
+    justify-content: center;
+  }
+
+  .app-patient-identity__identifiers {
+    align-items: center;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .app-patient-identity__name {
+    white-space: normal;
+  }
 }
-:host.app-patient-identity--vertical .app-patient-identity__data {
-  align-items: center;
-  flex-direction: column;
-  gap: 0.35rem;
-  justify-content: center;
+
+// ==========================================
+// NUEVA VARIANTE CLÍNICA
+// ==========================================
+
+:host.app-patient-identity--clinical {
+
+  .app-patient-identity {
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  // FOTOGRAFÍA RECTANGULAR
+
+  .app-patient-identity__avatar {
+    flex: 0 0 4rem;
+
+    width: 4rem;
+    height: 4.75rem;
+
+    border: 1px solid var(--palette-primary-200);
+    border-radius: 0.5rem;
+
+    background: var(--palette-primary-50, #f2f7fb);
+
+    i {
+      font-size: 1.75rem;
+    }
+  }
+
+  // INFORMACIÓN DEL PACIENTE
+
+  .app-patient-identity__details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-patient-identity__label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--palette-secondary-700);
+  }
+
+  .app-patient-identity__data {
+    align-items: center;
+    flex-wrap: wrap;
+
+    column-gap: 0.4rem;
+    row-gap: 0.4rem;
+
+    margin-top: 0.3rem;
+  }
+
+  // NOMBRE EN FILA INDEPENDIENTE
+
+  .app-patient-identity__name {
+    flex: 0 0 100%;
+
+    display: block;
+
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.35;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  // IDENTIFICADORES
+
+  .app-patient-identity__identifiers {
+    flex-wrap: wrap;
+    flex: 0 1 auto;
+    gap: 0.35rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .app-patient-identity__history {
+    padding: 0.28rem 0.45rem;
+
+    border-radius: 0.3rem;
+
+    background: var(--palette-primary-50, #f2f7fb);
+
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
 }
-:host.app-patient-identity--vertical .app-patient-identity__identifiers {
-  align-items: center;
-  flex-direction: column;
-  gap: 0.35rem;
+
+// ==========================================
+// RESPONSIVE DE LA VARIANTE CLÍNICA
+// ==========================================
+
+@media (max-width: 575.98px) {
+
+  :host.app-patient-identity--clinical {
+
+    .app-patient-identity {
+      gap: 0.65rem;
+    }
+
+    .app-patient-identity__avatar {
+      flex-basis: 3.5rem;
+
+      width: 3.5rem;
+      height: 4.25rem;
+    }
+
+    .app-patient-identity__name {
+      font-size: 0.8rem;
+    }
+
+    .app-patient-identity__data {
+      gap: 0.3rem;
+    }
+  }
 }
-:host.app-patient-identity--vertical .app-patient-identity__name {
-  white-space: normal;
+
+// ==========================================
+// VARIANTE CLÍNICA VERTICAL
+// ==========================================
+
+:host.app-patient-identity--clinical.app-patient-identity--vertical {
+
+  .app-patient-identity__avatar {
+    flex: 0 0 auto;
+  }
+
+  .app-patient-identity__data {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .app-patient-identity__identifiers {
+    flex-direction: row;
+    justify-content: center;
+  }
 }

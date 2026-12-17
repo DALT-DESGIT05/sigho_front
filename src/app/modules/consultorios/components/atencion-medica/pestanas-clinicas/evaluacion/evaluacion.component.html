@@ -36,12 +36,13 @@
         size="sm"
         variant="outline">
 
-        <div class="evaluacion__campos">
+        <div class="evaluacion__campos row g-2">
 
           <!-- TEMPERATURA -->
 
           <app-input-text
-            label="Temperatura"
+            class="col-6 col-xxl-3"
+            label="T°"
             suffix="°C"
             type="number"
             size="md"
@@ -56,9 +57,9 @@
 
           <!-- PRESIÓN ARTERIAL -->
 
-          <div class="evaluacion__presion">
+          <div class="evaluacion__presion col-12 col-xxl-6">
 
-            <app-label texto="Presión arterial (mmHg)">
+            <app-label texto="P.A (mmHg)">
             </app-label>
 
             <div class="evaluacion__presion-campos">
@@ -69,7 +70,7 @@
                   type="number"
                   size="md"
                   align="center"
-                  ariaLabel="Presión sistólica"
+                  ariaLabel="P.A"
                   [step]="1"
                   [min]="0"
                   [allowNegative]="false"
@@ -123,7 +124,8 @@
           <!-- FRECUENCIA CARDÍACA -->
 
           <app-input-text
-            label="Frecuencia cardíaca"
+            class="col-6 col-xxl-3"
+            label="F.C"
             suffix="lpm"
             type="number"
             size="md"
@@ -139,7 +141,8 @@
           <!-- FRECUENCIA RESPIRATORIA -->
 
           <app-input-text
-            label="Frecuencia respiratoria"
+            class="col-6 col-xxl-3"
+            label="F.R"
             suffix="rpm"
             type="number"
             size="md"
@@ -155,7 +158,8 @@
           <!-- SATURACIÓN -->
 
           <app-input-text
-            label="Saturación de oxígeno"
+            class="col-6 col-xxl-3"
+            label="SpO₂."
             suffix="%"
             type="number"
             size="md"
@@ -176,7 +180,8 @@
           <!-- GLASGOW -->
 
           <app-input-text
-            label="Glasgow"
+            class="col-6 col-xxl-3"
+            label="GCS"
             suffix="/15"
             placeholder="3 - 15"
             type="number"
@@ -231,11 +236,12 @@
         size="sm"
         variant="outline">
 
-        <div class="evaluacion__campos">
+        <div class="evaluacion__campos row g-2">
 
           <!-- PESO -->
 
           <app-input-text
+            class="col-6 col-xxl-3"
             label="Peso"
             suffix="kg"
             type="number"
@@ -250,6 +256,7 @@
           <!-- TALLA -->
 
           <app-input-text
+            class="col-6 col-xxl-3"
             label="Talla"
             suffix="cm"
             type="number"
@@ -264,7 +271,8 @@
           <!-- PERÍMETRO ABDOMINAL -->
 
           <app-input-text
-            label="Perímetro abdominal"
+            class="col-6 col-xxl-3"
+            label="Perím. abd."
             suffix="cm"
             type="number"
             size="md"
@@ -279,7 +287,7 @@
 
           <!-- IMC -->
 
-          <div class="evaluacion__imc">
+          <div class="evaluacion__imc col-6 col-xxl-3">
 
             <app-input-text
               label="IMC"

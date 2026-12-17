@@ -21,17 +21,11 @@
 }
 
 .evaluacion__columna {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: .85rem;
   min-width: 0;
-}
-
-.evaluacion__campos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: .85rem;
 }
 
 /* ==========================================
@@ -432,10 +426,6 @@
     gap: .75rem;
   }
 
-  .evaluacion__campos {
-    gap: .65rem;
-  }
-
 }
 
 @media (max-width: 991.98px) {
@@ -446,14 +436,20 @@
 
 }
 
+@container (max-width: 36rem) {
+  .evaluacion__campos > * {
+    width: 50%;
+  }
+
+  .evaluacion__campos > .evaluacion__presion {
+    width: 100%;
+  }
+}
+
 @media (max-width: 575.98px) {
 
   .evaluacion__columna {
     gap: .65rem;
-  }
-
-  .evaluacion__campos {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .evaluacion__leyenda {

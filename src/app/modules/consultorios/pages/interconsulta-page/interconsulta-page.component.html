@@ -129,44 +129,7 @@
   </app-modal-horarios-interconsulta>
 
   <!-- MODAL DE ACTUALIZACIÓN DE CONTACTO -->
-    <app-modal
-      #modalActualizarContacto
-      [titulo]="tituloModalContacto()"
-
-      size="sm"
-      customClass="modal-actualizar-contacto"
-      [centered]="true"
-      [footerEstandar]="true">
-
-      <app-input-text
-        [label]="labelContacto()"
-        [type]="tipoContacto() === 'celular' ? 'tel' : 'email'"
-        [maxlength]="tipoContacto() === 'celular' ? 9 : null"
-        [formControl]="contactoControl"
-        [required]="true"
-        [invalid]="contactoControl.invalid"
-        [touched]="contactoControl.touched"
-        [dirty]="contactoControl.dirty"
-        size="md">
-      </app-input-text>
-
-      <div modal-footer>
-
-        <app-button
-          modal-footer-close
-          accion="close"
-          (clicked)="modalActualizarContacto.close()">
-        </app-button>
-
-        <app-button
-          accion="update"
-          [disabled]="contactoControl.invalid"
-          (clicked)="actualizarContacto()">
-        </app-button>
-
-      </div>
-
-    </app-modal>
+    <app-modal-actualizar-contacto (actualizado)="actualizarContacto($event)" />
 
 <app-alert-dialog #alertDialog></app-alert-dialog>
 

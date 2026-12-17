@@ -19,6 +19,7 @@ export class RadioComponent implements ControlValueAccessor {
   readonly id = input(`radio-${nextRadioId++}`);
   readonly color = input<PaletteColor>('primary');
   readonly size = input<ComponentSize>('md');
+  readonly variant = input<'default' | 'segmented'>('default');
   readonly required = input(false);
   readonly ariaLabel = input('');
   readonly disabled = input(false, { transform: (value: boolean | string) => value === '' || value === true || value === 'true' });

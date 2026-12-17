@@ -1,4 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
+import { ButtonComponent } from '../button/button.component';
+import { ButtonVariant, OutlineHover } from '../../interfaces/util.interface';
 
 export interface PatientSummaryData {
   paciente?: string | null;
@@ -27,6 +29,7 @@ export interface PatientSummaryData {
 
 @Component({
   selector: 'app-patient-summary',
+  imports: [ButtonComponent],
   templateUrl: './patient-summary.component.html',
   styleUrl: './patient-summary.component.scss',
 })
@@ -36,6 +39,7 @@ export class PatientSummaryComponent {
 
   // VARIANTE DE DISEÑO
   readonly variant = input<'compact' | 'cards'>('compact');
+  readonly compactLayout = input(false);
 
   // CONTROLES DE VISUALIZACIÓN
   readonly showDemographics = input(true);
@@ -55,15 +59,20 @@ export class PatientSummaryComponent {
   readonly showInsuranceType = input(false);
   readonly showPlan = input(false);
   readonly showUpss = input(false);
-
+  readonly showDetailsButton = input(false);
+  readonly showResponsible = input(true);
+  readonly detailsButtonVariant = input<ButtonVariant>('solid');
+  readonly detailsButtonOutlineHover = input<OutlineHover>('fill');
 
   // PERMISOS DE ACTUALIZACIÓN
   readonly allowPhoneUpdate = input(false);
   readonly allowEmailUpdate = input(false);
+  readonly elevacion = input(false);
 
   // EVENTOS
   readonly phoneUpdate = output<void>();
   readonly emailUpdate = output<void>();
+  readonly detailsClick = output<void>();
 
   // DATOS DEL PACIENTE
   readonly patientName = computed(() =>

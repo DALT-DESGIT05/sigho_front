@@ -1,0 +1,56 @@
+<app-modal
+  [titulo]="titulo()"
+  size="sm"
+  customClass="modal-actualizar-contacto"
+  [centered]="true"
+  [footerEstandar]="true"
+  [keyboard]="!confirmando()"
+  [ignoreBackdropClick]="confirmando()"
+  [showCloseButton]="!confirmando()"
+  (closed)="limpiar()">
+
+  <!-- CAMPO DE CONTACTO -->
+  <app-input-text
+    [label]="etiqueta()"
+    [type]="tipo() === 'celular' ? 'tel' : 'email'"
+    [maxlength]="tipo() === 'celular' ? 9 : null"
+    [formControl]="formulario.controls.valor"
+    [required]="true"
+    [readonly]="confirmando()"
+    [invalid]="!!mensaje_error()"
+    [touched]="formulario.controls.valor.touched"
+    [dirty]="formulario.controls.valor.dirty"
+    size="md">
+  </app-input-text>
+
+  <!-- MENSAJE DE VALIDACIÓN -->
+  @if (mensaje_error(); as mensaje) {
+    <div class="form-error-slot">
+      <span class="text-danger">
+        {{ mensaje }}
+      </span>
+    </div>
+  }
+
+  <!-- BOTONES -->
+  <div modal-footer>
+
+    <app-button
+      modal-footer-close
+      accion="close"
+      [disabled]="confirmando()"
+      (clicked)="cerrar()">
+    </app-button>
+
+    <app-button
+      accion="update"
+      [disabled]="confirmando()"
+      (clicked)="actualizar()">
+    </app-button>
+
+  </div>
+
+</app-modal>
+
+<!-- CONFIRMACIÓN DE ACTUALIZACIÓN -->
+<app-alert-dialog></app-alert-dialog>

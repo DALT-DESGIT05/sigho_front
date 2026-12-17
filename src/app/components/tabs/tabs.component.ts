@@ -18,7 +18,7 @@ export class TabsComponent {
   readonly tabSelected = output<string>();
 
   private readonly selectedTabId = signal<string | null>(null);
- readonly variant = input<'default' | 'stepper' | 'stepper-line'>('default');
+  readonly variant = input<'default' | 'stepper' | 'stepper-line' | 'clinical'>('default');
   readonly completedTabIds = input<readonly string[]>([]);
 
 

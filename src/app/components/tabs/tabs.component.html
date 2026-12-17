@@ -1,26 +1,66 @@
+@if (
+  variant() === 'stepper' ||
+  variant() === 'stepper-line' ||
+  variant() === 'clinical'
+) {
 
-@if (variant() === 'stepper' || variant() === 'stepper-line') {
-
-  <nav class="app-stepper" [class.app-stepper--line]="variant() === 'stepper-line'" aria-label="Pasos del proceso">
-    <ol class="app-stepper__list">
+  <nav
+    class="app-stepper"
+    [class.app-stepper--line]="
+      variant() === 'stepper-line' ||
+      variant() === 'clinical'
+    "
+    [class.app-stepper--clinical]="variant() === 'clinical'"
+    [attr.aria-label]="
+      variant() === 'clinical' ? 'Pestañas' : 'Pasos del proceso'
+    "
+  >
+    <ol
+      class="app-stepper__list"
+      [attr.role]="variant() === 'clinical' ? 'tablist' : null"
+    >
       @for (tab of tabs(); track tab.id; let i = $index) {
-        <li class="app-stepper__item">
+        <li
+          class="app-stepper__item"
+          [attr.role]="variant() === 'clinical' ? 'presentation' : null"
+        >
           <button
             type="button"
             class="app-stepper__button"
             [class.app-stepper__button--active]="tab.id === activeId()"
-            [class.app-stepper__button--completed]="completedTabIds().includes(tab.id)"
+            [class.app-stepper__button--completed]="
+              variant() !== 'clinical' &&
+              completedTabIds().includes(tab.id)
+            "
             [disabled]="tab.disabled ?? false"
-            [attr.aria-current]="tab.id === activeId() ? 'step' : null"
+            [attr.role]="variant() === 'clinical' ? 'tab' : null"
+            [attr.aria-selected]="
+              variant() === 'clinical'
+                ? tab.id === activeId()
+                : null
+            "
+            [attr.aria-current]="
+              variant() !== 'clinical' && tab.id === activeId()
+                ? 'step'
+                : null
+            "
             (click)="selectTab(tab)"
           >
-            <span class="app-stepper__number">
-              @if (completedTabIds().includes(tab.id) && tab.id !== activeId()) {
-                <i class="fa-solid fa-check" aria-hidden="true"></i>
-              } @else {
-                {{ i + 1 }}
-              }
-            </span>
+            @if (variant() !== 'clinical') {
+              <span class="app-stepper__number">
+                @if (
+                  completedTabIds().includes(tab.id) &&
+                  tab.id !== activeId()
+                ) {
+                  <i
+                    class="fa-solid fa-check"
+                    aria-hidden="true"
+                  ></i>
+                } @else {
+                  {{ i + 1 }}
+                }
+              </span>
+            }
 
             <span class="app-stepper__label">
               {{ tab.label }}

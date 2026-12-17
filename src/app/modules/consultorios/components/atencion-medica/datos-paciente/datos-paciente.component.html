@@ -1,0 +1,49 @@
+<!-- RESUMEN DEL PACIENTE -->
+
+<app-patient-summary
+  variant="cards"
+  [compactLayout]="true"
+  [patient]="paciente()"
+
+  [showPhoto]="true"
+  [showLabel]="true"
+  [showDemographics]="false"
+  [showSituation]="false"
+  [showSpecialCondition]="false"
+
+  [showPhone]="true"
+  [showEmail]="true"
+
+  [showStatus]="false"
+  [showDni]="false"
+  [showInsuranceType]="false"
+  [showPlan]="false"
+  [showUpss]="false"
+  [showResponsible]="false"
+
+  [showDetailsButton]="true"
+  [allowPhoneUpdate]="true"
+  [allowEmailUpdate]="true"
+
+  detailsButtonVariant="outline"
+  detailsButtonOutlineHover="fill"
+
+  [elevacion]="true"
+
+  (detailsClick)="abrirFichaAfiliado()"
+  (phoneUpdate)="abrirModalContacto('celular')"
+  (emailUpdate)="abrirModalContacto('correo')">
+</app-patient-summary>
+
+<!-- MODAL DE ACTUALIZACIÓN DE CONTACTO -->
+
+<app-modal-actualizar-contacto
+  (actualizado)="actualizarContacto($event)">
+</app-modal-actualizar-contacto>
+
+<!-- MODAL DE INFORMACIÓN DEL AFILIADO -->
+
+<app-ficha-afiliado
+  variant="clinical"
+  [datos]="datosAfiliado()">
+</app-ficha-afiliado>

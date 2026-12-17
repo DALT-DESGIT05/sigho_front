@@ -68,6 +68,10 @@ export const consultorioRoutes: Routes = [
     path: 'publicacion-programacion',
     loadComponent: () => import('./pages/publicacion-programaciones-medicas-page/publicacion-programaciones-medicas-page.component').then(m => m.PublicacionProgramacionesMedicasPageComponent)
   },
+  {
+    path: 'atencion-medica',
+    loadComponent: () => import('./pages/atencion-medica-page/atencion-medica-page.component').then(m => m.AtencionMedicaPageComponent)
+  },
 
 
 

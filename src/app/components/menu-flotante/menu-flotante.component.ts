@@ -24,6 +24,9 @@ export class MenuFlotanteComponent {
   readonly codigo = input('');
   readonly etiqueta = input('');
   readonly iconoCabecera = input('fa-solid fa-notes-medical');
+  readonly variant = input<'default' | 'clinical'>('default');
+  readonly activeOptionId = input<string | null>(null);
+  readonly showChevron = input(false);
   readonly seleccionar = output<string>();
   readonly cambioApertura = output<boolean>();
 

@@ -223,3 +223,249 @@
     width: fit-content;
   }
 }
+/* ==========================================
+   VARIANTE CLINICAL
+========================================== */
+
+.menu-flotante--clinical {
+
+  /* CABECERA CLÍNICA */
+
+  .menu-flotante__clinical-header {
+    flex-shrink: 0;
+    margin: 12px 10px 4px;
+    padding: 12px;
+
+    background: rgba(0, 31, 72, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: .55rem;
+  }
+
+  .menu-flotante__clinical-heading {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .menu-flotante__clinical-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 2.15rem;
+    height: 2.15rem;
+
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: .4rem;
+
+    color: var(--palette-white);
+    font-size: .9rem;
+  }
+
+  .menu-flotante__clinical-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+  }
+
+  .menu-flotante__clinical-title {
+    color: var(--palette-white);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+  }
+
+  .menu-flotante__clinical-subtitle {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: .68rem;
+    font-weight: 400;
+  }
+
+  .menu-flotante__clinical-divider {
+    height: 1px;
+    margin: 11px 0;
+
+    background: rgba(255, 255, 255, 0.13);
+  }
+
+  .menu-flotante__clinical-context {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .menu-flotante__clinical-code {
+    color: var(--palette-white);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+  }
+
+  .menu-flotante__clinical-label {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: .75rem;
+    font-weight: 400;
+  }
+
+  /* CONTENEDOR DE OPCIONES */
+
+  .menu-flotante__options {
+    gap: .25rem;
+    padding: 8px 10px 16px;
+  }
+
+  /* OPCIONES CLÍNICAS */
+
+  .menu-flotante__option {
+    position: relative;
+    min-height: 2.5rem;
+
+    gap: .6rem;
+    padding: .55rem .65rem;
+
+    border-radius: .35rem;
+
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .menu-flotante__option:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .menu-flotante__option-label {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+  }
+
+  /* FLECHA LATERAL */
+
+  .menu-flotante__option-chevron {
+    flex-shrink: 0;
+
+    color: rgba(255, 255, 255, 0.55);
+    font-size: .6rem;
+
+    transition:
+      transform 180ms ease,
+      color 180ms ease;
+  }
+
+  .menu-flotante__option:hover:not(:disabled) {
+    .menu-flotante__option-chevron {
+      color: var(--palette-white);
+      transform: translateX(3px);
+    }
+  }
+
+  /* OPCIÓN ACTIVA */
+
+  .menu-flotante__option--activa:not(
+    .menu-flotante__option--advertencia
+  ) {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.08);
+
+    color: var(--palette-white);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+
+      background: #a3d4ff;
+    }
+
+    .menu-flotante__option-chevron {
+      color: var(--palette-white);
+    }
+  }
+
+  /* BOTÓN INFERIOR */
+
+  .menu-flotante__option--inferior {
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+
+  /* FINALIZAR ATENCIÓN */
+
+  .menu-flotante__option--advertencia {
+    justify-content: center;
+
+    min-height: 2.65rem;
+    padding: .65rem .75rem;
+
+    background: var(--palette-warning);
+    border: 1px solid transparent;
+    border-radius: .45rem;
+
+    color: var(--palette-primary-fap-950);
+    font-weight: 700;
+
+    .menu-flotante__option-label {
+      flex: 0 1 auto;
+    }
+
+    &:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--palette-warning) 88%,
+        #000000
+      );
+
+      color: var(--palette-primary-fap-950);
+      transform: none;
+    }
+
+    &:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+  }
+
+  /* ACCESIBILIDAD */
+
+  .menu-flotante__option:focus-visible {
+    outline: 2px solid #a3d4ff;
+    outline-offset: -2px;
+  }
+
+  /* BOTÓN PARA REABRIR EL MENÚ */
+
+  .menu-flotante__reopen {
+    background: #003d79;
+    border-color: rgba(255, 255, 255, 0.2);
+
+    &:hover {
+      background: #00589d;
+    }
+  }
+}
+
+/* ==========================================
+   REDUCIR ANIMACIONES
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-flotante--clinical {
+    transition: none;
+
+    .menu-flotante__option,
+    .menu-flotante__option-chevron {
+      transition: none;
+    }
+  }
+}

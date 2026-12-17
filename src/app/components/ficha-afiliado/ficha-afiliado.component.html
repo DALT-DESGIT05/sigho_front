@@ -5,6 +5,7 @@
   [centered]="true"
   [scrollable]="true"
   [showFooter]="true"
+  [ignoreBackdropClick]="true"
   [footerEstandar]="true"
   (closed)="cerrarFicha()">
 
@@ -112,55 +113,52 @@
             <div class="ficha-clinica__identidad">
 
               <app-patient-identity
+                variant="clinical"
                 [identificador]="paciente.cod_afiliado"
                 [nombre]="nombreCompleto(paciente)"
                 [historia]="paciente.historia"
-                [vertical]="false">
-              </app-patient-identity>
+                [vertical]="false"
+              >
 
-              <div class="ficha-clinica__estado">
-
-                @if (paciente.situacion) {
+                <div
+                  patient-identity-extra
+                  class="ficha-clinica__estado"
+                >
 
                   <app-badge
                     [texto]="paciente.situacion"
                     [clases]="colorSituacion(paciente.situacion)"
-                    size="sm">
-                  </app-badge>
+                    size="sm"
+                  />
 
-                }
+                  @if (esTitular(paciente)) {
 
-                @if (esTitular(paciente)) {
+                    <app-badge
+                      texto="TITULAR"
+                      clases="success"
+                      icon="fa-solid fa-user-check"
+                      size="sm"
+                    />
 
-                  <app-badge
-                    texto="TITULAR"
-                    clases="success"
-                    icon="fa-solid fa-user-check"
-                    size="sm">
-                  </app-badge>
+                  } @else {
 
-                }
+                    <div class="ficha-clinica__titular">
 
-              </div>
+                      <i class="fa-solid fa-user"></i>
 
-              @if (!esTitular(paciente)) {
+                      <span>Titular:</span>
 
-                <div class="ficha-clinica__titular">
+                      <strong>
+                        {{ paciente.nombre_titular || 'No registrado' }}
+                      </strong>
 
-                  <i
-                    class="fa-solid fa-user"
-                    aria-hidden="true">
-                  </i>
+                    </div>
 
-                  <span>Titular:</span>
-
-                  <strong>
-                    {{ paciente.nombre_titular || 'No registrado' }}
-                  </strong>
+                  }
 
                 </div>
 
-              }
+              </app-patient-identity>
 
             </div>
 
@@ -172,10 +170,10 @@
                 texto="Grupo sanguíneo"
                 [valor]="paciente.grupo_sanquineo || 'No registrado'"
                 clases="danger"
-                variante="texto-valor"
+                variante="texto-valor-separado"
                 icon="fa-solid fa-droplet"
-                size="sm">
-              </app-badge>
+                size="sm"
+              />
 
             </div>
 
@@ -186,7 +184,7 @@
           <app-fieldset
             titulo="Identificación y contacto"
             icono="fa-regular fa-address-card"
-            color="secondary"
+            color="fap"
             variant="outline"
             size="sm">
 
@@ -246,7 +244,7 @@
           <app-fieldset
             titulo="Aseguramiento"
             icono="fa-solid fa-shield-halved"
-            color="secondary"
+            color="fap"
             variant="outline"
             size="sm">
 
@@ -282,7 +280,7 @@
           <app-fieldset
             titulo="Datos del titular"
             icono="fa-solid fa-user-shield"
-            color="secondary"
+            color="fap"
             variant="outline"
             size="sm">
 

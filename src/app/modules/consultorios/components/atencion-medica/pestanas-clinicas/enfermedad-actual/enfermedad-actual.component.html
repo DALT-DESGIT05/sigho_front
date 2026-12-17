@@ -1,1 +1,261 @@
-<p>enfermedad-actual works!</p>
+<div class="enfermedad-actual" [formGroup]="formulario">
+
+  <!-- ======================================
+       MOTIVO Y CUADRO CLÍNICO
+       ====================================== -->
+
+  <app-fieldset
+    titulo="Motivo y cuadro clínico"
+    icono="fa-solid fa-clipboard-list"
+    color="primary"
+    variant="outline"
+    size="sm">
+
+    <div class="cuadro-clinico">
+
+      <!-- MOTIVO DE CONSULTA -->
+
+      <app-text-area
+        label="Motivo de consulta"
+        placeholder="Ingrese el motivo de consulta..."
+        formControlName="motivo_consulta"
+        [rows]="2"
+        resize="none"
+        size="sm"
+      />
+
+      <!-- TIEMPO DE ENFERMEDAD -->
+
+      <div class="campo-clinico">
+
+
+        <app-label texto="Tiempo de enfermedad" />
+
+        <div class="tiempo-enfermedad">
+
+          <div class="tiempo-enfermedad__cantidad">
+
+            <app-input-text
+              type="number"
+              formControlName="tiempo_enfermedad"
+              [allowNegative]="false"
+              [min]="1"
+              [step]="1"
+              [showLabel]="false"
+              align="center"
+              ariaLabel="Tiempo de enfermedad"
+              size="sm"
+            />
+
+          </div>
+
+          <div
+            class="tiempo-enfermedad__unidades"
+            role="group"
+            aria-label="Unidad de tiempo">
+
+            @for (unidad of unidadesTiempo; track unidad.value) {
+
+               <app-radio
+                variant="underline"
+                [label]="unidad.label"
+                name="unidad-tiempo-enfermedad"
+                [value]="unidad.value"
+                [checked]="formulario.controls.unidad_tiempo.value === unidad.value "
+                color="primary"
+                size="sm"
+                (valueChange)="seleccionarUnidad(unidad.value)"
+              />
+
+
+            }
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- SIGNOS Y SÍNTOMAS -->
+
+      <div class="campo-clinico">
+
+         <app-label texto="Signos y Sintomas" />
+
+        <div class="sintomas-grid">
+
+          @for (sintoma of sintomas; track sintoma.label) {
+
+            <div
+              class="sintoma-item"
+              [class.sintoma-item--seleccionado]="sintoma.control.value ">
+
+              <app-check
+                [label]="sintoma.label"
+                [formControl]="sintoma.control"
+                color="primary"
+                size="sm"
+              />
+
+            </div>
+
+          }
+
+        </div>
+
+        @if (mostrarOtrosSintomas()) {
+
+          <app-input-text
+            placeholder="Especifique otros síntomas"
+            formControlName="otros_sintomas"
+            ariaLabel="Otros síntomas"
+            size="sm"
+          />
+
+        }
+
+      </div>
+
+      <!-- DETALLE ADICIONAL -->
+
+      <app-text-area
+        label="Detalle adicional"
+        formControlName="detalle_adicional"
+        [rows]="2"
+        resize="none"
+        size="sm"
+      />
+
+    </div>
+
+  </app-fieldset>
+
+  <!-- ======================================
+       FUNCIONES BIOLÓGICAS
+       ====================================== -->
+
+  <app-fieldset
+    titulo="Funciones biológicas"
+    icono="fa-solid fa-heart-pulse"
+    color="primary"
+    variant="outline"
+    size="sm">
+
+    <div class="funciones-biologicas">
+
+      <!-- ACCIÓN GENERAL -->
+
+      <div class="funciones-biologicas__acciones">
+
+        <app-button
+          texto="Todo conservado"
+          icon="fa-solid fa-check-double"
+          color="primary"
+          variant="outline"
+          outlineHover="fill"
+          size="xs"
+          (clicked)="todoConservado()"
+        />
+
+      </div>
+
+      <!-- LISTADO DE FUNCIONES -->
+
+    @for (funcion of funcionesBiologicas; track funcion.id) {
+
+      <div class="funcion-biologica">
+
+        <div
+          class="funcion-biologica__identificacion"
+          [id]="'funcion-' + funcion.id">
+
+          <span class="funcion-biologica__icono">
+            <i [class]="funcion.icon" aria-hidden="true"></i>
+          </span>
+
+          <app-label [texto]="funcion.label" />
+
+        </div>
+
+        <div
+          class="funcion-biologica__opciones"
+          role="radiogroup"
+          [attr.aria-labelledby]="'funcion-' + funcion.id">
+
+          @for (estado of estadosFuncion; track estado.value) {
+
+            <app-radio
+              class="funcion-biologica__opcion-completa"
+              variant="segmented"
+              [label]="estado.label"
+              [name]="'funcion-' + funcion.id"
+              [value]="estado.value"
+              [color]="estado.color"
+              [checked]="funcion.control.value === estado.value"
+              (valueChange)="seleccionarFuncion(funcion.control, estado.value)"
+              size="md"
+            />
+
+            <app-radio
+              class="funcion-biologica__opcion-corta"
+              variant="segmented"
+              [label]="estado.label_corto"
+              [ariaLabel]="estado.label"
+              [attr.title]="estado.label"
+              [name]="'funcion-corta-' + funcion.id"
+              [value]="estado.value"
+              [color]="estado.color"
+              [checked]="funcion.control.value === estado.value"
+              (valueChange)="seleccionarFuncion(funcion.control, estado.value)"
+              size="xs"
+            />
+
+          }
+
+        </div>
+
+        <!-- OBSERVACIÓN CONDICIONAL -->
+
+        @if (
+          funcion.control.value === 'aumentado' ||
+          funcion.control.value === 'disminuido'
+        ) {
+
+          <div class="funcion-biologica__observacion">
+
+            <i
+              class="fa-solid fa-turn-up fa-rotate-90"
+              aria-hidden="true">
+            </i>
+
+            <app-input-text
+              [formControl]="funcion.observacion"
+              [placeholder]="'Observaciones de ' + funcion.label.toLowerCase() + '...'"
+              [ariaLabel]="'Observaciones de ' + funcion.label"
+              [showLabel]="false"
+              size="sm"
+            />
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+    </div>
+
+  </app-fieldset>
+
+</div>
+
+<div class="enfermedad-actual__footer sticky-bottom d-flex justify-content-end">
+
+  <app-button
+    action="save"
+    size="sm"
+    (clicked)="guardar()"
+  />
+
+</div>

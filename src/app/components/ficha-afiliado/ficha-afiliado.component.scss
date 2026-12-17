@@ -224,3 +224,28 @@
     }
   }
 }
+
+// ==========================================
+// FICHA CLÍNICA - AZUL Y GRIS OSCURO
+// ==========================================
+
+.ficha-clinica {
+
+  // Títulos de los fieldset
+  ::ng-deep legend {
+    color: var(--palette-primary-fap-text);
+  }
+
+  // Etiquetas y valores
+  .ficha-clinica__dato {
+
+    dt {
+      color: var(--palette-gray-600, #747d87);
+    }
+
+    dd {
+      color: var(--palette-gray-800, #263849);
+      font-weight: 600;
+    }
+  }
+}

@@ -109,3 +109,28 @@
   }
 }
 
+// ==========================================
+// SUPERFICIE COMPLETA SELECCIONABLE
+// ==========================================
+
+.app-check {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+
+  .form-check-input {
+    flex-shrink: 0;
+    cursor: inherit;
+  }
+
+  .form-check-label {
+    cursor: inherit;
+  }
+
+  &:has(.form-check-input:disabled) {
+    cursor: not-allowed;
+  }
+}

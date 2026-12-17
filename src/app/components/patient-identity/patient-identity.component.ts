@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
-import { ImageLazyComponent, TipoImagenLazy } from '../image-lazy/image-lazy.component';
+import {ChangeDetectionStrategy, Component,computed, effect, input,signal} from '@angular/core';
+import {ImageLazyComponent,TipoImagenLazy} from '../image-lazy/image-lazy.component';
 
 @Component({
   selector: 'app-patient-identity',
@@ -8,8 +8,10 @@ import { ImageLazyComponent, TipoImagenLazy } from '../image-lazy/image-lazy.com
   templateUrl: './patient-identity.component.html',
   styleUrl: './patient-identity.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.app-patient-identity--vertical]': 'vertical()' },
+  host: {'[class.app-patient-identity--vertical]': 'vertical()','[class.app-patient-identity--clinical]': "variant() === 'clinical'"
+  }
 })
+
 export class PatientIdentityComponent {
 
   readonly identificador = input.required<string>();
@@ -27,44 +29,63 @@ export class PatientIdentityComponent {
   readonly tipoImagen = input<TipoImagenLazy>('afiliado');
   readonly etiqueta = input('Paciente');
   readonly vertical = input(false);
-  readonly condicionesEspeciales = input<string[] | string | null>(null);
-  readonly fotoAlt = computed(() => `Foto de ${this.nombre()}`);
-  readonly fotoNoDisponible = signal(false);
 
+  // NUEVA VARIANTE
+
+  readonly variant = input<'default' | 'clinical'>('default');
+  readonly condicionesEspeciales =input<string[] | string | null>(null);
+  readonly fotoAlt = computed(() => `Foto de ${this.nombre()}`  );
+  readonly fotoNoDisponible = signal(false);
   readonly listaCondicionesEspeciales = computed<string[]>(() => {
+
     const raw = this.condicionesEspeciales();
+
     if (!raw) return [];
-    if (Array.isArray(raw)) return raw.filter(Boolean);
+
+    if (Array.isArray(raw)) {
+      return raw.filter(Boolean);
+    }
+
     return [raw].filter(Boolean);
   });
 
   readonly esAfiliado = computed(() => {
+
     const estado = this.estadoAfiliacion()?.toUpperCase()?.trim();
+
     if (estado === 'AFILIADO') return true;
-    if (estado === 'NO AFILIADO' || estado === 'DESAFILIADO' || estado === 'INACTIVO') return false;
+    if (estado === 'NO AFILIADO' || estado === 'DESAFILIADO' ||estado === 'INACTIVO') {
+      return false;
+    }
 
     const esAfiliado = this.esAfiliadoInput();
-    if (esAfiliado !== null) return esAfiliado;
+
+    if (esAfiliado !== null) {
+      return esAfiliado;
+    }
 
     return Boolean(this.codigoAfiliado());
   });
 
   readonly textoAfiliacion = computed(() => {
+
     if (this.estadoAfiliacion()) {
       return this.estadoAfiliacion()!;
     }
-    return this.esAfiliado() ? 'AFILIADO' : 'NO AFILIADO';
+
+    return this.esAfiliado()? 'AFILIADO': 'NO AFILIADO';
   });
 
   readonly etiquetaAfiliado = computed(() => {
+
     const paren = this.parentesco()?.toUpperCase()?.trim();
-    const esTitular = !paren || paren === 'TITULAR' || paren === 'T' || paren === 'A';
-    return esTitular
-      ? 'AFILIADO IAFAS - FOSFAP (TITULAR)'
-      : 'AFILIADO IAFAS - FOSFAP (DEPENDIENTE)';
+    const esTitular =!paren ||paren === 'TITULAR' || paren === 'T' ||paren === 'A';
+
+    return esTitular? 'AFILIADO IAFAS - FOSFAP (TITULAR)': 'AFILIADO IAFAS - FOSFAP (DEPENDIENTE)';
   });
 
   constructor() {
+
     effect(() => {
       this.identificador();
       this.tipoImagen();

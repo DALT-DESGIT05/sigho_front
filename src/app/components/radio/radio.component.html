@@ -1,7 +1,8 @@
 <div
   class="form-check app-radio"
-  [class]="'form-check app-radio app-radio--' + color() +' app-radio--' +size() "
-  [class.app-radio--segmented]="variant() === 'segmented'">
+  [class]="'form-check app-radio app-radio--' + color() + ' app-radio--' + size()"
+  [class.app-radio--segmented]="variant() === 'segmented'"
+  [class.app-radio--underline]="variant() === 'underline'">
 
   <input
     class="form-check-input"
@@ -17,20 +18,24 @@
     (blur)="handleBlur()">
 
   @if (visibleLabel()) {
+
     <label
       class="form-check-label"
       [for]="id()">
 
       @if (variant() === 'segmented') {
+
         <i
           class="fa-solid fa-check app-radio__indicator"
           aria-hidden="true">
         </i>
+
       }
 
       {{ visibleLabel() }}
 
     </label>
+
   }
 
 </div>

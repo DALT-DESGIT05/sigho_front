@@ -5,15 +5,17 @@ import { TabsComponent } from '../../../../components/tabs/tabs.component';
 import { PatientSummaryData } from '../../../../components/patient-summary/patient-summary.component';
 import { ContactoActualizado } from '../../../../components/modal-actualizar-contacto/modal-actualizar-contacto.component';
 import { DatosPacienteComponent } from '../../components/atencion-medica/datos-paciente/datos-paciente.component';
+import { EnfermedadActualComponent } from '../../components/atencion-medica/pestanas-clinicas/enfermedad-actual/enfermedad-actual.component';
 
 @Component({
   selector: 'app-atencion-medica-page',
   standalone: true,
-  imports:[
-            MenuFlotanteComponent,
-            TabsComponent,
-            DatosPacienteComponent
-          ],
+  imports: [
+    MenuFlotanteComponent,
+    TabsComponent,
+    DatosPacienteComponent,
+    EnfermedadActualComponent
+],
   templateUrl: './atencion-medica-page.component.html',
   styleUrl: './atencion-medica-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

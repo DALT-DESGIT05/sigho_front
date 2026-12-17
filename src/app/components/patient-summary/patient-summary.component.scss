@@ -954,7 +954,7 @@
     }
     .patient-summary__name { grid-column: 2; grid-row: 1; }
     .patient-summary__name strong { font-size: 0.85rem; }
-    .patient-summary__details-button { grid-column: 1 / -1; grid-row: 2; }
+    .patient-summary__details-button { grid-column: 2; grid-row: 2; justify-self: start; }
     .patient-summary__grid {
       grid-column: 1 / -1;
       grid-row: 3;

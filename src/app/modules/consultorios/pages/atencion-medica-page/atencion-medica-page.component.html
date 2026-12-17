@@ -70,9 +70,12 @@
           }
 
           @case ('evaluacion') {
-            <div class="atencion-medica__placeholder">
-              Evaluación
-            </div>
+
+            <app-evaluacion
+              [edad]="edadPaciente()"
+              [sexo]="paciente().sexo ?? ''">
+            </app-evaluacion>
+
           }
 
           @case ('diagnosticos-procedimientos') {

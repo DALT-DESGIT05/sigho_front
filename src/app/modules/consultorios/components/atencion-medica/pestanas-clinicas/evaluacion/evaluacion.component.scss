@@ -1,0 +1,471 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==========================================
+   DISTRIBUCIÓN GENERAL
+   ========================================== */
+
+.evaluacion {
+  width: 100%;
+  min-width: 0;
+}
+
+.evaluacion__distribucion {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.evaluacion__columna {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  min-width: 0;
+}
+
+/* ==========================================
+   PRESIÓN ARTERIAL
+   ========================================== */
+
+.evaluacion__presion {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.evaluacion__presion-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: .45rem;
+}
+
+.evaluacion__presion-item {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  min-width: 0;
+
+  > span {
+    font-size: .65rem;
+    text-align: center;
+    color: var(--palette-gray-500);
+  }
+}
+
+.evaluacion__presion-separador {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--app-size-md-min-height, 38px);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--palette-gray-400);
+}
+
+.evaluacion__error {
+  font-size: .7rem;
+  color: var(--palette-danger);
+}
+
+/* ==========================================
+   CLASIFICACIÓN DEL IMC
+   ========================================== */
+
+.evaluacion__imc {
+  min-width: 0;
+}
+
+.evaluacion__imc-descripcion {
+  margin-top: .25rem;
+  font-size: .7rem;
+  font-weight: 600;
+}
+
+.evaluacion__imc--secondary {
+  color: var(--palette-secondary);
+}
+
+.evaluacion__imc--success {
+  color: var(--palette-success);
+}
+
+.evaluacion__imc--warning {
+  color: var(--palette-warning-text);
+}
+
+.evaluacion__imc--danger {
+  color: var(--palette-danger);
+}
+
+/* ==========================================
+   LEYENDA DE COLORES
+   ========================================== */
+
+.evaluacion__leyenda {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-top: .85rem;
+  padding: .65rem 0 .15rem;
+  border-top: 1px solid var(--palette-gray-200);
+}
+
+.evaluacion__leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .7rem;
+  color: var(--palette-secondary-700);
+}
+
+.evaluacion__indicador {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.evaluacion__indicador--secondary {
+  background-color: var(--palette-secondary);
+}
+
+.evaluacion__indicador--success {
+  background-color: var(--palette-success);
+}
+
+.evaluacion__indicador--warning {
+  background-color: var(--palette-warning);
+}
+
+.evaluacion__indicador--danger {
+  background-color: var(--palette-danger);
+}
+
+/* ==========================================
+   EXAMEN REGIONAL
+   ========================================== */
+
+.examen-regional {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  min-width: 0;
+
+  container-type: inline-size;
+
+  --examen-identificacion: minmax(145px, 35%);
+  --examen-opciones: minmax(0, 1fr);
+}
+
+/* MODALIDAD DE REGISTRO */
+
+.examen-regional__modalidad {
+  display: grid;
+  grid-template-columns: var(--examen-identificacion)
+                         var(--examen-opciones);
+  align-items: center;
+  gap: .75rem;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--palette-gray-200);
+}
+
+.examen-regional__modalidad-opciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+
+  app-radio {
+    display: block;
+    min-width: 0;
+  }
+}
+
+/* ==========================================
+   SELECCIÓN GENERAL
+   ========================================== */
+
+.examen-regional__acciones {
+  display: grid;
+  grid-template-columns: var(--examen-identificacion)
+                         var(--examen-opciones);
+  align-items: center;
+  gap: .75rem;
+  padding: .2rem 0;
+}
+
+.examen-regional__acciones-label {
+  font-size: .7rem;
+  font-weight: 500;
+  color: var(--palette-gray-600);
+}
+
+.examen-regional__acciones-opciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 3px;
+  padding: 0 3px;
+
+  app-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+:host ::ng-deep .examen-regional__acciones-opciones {
+
+  .app-check {
+    margin: 0;
+    padding: 0;
+    gap: .35rem;
+  }
+
+  .form-check-input {
+    float: none;
+    margin: 0;
+  }
+
+}
+
+/* ==========================================
+   LISTADO DE EXÁMENES
+   ========================================== */
+
+.examen-regional__listado {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.examen-regional__fila {
+  display: grid;
+  grid-template-columns: var(--examen-identificacion)
+                         var(--examen-opciones);
+  align-items: center;
+  gap: .75rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--palette-gray-200);
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: .15rem;
+  }
+}
+
+/* IDENTIFICACIÓN DEL EXAMEN */
+
+.examen-regional__identificacion {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  min-height: 32px;
+  padding-right: .5rem;
+  border-right: 1px solid var(--palette-gray-200);
+
+  app-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.examen-regional__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: .35rem;
+  background-color: var(--palette-primary-fap-50);
+  color: var(--palette-primary-fap);
+  font-size: .75rem;
+}
+
+/* ==========================================
+   OPCIONES SEGMENTADAS
+   ========================================== */
+
+.examen-regional__opciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px;
+  min-width: 0;
+
+  border: 1px solid var(--palette-gray-200);
+  border-radius: .5rem;
+  background-color: var(--palette-gray-100);
+
+  app-radio {
+    display: block;
+    min-width: 0;
+  }
+}
+
+:host ::ng-deep .examen-regional__opciones {
+
+  .app-radio--segmented {
+    width: 100%;
+    height: 100%;
+  }
+
+  .form-check-label {
+    min-width: 0;
+    height: 100%;
+    font-size: .7rem;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+}
+
+/* ==========================================
+   OBSERVACIONES
+   ========================================== */
+
+.examen-regional__observacion {
+  display: flex;
+  align-items: center;
+  grid-column: 1 / -1;
+  gap: .65rem;
+  min-width: 0;
+  padding-left: .5rem;
+
+  > i {
+    flex-shrink: 0;
+    transform: rotate(90deg);
+    font-size: .85rem;
+    color: var(--palette-gray-400);
+  }
+
+  app-input-text {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ==========================================
+   FOOTER INDEPENDIENTE
+   ========================================== */
+
+.evaluacion__footer {
+  bottom: 0;
+  z-index: 10;
+  width: 100%;
+  margin-top: 1rem;
+  padding: .75rem 2rem;
+  background-color: var(--palette-white, #fff);
+  border-top: 1px solid var(--palette-gray-200);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background-color: var(--palette-white, #fff);
+    pointer-events: none;
+  }
+}
+
+/* ==========================================
+   RESPONSIVE DEL EXAMEN REGIONAL
+   ========================================== */
+
+@container (max-width: 32rem) {
+
+  .examen-regional__fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .4rem;
+  }
+
+  .examen-regional__identificacion {
+    min-height: 28px;
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .examen-regional__acciones {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+  }
+
+  .examen-regional__modalidad {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+  }
+
+  .examen-regional__observacion {
+    padding-left: .25rem;
+  }
+
+}
+
+/* ==========================================
+   RESPONSIVE GENERAL
+   ========================================== */
+
+@media (max-width: 1199.98px) {
+
+  .evaluacion__distribucion {
+    gap: .75rem;
+  }
+
+}
+
+@media (max-width: 991.98px) {
+
+  .evaluacion__distribucion {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+@container (max-width: 36rem) {
+  .evaluacion__campos > * {
+    width: 50%;
+  }
+
+  .evaluacion__campos > .evaluacion__presion {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+
+  .evaluacion__columna {
+    gap: .65rem;
+  }
+
+  .evaluacion__leyenda {
+    justify-content: flex-start;
+  }
+
+  .evaluacion__footer {
+    padding: .65rem 1rem;
+  }
+
+}
+:host ::ng-deep .examen-regional__opciones {
+  .app-radio--segmented.app-radio--secondary {
+    .form-check-input:checked + .form-check-label {
+      background-color: #b0b6bd !important;
+      color: #0a0a0a !important;
+    }
+  }
+}

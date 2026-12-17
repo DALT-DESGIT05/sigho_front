@@ -6,6 +6,7 @@ import { PatientSummaryData } from '../../../../components/patient-summary/patie
 import { ContactoActualizado } from '../../../../components/modal-actualizar-contacto/modal-actualizar-contacto.component';
 import { DatosPacienteComponent } from '../../components/atencion-medica/datos-paciente/datos-paciente.component';
 import { EnfermedadActualComponent } from '../../components/atencion-medica/pestanas-clinicas/enfermedad-actual/enfermedad-actual.component';
+import { EvaluacionComponent } from '../../components/atencion-medica/pestanas-clinicas/evaluacion/evaluacion.component';
 
 @Component({
   selector: 'app-atencion-medica-page',
@@ -14,7 +15,8 @@ import { EnfermedadActualComponent } from '../../components/atencion-medica/pest
     MenuFlotanteComponent,
     TabsComponent,
     DatosPacienteComponent,
-    EnfermedadActualComponent
+    EnfermedadActualComponent,
+    EvaluacionComponent
 ],
   templateUrl: './atencion-medica-page.component.html',
   styleUrl: './atencion-medica-page.component.scss',
@@ -177,4 +179,21 @@ export class AtencionMedicaPageComponent {
   finalizarAtencion(): void {
     console.log('Solicitar confirmación para finalizar atención');
   }
+
+    readonly edadPaciente = computed<number | undefined>(() => {
+    const edad = this.paciente().edad;
+
+    if (edad == null || String(edad).trim() === '') {
+      return undefined;
+    }
+
+    const coincidencia = String(edad) .trim().match(/^(\d+)(?:\s*años?)?$/i);
+
+    if (!coincidencia) {
+      return undefined;
+    }
+
+    return Number(coincidencia[1]);
+
+  });
 }

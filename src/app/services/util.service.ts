@@ -430,24 +430,188 @@ export class UtilService {
     return `progress app-progress-bars app-progress-bars--${color} app-progress-bars--sm mt-1`;
   }
 
-  temperature_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
+  temperature_status(valor: unknown, edad?: number): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(2));
+
+    if (numero === 0) return 'secondary';
+    if (edad !== undefined && edad < 1 && numero >= 38.0) return 'danger';
+    if (numero < 35.0 || numero > 39.0) return 'danger';
+    if (numero >= 36.0 && numero <= 37.9) return 'success';
+
+    return 'warning';
+  }
+
+  systolic_status(valor: unknown, edad?: number): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(0));
+
+    if (numero === 0) return 'secondary';
+
+    if (edad !== undefined && edad < 18) {
+      const pas_minima = Math.max(60, 70 + 2 * Math.min(edad, 10));
+      if (numero < pas_minima || numero >= 140) return 'danger';
+      if (numero >= pas_minima + 10 && numero <= 120) return 'success';
+      return 'warning';
+    }
+
+    if (numero < 90 || numero >= 180) return 'danger';
+    if (numero >= 100 && numero <= 139) return 'success';
+
+    return 'warning';
+  }
+
+  diastolic_status(valor: unknown, edad?: number): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(0));
+
+    if (numero === 0) return 'secondary';
+
+    if (edad !== undefined && edad < 18) {
+      if (numero < 40 || numero >= 90) return 'danger';
+      if (numero >= 50 && numero <= 80) return 'success';
+      return 'warning';
+    }
+
+    if (numero < 50 || numero >= 120) return 'danger';
+    if (numero >= 60 && numero <= 89) return 'success';
+
+    return 'warning';
+  }
+
+  heart_rate_status(valor: unknown, edad?: number): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(0));
+
+    if (numero === 0) return 'secondary';
+
+    if (edad !== undefined) {
+      if (edad < 1) {
+        if (numero < 90 || numero > 180) return 'danger';
+        if (numero >= 110 && numero <= 160) return 'success';
+        return 'warning';
+      }
+      if (edad >= 1 && edad <= 2) {
+        if (numero < 85 || numero > 165) return 'danger';
+        if (numero >= 100 && numero <= 150) return 'success';
+        return 'warning';
+      }
+      if (edad >= 3 && edad <= 5) {
+        if (numero < 80 || numero > 155) return 'danger';
+        if (numero >= 95 && numero <= 140) return 'success';
+        return 'warning';
+      }
+      if (edad >= 6 && edad <= 12) {
+        if (numero < 70 || numero > 135) return 'danger';
+        if (numero >= 80 && numero <= 120) return 'success';
+        return 'warning';
+      }
+      if (edad >= 13 && edad <= 17) {
+        if (numero < 50 || numero > 120) return 'danger';
+        if (numero >= 60 && numero <= 100) return 'success';
+        return 'warning';
+      }
+    }
+
+    if (numero <= 40 || numero >= 130) return 'danger';
+    if (numero >= 60 && numero <= 100) return 'success';
+
+    return 'warning';
+  }
+
+  respiratory_rate_status(valor: unknown, edad?: number): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(0));
+
+    if (numero === 0) return 'secondary';
+
+    if (edad !== undefined) {
+      if (edad < 1) {
+        if (numero < 25 || numero > 50) return 'danger';
+        if (numero >= 30 && numero <= 40) return 'success';
+        return 'warning';
+      }
+      if (edad >= 1 && edad <= 2) {
+        if (numero < 20 || numero > 45) return 'danger';
+        if (numero >= 25 && numero <= 35) return 'success';
+        return 'warning';
+      }
+      if (edad >= 3 && edad <= 5) {
+        if (numero < 20 || numero > 40) return 'danger';
+        if (numero >= 25 && numero <= 30) return 'success';
+        return 'warning';
+      }
+      if (edad >= 6 && edad <= 12) {
+        if (numero < 15 || numero > 35) return 'danger';
+        if (numero >= 20 && numero <= 25) return 'success';
+        return 'warning';
+      }
+      if (edad >= 13 && edad <= 17) {
+        if (numero < 12 || numero > 28) return 'danger';
+        if (numero >= 15 && numero <= 20) return 'success';
+        return 'warning';
+      }
+    }
+
+    if (numero <= 8 || numero >= 30) return 'danger';
+    if (numero >= 12 && numero <= 20) return 'success';
+
+    return 'warning';
+  }
+
+  glasgow_status(valor: unknown): PaletteColor {
+
+    const numero = this.clear_number(valor);
+
+    if (!Number.isInteger(numero) || numero < 3 || numero > 15) {
+      return 'secondary';
+    }
+
+    if (numero <= 12) {
+      return 'danger';
+    }
+
+    if (numero <= 14) {
+      return 'warning';
+    }
+
     return 'success';
   }
 
-  systolic_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
-    return 'success';
+
+  saturation_status(valor: unknown): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(0));
+
+    if (numero === 0) {
+      return 'secondary';
+    }
+    if (numero < 92) {
+      return 'danger';
+    }
+    if (numero >= 95) {
+      return 'success';
+    }
+    return 'warning';
   }
 
-  diastolic_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
-    return 'success';
-  }
+  abdominal_perimeter_status(valor: unknown, sexo: string): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(0));
+    const sexo_normalizado = this.to_upper(sexo);
 
-  heart_rate_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
-    return 'success';
-  }
-
-  respiratory_rate_status(_val: unknown, _min?: unknown, _max?: unknown): PaletteColor {
-    return 'success';
+    if (numero === 0) {
+      return 'secondary';
+    }
+    if (sexo_normalizado === 'F' || sexo_normalizado === 'FEMENINO') {
+      if (numero >= 88) {
+        return 'danger';
+      }
+      if (numero < 80) {
+        return 'success';
+      }
+      return 'warning';
+    }
+    if (numero >= 102) {
+      return 'danger';
+    }
+    if (numero < 94) {
+      return 'success';
+    }
+    return 'warning';
   }
 
   calculate_imc(peso: unknown, talla: unknown): string | null {
@@ -460,12 +624,27 @@ export class UtilService {
     return (p / (metros * metros)).toFixed(2);
   }
 
-  imc_status(_imc: unknown): PaletteColor {
-    return 'success';
+  imc_status(valor: unknown): PaletteColor {
+    const numero = Number(this.clear_number(valor).toFixed(2));
+
+    if (numero === 0) return 'secondary';
+    if (numero < 18.5 || numero >= 30) return 'danger';
+    if (numero >= 18.5 && numero < 25) return 'success';
+
+    return 'warning';
   }
 
-  imc_descripcion(_imc: unknown): string {
-    return '';
+  imc_descripcion(valor: unknown): string {
+    const numero = Number(this.clear_number(valor).toFixed(2));
+
+    if (numero === 0) return '';
+    if (numero < 18.5) return 'Bajo Peso';
+    if (numero < 25) return 'Peso Normal';
+    if (numero < 30) return 'Sobrepeso';
+    if (numero < 35) return 'Obesidad Grado I';
+    if (numero < 40) return 'Obesidad Grado II';
+
+    return 'Obesidad Grado III';
   }
 
 }

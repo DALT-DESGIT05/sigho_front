@@ -143,21 +143,38 @@
 
     <div class="funciones-biologicas">
 
-      <!-- ACCIÓN GENERAL -->
+     <!-- SELECCIÓN GENERAL -->
 
-      <div class="funciones-biologicas__acciones">
+        <div class="funciones-biologicas__acciones">
 
-        <app-button
-          texto="Todo conservado"
-          icon="fa-solid fa-check-double"
-          color="primary"
-          variant="outline"
-          outlineHover="fill"
-          size="xs"
-          (clicked)="todoConservado()"
-        />
+          <div class="funciones-biologicas__acciones-label">
+            Selección general
+          </div>
 
-      </div>
+          <div class="funciones-biologicas__acciones-opciones">
+
+            @for (estado of estadosFuncion; track estado.value) {
+
+              <div class="funciones-biologicas__accion">
+
+                <app-check
+                  [id]="'seleccion-general-' + estado.value"
+                  label="Todos"
+                  [color]="estado.color"
+                  size="xs"
+                  font_size="xs"
+                  [ariaLabel]="'Marcar todos como ' + estado.label"
+                  [checked]="todasFuncionesSeleccionadas(estado.value)"
+                  (checkedChange)="seleccionGeneral(estado.value, $event)"
+                />
+
+              </div>
+
+            }
+
+          </div>
+
+</div>
 
       <!-- LISTADO DE FUNCIONES -->
 
@@ -216,29 +233,31 @@
 
         <!-- OBSERVACIÓN CONDICIONAL -->
 
-        @if (
-          funcion.control.value === 'aumentado' ||
-          funcion.control.value === 'disminuido'
-        ) {
+            @if (
+              funcion.control.value === 'aumentado' ||
+              funcion.control.value === 'disminuido'
+            ) {
 
-          <div class="funcion-biologica__observacion">
+              <div class="funcion-biologica__observacion">
 
-            <i
-              class="fa-solid fa-turn-up fa-rotate-90"
-              aria-hidden="true">
-            </i>
+                <i
+                  class="fa-solid fa-turn-up"
+                  aria-hidden="true">
+                </i>
 
-            <app-input-text
-              [formControl]="funcion.observacion"
-              [placeholder]="'Observaciones de ' + funcion.label.toLowerCase() + '...'"
-              [ariaLabel]="'Observaciones de ' + funcion.label"
-              [showLabel]="false"
-              size="sm"
-            />
+                <app-input-text
+                  placeholder="Ingrese la observación..."
+                  size="sm"
+                  [color]="funcion.control.value === 'aumentado' ? 'warning': 'danger'"
+                  [persistentColor]="false"
+                  [showLabel]="false"
+                  [required]="true"
+                  [formControl]="funcion.observacion">
+                </app-input-text>
 
-          </div>
+              </div>
 
-        }
+            }
 
       </div>
 
@@ -255,7 +274,10 @@
   <app-button
     action="save"
     size="sm"
+    [disabled]="!puedeGuardar() || guardando()"
+    [loading]="guardando()"
     (clicked)="guardar()"
   />
-
 </div>
+
+<app-alert-dialog />

@@ -61,38 +61,43 @@ export class PesoTallaComponent {
     }
   );
 
+  private readonly edad_valida = computed(() => {
+    const edad = this.paciente()?.edad;
+    return edad !== undefined && Number.isFinite(edad) && edad >= 0 ? edad : null;
+  });
+
   readonly colorTemperatura = computed<PaletteColor>(() =>
-    this.util.temperature_status(
+    this.edad_valida() === null ? 'secondary' : this.util.temperature_status(
       this.valores().temperatura,
-      this.paciente()?.edad
+      this.edad_valida() ?? undefined
     )
   );
 
   readonly colorSistolica = computed<PaletteColor>(() =>
-    this.util.systolic_status(
+    this.edad_valida() === null ? 'secondary' : this.util.systolic_status(
       this.valores().presion_sistolica,
-      this.paciente()?.edad
+      this.edad_valida() ?? undefined
     )
   );
 
   readonly colorDiastolica = computed<PaletteColor>(() =>
-    this.util.diastolic_status(
+    this.edad_valida() === null ? 'secondary' : this.util.diastolic_status(
       this.valores().presion_diastolica,
-      this.paciente()?.edad
+      this.edad_valida() ?? undefined
     )
   );
 
   readonly colorFrecuenciaCardiaca = computed<PaletteColor>(() =>
-    this.util.heart_rate_status(
+    this.edad_valida() === null ? 'secondary' : this.util.heart_rate_status(
       this.valores().frecuencia_cardiaca,
-      this.paciente()?.edad
+      this.edad_valida() ?? undefined
     )
   );
 
   readonly colorFrecuenciaRespiratoria = computed<PaletteColor>(() =>
-    this.util.respiratory_rate_status(
+    this.edad_valida() === null ? 'secondary' : this.util.respiratory_rate_status(
       this.valores().frecuencia_respiratoria,
-      this.paciente()?.edad
+      this.edad_valida() ?? undefined
     )
   );
 
@@ -106,15 +111,18 @@ export class PesoTallaComponent {
     }
 
     const resultado = this.util.calculate_imc(peso, talla);
-
-    return Number.isFinite(resultado) ? resultado : null;
+    if (resultado === null) {
+      return null;
+    }
+    const imc = Number(resultado);
+    return Number.isFinite(imc) ? imc : null;
   });
 
   readonly colorImc = computed<PaletteColor>(() => {
 
-    const edad = this.paciente()?.edad;
+    const edad = this.edad_valida();
 
-    if (edad === undefined || edad < 18) {
+    if (edad === null || edad < 18) {
       return 'secondary';
     }
 
@@ -123,9 +131,9 @@ export class PesoTallaComponent {
 
   readonly descripcionImc = computed(() => {
 
-    const edad = this.paciente()?.edad;
+    const edad = this.edad_valida();
 
-    if (edad === undefined || edad < 18) {
+    if (edad === null || edad < 18) {
       return '';
     }
 
@@ -136,7 +144,7 @@ export class PesoTallaComponent {
     color: PaletteColor;
     texto: string;
   }[] = [
-    { color: 'secondary', texto: 'Sin registro' },
+    { color: 'secondary', texto: 'Sin registro o sin clasificar' },
     { color: 'success', texto: 'Normal' },
     { color: 'warning', texto: 'Advertencia' },
     { color: 'danger', texto: 'Alerta' }

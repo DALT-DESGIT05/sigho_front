@@ -1,1 +1,524 @@
-<p>evaluacion works!</p>
+<div class="evaluacion" [formGroup]="formulario">
+
+  <div class="evaluacion__distribucion">
+
+    <!-- COLUMNA IZQUIERDA -->
+
+    <div class="evaluacion__columna">
+
+      <!-- EXAMEN CLÍNICO -->
+
+      <app-fieldset
+        titulo="Examen clínico"
+        icono="fa-solid fa-stethoscope"
+        color="primary"
+        size="sm"
+        variant="outline">
+
+        <app-text-area
+          placeholder="Ingrese los hallazgos del examen clínico..."
+          ariaLabel="Examen clínico"
+          size="md"
+          [rows]="5"
+          [required]="true"
+          [showLabel]="false"
+          formControlName="examen_clinico">
+        </app-text-area>
+
+      </app-fieldset>
+
+      <!-- SIGNOS VITALES -->
+
+      <app-fieldset
+        titulo="Signos vitales"
+        icono="fa-solid fa-heart-pulse"
+        color="primary"
+        size="sm"
+        variant="outline">
+
+        <div class="evaluacion__campos">
+
+          <!-- TEMPERATURA -->
+
+          <app-input-text
+            label="Temperatura"
+            suffix="°C"
+            type="number"
+            size="md"
+            [step]="0.1"
+            [min]="0"
+            [allowNegative]="false"
+            [persistentColor]="true"
+            [color]="colorTemperatura()"
+            [textColor]="colorTemperatura()"
+            formControlName="temperatura">
+          </app-input-text>
+
+          <!-- PRESIÓN ARTERIAL -->
+
+          <div class="evaluacion__presion">
+
+            <app-label texto="Presión arterial (mmHg)">
+            </app-label>
+
+            <div class="evaluacion__presion-campos">
+
+              <div class="evaluacion__presion-item">
+
+                <app-input-text
+                  type="number"
+                  size="md"
+                  align="center"
+                  ariaLabel="Presión sistólica"
+                  [step]="1"
+                  [min]="0"
+                  [allowNegative]="false"
+                  [persistentColor]="true"
+                  [color]="colorSistolica()"
+                  [textColor]="colorSistolica()"
+                  formControlName="presion_sistolica">
+                </app-input-text>
+
+                <span>Sistólica</span>
+
+              </div>
+
+              <div class="evaluacion__presion-separador">
+                /
+              </div>
+
+              <div class="evaluacion__presion-item">
+
+                <app-input-text
+                  type="number"
+                  size="md"
+                  align="center"
+                  ariaLabel="Presión diastólica"
+                  [step]="1"
+                  [min]="0"
+                  [allowNegative]="false"
+                  [persistentColor]="true"
+                  [color]="colorDiastolica()"
+                  [textColor]="colorDiastolica()"
+                  formControlName="presion_diastolica">
+                </app-input-text>
+
+                <span>Diastólica</span>
+
+              </div>
+
+            </div>
+
+            @if (!presionArterialValida()) {
+
+              <span class="evaluacion__error">
+                La presión sistólica debe ser mayor
+                que la diastólica.
+              </span>
+
+            }
+
+          </div>
+
+          <!-- FRECUENCIA CARDÍACA -->
+
+          <app-input-text
+            label="Frecuencia cardíaca"
+            suffix="lpm"
+            type="number"
+            size="md"
+            [step]="1"
+            [min]="0"
+            [allowNegative]="false"
+            [persistentColor]="true"
+            [color]="colorFrecuenciaCardiaca()"
+            [textColor]="colorFrecuenciaCardiaca()"
+            formControlName="frecuencia_cardiaca">
+          </app-input-text>
+
+          <!-- FRECUENCIA RESPIRATORIA -->
+
+          <app-input-text
+            label="Frecuencia respiratoria"
+            suffix="rpm"
+            type="number"
+            size="md"
+            [step]="1"
+            [min]="0"
+            [allowNegative]="false"
+            [persistentColor]="true"
+            [color]="colorFrecuenciaRespiratoria()"
+            [textColor]="colorFrecuenciaRespiratoria()"
+            formControlName="frecuencia_respiratoria">
+          </app-input-text>
+
+          <!-- SATURACIÓN -->
+
+          <app-input-text
+            label="Saturación de oxígeno"
+            suffix="%"
+            type="number"
+            size="md"
+            [step]="1"
+            [min]="0"
+            [max]="100"
+            [allowNegative]="false"
+            [persistentColor]="true"
+            [color]="colorSaturacion()"
+            [textColor]="colorSaturacion()"
+            [invalid]="
+              formulario.controls.saturacion.invalid &&
+              formulario.controls.saturacion.dirty
+            "
+            formControlName="saturacion">
+          </app-input-text>
+
+          <!-- GLASGOW -->
+
+          <app-input-text
+            label="Glasgow"
+            suffix="/15"
+            placeholder="3 - 15"
+            type="number"
+            size="md"
+            [step]="1"
+            [min]="3"
+            [max]="15"
+            [allowNegative]="false"
+            [persistentColor]="true"
+            [color]="colorGlasgow()"
+            [textColor]="colorGlasgow()"
+            [invalid]="
+              formulario.controls.glasgow.invalid &&
+              formulario.controls.glasgow.dirty
+            "
+            formControlName="glasgow">
+          </app-input-text>
+
+        </div>
+
+        <!-- LEYENDA DE COLORES -->
+
+        <div class="evaluacion__leyenda">
+
+          @for (item of leyendaColores; track item.color) {
+
+            <div class="evaluacion__leyenda-item">
+
+              <span
+                [class]="
+                  'evaluacion__indicador evaluacion__indicador--'
+                  + item.color
+                ">
+              </span>
+
+              <span>{{ item.texto }}</span>
+
+            </div>
+
+          }
+
+        </div>
+
+      </app-fieldset>
+
+      <!-- MEDIDAS ANTROPOMÉTRICAS -->
+
+      <app-fieldset
+        titulo="Medidas antropométricas"
+        icono="fa-solid fa-ruler-combined"
+        color="primary"
+        size="sm"
+        variant="outline">
+
+        <div class="evaluacion__campos">
+
+          <!-- PESO -->
+
+          <app-input-text
+            label="Peso"
+            suffix="kg"
+            type="number"
+            size="md"
+            color="fap"
+            [step]="0.01"
+            [min]="0"
+            [allowNegative]="false"
+            formControlName="peso">
+          </app-input-text>
+
+          <!-- TALLA -->
+
+          <app-input-text
+            label="Talla"
+            suffix="cm"
+            type="number"
+            size="md"
+            color="fap"
+            [step]="0.01"
+            [min]="0"
+            [allowNegative]="false"
+            formControlName="talla">
+          </app-input-text>
+
+          <!-- PERÍMETRO ABDOMINAL -->
+
+          <app-input-text
+            label="Perímetro abdominal"
+            suffix="cm"
+            type="number"
+            size="md"
+            [step]="0.1"
+            [min]="0"
+            [allowNegative]="false"
+            [persistentColor]="true"
+            [color]="colorPerimetroAbdominal()"
+            [textColor]="colorPerimetroAbdominal()"
+            formControlName="perimetro_abdominal">
+          </app-input-text>
+
+          <!-- IMC -->
+
+          <div class="evaluacion__imc">
+
+            <app-input-text
+              label="IMC"
+              suffix="kg/m²"
+              size="md"
+              [readonly]="true"
+              [persistentColor]="true"
+              [color]="colorImc()"
+              [textColor]="colorImc()"
+              [value]="imc()">
+            </app-input-text>
+
+            @if (descripcionImc()) {
+
+              <div
+                [class]="
+                  'evaluacion__imc-descripcion evaluacion__imc--'
+                  + colorImc()
+                ">
+
+                {{ descripcionImc() }}
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+      </app-fieldset>
+
+
+
+    </div>
+
+    <!-- COLUMNA DERECHA -->
+
+    <div class="evaluacion__columna">
+
+      <!-- EXAMEN REGIONAL -->
+
+      <app-fieldset
+        titulo="Examen regional"
+        icono="fa-solid fa-clipboard-check"
+        color="primary"
+        size="sm"
+        variant="outline">
+
+        <div class="examen-regional">
+
+          <!-- MODALIDAD DE REGISTRO -->
+
+          <div class="examen-regional__modalidad">
+
+            <app-label texto="Modalidad de registro">
+            </app-label>
+
+            <div class="examen-regional__modalidad-opciones">
+
+              <app-radio
+                label="Estructurado"
+                name="modo-examen-regional"
+                value="estructurado"
+                variant="underline"
+                color="primary"
+                size="sm"
+                [checked]="modoExamenRegional() === 'estructurado'"
+                (valueChange)="seleccionarModo('estructurado')">
+              </app-radio>
+
+              <app-radio
+                label="Texto libre"
+                name="modo-examen-regional"
+                value="texto"
+                variant="underline"
+                color="primary"
+                size="sm"
+                [checked]="modoExamenRegional() === 'texto'"
+                (valueChange)="seleccionarModo('texto')">
+              </app-radio>
+
+            </div>
+
+          </div>
+
+          @if (modoExamenRegional() === 'estructurado') {
+
+            <!-- SELECCIÓN GENERAL -->
+
+            <div class="examen-regional__acciones">
+
+              <div class="examen-regional__acciones-label">
+                Selección general
+              </div>
+
+              <div class="examen-regional__acciones-opciones">
+
+                @for (estado of estadosExamen; track estado.value) {
+
+                  <app-check
+                    label="Todos"
+                    size="xs"
+                    font_size="xs"
+                    [color]="estado.color"
+                    [checked]="todosExamenesSeleccionados(estado.value)"
+                    (checkedChange)="seleccionGeneral(estado.value, $event)">
+                  </app-check>
+
+                }
+
+              </div>
+
+            </div>
+
+            <!-- LISTADO DE EXÁMENES -->
+
+            <div class="examen-regional__listado">
+
+              @for (examen of examenesRegionales; track examen.id) {
+
+                <div class="examen-regional__fila">
+
+                  <!-- IDENTIFICACIÓN -->
+
+                  <div class="examen-regional__identificacion">
+
+                    <div class="examen-regional__icono">
+
+                      <i
+                        [class]="examen.icon"
+                        aria-hidden="true">
+                      </i>
+
+                    </div>
+
+                    <app-label [texto]="examen.label">
+                    </app-label>
+
+                  </div>
+
+                  <!-- ESTADOS -->
+
+                  <div
+                    class="examen-regional__opciones"
+                    role="radiogroup"
+                    [attr.aria-label]="examen.label">
+
+                    @for (estado of estadosExamen; track estado.value) {
+
+                      <app-radio
+                        variant="segmented"
+                        size="sm"
+                        [label]="estado.label"
+                        [name]="'examen-' + examen.id"
+                        [value]="estado.value"
+                        [color]="estado.color"
+                        [checked]="examen.control.value === estado.value"
+                        (valueChange)="seleccionarEstado(
+                          examen.control,
+                          estado.value
+                        )">
+                      </app-radio>
+
+                    }
+
+                  </div>
+
+                  <!-- OBSERVACIÓN CONDICIONAL -->
+
+                  @if ( examen.control.value === 'patologico' || examen.control.value === 'no_evaluado') {
+
+                    <div class="examen-regional__observacion">
+
+                      <i
+                        class="fa-solid fa-turn-up"
+                        aria-hidden="true">
+                      </i>
+
+                      <app-input-text
+                        [placeholder]="examen.control.value === 'patologico' ? 'Describa el hallazgo patológico...': 'Indique el motivo por el cual no fue evaluado...'"
+                        size="sm"
+                        [color]="examen.control.value === 'patologico' ? 'danger' : 'secondary'"
+                        [persistentColor]="false"
+                        [showLabel]="false"
+                        [required]="true"
+                        [formControl]="examen.observacion">
+                      </app-input-text>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <!-- EXAMEN REGIONAL EN TEXTO LIBRE -->
+
+            <app-text-area
+              placeholder="Describa los hallazgos del examen regional..."
+              ariaLabel="Examen regional"
+              size="md"
+              [rows]="15"
+              [required]="true"
+              [showLabel]="false"
+              formControlName="examen_regional_texto">
+            </app-text-area>
+
+          }
+
+        </div>
+
+      </app-fieldset>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER INDEPENDIENTE -->
+
+  <div class="evaluacion__footer sticky-bottom d-flex justify-content-end">
+
+    <app-button
+      action="save"
+      size="sm"
+      [loading]="guardando()"
+      [disabled]="!puedeGuardar() || guardando()"
+      (clicked)="guardar()">
+    </app-button>
+
+  </div>
+
+</div>
+
+<!-- ALERTAS REUTILIZABLES -->
+
+<app-alert-dialog></app-alert-dialog>

@@ -131,10 +131,66 @@
   gap: .25rem;
 }
 
+// ==========================================
+// SELECCIÓN GENERAL
+// ==========================================
+
 .funciones-biologicas__acciones {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: minmax(120px, 27%) minmax(0, 1fr);
   align-items: center;
+
+  gap: .75rem;
+  min-width: 0;
+
+  padding: .25rem 0;
+}
+
+.funciones-biologicas__acciones-label {
+  color: var(--palette-gray-500, #84909c);
+  font-size: .7rem;
+  font-weight: 400;
+}
+
+.funciones-biologicas__acciones-opciones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  min-width: 0;
+
+  padding: 3px;
+  gap: 3px;
+
+  border: 1px solid transparent;
+}
+
+.funciones-biologicas__accion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  app-check {
+    display: inline-flex;
+
+    ::ng-deep .app-check {
+      margin: 0;
+      padding: 0;
+      gap: .35rem;
+      justify-content: center;
+
+      .form-check-input {
+        float: none;
+        margin: 0;
+      }
+
+      .form-check-label {
+        color: var(--palette-gray-600, #64707c);
+        font-weight: 400;
+      }
+    }
+  }
 }
 
 // ==========================================
@@ -245,6 +301,14 @@
   .funcion-biologica__opciones {
     .funcion-biologica__opcion-completa { display: none; }
     .funcion-biologica__opcion-corta { display: block; }
+  }
+  .funciones-biologicas__acciones {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+  }
+
+  .funciones-biologicas__acciones-label {
+    text-align: center;
   }
 
 }

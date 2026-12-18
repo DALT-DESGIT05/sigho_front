@@ -12,6 +12,7 @@ export interface PatientSummaryData {
   nombre_titular?: string | null;
   titular?: string | null;
   es_titular?: boolean | null;
+  parentesco?: string | null;
   telefono?: string | null;
   celular?: string | null;
   email?: string | null;
@@ -26,6 +27,7 @@ export interface PatientSummaryData {
   plan?: string | null;
   upss_atencion?: string | null;
   unidad?: string | null;
+
 }
 
 @Component({
@@ -106,8 +108,23 @@ export class PatientSummaryComponent {
 
   // CONDICIÓN DE TITULAR
   readonly isHolder = computed(() =>
-    this.patient().es_titular === true
+      this.patient().es_titular === true
+    );
+
+    // DESCRIPCIÓN DEL PARENTESCO
+  readonly relationship = computed(() => {
+    if (this.isHolder()) {
+      return 'TITULAR';
+    }
+
+    return this.patient().parentesco?.trim().toUpperCase() || null;
+  });
+
+
+  readonly relationshipColor = computed(() =>
+    this.isHolder() ? 'info' : 'warning'
   );
+
 
   readonly phone = computed(() =>
     this.value(

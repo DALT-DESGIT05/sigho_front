@@ -45,21 +45,24 @@
                 </span>
               }
 
-              <!-- TITULAR: VARIANTE COMPACTA -->
-              @if (variant() === 'compact' && isHolder()) {
+             <!-- PARENTESCO: VARIANTE COMPACTA -->
+              @if (variant() === 'compact' && relationship()) {
                 <span
-                  class="patient-summary__badge patient-summary__badge--holder">
+                  class="patient-summary__badge"
+                  [class.patient-summary__badge--holder]="isHolder()"
+                  [class.patient-summary__badge--warning]="!isHolder()">
 
                   <i
-                    class="fa-solid fa-user-check"
+                    class="fa-solid"
+                    [class.fa-user-check]="isHolder()"
+                    [class.fa-users]="!isHolder()"
                     aria-hidden="true">
                   </i>
 
-                  TITULAR
+                  {{ relationship() }}
 
                 </span>
               }
-
               <!-- CONDICIÓN ESPECIAL -->
               @if (showSpecialCondition() && patient().condicion_especial) {
                 <span

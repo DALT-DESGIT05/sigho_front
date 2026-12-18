@@ -279,6 +279,7 @@ export class AdicionalPageComponent implements OnInit {
       sexo: paciente.sexo,
       historia: historia,
       es_titular: paciente.es_titular === true,
+      parentesco: paciente.parentesco,
       titular: paciente.es_titular === true ? null : nombreTitular || null,
       telefono: paciente.telefono,
       email: paciente.correo,

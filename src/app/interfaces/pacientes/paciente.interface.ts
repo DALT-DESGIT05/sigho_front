@@ -140,4 +140,5 @@ export interface PacienteFicha extends PacienteListado {
   titular_apellido_paterno: string | null;
   titular_apellido_materno: string | null;
   titular_cod_grado: string | null;
+  parentesco: string | null;
 }

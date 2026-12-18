@@ -286,7 +286,7 @@ export class TabInterconsultaComponent {
       const espTyped = esp as {
         id_upss?: number | string | null;
         requiere_pediatria?: boolean;
-        requiere_femenino?: boolean;
+        sexo_permitido?: string | null;
       };
       const coincideUpss = upssId === null || espTyped.id_upss === undefined || espTyped.id_upss === null || Number(espTyped.id_upss) === upssId;
       if (esp.area_id !== areaId || !coincideUpss) {
@@ -298,7 +298,7 @@ export class TabInterconsultaComponent {
           return false;
         }
         const esFemenino = sexo === 'F' || sexo.startsWith('FEM');
-        if (espTyped.requiere_femenino && !esFemenino) {
+        if (espTyped.sexo_permitido === 'F' && !esFemenino) {
           return false;
         }
       }

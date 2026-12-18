@@ -48,6 +48,7 @@ export interface GuardarHospitalizacionPayload {
   prioridad_id: number;
   diagnostico_ids: number[];
   motivo_id: number;
+  tipo_hosp?: string | null;
   tipo_estancia_id: number | null;
   servicio_destino_id: number | null;
   estado_clinico: string | null;
@@ -139,7 +140,7 @@ export class TabHospitalizacionComponent {
 
     return (
       (this.prioridad_id() ?? null) !== (orden.prioridad_id ?? null) ||
-      (this.tipo_estancia_id() ?? null) !== (orden.tipo_estancia_id ?? null) ||
+      (this.tipo_hosp() ?? null) !== ((orden as { tipo_hosp?: string | null }).tipo_hosp ?? null) ||
       (this.servicio_destino_id() ?? null) !== (orden.servicio_destino_id ?? null) ||
       (this.motivo_hospitalizacion_id() ?? null) !== orden.motivo_id ||
       (this.estado_clinico_hospitalizacion() ?? null) !== (orden.estado_clinico ?? null) ||
@@ -157,9 +158,7 @@ export class TabHospitalizacionComponent {
   );
 
   readonly nombre_tipo_estancia_actual = computed<string>(
-    () =>
-      this.tipos_estancia_opciones().find((t) => t.tipo_estancia_id === this.tipo_estancia_id())
-        ?.nombre ?? '-',
+    () => this.tipo_hosp() ?? '-',
   );
 
   readonly nombre_prioridad_actual = computed<string>(
@@ -190,6 +189,11 @@ export class TabHospitalizacionComponent {
     if (val === 0) return 'No';
     return '-';
   });
+
+  readonly tipos_hosp_opciones = [
+    { valor: 'Sala Observación', nombre: 'Sala Observación' },
+    { valor: 'Hospitalización Piso', nombre: 'Hospitalización Piso' },
+  ] as const;
 
   readonly tipos_estancia_opciones = computed<readonly TipoEstanciaHospitalizacion[]>(() =>
     this.tipos_estancia(),
@@ -227,6 +231,7 @@ export class TabHospitalizacionComponent {
     { value: 0, label: 'No' },
   ];
 
+  readonly tipo_hosp = signal<string | null>(null);
   readonly tipo_estancia_id = signal<number | null>(null);
   readonly prioridad_id = signal<number | null>(null);
   readonly servicio_destino_id = signal<number | null>(null);
@@ -239,6 +244,20 @@ export class TabHospitalizacionComponent {
   readonly diagnostico_selector_id = signal<number | null>(null);
   readonly motivo_hospitalizacion_id = signal<number | null>(null);
   readonly observacion_hospitalizacion = signal('');
+
+  seleccionar_tipo_hosp(valor: string): void {
+    if (this.formulario_bloqueado()) {
+      return;
+    }
+    this.tipo_hosp.set(valor);
+    const actual = this.servicio_destino_id();
+    if (actual !== null) {
+      const sigueValido = this.serviciosDestinoOptions().some((o) => o.value === actual);
+      if (!sigueValido) {
+        this.servicio_destino_id.set(null);
+      }
+    }
+  }
 
   seleccionar_tipo_estancia(id: number): void {
     this.tipo_estancia_id.set(id);
@@ -341,8 +360,19 @@ export class TabHospitalizacionComponent {
 
   readonly serviciosDestinoOptions = computed<SelectOption[]>(() => {
     const tipoId = this.tipo_estancia_id();
+    const tipoHosp = this.tipo_hosp();
     return this.servicios_destino()
-      .filter((s) => tipoId === null || s.tipo_estancia_id == null || s.tipo_estancia_id === tipoId)
+      .filter((s) => {
+        const coincideEstancia = tipoId === null || s.tipo_estancia_id == null || s.tipo_estancia_id === tipoId;
+        if (!coincideEstancia) {
+          return false;
+        }
+        const sTyped = s as { tipo_hosp?: string | null };
+        if (tipoHosp && sTyped.tipo_hosp) {
+          return sTyped.tipo_hosp === tipoHosp;
+        }
+        return true;
+      })
       .map((s) => ({
         value: s.servicio_id,
         label: s.nombre,
@@ -520,10 +550,9 @@ export class TabHospitalizacionComponent {
       diagnostico_ids.length === 0 ||
       prioridad_id === null ||
       motivo_id === null ||
-      tipo_estancia_id === null ||
+      this.tipo_hosp() === null ||
       servicio_destino_id === null ||
       estado_clinico === null ||
-      tipo_dieta_id === null ||
       ind_aislamiento === null ||
       !observacion
     ) {
@@ -535,6 +564,7 @@ export class TabHospitalizacionComponent {
       prioridad_id,
       diagnostico_ids,
       motivo_id,
+      tipo_hosp: this.tipo_hosp(),
       tipo_estancia_id,
       servicio_destino_id,
       estado_clinico,
@@ -576,10 +606,9 @@ export class TabHospitalizacionComponent {
     return this.diagnosticos_hospitalizacion_ids().length > 0
       && this.prioridad_id() !== null
       && this.motivo_hospitalizacion_id() !== null
-      && this.tipo_estancia_id() !== null
+      && this.tipo_hosp() !== null
       && this.servicio_destino_id() !== null
       && this.estado_clinico_hospitalizacion() !== null
-      && this.dieta_hospitalizacion() !== null
       && this.aislamiento_hospitalizacion() !== null
       && !!this.observacion_hospitalizacion().trim();
   }

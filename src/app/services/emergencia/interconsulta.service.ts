@@ -45,6 +45,20 @@ export class InterconsultaService {
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
 
+  aprobar_interconsulta(
+    atencion_id: number,
+    interconsulta_id: number,
+    mostrar_loading = false,
+  ): Observable<ResponseInteface<InterconsultaContexto>> {
+    return this.httpClient
+      .post<ResponseInteface<InterconsultaContexto>>(
+        `${this.baseUrl}v1/emergencia/interconsulta/aprobar`,
+        { atencion_id, interconsulta_id },
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
   eliminar_interconsulta(
     atencion_id: number,
     interconsulta_id: number,

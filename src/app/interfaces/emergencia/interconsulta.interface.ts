@@ -18,7 +18,7 @@ export interface EspecialidadInterconsulta {
 }
 
 export interface PersonalInterconsulta {
-  programacion_personal_id: number;
+  programacion_personal_id: number | null;
   especialidad_id: number;
   especialidad: string;
   nombre_completo: string;
@@ -36,14 +36,19 @@ export interface OrdenInterconsulta {
   diagnostico_id: number;
   diagnostico_codigo: string;
   diagnostico_nombre: string;
+  diagnostico_clasif?: string | null;
   especialidad_id: number;
   especialidad_nombre: string;
   area_id: number;
   area_nombre: string;
-  programacion_personal_id: number;
+  upss_nombre?: string | null;
+  programacion_personal_id: number | null;
   personal_nombre: string;
   que_solicita: string;
   observaciones: string | null;
+  solicita_examen?: string | null;
+  modalidad_atencion?: string | null;
+  lugar_evaluacion?: string | null;
   estado_codigo: string;
   estado_nombre: string;
   fecha_hora_orden: string;
@@ -64,7 +69,10 @@ export interface GuardarInterconsultaRequest {
   diagnostico_id: number;
   especialidad_id: number;
   area_id: number;
-  programacion_personal_id: number;
+  programacion_personal_id: number | null;
   que_solicita: string;
   observaciones: string;
+  modalidad_atencion?: string;
+  lugar_evaluacion?: string;
+  solicita_examen?: string;
 }

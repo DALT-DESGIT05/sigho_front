@@ -39,12 +39,15 @@
     #modalInterconsulta
     title="Registrar Interconsulta"
     icon="fa-solid fa-user-doctor"
-    size="lg"
+    size="xl"
     dialogClass="interconsulta-modal"
     [showFooter]="true"
     [footerEstandar]="true"
   >
     <div class="interconsultation-form">
+    <div class="mb-2">
+      <app-emergency-patient-card [paciente]="detalle().paciente" [detalle]="detalle()" />
+    </div>
     <fieldset class="interconsultation-section">
       <legend>Destino de la Interconsulta</legend>
       <div class="interconsultation-destination-grid">
@@ -142,10 +145,9 @@
       />
     </fieldset>
 
-    <div class="interconsultation-options-grid">
       <fieldset class="interconsultation-section">
         <legend>Solicita Examen de</legend>
-        <div class="interconsultation-choices">
+        <div class="interconsultation-choices interconsultation-choices--three-columns mb-2">
           @for (solicita of solicitas; track solicita.id) {
             <label
               class="interconsultation-choice"
@@ -165,45 +167,77 @@
             </label>
           }
         </div>
+        <div class="interconsultation-field">
+          <app-input-text
+            label="Qué se solicita"
+            [requerido]="true"
+            placeholder="Describa el motivo de la interconsulta..."
+            size="sm"
+            [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
+            [value]="que_solicita_interconsulta()"
+            (valueChange)="actualizar_que_solicita($event)"
+          />
+        </div>
       </fieldset>
 
       <fieldset class="interconsultation-section">
-        <legend>Clase de Consulta</legend>
-        <div class="interconsultation-choices interconsultation-choices--two-columns">
-          @for (clase of clases; track clase.id) {
+        <legend>Prioridad <span class="text-danger">*</span></legend>
+        <div class="interconsultation-choices interconsultation-choices--single-row">
+          @for (prioridad of prioridades_orden(); track prioridad.prioridad_id) {
             <label
               class="interconsultation-choice"
-              [class.interconsultation-choice--selected]="clase_seleccionada() === clase.nombre"
+              [class.interconsultation-choice--selected]="prioridad_interconsulta_id() === prioridad.prioridad_id"
+              [class.interconsultation-choice--danger]="prioridad.nombre.toLowerCase().includes('muy urgente')"
+              [class.interconsultation-choice--orange]="prioridad.nombre.toLowerCase().includes('urgente') && !prioridad.nombre.toLowerCase().includes('muy')"
+              [class.interconsultation-choice--primary]="prioridad.nombre.toLowerCase().includes('prioritaria')"
+              [class.interconsultation-choice--success]="prioridad.nombre.toLowerCase().includes('programada')"
             >
               <input
                 type="checkbox"
                 class="form-check-input"
-                [checked]="clase_seleccionada() === clase.nombre"
+                [checked]="prioridad_interconsulta_id() === prioridad.prioridad_id"
                 [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
-                (change)="seleccionar_clase(clase.nombre)"
+                (change)="prioridad_interconsulta_id.set(prioridad.prioridad_id)"
               />
-              <span>{{ clase.nombre }}</span>
+              <span>{{ prioridad.nombre }}</span>
               <i class="fa fa-check" aria-hidden="true"></i>
             </label>
           }
         </div>
       </fieldset>
+
+    <div class="interconsultation-options-grid">
+      <fieldset class="interconsultation-section">
+        <legend>Modalidad de Atención <span class="text-danger">*</span></legend>
+        <app-select
+          placeholder="-- Seleccione modalidad --"
+          [requerido]="true"
+          [options]="modalidadesAtencionOptions"
+          [showEmptyOption]="false"
+          size="sm"
+          [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
+          [selectedValue]="modalidad_atencion_seleccionada()"
+          (selectedValueChange)="actualizar_modalidad_atencion($event)"
+        />
+      </fieldset>
+
+      <fieldset class="interconsultation-section">
+        <legend>Lugar de Evaluación <span class="text-danger">*</span></legend>
+        <app-select
+          placeholder="-- Seleccione lugar --"
+          [requerido]="true"
+          [options]="lugaresEvaluacionOptions"
+          [showEmptyOption]="false"
+          size="sm"
+          [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
+          [selectedValue]="lugar_evaluacion_seleccionado()"
+          (selectedValueChange)="actualizar_lugar_evaluacion($event)"
+        />
+      </fieldset>
     </div>
 
     <fieldset class="interconsultation-section">
         <legend>Información Clínica</legend>
-      <div class="interconsultation-field mb-3">
-        <app-input-text
-          label="Qué se solicita"
-          [requerido]="true"
-          size="sm"
-          [maxlength]="500"
-          placeholder="Describa el motivo de la interconsulta..."
-          [value]="que_solicita_interconsulta()"
-          [disabled]="!detalle().fecha_hora_llamada_med || guardando_interconsulta()"
-          (valueChange)="actualizar_que_solicita($event)"
-        />
-      </div>
       <div class="interconsultation-field">
         <app-input-text
           label="Observaciones"
@@ -236,7 +270,9 @@
           diagnostico_interconsulta_id() === null ||
           area_interconsulta_id() === null ||
           especialidad_interconsulta_id() === null ||
-          programacion_personal_interconsulta_id() === null ||
+          prioridad_interconsulta_id() === null ||
+          !modalidad_atencion_seleccionada() ||
+          !lugar_evaluacion_seleccionado() ||
           !que_solicita_interconsulta().trim()
         "
         (clicked)="guardar()"
@@ -244,11 +280,25 @@
     </div>
   </app-modal>
 
+  <ng-template #nroSolicitudTpl let-fila>
+    <span class="fw-bold" style="color: var(--palette-primary-text);">
+      {{ (fila.interconsulta_id ?? fila.orden_id) ? 'INT-' + (fila.interconsulta_id ?? fila.orden_id).toString().padStart(6, '0') : '-' }}
+    </span>
+  </ng-template>
+
   <ng-template #especialidadTpl let-fila>
     <span class="interconsultation-specialty-name">{{ fila.especialidad_nombre }}</span>
     <span class="interconsultation-doctor">
       {{ formatear_nombre_medico(fila.personal_nombre) }}
     </span>
+  </ng-template>
+
+  <ng-template #prioridadTpl let-fila>
+    <app-badge
+      size="xs"
+      [texto]="fila.prioridad_nombre || '-'"
+      [clases]="prioridad_badge_class(fila.prioridad_nombre)"
+    />
   </ng-template>
 
   <ng-template #estadoTpl let-fila>
@@ -261,6 +311,14 @@
 
   <ng-template #accionesTpl let-fila>
     <div class="d-flex justify-content-center gap-2">
+      <app-button
+        icon="fa-solid fa-eye"
+        color="info"
+        size="sm"
+        [soloIcono]="true"
+        title="Ver detalle de interconsulta"
+        (clicked)="ver_detalle_interconsulta(fila)"
+      />
       <app-button
         action="delete"
         size="sm"
@@ -279,3 +337,170 @@
     </div>
   </ng-template>
 </div>
+
+<app-modal
+  #modalConfirmacionInterconsulta
+  titulo="Resumen de Orden de Interconsulta"
+  icon="fa-solid fa-clipboard-check"
+  size="xl"
+  [showFooter]="true"
+  [footerEstandar]="true"
+>
+  <div class="mb-2">
+    <app-emergency-patient-card [paciente]="detalle().paciente" [detalle]="detalle()" />
+  </div>
+  <app-card-general title="Detalle Interconsulta" [showHeader]="true">
+    <div class="nutricion-preview-table">
+    <div class="nutricion-preview-row nutricion-preview-row--three">
+      <div class="nutricion-preview-label">N° Solicitud</div>
+      <div class="nutricion-preview-value fw-bold" style="color: var(--palette-primary-text);">Por asignar</div>
+      <div class="nutricion-preview-label">Fecha y Hora</div>
+      <div class="nutricion-preview-value">Actual</div>
+      <div class="nutricion-preview-label">Estado</div>
+      <div class="nutricion-preview-value">
+        <app-badge
+          size="xs"
+          texto="Por Revisar"
+          [clases]="estado_badge_class('Por Revisar')"
+        />
+      </div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Destino</div>
+      <div class="nutricion-preview-value">
+        {{ resumen_preview().upss }} -> {{ resumen_preview().area }} -> {{ resumen_preview().especialidad }}
+      </div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Médico Tratante - Dest</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().medico }}</div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Qué se Solicita</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().que_solicita }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Especialidad</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().especialidad }}</div>
+      <div class="nutricion-preview-label">Área</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().area }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Modalidad de Atención</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().modalidad_atencion }}</div>
+      <div class="nutricion-preview-label">Lugar de Evaluación</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().lugar_evaluacion }}</div>
+    </div>
+    <div class="nutricion-preview-row">
+      <div class="nutricion-preview-label">Solicita Examen de</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().solicita_examen }}</div>
+      <div class="nutricion-preview-label">Prioridad</div>
+      <div class="nutricion-preview-value">
+        <app-badge
+          size="xs"
+          [texto]="resumen_preview().prioridad"
+          [clases]="prioridad_badge_class(resumen_preview().prioridad)"
+        />
+      </div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Diagnóstico Relacionado</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().diagnostico }}</div>
+    </div>
+    <div class="nutricion-preview-row nutricion-preview-row--full">
+      <div class="nutricion-preview-label">Observaciones</div>
+      <div class="nutricion-preview-value">{{ resumen_preview().observaciones }}</div>
+    </div>
+  </div>
+  </app-card-general>
+  <div modal-footer class="d-flex justify-content-between align-items-center w-100">
+    <app-button texto="Editar" icon="fa-solid fa-pen" color="warning" size="sm" (clicked)="cerrar_confirmacion_interconsulta()" />
+    <app-button texto="Confirmar" action="save" color="primary" size="sm" [disabled]="guardando_interconsulta()" (clicked)="confirmar_guardar_interconsulta()" />
+  </div>
+</app-modal>
+
+<app-modal
+  #modalDetalleInterconsulta
+  titulo="Detalle de Orden de Interconsulta"
+  icon="fa-solid fa-eye"
+  size="xl"
+  [showFooter]="true"
+  [footerEstandar]="true"
+>
+  @if (detalleSeleccionado(); as item) {
+    <div class="mb-2">
+      <app-emergency-patient-card [paciente]="detalle().paciente" [detalle]="detalle()" />
+    </div>
+    <app-card-general title="Detalle Interconsulta" [showHeader]="true">
+      <div class="nutricion-preview-table">
+      <div class="nutricion-preview-row nutricion-preview-row--three">
+        <div class="nutricion-preview-label">N° Solicitud</div>
+        <div class="nutricion-preview-value fw-bold" style="color: var(--palette-primary-text);">INT-{{ item.orden_id.toString().padStart(6, '0') }}</div>
+        <div class="nutricion-preview-label">Fecha y Hora</div>
+        <div class="nutricion-preview-value">{{ item.fecha_hora_orden || '-' }}</div>
+        <div class="nutricion-preview-label">Estado</div>
+        <div class="nutricion-preview-value">
+          <app-badge
+            size="xs"
+            [texto]="item.estado_nombre || '-'"
+            [clases]="estado_badge_class(item.estado_nombre)"
+          />
+        </div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Destino</div>
+        <div class="nutricion-preview-value">
+          {{ item.upss_nombre || '-' }} -> {{ item.area_nombre || '-' }} -> {{ item.especialidad_nombre || '-' }}
+        </div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Médico Tratante - Dest</div>
+        <div class="nutricion-preview-value">{{ item.personal_nombre ? formatear_nombre_medico(item.personal_nombre) : '-' }}</div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Qué se Solicita</div>
+        <div class="nutricion-preview-value">{{ item.que_solicita || '-' }}</div>
+      </div>
+      <div class="nutricion-preview-row">
+        <div class="nutricion-preview-label">Especialidad</div>
+        <div class="nutricion-preview-value">{{ item.especialidad_nombre || '-' }}</div>
+        <div class="nutricion-preview-label">Área</div>
+        <div class="nutricion-preview-value">{{ item.area_nombre || '-' }}</div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Prioridad</div>
+        <div class="nutricion-preview-value">
+          <app-badge
+            size="xs"
+            [texto]="item.prioridad_nombre || '-'"
+            [clases]="prioridad_badge_class(item.prioridad_nombre)"
+          />
+        </div>
+      </div>
+      <div class="nutricion-preview-row">
+        <div class="nutricion-preview-label">Modalidad de Atención</div>
+        <div class="nutricion-preview-value">{{ item.modalidad_atencion || '-' }}</div>
+        <div class="nutricion-preview-label">Lugar de Evaluación</div>
+        <div class="nutricion-preview-value">{{ item.lugar_evaluacion || '-' }}</div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Solicita Examen de</div>
+        <div class="nutricion-preview-value">{{ item.solicita_examen || '-' }}</div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Diagnóstico Relacionado</div>
+        <div class="nutricion-preview-value">
+          @if (item.diagnostico_clasif) { {{ item.diagnostico_clasif }} - }{{ item.diagnostico_codigo }} - {{ item.diagnostico_nombre }}
+        </div>
+      </div>
+      <div class="nutricion-preview-row nutricion-preview-row--full">
+        <div class="nutricion-preview-label">Observaciones</div>
+        <div class="nutricion-preview-value">{{ item.observaciones || 'Sin observaciones' }}</div>
+      </div>
+    </div>
+    </app-card-general>
+  }
+  <div modal-footer class="d-flex justify-content-end w-100">
+    <app-button texto="Cerrar" action="close" color="danger" size="sm" (clicked)="cerrar_detalle_interconsulta()" />
+  </div>
+</app-modal>

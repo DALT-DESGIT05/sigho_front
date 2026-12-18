@@ -114,3 +114,27 @@ export interface PublicacionProgramacionMedico {
   horario: string;
   publicado: number;
 }
+
+/** Programaciones médicas del día por IPRESS de ejecución y especialidad. */
+export interface ProgramacionMedicoDia {
+  codigo_programacion_medico: number;
+  codigo_horario: number;
+  fecha: string;
+  hora_inicio: string;
+  hora_fin: string | null;
+  turno: string | null;
+  intervalo: number | null;
+  cantidad_cupos: number | null;
+  cantidad_reservados: number;
+  cantidad_adicionales_reservados: number;
+  cantidad_cupos_adicionales: number | null;
+  publicado: number;
+  ipress_ejecucion: number | null;
+  codigo_persona: number;
+  codigo_especialidad: number;
+  nombres: string;
+  apellido_paterno: string;
+  apellido_materno: string | null;
+  sexo: string | null;
+  atenciones: AtencionProgramacionMedico[];
+}

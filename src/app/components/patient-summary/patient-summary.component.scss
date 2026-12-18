@@ -82,7 +82,7 @@
   color: var(--palette-primary-fap-text);
   font-size: 1.15rem;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 /* HISTORIA CLÃNICA */
@@ -262,6 +262,14 @@
   white-space: nowrap;
 }
 
+/* HISTORIA CLÍNICA */
+
+.patient-summary__badge--primary {
+  background: var(--palette-primary-100);
+  border-color: var(--palette-primary-200);
+  color: var(--palette-primary-text);
+}
+
 /* ACTIVO / EN ACTIVIDAD / DEFENSOR DE LA PATRIA */
 
 .patient-summary__badge--success {
@@ -297,11 +305,10 @@
 /* TITULAR */
 
 .patient-summary__badge--holder {
-  background: var(--palette-primary-100);
-  border-color: var(--palette-primary-fap-200);
-  color: var(--palette-primary-fap-text);
+  background: var(--palette-info-100);
+  border-color: var(--palette-info-200);
+  color: var(--palette-info-text);
 }
-
 /* =========================================
    RESPONSIVE - VARIANTE ORIGINAL
 ========================================= */
@@ -577,6 +584,14 @@
     grid-column: 3;
   }
 
+  .patient-summary__item--insurance,
+  .patient-summary__item--plan,
+  .patient-summary__item--upss,
+  .patient-summary__item--payment,
+  .patient-summary__item--unidad {
+    grid-column: 3;
+  }
+
   /* VALORES EDITABLES */
 
   .patient-summary__value-with-action {
@@ -609,7 +624,8 @@
       .patient-summary__item--insurance,
       .patient-summary__item--plan,
       .patient-summary__item--upss,
-      .patient-summary__item--payment
+      .patient-summary__item--payment,
+      .patient-summary__item--unidad
     )
   ) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -659,6 +675,14 @@
       font-size: 0.75rem;
     }
 
+    .patient-summary__item--insurance,
+    .patient-summary__item--plan,
+    .patient-summary__item--upss,
+    .patient-summary__item--payment,
+    .patient-summary__item--unidad {
+      grid-column: 2;
+    }
+
   }
 
 }
@@ -677,7 +701,8 @@
         .patient-summary__item--insurance,
         .patient-summary__item--plan,
         .patient-summary__item--upss,
-        .patient-summary__item--payment
+        .patient-summary__item--payment,
+        .patient-summary__item--unidad
       )
     ) {
       grid-template-columns: minmax(0, 1fr);

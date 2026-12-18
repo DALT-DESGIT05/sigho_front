@@ -13,7 +13,8 @@ y `[modal-footer]` para el pie.
 
 `scrollable`, `showFooter` y `footerEstandar` valen `true` por defecto.
 Se puede pasar `false` para desactivar cada opción. Con `footerEstandar`, el pie ocupa todo el ancho:
-el elemento directo marcado `modal-footer-close` queda a la izquierda y los demás
+el elemento directo marcado `modal-footer-close` queda a la izquierda, también con
+`headerDestacado`, y los demás
 elementos a la derecha. Colocar Cerrar/Cancelar primero en el HTML mantiene el orden
 de tabulación. Las acciones y sus eventos siguen siendo responsabilidad del consumidor.
 En pantallas pequeñas el contenido puede pasar a otra línea sin cambiar ese orden.

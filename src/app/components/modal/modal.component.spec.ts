@@ -35,7 +35,7 @@ describe('ModalComponent', () => {
 @Component({
   imports: [ModalComponent],
   template: `
-    <app-modal #modal [showFooter]="true" [footerEstandar]="estandar()">
+    <app-modal #modal [showFooter]="true" [footerEstandar]="estandar()" [headerDestacado]="true">
       <div modal-footer>
         <button modal-footer-close>Cerrar</button>
         <span>Información</span>
@@ -82,6 +82,9 @@ describe('ModalComponent standard footer', () => {
     vista_modal!.detectChanges();
 
     expect(footer.classList.contains('app-modal__footer--estandar')).toBe(true);
+    expect(vista_modal!.rootNodes.some(
+      (node: Node) => node instanceof HTMLElement && node.classList.contains('app-modal__header--destacado')
+    )).toBe(true);
     expect(footer.querySelector('[modal-footer]')?.firstElementChild?.hasAttribute('modal-footer-close')).toBe(true);
     expect(footer.textContent).toContain('Información');
     expect(footer.textContent).toContain('Guardar');

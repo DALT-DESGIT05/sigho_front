@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environments';
-import { ActividadMedica,ActividadMedicaInternet, ActividadMedicaProgramacion} from '../../interfaces/consultorios/actividad-medica.interface';
+import { ActividadMedica,ActividadMedicaConsultaExterna,ActividadMedicaInternet, ActividadMedicaProgramacion} from '../../interfaces/consultorios/actividad-medica.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 
@@ -56,6 +56,26 @@ export class ActividadMedicaService {
       map(({ message, data }) => ({ message, data })),
       catchError((error) => {
         const data_error = { data: error.error, status: error.status };
+        return throwError(() => data_error);
+      })
+    );
+  }
+
+  /** Lista las actividades médicas para consulta externa. */
+  list_actmed_for_consulta_externa(mostrar_loading = false) {
+
+    const url = this.baseUrl + 'v1/consultorio/actividad_medica/list_actmed_for_consulta_externa';
+
+    return this.httpClient.get<ResponseInteface<Array<ActividadMedicaConsultaExterna>>>(url, {
+      context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
         return throwError(() => data_error);
       })
     );

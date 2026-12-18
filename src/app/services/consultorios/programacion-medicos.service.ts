@@ -5,7 +5,7 @@ import { catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
-import { StoreProgramacionMedico, ProgramacionMedicoMes,FiltrosProgramacionMedicoMes, ProgramacionMedicoInternet, FiltrosHorasProgramacionMedico, HorasProgramacionMedico, FiltrosProgramacionMedicoMesIpress, PublicacionProgramacionMedicoIpress, } from '../../interfaces/consultorios/programacion-medicos.interface';
+import { StoreProgramacionMedico, ProgramacionMedicoMes,FiltrosProgramacionMedicoMes, ProgramacionMedicoInternet, FiltrosHorasProgramacionMedico, HorasProgramacionMedico, FiltrosProgramacionMedicoMesIpress, PublicacionProgramacionMedicoIpress, ProgramacionMedicoDia, } from '../../interfaces/consultorios/programacion-medicos.interface';
 
 
 @Injectable({
@@ -194,6 +194,28 @@ export class ProgramacionMedicosService {
         return throwError(() => data_error);
       })
     );
+  }
+
+  list_prog_dia_by_ipress_especialidad( especialidad: number,mostrar_loading: boolean = false ) {
+
+    const url = this.baseUrl +'v1/consultorio/programacion_medicos/list_prog_dia_by_ipress_especialidad';
+    const params = new HttpParams().set('especialidad', especialidad);
+
+    return this.httpClient.get<ResponseInteface<Array<ProgramacionMedicoDia>>>(url, {
+        params,
+        context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading)
+      })
+      .pipe(
+        map(({ message, data }) => ({ message, data })),
+        catchError((error) => {
+          const data_error = {
+            data: error.error,
+            status: error.status
+          };
+
+          return throwError(() => data_error);
+        })
+      );
   }
 
 }

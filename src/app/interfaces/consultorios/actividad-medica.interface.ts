@@ -15,3 +15,4 @@ export interface ActividadMedicaProgramacion {
   nombre_actividad_medica: string;
   intervalo: number;
 }
+export type ActividadMedicaConsultaExterna = ActividadMedicaInternet;

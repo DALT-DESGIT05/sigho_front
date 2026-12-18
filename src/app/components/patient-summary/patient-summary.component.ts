@@ -25,6 +25,7 @@ export interface PatientSummaryData {
   tipo_asegurado?: string | null;
   plan?: string | null;
   upss_atencion?: string | null;
+  unidad?: string | null;
 }
 
 @Component({
@@ -57,6 +58,7 @@ export class PatientSummaryComponent {
   readonly showSituation = input(true);
   readonly showSpecialCondition = input(true);
   readonly showInsuranceType = input(false);
+  readonly showUnidad = input(false);
   readonly showPlan = input(false);
   readonly showUpss = input(false);
   readonly showDetailsButton = input(false);
@@ -120,9 +122,11 @@ export class PatientSummaryComponent {
 
     switch (situacion) {
       case 'EN RETIRO':
+      case 'INACTIVO':
         return 'danger';
 
       case 'EN ACTIVIDAD':
+      case 'ACTIVO':
         return 'success';
 
       default:

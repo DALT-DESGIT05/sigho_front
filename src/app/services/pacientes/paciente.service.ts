@@ -1,19 +1,22 @@
-import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import { MOSTRAR_LOADING } from '../../interceptors/loading.interceptor';
 import {
-  ActualizarContactoPacienteRequest,
-  ActualizarContactoPacienteResponse,
-  PacienteBusqueda,
-  RegistrarPacienteExtrafapRequest,
-  RegistrarPacienteExtrafapResponse,
-  RegistrarPacienteFapRequest,
-  RegistrarPacienteFapResponse,
-  RegistrarPacienteNnRequest,
-  RegistrarPacienteNnResponse,
-} from '../../interfaces/pacientes/paciente.interface';
+          ActualizarContactoPacienteRequest,
+          ActualizarContactoPacienteResponse,
+          PacienteBusqueda,
+          RegistrarPacienteExtrafapRequest,
+          RegistrarPacienteExtrafapResponse,
+          RegistrarPacienteFapRequest,
+          RegistrarPacienteFapResponse,
+          RegistrarPacienteNnRequest,
+          RegistrarPacienteNnResponse,
+          FiltrosPaciente,
+          PacienteListado,
+          PacienteFicha,
+        } from '../../interfaces/pacientes/paciente.interface';
 import { ResponseInteface } from '../../interfaces/response.interface';
 import { procesar_error } from '../../utils/http_error.util';
 import { PacienteCita } from '../../interfaces/pacientes/pacientes_cita.interface';
@@ -92,6 +95,70 @@ export class PacienteService {
 
         return throwError(() => data_error);
 
+      })
+    );
+  }
+
+  list_pacientes(filtros: FiltrosPaciente, mostrar_loading = false) {
+    const url = this.baseUrl + 'v1/pacientes/paciente/list_pacientes';
+
+    let params = new HttpParams();
+
+    if (filtros.nombres) {params = params.set('nombres', filtros.nombres);}
+    if (filtros.nro_documento) { params = params.set('nro_documento', filtros.nro_documento);}
+    if (filtros.nsa_parentesco) {params = params.set('nsa_parentesco', filtros.nsa_parentesco); }
+
+    return this.httpClient.get<ResponseInteface<Array<PacienteListado>>>(url, {
+      params,
+      context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
+  }
+
+  find_ficha_paciente(persona: number, mostrar_loading = false) {
+    const url = this.baseUrl + 'v1/pacientes/paciente/find_ficha_paciente';
+    const params = new HttpParams().set('persona', persona);
+
+    return this.httpClient.get<ResponseInteface<PacienteFicha | null>>(url, {
+      params,
+      context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+    }).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
+  }
+
+  update_contacto(request: ActualizarContactoPacienteRequest,mostrar_loading = false ) {
+    const url = this.baseUrl + 'v1/pacientes/paciente/update_contacto';
+    return this.httpClient.patch<ResponseInteface<ActualizarContactoPacienteResponse>>( url,request,
+      {
+        context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+      }
+    ).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
       })
     );
   }

@@ -26,76 +26,74 @@
       </div>
     }
 
-    <!-- DATOS DE IDENTIFICACIÓN -->
-    <div class="patient-summary__name">
+        <!-- DATOS DE IDENTIFICACIÓN -->
+          <div class="patient-summary__name">
 
-      @if (showLabel()) {
-        <span class="patient-summary__eyebrow">Paciente</span>
-      }
+            @if (showLabel()) {
+              <span class="patient-summary__eyebrow">Paciente</span>
+            }
 
-      <div class="patient-summary__identity-data">
+            <div class="patient-summary__identity-data">
 
-        <strong>{{ patientName() }}</strong>
+              <strong>{{ patientName() }}</strong>
 
-        <!-- HISTORIA CLÍNICA -->
-        @if (patient().historia) {
-          <span class="patient-summary__history">
-            HC {{ patient().historia }}
-          </span>
-        }
+              <!-- HISTORIA CLÍNICA -->
+              @if (patient().historia) {
+                <span
+                  class="patient-summary__badge patient-summary__badge--primary">
+                  HC: {{ patient().historia }}
+                </span>
+              }
 
-        <!-- SITUACIÓN DEL AFILIADO -->
-        @if (showSituation() && patient().situacion) {
-          <span
-            class="patient-summary__badge"
-            [class]="'patient-summary__badge--' + situationColor()">
+              <!-- TITULAR: VARIANTE COMPACTA -->
+              @if (variant() === 'compact' && isHolder()) {
+                <span
+                  class="patient-summary__badge patient-summary__badge--holder">
 
-            {{ patient().situacion }}
+                  <i
+                    class="fa-solid fa-user-check"
+                    aria-hidden="true">
+                  </i>
 
-          </span>
-        }
+                  TITULAR
 
-        <!-- CONDICIÓN ESPECIAL -->
-        @if (showSpecialCondition() && patient().condicion_especial) {
-          <span
-            class="patient-summary__badge"
-            [class]="'patient-summary__badge--' + specialConditionColor()">
+                </span>
+              }
 
-            {{ patient().condicion_especial }}
+              <!-- CONDICIÓN ESPECIAL -->
+              @if (showSpecialCondition() && patient().condicion_especial) {
+                <span
+                  class="patient-summary__badge"
+                  [class]="'patient-summary__badge--' + specialConditionColor()">
 
-          </span>
-        }
+                  {{ patient().condicion_especial }}
 
-        <!-- ESTADO: VARIANTE COMPACTA -->
-        @if (variant() === 'compact' && showStatus()) {
-          <span
-            class="patient-summary__badge"
-            [class]="'patient-summary__badge--' + statusColor()">
+                </span>
+              }
 
-            {{ value(patient().estado) }}
+              <!-- SITUACIÓN DEL AFILIADO -->
+              @if (showSituation() && patient().situacion) {
+                <span
+                  class="patient-summary__badge"
+                  [class]="'patient-summary__badge--' + situationColor()">
 
-          </span>
-        }
+                  {{ patient().situacion }}
 
-        <!-- TITULAR: VARIANTE COMPACTA -->
-        @if (variant() === 'compact' && isHolder()) {
-          <span
-            class="patient-summary__badge patient-summary__badge--holder">
+                </span>
+              }
 
-            <i
-              class="fa-solid fa-user-check"
-              aria-hidden="true">
-            </i>
+              <!-- ESTADO: VARIANTE COMPACTA -->
+              @if (variant() === 'compact' && showStatus()) {
+                <span
+                  class="patient-summary__badge"
+                  [class]="'patient-summary__badge--' + statusColor()">
 
-            Titular
+                  {{ value(patient().estado) }}
 
-          </span>
-        }
-
-           </div>
-
-    </div>
-
+                </span>
+              }
+            </div>
+          </div>
       <!-- BOTÓN VER DATOS: VARIANTE CARDS -->
         @if (variant() === 'cards' && showDetailsButton()) {
           <app-button
@@ -360,6 +358,23 @@
 
       </div>
     }
+
+    <!-- UNIDAD -->
+      @if (showUnidad()) {
+        <div
+          class="patient-summary__item
+                patient-summary__item--compact
+                patient-summary__item--unidad">
+
+          <dt>
+            <i class="fa-solid fa-building" aria-hidden="true"></i>
+            Unidad
+          </dt>
+
+          <dd>{{ value(patient().unidad) }}</dd>
+
+        </div>
+      }
 
     <!-- UPSS DE ATENCIÓN -->
     @if (showUpss()) {

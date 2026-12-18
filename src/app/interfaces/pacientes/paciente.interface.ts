@@ -97,3 +97,47 @@ export interface RegistrarPacienteFapResponse {
   grado_id: number;
   es_nn: false;
 }
+
+export interface FiltrosPaciente {
+  nombres?: string;
+  nro_documento?: string;
+  nsa_parentesco?: string;
+}
+
+export interface PacienteListado {
+  codigo_persona: number;
+  grado: string | null;
+  nombres: string;
+  apellido_paterno: string;
+  apellido_materno: string | null;
+  numero_documento: string | null;
+  tipo_documento: string;
+  codigo_afiliado: string | null;
+  nsa: string | null;
+  codigo_parentesco: string | null;
+  codigo_situacion: number | null;
+  codigo_tarifa_pago: number | null;
+  codigo_forma_pago: string | null;
+  tipo_persona: string | null;
+  tarifa_pago: string | null;
+  forma_pago: string | null;
+  situacion: string | null;
+}
+
+export interface PacienteFicha extends PacienteListado {
+  sexo_codigo: string | null;
+  sexo: string | null;
+  es_titular: boolean | null;
+  telefono: string | null;
+  correo: string | null;
+  fecha_nacimiento: string | null;
+  direccion: string | null;
+  edad: number | null;
+  indicador_discapacitado: boolean | null;
+  indicador_no_identificado: boolean | null;
+  unidad: string | null;
+  titular_nombres: string | null;
+  titular_apellido_paterno: string | null;
+  titular_apellido_materno: string | null;
+  titular_cod_grado: string | null;
+}

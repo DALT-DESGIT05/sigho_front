@@ -15,6 +15,7 @@ export class CitaService {
   private readonly baseUrl: string = environment.baseUrl;
   private readonly httpClient = inject(HttpClient);
 
+
   /** Lista las programaciones médicas publicadas para la reserva de citas por internet. */
   list_prog_by_medico(medico: number,ipress: number, actividad_medica: number,especialidad: number, mostrar_loading = false) {
 
@@ -148,6 +149,26 @@ export class CitaService {
       })
     );
 
+  }
+
+  store_cita_adicional(datos: StoreCita,mostrar_loading: boolean = false) {
+    const url = this.baseUrl + 'v1/citas/cita/store_cita_adicional';
+
+    return this.httpClient.post<ResponseInteface<number>>( url, datos,
+      {
+        context: new HttpContext().set(MOSTRAR_LOADING,mostrar_loading )
+      }
+    ).pipe(
+      map(({ message, data }) => ({ message, data })),
+      catchError((error) => {
+        const data_error = {
+          data: error.error,
+          status: error.status
+        };
+
+        return throwError(() => data_error);
+      })
+    );
   }
 
 }

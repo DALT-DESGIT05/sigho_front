@@ -1,7 +1,7 @@
 
-import { Component, signal,computed, viewChild } from '@angular/core';
+import { Component, signal,computed, viewChild, inject, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormControl, FormBuilder, Validators, FormGroup } from '@angular/forms';
-import { Observable, of } from 'rxjs';
+import { catchError, firstValueFrom, map, Observable, of } from 'rxjs';
 
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { AutoCompleteComponent } from '../../../../components/auto-complete/auto-complete.component';
@@ -12,42 +12,42 @@ import { ModalProgramacionAdicionalComponent, ProgramacionAdicional } from '../.
 import { ModalHorariosAdicionalComponent } from '../../components/adicional-page/modal-horarios-adicional/modal-horarios-adicional.component';
 import { Horario_grid_item } from '../../../../interfaces/citas/horario-grid.interface';
 import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
-import {
-  ContactoActualizado,
-  ModalActualizarContactoComponent,
-  TipoContacto,
-} from '../../../../components/modal-actualizar-contacto/modal-actualizar-contacto.component';
+import { ContactoActualizado, ModalActualizarContactoComponent, TipoContacto,} from '../../../../components/modal-actualizar-contacto/modal-actualizar-contacto.component';
+import { PacienteService } from '../../../../services/pacientes/paciente.service';
+import { FiltrosPaciente, PacienteFicha, PacienteListado } from '../../../../interfaces/pacientes/paciente.interface';
+import { UtilService } from '../../../../services/util.service';
+import { UpssService } from '../../../../services/consultorios/upss.service';
+import { EspecialidadService } from '../../../../services/consultorios/especialidad.service';
+import { Upss } from '../../../../interfaces/consultorios/upss.interface';
+import { Especialidad } from '../../../../interfaces/consultorios/especialidad.interface';
+import { ActividadMedicaService } from '../../../../services/consultorios/actividad-medica.service';
+import { ActividadMedicaConsultaExterna } from '../../../../interfaces/consultorios/actividad-medica.interface';
+import { ProgramacionMedicosService } from '../../../../services/consultorios/programacion-medicos.service';
+import { ProgramacionMedicoDia } from '../../../../interfaces/consultorios/programacion-medicos.interface';
+import { StoreCita } from '../../../../interfaces/citas/cita.inteface';
+import { CitaService } from '../../../../services/citas/cita.service';
 
-interface PacienteAdicional {
-  codigo_paciente: number;
-  historia_clinica: string;
-  dni: string;
-  nombres: string;
-  apellido_paterno: string;
-  apellido_materno: string;
-  celular: string;
-  email: string;
-}
 
 @Component({
   selector: 'app-adicional-page',
   standalone: true,
-  imports:[
-            ReactiveFormsModule,CardGeneralComponent,AutoCompleteComponent,ButtonComponent,PatientSummaryComponent,SelectComponent,ModalProgramacionAdicionalComponent,
-            ModalHorariosAdicionalComponent,AlertDialogComponent,ModalActualizarContactoComponent
-          ],
+  imports: [
+    ReactiveFormsModule, CardGeneralComponent, AutoCompleteComponent, ButtonComponent, PatientSummaryComponent, SelectComponent, ModalProgramacionAdicionalComponent,
+    ModalHorariosAdicionalComponent, AlertDialogComponent,
+    ModalActualizarContactoComponent
+],
   templateUrl: './adicional-page.component.html',
   styleUrl: './adicional-page.component.scss'
 })
 
 
-export class AdicionalPageComponent {
+export class AdicionalPageComponent implements OnInit {
 
 
 
-  readonly pacienteControl = new FormControl<PacienteAdicional | null>(null);
-  readonly pacienteSeleccionado = signal<PacienteAdicional | null>(null);
-  readonly pacienteConsultado = signal<PacienteAdicional | null>(null);
+  readonly pacienteControl = new FormControl<PacienteListado | null>(null);
+  readonly pacienteSeleccionado = signal<PacienteListado | null>(null);
+  readonly pacienteConsultado = signal<PacienteFicha | null>(null);
   private readonly fb = new FormBuilder();
   readonly modalProgramacion = viewChild<ModalProgramacionAdicionalComponent>('modalProgramacion');
   readonly modalHorarios =viewChild<ModalHorariosAdicionalComponent>('modalHorarios');
@@ -56,68 +56,95 @@ export class AdicionalPageComponent {
   readonly registrandoCita = signal(false);
   readonly horaCargando = signal('');
   readonly alertDialog = viewChild<AlertDialogComponent>('alertDialog');
+  private readonly pacienteService = inject(PacienteService);
+  private readonly utilService = inject(UtilService);
+  private readonly upssService = inject(UpssService);
+  private readonly especialidadService = inject(EspecialidadService);
+  private readonly actividadMedicaService = inject(ActividadMedicaService);
+  private readonly programacionMedicosService = inject(ProgramacionMedicosService);
+  readonly programacionesData = signal<ProgramacionMedicoDia[]>([]);
+  readonly cargandoProgramaciones = signal(false);
+  private readonly citaService = inject(CitaService);
 
-  // Datos ficticios únicamente para diseñar la pantalla.
-  private readonly pacientesMock: PacienteAdicional[] = [
-    {
-      codigo_paciente: 1,
-      historia_clinica: '100245',
-      dni: '45678912',
-      nombres: 'JUAN CARLOS',
-      apellido_paterno: 'PEREZ',
-      apellido_materno: 'GARCIA',
-      celular: '987654321',
-      email: 'juan.perez@example.com'
-    },
-    {
-      codigo_paciente: 2,
-      historia_clinica: '100246',
-      dni: '47896521',
-      nombres: 'MARIA ELENA',
-      apellido_paterno: 'RAMIREZ',
-      apellido_materno: 'LOPEZ',
-      celular: '956123478',
-      email: 'maria.ramirez@example.com'
-    },
-    {
-      codigo_paciente: 3,
-      historia_clinica: '100247',
-      dni: '42589631',
-      nombres: 'LUIS ALBERTO',
-      apellido_paterno: 'FLORES',
-      apellido_materno: 'TORRES',
-      celular: '945789632',
-      email: 'luis.flores@example.com'
+
+  ngOnInit(): void {
+    this.cargarConsultorios();
+    this.cargarActividadesMedicas();
+  }
+
+  private async cargarConsultorios(): Promise<void> {
+
+    const controlConsultorio = this.consultorioForm.controls.consultorio;
+    controlConsultorio.reset(null, { emitEvent: false });
+    controlConsultorio.disable({ emitEvent: false });
+    this.upssSeleccionada.set(null);
+    this.especialidadesData.set([]);
+    this.cargandoConsultorios.set(true);
+
+    try {
+
+      const { data: unidades } = await firstValueFrom(this.upssService.list_upss_for_programing(true));
+      const upss = unidades.find( item => item.codigo_interno === 'UPSS-3' &&item.codigo_ipress_upss > 0 );
+
+      if (!upss) {
+        this.utilService.mostrar_error('No se encontró la UPSS de Consulta Externa.' );
+        return;
+      }
+
+      this.upssSeleccionada.set(upss);
+
+      // OBTENER ESPECIALIDADES ASIGNADAS A LA ENFERMERA
+
+      const { data: especialidades } = await firstValueFrom(
+        this.especialidadService.list_especialidad_by_enfermera(upss.codigo_ipress_upss,true)
+      );
+
+      this.especialidadesData.set(especialidades ?? []);
+
+      if (this.especialidadesData().length > 0) {
+        controlConsultorio.enable({ emitEvent: false });
+      }
+
+    } catch (error) {
+
+      console.error('Error al cargar consultorios:', error);
+
+      this.especialidadesData.set([]);
+      this.utilService.mostrar_error('No se pudieron cargar los consultorios asignados.');
+
+    } finally {
+      this.cargandoConsultorios.set(false);
     }
-  ];
+  }
 
-  readonly buscarPacientes = (texto: string): Observable<readonly PacienteAdicional[]> => {
+  readonly buscarPacientes = (texto: string ): Observable<readonly PacienteListado[]> => {
 
-    const termino = this.normalizarTexto(texto);
+    const termino = texto.trim();
 
     if (!termino) {
       return of([]);
     }
 
-    const resultados = this.pacientesMock.filter(paciente => {
-      const contenido = [ paciente.historia_clinica,paciente.dni, paciente.nombres, paciente.apellido_paterno, paciente.apellido_materno, `${paciente.apellido_paterno} ${paciente.apellido_materno} ${paciente.nombres}`
-      ].map(valor => this.normalizarTexto(valor));
+    const filtros = this.obtenerFiltrosPaciente(termino);
 
-      return contenido.some(valor => valor.includes(termino));
-    });
-
-    return of(resultados);
+    return this.pacienteService.list_pacientes(filtros, false).pipe(
+      map(({ data }) => data ?? []),
+      catchError(() => of([]))
+    );
   };
 
-  readonly mostrarPaciente = (paciente: PacienteAdicional): string => {
-    return [
+  readonly mostrarPaciente = (paciente: PacienteListado): string => {
+
+    const nombre_completo = [
       paciente.apellido_paterno,
       paciente.apellido_materno,
       paciente.nombres
-    ].join(' ') + ` - HC: ${paciente.historia_clinica} - DNI: ${paciente.dni}`;
+    ].filter(Boolean).join(' ');
+
+    return `${nombre_completo} - DOC: ${paciente.numero_documento ?? '—'}`;
   };
 
-  seleccionarPaciente(paciente: PacienteAdicional): void {
+  seleccionarPaciente(paciente: PacienteListado): void {
     this.pacienteSeleccionado.set(paciente);
     this.pacienteConsultado.set(null);
   }
@@ -127,127 +154,203 @@ export class AdicionalPageComponent {
     this.pacienteConsultado.set(null);
     this.pacienteControl.setValue(null, { emitEvent: false });
   }
-  private normalizarTexto(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toUpperCase()
-      .trim();
-  }
-  consultarPaciente(): void {
+
+  async consultarPaciente(): Promise<void> {
     const paciente = this.pacienteSeleccionado();
 
     if (!paciente) return;
 
-    this.pacienteConsultado.set(paciente);
+    this.pacienteConsultado.set(null);
+
+    try {
+      const { data } = await firstValueFrom(
+        this.pacienteService.find_ficha_paciente(paciente.codigo_persona, true)
+      );
+
+      if (
+        this.pacienteSeleccionado()?.codigo_persona !== paciente.codigo_persona
+      ) return;
+
+      this.pacienteConsultado.set(data ?? null);
+
+    } catch (error) {
+      console.error('Error al consultar la ficha del paciente:', error);
+
+      await this.alertDialog()?.open({
+        tipo: 'error',
+        diseno: 'centrado',
+        titulo: 'Consulta de paciente',
+        mensaje: 'No se pudo consultar la información del paciente.',
+        texto_confirmar: 'OK',
+        color_confirmar: 'primary',
+        mostrar_cancelar: false
+      });
+    }
   }
 
 
-readonly consultorios = signal<SelectOption[]>([
-    { value: 1, label: 'MEDICINA GENERAL' },
-    { value: 2, label: 'CARDIOLOGÍA' },
-    { value: 3, label: 'TRAUMATOLOGÍA' },
-    { value: 4, label: 'NEUROLOGÍA' }
-  ]);
+  readonly upssSeleccionada = signal<Upss | null>(null);
+  readonly especialidadesData = signal<Especialidad[]>([]);
+  readonly cargandoConsultorios = signal(false);
+  readonly consultorios = computed<SelectOption[]>(() =>
+    this.especialidadesData().map(especialidad => ({
+      value: especialidad.codigo_especialidad,
+      label: especialidad.nombre_especialidad}))
+  );
 
-  readonly actividadesMedicas = signal<SelectOption[]>([
-    { value: 1, label: 'CONSULTA MÉDICA' },
-    { value: 2, label: 'PROCEDIMIENTOS' },
-    { value: 3, label: 'INTERCONSULTA' }
-  ]);
+  readonly actividadesMedicasData = signal<ActividadMedicaConsultaExterna[]>([]);
+  readonly cargandoActividadesMedicas = signal(false);
+
+  readonly actividadesMedicas = computed<SelectOption[]>(() =>
+    this.actividadesMedicasData().map(actividad => ({
+      value: actividad.codigo_actividad_medica,
+      label: actividad.nombre_actividad_medica
+    }))
+  );
 
   readonly consultorioForm = this.fb.group({
     consultorio: [null as number | null, Validators.required],
     actividad_medica: [null as number | null, Validators.required]
   });
 
-  consultarProgramacion(): void {
+  async consultarProgramacion(): Promise<void> {
+
     const paciente = this.pacienteConsultado();
 
-    if (!paciente) return;
-    if (this.consultorioForm.invalid) {
+    if ( !paciente || this.cargandoProgramaciones() || this.cargandoConsultorios() || this.cargandoActividadesMedicas()) {
+      return;
+    }
+
+    const { consultorio, actividad_medica } =this.consultorioForm.getRawValue();
+
+    if ( this.consultorioForm.invalid ||!consultorio ||!actividad_medica ) {
       this.consultorioForm.markAllAsTouched();
       return;
     }
 
-    this.modalProgramacion()?.abrir();
+    this.programacionesData.set([]);
+    this.programacionSeleccionada.set(null);
+    this.horariosDisponibles.set([]);
+    this.cargandoProgramaciones.set(true);
+
+    try {
+
+      const { data } = await firstValueFrom(
+        this.programacionMedicosService.list_prog_dia_by_ipress_especialidad(consultorio, true));
+
+      if (
+        this.pacienteConsultado()?.codigo_persona !== paciente.codigo_persona ||
+        this.consultorioForm.controls.consultorio.value !== consultorio ||
+        this.consultorioForm.controls.actividad_medica.value !== actividad_medica
+      ) {
+        return;
+      }
+
+      this.programacionesData.set(data ?? []);
+      this.modalProgramacion()?.abrir();
+
+    } catch (error) {
+
+      console.error('Error al consultar programaciones médicas:', error);
+
+      this.programacionesData.set([]);
+      this.utilService.mostrar_error('No se pudieron consultar las programaciones médicas.');
+
+    } finally {
+
+      this.cargandoProgramaciones.set(false);
+
+    }
   }
-
-  readonly datosPaciente = computed<PatientSummaryData | null>(() => {
-
+  datosPaciente = computed(() => {
     const paciente = this.pacienteConsultado();
 
     if (!paciente) return null;
 
+    const prefijo = paciente.grado?.trim()|| (paciente.sexo_codigo === 'M' ? 'SR.' :paciente.sexo_codigo === 'F' ? 'SRA.' : '');
+    const nombreCompleto = this.utilService.format_full_name(paciente.nombres,paciente.apellido_paterno,paciente.apellido_materno,prefijo );
+    const nombreTitular = this.utilService.format_full_name( paciente.titular_nombres, paciente.titular_apellido_paterno,paciente.titular_apellido_materno,paciente.titular_cod_grado);
+    const historia = paciente.nsa && paciente.codigo_parentesco? `${paciente.nsa}${paciente.codigo_parentesco}` : null;
+
     return {
-      paciente: [
-        paciente.apellido_paterno,
-        paciente.apellido_materno,
-        paciente.nombres
-      ].join(' '),
-
-      historia: paciente.historia_clinica,
-      dni: paciente.dni,
-      edad: 74,
-      sexo: 'M',
-      grupo_sanguineo: 'O+',
-      nombre_titular: 'TITULAR DE PRUEBA',
-      es_titular: true,
-      tipo_asegurado: 'IAFAS - FOSFAP',
-      plan: 'Titular',
-      upss_atencion: 'Tópico de Enfermería',
-
-      // Datos ficticios para verificar el diseño
-      situacion: 'EN RETIRO',
-      condicion_especial: 'DISCAPACITADO',
-      estado: 'ACTIVO',
-      celular: paciente.celular,
-      email: paciente.email,
-      foto: null,
-
+      paciente: nombreCompleto,
+      dni: paciente.numero_documento,
+      edad: paciente.edad,
+      sexo: paciente.sexo,
+      historia: historia,
+      es_titular: paciente.es_titular === true,
+      titular: paciente.es_titular === true ? null : nombreTitular || null,
+      telefono: paciente.telefono,
+      email: paciente.correo,
+      estado: paciente.situacion,
+      situacion: paciente.situacion,
+      forma_pago: paciente.forma_pago,
+      tipo_asegurado: paciente.tipo_persona,
+      unidad: paciente.unidad,
+      condicion_especial: paciente.indicador_discapacitado === true  ? 'DISCAPACITADO' : null,
+      foto: null
     };
   });
 
   get nombreConsultorio(): string {
     const codigo = this.consultorioForm.controls.consultorio.value;
-
-    return this.consultorios().find(
-      item => item.value === codigo
-    )?.label ?? '';
+    return this.consultorios().find(item => item.value === codigo)?.label ?? '';
   }
 
   get nombreActividadMedica(): string {
     const codigo = this.consultorioForm.controls.actividad_medica.value;
-
-    return this.actividadesMedicas().find(
-      item => item.value === codigo
-    )?.label ?? '';
+    return this.actividadesMedicas().find(item => item.value === codigo)?.label ?? '';
   }
 
-  private generarHorariosMock(programacion: ProgramacionAdicional): Horario_grid_item[] {
+  private convertirHoraAMinutos(hora: string): number {
+    const [horas, minutos] = hora.split(':').map(Number);
+
+    return horas * 60 + minutos;
+  }
+
+  private convertirMinutosAHora(totalMinutos: number): string {
+    const horas = Math.floor(totalMinutos / 60);
+    const minutos = totalMinutos % 60;
+
+    return `${String(horas).padStart(2, '0')}:${String(minutos).padStart(2, '0')}`;
+  }
+
+  private generarHorariosAdicionales(programacion: ProgramacionMedicoDia): Horario_grid_item[] {
+
+    const intervalo = programacion.intervalo ?? 0;
+    const cupos = programacion.cantidad_cupos_adicionales ?? 0;
+    const reservados = programacion.cantidad_adicionales_reservados ?? 0;
+
+    if ( intervalo < 2 || cupos <= 0 ||!programacion.hora_inicio ||!programacion.hora_fin) {
+      return [];
+    }
+
+    const inicio = this.convertirHoraAMinutos(programacion.hora_inicio);
+    const fin = this.convertirHoraAMinutos(programacion.hora_fin);
+    const mitadIntervalo = Math.floor(intervalo / 2);
+    const horasOcupadas = new Set(programacion.atenciones .filter(atencion => !!atencion.hora_cita).map(atencion => atencion.hora_cita!.substring(0, 5)));
     const horarios: Horario_grid_item[] = [];
-    const [horas, minutos] = programacion.hora_inicio.split(':').map(Number);
-    const inicio = horas * 60 + minutos;
 
-    for (let i = 0; i < programacion.cupos; i++) {
-      const totalMinutos = inicio + i * 20;
-      const hora = Math.floor(totalMinutos / 60);
-      const minuto = totalMinutos % 60;
+    for (let minuto = inicio; minuto + intervalo <= fin;minuto += intervalo) {
+      const hora = this.convertirMinutosAHora( minuto + mitadIntervalo );
 
-      horarios.push({
-        hora: `${String(hora).padStart(2, '0')}:${String(minuto).padStart(2, '0')}`,
-        disponible: !(
-          programacion.id_programacion === 2 && (i === 0 || i === 5)
-        )
-      });
+      horarios.push({hora,disponible: reservados < cupos && !horasOcupadas.has(hora) });
     }
 
     return horarios;
   }
 
   abrirHorarios(programacion: ProgramacionAdicional): void {
+
+    const programacionReal = this.programacionesData().find(item =>item.codigo_programacion_medico === programacion.id_programacion);
+
+    if (!programacionReal) {
+      this.utilService.mostrar_error('No se encontró la programación médica.');
+      return;
+    }
+
     this.programacionSeleccionada.set(programacion);
-    this.horariosDisponibles.set(this.generarHorariosMock(programacion));
+    this.horariosDisponibles.set(this.generarHorariosAdicionales(programacionReal));
     this.modalHorarios()?.abrir();
   }
 
@@ -257,34 +360,64 @@ readonly consultorios = signal<SelectOption[]>([
       return;
     }
 
+    const paciente = this.pacienteConsultado();
     const programacion = this.programacionSeleccionada();
 
-    if (!programacion) {
+    if (!paciente || !programacion) {
       return;
     }
+
+    const datos: StoreCita = {
+      persona: paciente.codigo_persona,
+      programacion_personal: programacion.id_programacion,
+      hora_cita: horario.hora
+    };
 
     this.registrandoCita.set(true);
     this.horaCargando.set(horario.hora);
 
-    // SIMULACIÓN: posteriormente se registrará mediante el backend.
-    this.registrandoCita.set(false);
-    this.horaCargando.set('');
+    try {
 
-    this.modalHorarios()?.cerrar();
-    this.modalProgramacion()?.cerrar();
+      const { data } = await firstValueFrom(
+        this.citaService.store_cita_adicional(datos, true)
+      );
 
-    await this.alertDialog()?.open({
-      tipo: 'success',
-      diseno: 'centrado',
-      titulo: 'Citas Adicionales',
-      mensaje: 'La cita adicional fue registrada con éxito.',
-      imagen: 'icono_de_aceptacion',
-      texto_confirmar: 'OK',
-      color_confirmar: 'primary',
-      mostrar_cancelar: false,
-      cerrar_fuera: false,
-      cerrar_escape: false
-    });
+      this.modalHorarios()?.cerrar();
+      this.modalProgramacion()?.cerrar();
+
+      this.programacionesData.set([]);
+      this.programacionSeleccionada.set(null);
+      this.horariosDisponibles.set([]);
+
+      await this.alertDialog()?.open({
+        tipo: 'success',
+        diseno: 'centrado',
+        titulo: 'Citas Adicionales',
+        mensaje: 'La cita adicional fue registrada con éxito.',
+        imagen: 'icono_de_aceptacion',
+        texto_confirmar: 'OK',
+        color_confirmar: 'primary',
+        mostrar_cancelar: false,
+        cerrar_fuera: false,
+        cerrar_escape: false
+      });
+
+      console.log('Código de cita adicional:', data);
+
+    } catch (error) {
+
+      console.error('Error al registrar cita adicional:', error);
+
+      this.utilService.mostrar_error(
+        'No se pudo registrar la cita adicional.'
+      );
+
+    } finally {
+
+      this.registrandoCita.set(false);
+      this.horaCargando.set('');
+
+    }
   }
 
   // MODAL DE ACTUALIZACIÓN DE CONTACTO
@@ -292,44 +425,71 @@ readonly consultorios = signal<SelectOption[]>([
 
   abrirModalContacto(tipo: TipoContacto): void {
     const paciente = this.pacienteConsultado();
-    if (!paciente) {
-      return;
-    }
-    const valor_actual = tipo === 'celular' ? paciente.celular : paciente.email;
-    this.modal_contacto().abrir(tipo, paciente.codigo_paciente, valor_actual);
+
+    if (!paciente) return;
+
+    const valor_actual = tipo === 'celular'? paciente.telefono: paciente.correo;
+    this.modal_contacto().abrir( tipo, paciente.codigo_persona, valor_actual,paciente.telefono, paciente.correo);
   }
 
-  async actualizarContacto(datos: ContactoActualizado): Promise<void> {
+  actualizarContacto(datos: ContactoActualizado): void {
     const paciente = this.pacienteConsultado();
-    if (!paciente || paciente.codigo_paciente !== datos.persona_id) {
+
+    if (!paciente || paciente.codigo_persona !== datos.persona_id) {
       return;
     }
 
-    const paciente_actualizado: PacienteAdicional = {
-      ...paciente,
-      ...(datos.tipo === 'celular' ? { celular: datos.valor } : { email: datos.valor }),
-    };
-    const indice = this.pacientesMock.findIndex(item => item.codigo_paciente === paciente.codigo_paciente);
-    if (indice !== -1) {
-      this.pacientesMock[indice] = paciente_actualizado;
-    }
-    this.pacienteConsultado.set(paciente_actualizado);
-    this.pacienteSeleccionado.set(paciente_actualizado);
-    this.pacienteControl.setValue(paciente_actualizado, { emitEvent: false });
+    this.pacienteConsultado.update(actual => {
+      if (!actual) return null;
 
-    await this.alertDialog()?.open({
-      tipo: 'success',
-      diseno: 'centrado',
-      titulo: 'Actualización exitosa',
-      mensaje: datos.tipo === 'celular'
-        ? 'El número de celular se actualizó correctamente.'
-        : 'El correo electrónico se actualizó correctamente.',
-      imagen: 'icono_de_aceptacion',
-      texto_confirmar: 'OK',
-      color_confirmar: 'primary',
-      mostrar_cancelar: false,
-      cerrar_fuera: false,
-      cerrar_escape: false
+      return {...actual, ...(datos.tipo === 'celular'? { telefono: datos.valor } : { correo: datos.valor })};
     });
+  }
+
+  private obtenerFiltrosPaciente(texto: string): FiltrosPaciente {
+    const termino = texto.trim().toUpperCase();
+
+    if (/^\d{8}$/.test(termino)) {
+      return {nro_documento: termino };
+    }
+
+    if (/\d/.test(termino)) {
+      return {nsa_parentesco: termino};
+    }
+
+    return {
+      nombres: termino
+    };
+  }
+
+  private async cargarActividadesMedicas(): Promise<void> {
+
+    const controlActividad = this.consultorioForm.controls.actividad_medica;
+    controlActividad.reset(null, { emitEvent: false });
+    controlActividad.disable({ emitEvent: false });
+    this.actividadesMedicasData.set([]);
+    this.cargandoActividadesMedicas.set(true);
+
+    try {
+
+      const { data } = await firstValueFrom( this.actividadMedicaService.list_actmed_for_consulta_externa(true));
+      this.actividadesMedicasData.set(data ?? []);
+
+      if (this.actividadesMedicasData().length > 0) {
+        controlActividad.enable({ emitEvent: false });
+      }
+
+    } catch (error) {
+
+      console.error('Error al cargar actividades médicas:', error);
+
+      this.actividadesMedicasData.set([]);
+      this.utilService.mostrar_error('No se pudieron cargar las actividades médicas.');
+
+    } finally {
+
+      this.cargandoActividadesMedicas.set(false);
+
+    }
   }
 }

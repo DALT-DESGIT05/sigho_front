@@ -29,8 +29,11 @@
               [class]="mergeClasses(header.cssClass, alignmentClass(header.align))"
             >{{ header.label }}</th>
           }
-          @if (hasActions() && headerRowIndex === 0) {
-            <th class="text-center" [attr.rowspan]="resolvedHeaderRows().length">{{ actionsLabel() }}</th>
+         @if (hasActions() && headerRowIndex === 0) {
+            <th class="text-center text-nowrap"
+                [attr.rowspan]="resolvedHeaderRows().length">
+              {{ actionsLabel() }}
+            </th>
           }
         </tr>
       }

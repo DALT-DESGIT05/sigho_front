@@ -1,0 +1,44 @@
+<div class="procedimientos">
+
+  <app-fieldset
+    titulo="Procedimientos indicados"
+    icono="fa-solid fa-stethoscope"
+    color="primary"
+    variant="outline"
+    size="sm">
+
+    <!-- ====================================
+         ACCIONES SUPERIORES
+         ==================================== -->
+
+    <div class="procedimientos__acciones">
+
+      <app-button
+        action="create"
+        texto="Agregar procedimiento"
+        icon="fa-solid fa-plus"
+        color="primary"
+        size="sm"
+        (clicked)="agregarProcedimiento()"
+      />
+
+    </div>
+
+    <!-- ====================================
+         LISTADO DE PROCEDIMIENTOS
+         ==================================== -->
+
+    <app-table
+      [columns]="columnas"
+      [rows]="procedimientos()"
+      [actions]="acciones"
+      actionsLabel="ACCIONES"
+      [scrollHeight]="null"
+      size="sm"
+      emptyMessage="No se han registrado procedimientos."
+      (action)="seleccionarAccion($event)"
+    />
+
+  </app-fieldset>
+
+</div>

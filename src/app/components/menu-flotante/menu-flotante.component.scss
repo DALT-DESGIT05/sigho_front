@@ -330,11 +330,13 @@
     transition:
       background-color 180ms ease,
       border-color 180ms ease,
-      color 180ms ease;
+      color 180ms ease,
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
   .menu-flotante__option:hover:not(:disabled) {
-    transform: none;
+    transform: translateX(0.18rem);
   }
 
   .menu-flotante__option-label {
@@ -422,12 +424,17 @@
     &:hover:not(:disabled) {
       background: color-mix(
         in srgb,
-        var(--palette-warning) 88%,
-        #000000
+        var(--palette-warning) 90%,
+        #ffffff
       );
 
       color: var(--palette-primary-fap-950);
-      transform: none;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, .20);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(.98);
     }
 
     &:disabled {

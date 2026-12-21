@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy,Component,computed,signal} from '@angular/core';
+import { ChangeDetectionStrategy,Component,computed,inject,signal, viewChild} from '@angular/core';
 import { MenuFlotanteComponent } from '../../../../components/menu-flotante/menu-flotante.component';
 import { MenuFlotanteOption } from '../../../../components/menu-flotante/menu-flotante-option.interface';
 import { TabsComponent } from '../../../../components/tabs/tabs.component';
@@ -7,12 +7,15 @@ import { ContactoActualizado } from '../../../../components/modal-actualizar-con
 import { DatosPacienteComponent } from '../../components/atencion-medica/datos-paciente/datos-paciente.component';
 import { EnfermedadActualComponent } from '../../components/atencion-medica/pestanas-clinicas/enfermedad-actual/enfermedad-actual.component';
 import { EvaluacionComponent } from '../../components/atencion-medica/pestanas-clinicas/evaluacion/evaluacion.component';
+import { DiagnosticosProcedimientosComponent } from '../../components/atencion-medica/pestanas-clinicas/diagnosticos-procedimientos/diagnosticos-procedimientos.component';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AlertDialogComponent } from '../../../../components/alert-dialog/alert-dialog.component';
 
 @Component({
   selector: 'app-atencion-medica-page',
   standalone: true,
   imports: [
-    MenuFlotanteComponent,
+    MenuFlotanteComponent,DiagnosticosProcedimientosComponent,AlertDialogComponent,
     TabsComponent,
     DatosPacienteComponent,
     EnfermedadActualComponent,
@@ -23,6 +26,10 @@ import { EvaluacionComponent } from '../../components/atencion-medica/pestanas-c
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AtencionMedicaPageComponent {
+
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly alerta = viewChild.required(AlertDialogComponent);
 
   // ==========================================
   // CONTEXTO DEL PACIENTE
@@ -176,8 +183,69 @@ export class AtencionMedicaPageComponent {
   // FINALIZAR ATENCIÓN
   // ==========================================
 
-  finalizarAtencion(): void {
-    console.log('Solicitar confirmación para finalizar atención');
+  // ==========================================
+// FINALIZAR ATENCIÓN
+// ==========================================
+
+  async finalizarAtencion(): Promise<void> {
+
+    const confirmado = await this.alerta().open({
+      tipo: 'confirm',
+      diseno: 'centrado',
+      variante: 'estandar',
+      encabezado: 'SIGHO · CONFIRMACIÓN DEL SISTEMA',
+      titulo: 'Finalizar atención',
+      mensaje: '¿Está seguro de finalizar esta atención médica?',
+      imagen: 'icono_de_aceptacion',
+      texto_confirmar: 'Confirmar atención',
+      texto_cancelar: 'Anular atención',
+      color_confirmar: 'primary',
+      color_cancelar: 'danger',
+      variante_confirmar: 'solid',
+      variante_cancelar: 'outline',
+      mostrar_cancelar: true,
+      cerrar_fuera: false,
+      cerrar_escape: false,
+      ancho: '400px'
+    });
+
+    if (!confirmado) {
+
+    await this.alerta().open({
+      tipo: 'error',
+      diseno: 'centrado',
+      variante: 'estandar',
+      encabezado: 'SIGHO · CONFIRMACIÓN DEL SISTEMA',
+      titulo: 'Atención anulada',
+      mensaje: 'La atención fue cancelada.',
+      imagen: 'icono_de_no_aceptacion',
+      duracion: 2000,
+      mostrar_confirmar: false,
+      mostrar_cancelar: false,
+      mostrar_progreso: true,
+      cerrar_fuera: false,
+      cerrar_escape: false
+    });
+
+    await this.router.navigate(
+      ['../atencion-medico'],
+      {
+        relativeTo: this.route
+      }
+    );
+
+    return;
+  }
+
+    // TEMPORAL: NAVEGACIÓN SIN VALIDACIONES CLÍNICAS
+
+    await this.router.navigate(
+      ['../atencion-medico'],
+      {
+        relativeTo: this.route
+      }
+    );
+
   }
 
     readonly edadPaciente = computed<number | undefined>(() => {

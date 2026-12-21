@@ -184,3 +184,21 @@
     transition: none;
   }
 }
+// ==========================================
+// BORDES REDONDEADOS DE LOS SELECTORES
+// ==========================================
+
+:host .selector-clinico {
+  border-radius: 14px;
+}
+
+:host ::ng-deep .selector-clinico .card.app-card-general {
+  --bs-card-border-radius: 14px !important;
+
+  border-radius: 14px !important;
+  overflow: hidden;
+}
+
+.selector-clinico__contenido {
+  border-radius: 14px;
+}

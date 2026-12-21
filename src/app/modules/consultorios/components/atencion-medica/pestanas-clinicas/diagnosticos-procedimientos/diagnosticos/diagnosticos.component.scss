@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+// ==========================================
+// CONTENEDOR GENERAL
+// ==========================================
+
+.diagnosticos {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+}
+
+// ==========================================
+// ACCIONES SUPERIORES
+// ==========================================
+
+.diagnosticos__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: .5rem;
+
+  margin-bottom: .75rem;
+}
+
+// ==========================================
+// TABLA
+// ==========================================
+
+app-table {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+}

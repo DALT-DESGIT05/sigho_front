@@ -1,0 +1,44 @@
+<div class="diagnosticos">
+
+  <app-fieldset
+    titulo="Diagnósticos registrados"
+    icono="fa-solid fa-clipboard-list"
+    color="primary"
+    variant="outline"
+    size="sm">
+
+    <!-- ====================================
+         ACCIONES SUPERIORES
+         ==================================== -->
+
+    <div class="diagnosticos__acciones">
+
+      <app-button
+        action="create"
+        texto="Agregar diagnóstico"
+        icon="fa-solid fa-plus"
+        color="primary"
+        size="sm"
+        (clicked)="agregarDiagnostico()"
+      />
+
+    </div>
+
+    <!-- ====================================
+         LISTADO DE DIAGNÓSTICOS
+         ==================================== -->
+
+    <app-table
+      [columns]="columnas"
+      [rows]="diagnosticos()"
+      [actions]="acciones"
+      actionsLabel="ACCIONES"
+      [scrollHeight]="null"
+      size="sm"
+      emptyMessage="No se han registrado diagnósticos."
+      (action)="seleccionarAccion($event)"
+    />
+
+  </app-fieldset>
+
+</div>

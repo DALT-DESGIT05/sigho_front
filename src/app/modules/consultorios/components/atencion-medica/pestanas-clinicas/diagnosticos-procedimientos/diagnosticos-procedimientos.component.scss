@@ -1,0 +1,273 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+// ==========================================
+// DISTRIBUCIÓN GENERAL
+// ==========================================
+
+.diagnosticos-procedimientos {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 1rem;
+}
+
+// ==========================================
+// SELECTORES CLÍNICOS
+// ==========================================
+
+.selectores-clinicos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: .85rem;
+}
+
+// ==========================================
+// TARJETA SELECTORA
+// ==========================================
+
+.selector-clinico {
+  display: block;
+  min-width: 0;
+
+  border-radius: 8px;
+
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+
+  ::ng-deep .app-card-general {
+    height: 100%;
+
+    background-color: var(--palette-white, #fff);
+
+    border: 1px solid
+      var(--palette-primary-fap-200, #c5d6e5);
+
+    box-shadow: none;
+
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 4px 10px rgba(16, 24, 40, .07);
+
+    ::ng-deep .app-card-general {
+      border-color: var(--palette-primary-fap-text);
+    }
+  }
+
+  // TARJETA ACTIVA
+
+  &--activo {
+
+    ::ng-deep .app-card-general {
+
+      background-color:
+        var(--palette-primary-50, #eaf2fb);
+
+      border-color:
+        var(--palette-primary-fap-text);
+
+    }
+
+    .selector-clinico__contador {
+      background-color:
+        var(--palette-primary-fap-text);
+
+      color: var(--palette-white, #fff);
+    }
+
+    .selector-clinico__icono {
+      color: var(--palette-primary-fap-text);
+    }
+
+  }
+
+}
+
+// ==========================================
+// CONTENIDO DE LA TARJETA
+// ==========================================
+
+.selector-clinico__contenido {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 60px;
+
+  padding: .65rem .85rem;
+
+  gap: .85rem;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid
+      var(--palette-primary-fap-text);
+
+    outline-offset: 3px;
+  }
+}
+
+// ==========================================
+// ICONO
+// ==========================================
+
+.selector-clinico__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 42px;
+
+  min-height: 32px;
+
+  padding-right: .75rem;
+
+  border-right: 1px solid
+    var(--palette-primary-fap-200, #c5d6e5);
+
+  color: var(--palette-primary-fap-text);
+
+  font-size: 1.25rem;
+}
+
+// ==========================================
+// INFORMACIÓN
+// ==========================================
+
+.selector-clinico__informacion {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-width: 0;
+
+  gap: .15rem;
+}
+
+.selector-clinico__titulo {
+  color: var(--palette-primary-fap-text);
+
+  font-size: .85rem;
+  font-weight: 600;
+
+  line-height: 1.3;
+}
+
+.selector-clinico__descripcion {
+  color: var(--palette-gray-600, #64707c);
+
+  font-size: .72rem;
+  font-weight: 400;
+
+  line-height: 1.3;
+}
+
+// ==========================================
+// CONTADOR
+// ==========================================
+
+.selector-clinico__contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-width: 27px;
+  height: 27px;
+
+  padding: 0 .4rem;
+
+  background-color:
+    var(--palette-gray-100, #eef1f4);
+
+  color: var(--palette-gray-600, #64707c);
+
+  border-radius: .35rem;
+
+  font-size: .75rem;
+  font-weight: 600;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+// ==========================================
+// CONTENIDO DE LAS SECCIONES
+// ==========================================
+
+.diagnosticos-procedimientos__contenido {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  > div[hidden] {
+    display: none;
+  }
+}
+
+// ==========================================
+// RESPONSIVE
+// ==========================================
+
+@media (max-width: 575.98px) {
+
+  .selectores-clinicos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .5rem;
+  }
+
+  .selector-clinico__contenido {
+    min-height: 54px;
+    padding: .5rem .65rem;
+    gap: .65rem;
+  }
+
+}
+
+// ==========================================
+// REDUCIR ANIMACIONES
+// ==========================================
+
+@media (prefers-reduced-motion: reduce) {
+
+  .selector-clinico,
+  .selector-clinico__contador {
+    transition: none;
+  }
+
+  .selector-clinico:hover {
+    transform: none;
+  }
+
+  .selector-clinico ::ng-deep .app-card-general {
+    transition: none;
+  }
+
+}

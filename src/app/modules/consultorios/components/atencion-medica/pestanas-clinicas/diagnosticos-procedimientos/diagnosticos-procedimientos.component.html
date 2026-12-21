@@ -1,1 +1,88 @@
-<p>diagnosticos-procedimientos works!</p>
+<div class="diagnosticos-procedimientos">
+
+  <!-- ======================================
+       SELECTORES DE SECCIÓN
+       ====================================== -->
+
+  <div
+    class="selectores-clinicos"
+    role="group"
+    aria-label="Diagnósticos y procedimientos">
+
+    @for (seccion of secciones; track seccion.id) {
+
+      <app-card-general
+        class="selector-clinico"
+        [class.selector-clinico--activo]="seccionActiva() === seccion.id"
+        [showHeader]="false"
+        [showFooter]="false"
+        bodyClass="p-0">
+
+        <div
+          class="selector-clinico__contenido"
+          role="button"
+          tabindex="0"
+          [attr.aria-pressed]="seccionActiva() === seccion.id"
+          (click)="seleccionarSeccion(seccion.id)"
+          (keydown.enter)="seleccionarSeccion(seccion.id)"
+          (keydown.space)="$event.preventDefault(); seleccionarSeccion(seccion.id)">
+
+          <!-- ICONO -->
+
+          <div class="selector-clinico__icono">
+
+            <i [class]="seccion.icono"aria-hidden="true"> </i>
+
+          </div>
+
+          <!-- INFORMACIÓN -->
+
+          <div class="selector-clinico__informacion">
+
+            <span class="selector-clinico__titulo">
+              {{ seccion.titulo }}
+            </span>
+
+            <span class="selector-clinico__descripcion">
+              {{ seccion.descripcion }}
+            </span>
+
+          </div>
+
+          <!-- CONTADOR -->
+
+          <span class="selector-clinico__contador">
+            {{ seccion.cantidad() }}
+          </span>
+
+        </div>
+
+      </app-card-general>
+
+    }
+
+  </div>
+
+  <!-- ======================================
+       CONTENIDO DE LA SECCIÓN
+       ====================================== -->
+
+  <div class="diagnosticos-procedimientos__contenido">
+
+    <div [hidden]="seccionActiva() !== 'diagnosticos'">
+
+      <app-diagnosticos />
+
+    </div>
+
+    <div [hidden]="seccionActiva() !== 'procedimientos'">
+
+      <app-procedimientos
+        (cantidadChange)="cantidadProcedimientos.set($event)"
+      />
+
+    </div>
+
+  </div>
+
+</div>

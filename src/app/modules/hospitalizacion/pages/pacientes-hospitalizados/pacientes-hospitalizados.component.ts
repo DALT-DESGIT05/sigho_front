@@ -7,7 +7,10 @@ import { InputDateComponent } from '../../../../components/input-date/input-date
 import { HospitalizacionCamaDisponible, HospitalizacionPaciente } from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { TableColumn } from '../../../../interfaces/util.interface';
 import { HospitalizacionService } from '../../../../services/hospitalizacion/hospitalizacion.service';
+import { UtilService } from '../../../../services/util.service';
 import { SelectComponent, SelectOption } from '../../../../components/select/select.component';
+import { ModalComponent } from '../../../../components/modal/modal.component';
+import { CheckComponent } from '../../../../components/check/check.component';
 import { formatear_nombre_paciente } from '../../../emergencia/utils/nombre-paciente.util';
 import { formatear_nombre_medico } from '../../../emergencia/utils/nombre-medico.util';
 import { DropdownAction, DropdownActionsComponent } from '../../../../components/dropdown-actions/dropdown-actions.component';
@@ -15,13 +18,14 @@ import { TrasladoIntrahospitalarioComponent } from '../traslado-intrahospitalari
 
 @Component({
   selector: 'app-pacientes-hospitalizados',
-  imports: [CardGeneralComponent, ButtonComponent, TableComponent, InputTextComponent, InputDateComponent, SelectComponent, DropdownActionsComponent, TrasladoIntrahospitalarioComponent],
+  imports: [CardGeneralComponent, ButtonComponent, TableComponent, InputTextComponent, InputDateComponent, SelectComponent, ModalComponent, CheckComponent, DropdownActionsComponent, TrasladoIntrahospitalarioComponent],
   templateUrl: './pacientes-hospitalizados.component.html',
   styleUrl: './pacientes-hospitalizados.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PacientesHospitalizadosComponent {
   private readonly hospitalizacionService = inject(HospitalizacionService);
+  private readonly utilService = inject(UtilService);
   readonly traslado = viewChild.required(TrasladoIntrahospitalarioComponent);
 
   readonly pacientes = signal<HospitalizacionPaciente[]>([]);
@@ -74,9 +78,19 @@ export class PacientesHospitalizadosComponent {
     coincidencias: this.pacientesVisibles().length,
   }));
   readonly columnas: TableColumn<HospitalizacionPaciente>[] = [
-    { key: 'paciente_nombres', label: 'Paciente' },
-    { key: 'paciente_historia_clinica', label: 'Historia clínica' },
-    { key: 'paciente_edad', label: 'Edad / Sexo', formatter: (_value, row) => `${row.paciente_edad ?? '-'} - ${row.paciente_sexo ?? '-'}` },
+    {
+      key: 'paciente_nombres',
+      label: 'Paciente',
+      formatter: (_value, row) =>
+        formatear_nombre_paciente({
+          grado: row.paciente_grado_nombre,
+          apellido_paterno: row.paciente_apellido_paterno,
+          apellido_materno: row.paciente_apellido_materno,
+          nombres: row.paciente_nombres,
+        }),
+    },
+    { key: 'paciente_historia_clinica', label: 'HC' },
+    { key: 'paciente_edad', label: 'Edad / Sexo', formatter: (_value, row) => `${row.paciente_edad ?? '-'} Años - ${row.paciente_sexo ?? '-'}` },
     { key: 'servicio_nombre', label: 'Especialidad' },
     { key: 'medico_nombres', label: 'Médico tratante', formatter: (_value, row) => this.nombreMedico(row) },
     { key: 'condicion_nombre', label: 'Condición' },
@@ -86,7 +100,33 @@ export class PacientesHospitalizadosComponent {
     { key: 'cama_estado_nombre', label: 'Estado', align: 'center', badge: { texto: (value) => String(value ?? '-'), clases: () => 'success', size: 'sm' } },
     { key: 'acciones', label: 'Acciones', align: 'center' },
   ];
+  readonly modalRecepcion = viewChild.required<ModalComponent>('modalRecepcion');
+  readonly pacienteRecepcion = signal<HospitalizacionPaciente | null>(null);
+  readonly brazaleteVerificado = signal(false);
+  readonly estadoIngreso = signal('Estable');
+  readonly presionSistolica = signal('');
+  readonly presionDiastolica = signal('');
+  readonly frecuenciaCardiaca = signal('');
+  readonly frecuenciaRespiratoria = signal('');
+  readonly temperatura = signal('');
+  readonly saturacionO2 = signal('');
+  readonly peso = signal('');
+  readonly talla = signal('');
+  readonly imc = computed(() => {
+    const p = parseFloat(this.peso());
+    const t = parseFloat(this.talla()) / 100;
+    if (!p || !t || t <= 0) return '-';
+    return (p / (t * t)).toFixed(2);
+  });
+  readonly observacionesRecepcion = signal('');
+  readonly recepcionando = signal(false);
+  readonly estadosIngresoOptions: SelectOption[] = [
+    { value: 'Estable', label: 'Estable' },
+    { value: 'Regular', label: 'Regular' },
+    { value: 'Delicado', label: 'Delicado' },
+  ];
   readonly accionesDropdown: DropdownAction[] = [
+    { id: 'recepcionar', label: 'Recepción de enfermería', icon: 'fa-solid fa-user-nurse', color: 'success' },
     { id: 'historia_clinica', label: 'Ver Historia Clínica', icon: 'fa-regular fa-file-lines', color: 'primary' },
     { id: 'evolucion', label: 'Registrar evolución', icon: 'fa-regular fa-pen-to-square', color: 'success' },
     { id: 'trasladar', label: 'Solicitar traslado', icon: 'fa-solid fa-right-left', color: 'primary' },
@@ -147,6 +187,23 @@ export class PacientesHospitalizadosComponent {
   }
 
   seleccionarAccionDropdown(action: DropdownAction, paciente: HospitalizacionPaciente): void {
+    if (action.id === 'recepcionar') {
+      this.pacienteRecepcion.set(paciente);
+      this.brazaleteVerificado.set(false);
+      this.estadoIngreso.set('Estable');
+      this.presionSistolica.set('');
+      this.presionDiastolica.set('');
+      this.frecuenciaCardiaca.set('');
+      this.frecuenciaRespiratoria.set('');
+      this.temperatura.set('');
+      this.saturacionO2.set('');
+      this.peso.set('');
+      this.talla.set('');
+      this.observacionesRecepcion.set('');
+      this.modalRecepcion().open();
+      return;
+    }
+
     if (action.id !== 'trasladar') {
       return;
     }
@@ -232,5 +289,37 @@ export class PacientesHospitalizadosComponent {
     hoy.setHours(0, 0, 0, 0);
 
     return Math.max(0, Math.floor((hoy.getTime() - fechaIngreso.getTime()) / 86_400_000));
+  }
+
+  cerrarRecepcion(): void {
+    this.modalRecepcion().close();
+    this.pacienteRecepcion.set(null);
+  }
+
+  confirmarRecepcion(): void {
+    const paciente = this.pacienteRecepcion();
+    if (!paciente || !this.brazaleteVerificado() || this.recepcionando()) {
+      return;
+    }
+
+    this.recepcionando.set(true);
+    this.hospitalizacionService.recepcionar_enfermeria(paciente.admision_piso_id).subscribe({
+      next: () => {
+        this.recepcionando.set(false);
+        this.cerrarRecepcion();
+        this.utilService.mostrar_alerta('Recepción de enfermería registrada correctamente.', 'success');
+        this.cargarPacientes();
+      },
+      error: (error: { message?: string }) => {
+        this.recepcionando.set(false);
+        this.utilService.mostrar_error(error.message ?? 'No se pudo registrar la recepción.');
+      },
+    });
+  }
+
+  colorRango(valor: string, min: number, max: number): string {
+    const n = parseFloat(valor);
+    if (!valor || Number.isNaN(n)) return '#64748b';
+    return n >= min && n <= max ? '#16a34a' : '#dc2626';
   }
 }

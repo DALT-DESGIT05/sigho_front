@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval, filter, switchMap } from 'rxjs';
 import { CardGeneralComponent } from '../../../../components/card-general/card-general.component';
 import { DropdownAction, DropdownActionsComponent } from '../../../../components/dropdown-actions/dropdown-actions.component';
 import { ModalComponent } from '../../../../components/modal/modal.component';
+import { EmergencyPatientCardComponent } from '../../../emergencia/pages/atencion-medica-detalle/emergency-patient-card/emergency-patient-card.component';
 import { SummaryCardGroup1Component, SummaryCardGroup1Item } from '../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { TableComponent } from '../../../../components/table/table.component';
 import { BandejaHospitalizacionComponent } from '../bandeja-hospitalizacion/bandeja-hospitalizacion.component';
@@ -19,8 +21,10 @@ import {
 import { PrioridadOrdenMedica } from '../../../../interfaces/emergencia/interconsulta.interface';
 import { HospitalizacionService } from '../../../../services/hospitalizacion/hospitalizacion.service';
 import { DocumentoVisorService } from '../../../../services/documento-visor.service';
-import { OrdenHospitalizacion } from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
+import { colorEstadoHospitalizacion, OrdenHospitalizacion } from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { PacienteService } from '../../../../services/pacientes/paciente.service';
+import { TriajeService } from '../../../../services/emergencia/triaje.service';
+import { BadgeComponent } from '../../../../components/badge/badge.component';
 import { TableColumn } from '../../../../interfaces/util.interface';
 import { formatear_nombre_paciente } from '../../../emergencia/utils/nombre-paciente.util';
 
@@ -38,7 +42,7 @@ type FiltroTarjeta = 'total' | 'pendientes' | 'urgentes' | 'asignadas_hoy' | 'ob
 
 @Component({
   selector: 'app-solicitudes-hospitalizacion',
-  imports: [BandejaHospitalizacionComponent, CardGeneralComponent, DropdownActionsComponent, ModalComponent, SummaryCardGroup1Component, TableComponent, TabHospitalizacionComponent],
+  imports: [BadgeComponent, BandejaHospitalizacionComponent, CardGeneralComponent, DropdownActionsComponent, EmergencyPatientCardComponent, ModalComponent, SummaryCardGroup1Component, TableComponent, TabHospitalizacionComponent],
   templateUrl: './solicitudes-hospitalizacion.component.html',
   styleUrl: './solicitudes-hospitalizacion.component.scss',
   providers: [DocumentoVisorService],
@@ -47,6 +51,8 @@ type FiltroTarjeta = 'total' | 'pendientes' | 'urgentes' | 'asignadas_hoy' | 'ob
 export class SolicitudesHospitalizacionComponent {
   private readonly hospitalizacionService = inject(HospitalizacionService);
   private readonly pacienteService = inject(PacienteService);
+  private readonly triajeService = inject(TriajeService);
+  private readonly documentosConsultados = new Set<string>();
   private readonly destroyRef = inject(DestroyRef);
   readonly modalDetalle = viewChild.required<ModalComponent>('modalDetalle');
   readonly modalAsignacionCama = viewChild.required<BandejaHospitalizacionComponent>('modalAsignacionCama');
@@ -69,7 +75,12 @@ export class SolicitudesHospitalizacionComponent {
       (item) => item.orden_hospitalizacion_id === orden.orden_hospitalizacion_id,
     );
   });
+  readonly detalleAtencionReal = signal<DetalleAtencionResponse | null>(null);
   readonly detalleOrdenSeleccionada = computed<DetalleAtencionResponse | null>(() => {
+    const real = this.detalleAtencionReal();
+    if (real) {
+      return real;
+    }
     const orden = this.ordenSeleccionada();
     if (!orden) {
       return null;
@@ -251,14 +262,23 @@ export class SolicitudesHospitalizacionComponent {
   }));
   readonly columnas: TableColumn<OrdenHospitalizacion>[] = [
     { key: 'orden_hospitalizacion_id', label: 'N.° Orden', cssClass: 'request-table__primary', formatter: (value) => this.formatearNumeroOrden(value) },
-    { key: 'atencion_id', label: 'N.° Atención', cssClass: 'request-table__primary', formatter: (value) => this.formatearNumeroAtencion(value) },
-    { key: 'fecha_registro', label: 'Fecha y Hora' },
+    { key: 'fecha_registro', label: 'Fecha y Hora Sol.' },
+    { key: 'atencion_id', label: 'N.° Atención', formatter: (value) => this.formatearNumeroAtencion(value) },
     { key: 'paciente_historia_clinica', label: 'HC', formatter: (_value, row) => this.historiaClinica(row) },
     { key: 'paciente_nombres', label: 'Paciente Dx', formatter: (_value, row) => this.nombrePaciente(row) },
     { key: 'paciente_edad', label: 'Edad / Sexo', formatter: (_value, row) => this.edadSexo(row) },
     { key: 'servicio_origen_nombre', label: 'Origen' },
     { key: 'servicio_destino_nombre', label: 'Destino' },
-    { key: 'prioridad_nombre', label: 'Prioridad' },
+    {
+      key: 'prioridad_nombre',
+      label: 'Prioridad',
+      align: 'center',
+      badge: {
+        texto: (value) => String(value ?? '-'),
+        clases: (_value, row) => this.clasePrioridad(row),
+        size: 'sm',
+      },
+    },
     {
       key: 'orden_estado_nombre',
       label: 'Estado',
@@ -278,6 +298,18 @@ export class SolicitudesHospitalizacionComponent {
   ];
   constructor() {
     this.cargarOrdenes();
+
+    interval(15000)
+      .pipe(
+        filter(() => !document.hidden),
+        switchMap(() => this.hospitalizacionService.listar_ordenes(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (response) => {
+          this.ordenes.set(this.normalizarEstados(response.data.ordenes));
+        },
+      });
   }
 
   cargarOrdenes(): void {
@@ -287,8 +319,6 @@ export class SolicitudesHospitalizacionComponent {
         this.ordenes.set(this.normalizarEstados(response.data.ordenes));
         const orden = response.data.ordenes[0] ?? null;
         this.ordenSeleccionada.set(orden);
-        this.cargarDatosPaciente(orden);
-        response.data.ordenes.forEach((ordenListado) => this.cargarDatosPaciente(ordenListado));
       },
       complete: () => this.cargando.set(false),
       error: () => this.cargando.set(false),
@@ -304,6 +334,10 @@ export class SolicitudesHospitalizacionComponent {
     if (action.id === 'consultar') {
       this.modoModal.set('consulta');
       this.ordenSeleccionada.set(orden);
+      this.detalleAtencionReal.set(null);
+      this.triajeService.obtener_datos_atencion_medica(orden.atencion_id, false).subscribe({
+        next: (res) => this.detalleAtencionReal.set(res.data),
+      });
       this.cargarDatosPaciente(orden);
       this.modalDetalle().open();
       return;
@@ -324,6 +358,10 @@ export class SolicitudesHospitalizacionComponent {
   }
 
   private cargarCatalogosHospitalizacion(orden: OrdenHospitalizacion): void {
+    this.detalleAtencionReal.set(null);
+    this.triajeService.obtener_datos_atencion_medica(orden.atencion_id, false).subscribe({
+      next: (res) => this.detalleAtencionReal.set(res.data),
+    });
     this.hospitalizacionService.obtener_hospitalizacion(orden.atencion_id, false).subscribe({
       next: ({ data }) => this.actualizarCatalogosHospitalizacion(data),
     });
@@ -395,7 +433,7 @@ export class SolicitudesHospitalizacionComponent {
   private normalizarEstados(ordenes: readonly OrdenHospitalizacion[]): OrdenHospitalizacion[] {
     return ordenes.map((orden) => ({
       ...orden,
-      orden_estado_nombre: orden.hospitalizacion_id ? 'Hospitalizado' : orden.orden_estado_nombre,
+      orden_estado_nombre: orden.orden_estado_nombre,
     }));
   }
 
@@ -413,11 +451,14 @@ export class SolicitudesHospitalizacionComponent {
     }
 
     const datosPaciente = this.pacientesPorDocumento()[documento];
-    if (datosPaciente) {
-      this.datosPaciente.set(datosPaciente);
+    if (datosPaciente || this.documentosConsultados.has(documento)) {
+      if (datosPaciente) {
+        this.datosPaciente.set(datosPaciente);
+      }
       return;
     }
 
+    this.documentosConsultados.add(documento);
     this.pacienteService.buscar_por_termino(documento).subscribe({
       next: (response) => {
         const paciente = response.data.find((item) => item.numero_documento === documento) ?? response.data[0];
@@ -529,6 +570,10 @@ export class SolicitudesHospitalizacionComponent {
   }
 
   edadSexo(orden: OrdenHospitalizacion): string {
+    if (orden.paciente_edad !== null && orden.paciente_edad !== undefined) {
+      return `${orden.paciente_edad} Años - ${this.sexoCorto(orden.paciente_sexo ?? '')}`;
+    }
+
     const documento = orden.paciente_documento?.trim();
     const paciente = documento ? this.pacientesPorDocumento()[documento] : null;
 
@@ -536,7 +581,7 @@ export class SolicitudesHospitalizacionComponent {
       return '-';
     }
 
-    return `${paciente.edad} - ${this.sexoCorto(paciente.sexo)}`;
+    return `${paciente.edad} Años - ${this.sexoCorto(paciente.sexo)}`;
   }
 
   private sexoCorto(sexo: string): string {
@@ -553,26 +598,23 @@ export class SolicitudesHospitalizacionComponent {
     return '-';
   }
 
+  clasePrioridad(orden: OrdenHospitalizacion): string {
+    switch ((orden.prioridad_codigo ?? '').toUpperCase()) {
+      case 'MUR':
+        return 'danger';
+      case 'URG':
+        return 'warning';
+      case 'PRI':
+        return 'primary';
+      case 'PRG':
+        return 'success';
+      default:
+        return 'secondary';
+    }
+  }
+
   private claseEstado(orden: OrdenHospitalizacion): string {
-    const estado = `${orden.orden_estado_codigo ?? ''} ${orden.orden_estado_nombre ?? ''}`.toLocaleUpperCase();
-
-    if (estado.includes('OBSERV')) {
-      return 'danger';
-    }
-
-    if (estado.includes('ADMISI')) {
-      return 'purple';
-    }
-
-    if (estado.includes('ACEPT')) {
-      return 'info';
-    }
-
-    if (estado.includes('PEND')) {
-      return 'warning';
-    }
-
-    return 'secondary';
+    return colorEstadoHospitalizacion(orden.orden_estado_codigo);
   }
 
   historiaClinica(orden: OrdenHospitalizacion): string {
@@ -601,7 +643,7 @@ export class SolicitudesHospitalizacionComponent {
       return '-';
     }
 
-    return `OH-${String(numero_orden).padStart(6, '0')}`;
+    return `HOS-${String(numero_orden).padStart(6, '0')}`;
   }
 
   formatearNumeroAtencion(valor: unknown): string {

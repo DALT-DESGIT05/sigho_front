@@ -86,3 +86,99 @@
 @media (prefers-reduced-motion: reduce) {
   .app-fieldset__toggle > i { transition: none; }
 }
+
+// ==========================================
+// DISEÑO INSTITUCIONAL PARA AGRUPACIÓN DE MENÚ
+// ==========================================
+
+.app-fieldset.app-fieldset--menu {
+
+  padding: .35rem .4rem .5rem;
+
+  border: 1px solid var(--palette-primary-fap-200);
+  border-radius: 8px;
+
+  background-color: var(--palette-white);
+
+  // LEYENDA
+
+  > .app-fieldset__legend {
+
+    width: 100%;
+    padding: 0 .35rem;
+
+    color: var(--palette-primary-fap);
+
+    font-size: .70rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  // ENCABEZADO
+
+  .app-fieldset__heading {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+
+    width: 100%;
+    gap: .25rem;
+  }
+
+  // TÍTULO
+
+  .app-fieldset__title {
+
+    flex: 1;
+    min-width: 0;
+
+    font-weight: 600;
+    letter-spacing: .1px;
+  }
+
+  // BOTÓN EXPANDIR / CONTRAER
+
+  .app-fieldset__toggle {
+
+    flex-shrink: 0;
+
+    min-width: 20px;
+    min-height: 20px;
+
+    padding: .2rem;
+
+    color: var(--palette-primary-fap);
+    font-size: .65rem;
+
+    transition:
+      background-color .2s ease,
+      color .2s ease;
+
+    &:hover:not(:disabled) {
+
+      background-color: var(--palette-primary-fap-50);
+      color: var(--palette-primary-fap-text);
+    }
+  }
+
+  // CONTENIDO
+
+  > .app-fieldset__body {
+
+    padding-top: .25rem;
+    overflow-wrap: normal;
+  }
+
+  // MODO COMPACTO
+
+  &.app-fieldset--menu-compacto {
+
+    padding: .3rem;
+
+    > .app-fieldset__body {
+      padding-top: 0;
+    }
+  }
+}

@@ -1,3 +1,23 @@
+import type { PaletteColor } from '../util.interface';
+
+export const COLOR_ESTADO_HOSPITALIZACION: Record<string, PaletteColor> = {
+  PEND: 'warning',
+  EVAL: 'primary',
+  OBS: 'danger',
+  APRO: 'success',
+  ESPC: 'warning',
+  CAMA: 'purple',
+  INGP: 'info',
+  HOSP: 'success',
+  CANC: 'secondary',
+  VENC: 'danger',
+  FIR: 'success',
+};
+
+export function colorEstadoHospitalizacion(codigo?: string | null): PaletteColor {
+  return COLOR_ESTADO_HOSPITALIZACION[(codigo ?? '').toUpperCase()] ?? 'secondary';
+}
+
 export interface TipoEstanciaHospitalizacion {
   tipo_estancia_id: number;
   codigo: string;
@@ -33,6 +53,8 @@ export interface OrdenHospitalizacion {
   paciente_nombres: string | null;
   paciente_apellido_paterno: string | null;
   paciente_apellido_materno: string | null;
+  paciente_edad?: number | null;
+  paciente_sexo?: string | null;
   diagnostico_id: number;
   diagnostico_codigo: string;
   diagnostico_nombre: string;
@@ -50,6 +72,9 @@ export interface OrdenHospitalizacion {
   tipo_dieta_id?: number | null;
   tipo_dieta_nombre?: string | null;
   tipo_reposo?: string | null;
+  descripcion_motivo?: string | null;
+  tipo_hosp?: string | null;
+  dias_aprox_hos?: number | null;
   ind_aislamiento?: number | null;
   prioridad_id?: number | null;
   prioridad_codigo?: string | null;
@@ -86,6 +111,8 @@ export interface HospitalizacionAdmisionPiso {
   paciente_nombres: string | null;
   paciente_apellido_paterno: string | null;
   paciente_apellido_materno: string | null;
+  paciente_edad?: number | null;
+  paciente_sexo?: string | null;
   diagnostico_codigo: string | null;
   diagnostico_nombre: string | null;
   especialidad_nombre: string | null;
@@ -131,6 +158,8 @@ export interface HospitalizacionCamaDisponible {
   paciente_nombres: string | null;
   paciente_apellido_paterno: string | null;
   paciente_apellido_materno: string | null;
+  paciente_edad?: number | null;
+  paciente_sexo?: string | null;
 }
 
 export interface HospitalizacionPaciente {
@@ -205,11 +234,14 @@ export interface GuardarHospitalizacionRequest {
   diagnostico_ids: number[];
   motivo_id: number;
   observacion: string;
+  tipo_hosp?: string | null;
   tipo_estancia_id?: number | null;
   servicio_destino_id?: number | null;
   estado_clinico?: string | null;
   tipo_dieta_id?: number | null;
   tipo_reposo?: string | null;
   ind_aislamiento?: number | null;
+  dias_aprox_hos?: number | null;
+  descripcion_motivo?: string | null;
 }
 import { PrioridadOrdenMedica } from '../emergencia/interconsulta.interface';

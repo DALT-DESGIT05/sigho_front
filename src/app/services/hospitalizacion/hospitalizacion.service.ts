@@ -34,7 +34,7 @@ export class HospitalizacionService {
   listar_ordenes(mostrar_loading = true): Observable<ResponseInteface<HospitalizacionOrdenesContexto>> {
     return this.httpClient
       .get<ResponseInteface<HospitalizacionOrdenesContexto>>(
-        `${this.baseUrl}v1/hospitalizacion/listar_ordenes`,
+        `${this.baseUrl}v1/hospitalizacion/listar_solicitudes`,
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
@@ -126,11 +126,14 @@ export class HospitalizacionService {
           ...(request.tipo_estancia_id !== null && request.tipo_estancia_id !== undefined
             ? { tipo_estancia_id: request.tipo_estancia_id }
             : {}),
+          tipo_hosp: request.tipo_hosp ?? null,
           servicio_destino_id: request.servicio_destino_id ?? null,
           estado_clinico: request.estado_clinico ?? null,
           tipo_dieta_id: request.tipo_dieta_id ?? null,
           tipo_reposo: request.tipo_reposo ?? null,
           ind_aislamiento: request.ind_aislamiento ?? null,
+          dias_aprox_hos: request.dias_aprox_hos ?? null,
+          descripcion_motivo: request.descripcion_motivo ?? null,
         },
         { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
       )

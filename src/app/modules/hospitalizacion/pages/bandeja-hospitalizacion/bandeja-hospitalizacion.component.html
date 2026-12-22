@@ -38,8 +38,7 @@
         <div class="beds-toolbar">
           <app-select
             label="Especialidad"
-            [showLabel]="false"
-            placeholder="Especialidad"
+            placeholder="--Seleccione--"
             [options]="especialidadOptions()"
             [selectedValue]="admision.especialidad_nombre"
             [disabled]="true"
@@ -47,8 +46,7 @@
           />
           <app-select
             label="Piso / Sector"
-            [showLabel]="false"
-            placeholder="Piso / Sector: Todos"
+            placeholder="--Seleccione--"
             [options]="pisosSectorOptions()"
             [selectedValue]="filtroPisoSector() || null"
             size="sm"
@@ -56,7 +54,6 @@
           />
           <app-select
             label="Tipo de habitación"
-            [showLabel]="false"
             placeholder="Tipo de habitación: Todos"
             [options]="tiposAmbienteOptions()"
             [selectedValue]="filtroTipoAmbiente() || null"
@@ -65,8 +62,7 @@
           />
           <app-select
             label="Estado"
-            [showLabel]="false"
-            placeholder="Estado: Todos"
+            placeholder="--Seleccione--"
             [options]="estadosOptions()"
             [selectedValue]="filtroEstado() || null"
             size="sm"
@@ -113,6 +109,77 @@
   }
   <div modal-footer>
     <app-button modal-footer-close type="button" action="close" (clicked)="cerrarAsignacion()" />
+    <app-button type="button" action="print" text="Consentimiento" [disabled]="!admisionSeleccionada()" (clicked)="abrirConsentimiento()" />
+    <app-button type="button" action="print" text="Imprimir Brazalete" [disabled]="!admisionSeleccionada()" (clicked)="imprimirBrazalete()" />
     <app-button type="button" action="save" text="Asignar cama" [disabled]="!camaSeleccionada()" [loading]="asignando()" (clicked)="asignarCama()" />
   </div>
 </app-modal>
+
+<app-modal
+  #modalConsentimiento
+  title="Consentimiento Informado"
+  icon="fa-solid fa-file-signature"
+  size="xl"
+  (closed)="cerrarConsentimiento()"
+>
+  @if (admisionSeleccionada(); as admision) {
+    <div class="d-flex flex-column gap-3">
+      @if (pacienteSeleccionado(); as paciente) {
+        <app-emergency-patient-card [paciente]="paciente" [detalle]="detalleAtencionReal()" />
+      }
+      <div class="row g-3">
+        <div class="col-12 col-lg-5 d-flex flex-column gap-3">
+          <app-card-general title="1. Documentos a emitir">
+            <div class="d-flex flex-column gap-2">
+              @for (item of tiposConsentimientoOptions; track item.value) {
+                <app-check
+                  [label]="item.label"
+                  [checked]="tipoConsentimiento() === item.value"
+                  (checkedChange)="tipoConsentimiento.set(item.value)"
+                />
+              }
+            </div>
+          </app-card-general>
+          <app-card-general title="2. Otorgante">
+            <app-select
+              label="Quién otorga el consentimiento"
+              [options]="otorganteOptions"
+              [selectedValue]="otorganteConsentimiento()"
+              (selectedValueChange)="otorganteConsentimiento.set($event ? '' + $event : 'El propio paciente')"
+            />
+          </app-card-general>
+        </div>
+        <div class="col-12 col-lg-7">
+          <app-card-general title="Vista Previa del Documento">
+            <div class="nutricion-preview-table">
+              <div class="nutricion-preview-row nutricion-preview-row--two">
+                <div class="nutricion-preview-label">Documento</div>
+                <div class="nutricion-preview-value fw-bold" style="color: var(--palette-primary-text);">CONSENTIMIENTO INFORMADO DE {{ tipoConsentimiento() }}</div>
+                <div class="nutricion-preview-label">Código</div>
+                <div class="nutricion-preview-value">FOR-HOSP-001</div>
+              </div>
+              <div class="nutricion-preview-row nutricion-preview-row--two">
+                <div class="nutricion-preview-label">N° Atención</div>
+                <div class="nutricion-preview-value">{{ detalleAtencionReal()?.codigo_episodio || admision.atencion_id }}</div>
+                <div class="nutricion-preview-label">Otorgante</div>
+                <div class="nutricion-preview-value">{{ otorganteConsentimiento() }}</div>
+              </div>
+              <div class="nutricion-preview-row">
+                <div class="nutricion-preview-label">Declaración</div>
+                <div class="nutricion-preview-value">
+                  Autorizo el ingreso y permanencia hospitalaria para recibir vigilancia médica, cuidados de enfermería, administración de tratamientos indicados y realización de evaluaciones diagnósticas necesarias.
+                </div>
+              </div>
+            </div>
+          </app-card-general>
+        </div>
+      </div>
+    </div>
+  }
+  <div modal-footer>
+    <app-button modal-footer-close type="button" action="close" (clicked)="cerrarConsentimiento()" />
+    <app-button type="button" action="print" text="Imprimir PDF" (clicked)="imprimirConsentimiento()" />
+  </div>
+</app-modal>
+
+<app-document-viewer [documento]="documentoVisor()" (cerrado)="documentoVisor.set(null)" />

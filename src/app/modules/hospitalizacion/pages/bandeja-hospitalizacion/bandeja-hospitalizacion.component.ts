@@ -10,6 +10,8 @@ import {
   OrdenHospitalizacion,
 } from '../../../../interfaces/hospitalizacion/hospitalizacion.interface';
 import { SelectComponent, SelectOption } from '../../../../components/select/select.component';
+import { CheckComponent } from '../../../../components/check/check.component';
+import { DocumentViewerComponent, DocumentoVisor } from '../../../../components/document-viewer/document-viewer.component';
 import { TableActionEvent, TableColumn, TableRowAction } from '../../../../interfaces/util.interface';
 import { ModalComponent } from '../../../../components/modal/modal.component';
 import { UtilService } from '../../../../services/util.service';
@@ -22,7 +24,7 @@ import { PacienteBusqueda } from '../../../../interfaces/pacientes/paciente.inte
 
 @Component({
   selector: 'app-bandeja-hospitalizacion',
-  imports: [CardGeneralComponent, ButtonComponent, AlertDialogComponent, EmergencyPatientCardComponent, SummaryCardGroup1Component, TableComponent, ModalComponent, SelectComponent],
+  imports: [CardGeneralComponent, ButtonComponent, AlertDialogComponent, EmergencyPatientCardComponent, SummaryCardGroup1Component, TableComponent, ModalComponent, SelectComponent, CheckComponent, DocumentViewerComponent],
   templateUrl: './bandeja-hospitalizacion.component.html',
   styleUrl: './bandeja-hospitalizacion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +36,21 @@ export class BandejaHospitalizacionComponent {
   readonly detalleAtencionReal = signal<DetalleAtencionResponse | null>(null);
   private readonly utilService = inject(UtilService);
   readonly modalAsignacion = viewChild.required<ModalComponent>('modalAsignacion');
+  readonly modalConsentimiento = viewChild.required<ModalComponent>('modalConsentimiento');
+  readonly documentoVisor = signal<DocumentoVisor | null>(null);
+  readonly tipoConsentimiento = signal<'HOSPITALIZACION' | 'QUIRURGICO' | 'PROCEDIMIENTO' | 'ANESTESIA' | 'TRANSFUSION'>('HOSPITALIZACION');
+  readonly otorganteConsentimiento = signal<string>('El propio paciente');
+  readonly tiposConsentimientoOptions: { value: 'HOSPITALIZACION' | 'QUIRURGICO' | 'PROCEDIMIENTO' | 'ANESTESIA' | 'TRANSFUSION'; label: string }[] = [
+    { value: 'HOSPITALIZACION', label: 'Consentimiento de Hospitalización' },
+    { value: 'QUIRURGICO', label: 'Consentimiento Quirúrgico' },
+    { value: 'PROCEDIMIENTO', label: 'Consentimiento de Procedimiento' },
+    { value: 'ANESTESIA', label: 'Consentimiento de Anestesia' },
+    { value: 'TRANSFUSION', label: 'Consentimiento de Transfusión' },
+  ];
+  readonly otorganteOptions: SelectOption[] = [
+    { value: 'El propio paciente', label: 'El propio paciente' },
+    { value: 'Familiar / Representante legal', label: 'Familiar / Representante legal' },
+  ];
   readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
   readonly orden_hospitalizacion = input<OrdenHospitalizacion | null>(null);
   readonly mostrar_listado = input(true);
@@ -389,5 +406,55 @@ export class BandejaHospitalizacionComponent {
     }
 
     return new Intl.DateTimeFormat('es-PE', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(String(fecha)));
+  }
+
+  imprimirBrazalete(): void {
+    const admision = this.admisionSeleccionada();
+    if (!admision) return;
+
+    this.hospitalizacionService
+      .descargar_brazalete_pdf(admision.admision_piso_id)
+      .subscribe({
+        next: (blob: Blob) => {
+          this.documentoVisor.set({
+            archivo: blob,
+            nombre_archivo: `brazalete_${admision.admision_piso_id}.pdf`,
+          });
+        },
+        error: (error: { message?: string }) => {
+          this.utilService.mostrar_error(error.message ?? 'No se pudo generar el brazalete en PDF.');
+        },
+      });
+  }
+
+  abrirConsentimiento(): void {
+    this.modalConsentimiento().open();
+  }
+
+  cerrarConsentimiento(): void {
+    this.modalConsentimiento().close();
+  }
+
+  imprimirConsentimiento(): void {
+    const admision = this.admisionSeleccionada();
+    if (!admision) return;
+
+    this.hospitalizacionService
+      .descargar_consentimiento_pdf(
+        admision.admision_piso_id,
+        this.tipoConsentimiento(),
+        this.otorganteConsentimiento(),
+      )
+      .subscribe({
+        next: (blob: Blob) => {
+          this.documentoVisor.set({
+            archivo: blob,
+            nombre_archivo: `consentimiento_${admision.admision_piso_id}.pdf`,
+          });
+        },
+        error: (error: { message?: string }) => {
+          this.utilService.mostrar_error(error.message ?? 'No se pudo generar el consentimiento informado en PDF.');
+        },
+      });
   }
 }

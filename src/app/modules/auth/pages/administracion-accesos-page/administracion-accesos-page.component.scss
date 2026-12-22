@@ -3,13 +3,63 @@
 }
 
 // ==========================================
-// ENCABEZADO
+// DISTRIBUCIÓN PRINCIPAL
 // ==========================================
 
-.accesos-header {
+.accesos-layout {
+  --sidebar-width: 240px;
+
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+
+  align-items: start;
+  gap: 1rem;
+
+  min-width: 0;
+  min-height: calc(100dvh - 115px);
+
+  transition: grid-template-columns .25s ease;
+
+  &--contraido {
+    --sidebar-width: 82px;
+  }
+}
+
+// ==========================================
+// MENÚ LATERAL
+// ==========================================
+
+.accesos-sidebar {
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  padding-right: .85rem;
+  border-right: 1px solid var(--palette-gray-200);
+}
+
+// ==========================================
+// ENCABEZADO DEL MENÚ
+// ==========================================
+
+.accesos-sidebar__header {
+
   display: flex;
   align-items: center;
+  justify-content: space-between;
+
+  min-height: 34px;
+
   gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.accesos-sidebar__titulo {
+
+  color: var(--palette-primary-fap);
+
   font-size: .85rem;
   font-weight: 600;
 }
@@ -19,44 +69,162 @@
 // ==========================================
 
 .accesos-navegacion {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: .85rem;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
 
-  app-card {
+  max-height: calc(100dvh - 155px);
+  overflow-y: auto;
+
+  padding: 4px;
+  scrollbar-width: thin;
+
+  app-fieldset {
     display: block;
+    width: 100%;
     min-width: 0;
-    height: 100%;
   }
 }
 
 // ==========================================
-// CONTENIDO
+// TARJETAS POR CATEGORÍA
+// ==========================================
+
+.accesos-categoria__opciones {
+
+  display: flex;
+  flex-direction: column;
+
+  gap: .4rem;
+
+  // Espacio para el efecto de elevación
+  padding: 3px;
+
+  app-card {
+
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+// ==========================================
+// MENÚ CONTRAÍDO
+// ==========================================
+
+.accesos-layout--contraido {
+
+  .accesos-sidebar {
+    padding-right: .5rem;
+  }
+
+  .accesos-sidebar__header {
+    justify-content: center;
+  }
+
+  .accesos-navegacion {
+    gap: .5rem;
+    padding: 2px;
+  }
+
+  .accesos-categoria__opciones {
+    gap: .35rem;
+    padding: 2px;
+  }
+}
+
+// ==========================================
+// CONTENIDO PRINCIPAL
 // ==========================================
 
 .accesos-contenido {
-  margin-top: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--palette-gray-200);
+
+  min-width: 0;
+  width: 100%;
 }
 
 // ==========================================
-// TABLET
+// RESPONSIVE - TABLET
 // ==========================================
 
 @media (max-width: 991.98px) {
-  .accesos-navegacion {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .accesos-layout {
+
+    --sidebar-width: 210px;
+
+    gap: .75rem;
+
+    &--contraido {
+      --sidebar-width: 82px;
+    }
   }
 }
 
 // ==========================================
-// MÓVIL
+// RESPONSIVE - MÓVIL
 // ==========================================
 
-@media (max-width: 575.98px) {
+@media (max-width: 767.98px) {
+
+  .accesos-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .accesos-sidebar {
+
+    padding-right: 0;
+    padding-bottom: .75rem;
+
+    border-right: 0;
+    border-bottom: 1px solid var(--palette-gray-200);
+  }
+
   .accesos-navegacion {
-    grid-template-columns: 1fr;
-    gap: .65rem;
+    max-height: calc(100dvh - 155px);
+  }
+
+  .accesos-layout--contraido {
+    --sidebar-width: 76px;
+
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    gap: .5rem;
+
+    .accesos-sidebar {
+      padding-right: .4rem;
+      padding-bottom: 0;
+
+      border-right: 1px solid var(--palette-gray-200);
+      border-bottom: 0;
+    }
+
+    .accesos-sidebar__header {
+      justify-content: center;
+    }
+
+    .accesos-categoria__opciones {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+  }
+}
+
+// ==========================================
+// ACCESIBILIDAD
+// ==========================================
+
+@media (prefers-reduced-motion: reduce) {
+
+  .accesos-layout {
+    transition: none;
+  }
+}
+:host(.card-sin-borde) {
+
+  .app-card-general {
+    border-bottom: 0;
+    box-shadow: none;
   }
 }

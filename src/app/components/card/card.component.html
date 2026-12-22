@@ -73,17 +73,36 @@
   </button>
 
 <!-- ==========================================
-     VARIANTE NAVEGACIÓN
+     VARIANTES NAVEGACIÓN
 =========================================== -->
 
-} @else if (variant() === 'navegacion') {
+} @else if (
+  variant() === 'navegacion' ||
+  variant() === 'navegacion-vertical'
+) {
 
   <button
     type="button"
     class="card-custom--navegacion"
+    [class.card-custom--navegacion-vertical]="
+      variant() === 'navegacion-vertical'
+    "
+    [class.card-custom--compacto]="
+      variant() === 'navegacion-vertical' && compacto()
+    "
     [class.card-custom--seleccionado]="seleccionado()"
     [class.card-custom--elevacion]="elevacion()"
     [attr.aria-pressed]="seleccionado()"
+    [attr.aria-label]="
+      variant() === 'navegacion-vertical' && compacto()
+        ? title()
+        : null
+    "
+    [attr.title]="
+      variant() === 'navegacion-vertical' && compacto()
+        ? title()
+        : null
+    "
     [routerLink]="!useClick() ? routerLink() : null"
     [disabled]="!useClick() && !routerLink()"
     (click)="onCardClick()">

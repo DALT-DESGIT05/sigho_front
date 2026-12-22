@@ -1,59 +1,139 @@
-<app-card-general bodyClass="p-3">
+<app-card-general
+  headerVariant="institucional"
+  titulo="Administración de accesos"
+  subtitulo="Gestión de usuarios, roles y privilegios del sistema"
+  icono="fa-solid fa-shield-halved"
+  bodyClass="p-3">
 
-  <!-- ENCABEZADO -->
+  <!-- DISTRIBUCIÓN PRINCIPAL -->
 
-  <div card-header class="accesos-header">
-    <i class="fa-solid fa-shield-halved"></i>
-    <span>ADMINISTRACIÓN DE ACCESOS</span>
-  </div>
+  <div
+    class="accesos-layout"
+    [class.accesos-layout--contraido]="menuContraido()">
 
-  <!-- TARJETAS DE NAVEGACIÓN -->
+    <!-- MENÚ LATERAL -->
 
-  <nav
-    class="accesos-navegacion"
-    aria-label="Administración de accesos">
+    <aside class="accesos-sidebar">
 
-    @for (opcion of opciones; track opcion.codigo) {
+      <!-- ENCABEZADO DEL MENÚ -->
 
-      <app-card
-        variant="navegacion"
-        [imageSrc]="opcion.imagen"
-        [title]="opcion.titulo"
-        [descripcion]="opcion.descripcion"
-        altText=""
-        [useClick]="true"
-        [elevacion]="true"
-        [seleccionado]="opcionSeleccionada() === opcion.codigo"
-        (clickEvent)="seleccionarOpcion(opcion.codigo)"
-      />
+      <div class="accesos-sidebar__header">
 
-    }
+        @if (!menuContraido()) {
+          <span class="accesos-sidebar__titulo">
+            Administración
+          </span>
+        }
 
-  </nav>
+        <app-button
+          variant="outline"
+          color="secondary"
+          size="sm"
+          clases="border-0 bg-transparent shadow-none"
+          [iconOnly]="true"
+          [icon]="menuContraido() ? 'fa-solid fa-angles-right': 'fa-solid fa-angles-left'"
+          [title]="menuContraido() ? 'Expandir menú' : 'Contraer menú'"
+          [ariaLabel]="menuContraido()? 'Expandir menú': 'Contraer menú'"
+          (clicked)="alternarMenu()"
+        />
 
-  <!-- CONTENIDO DE LOS COMPONENTES HIJOS -->
+      </div>
 
-  <div class="accesos-contenido">
+      <!-- NAVEGACIÓN -->
 
-    @switch (opcionSeleccionada()) {
+      <nav
+        class="accesos-navegacion"
+        aria-label="Administración de accesos">
 
-      @case ('usuarios') {
-        <app-gestion-usuarios />
-      }
+        @for (categoria of categorias; track categoria.codigo) {
 
-      @case ('roles') {
-        <app-gestion-roles />
-      }
+          <app-fieldset
+            [titulo]="categoria.titulo"
+            color="fap"
+            size="xs"
+            variant="outline"
+            [show_legend]="!menuContraido()"
+            [collapsible]="!menuContraido()"
+            [collapsed]="!categoriasExpandidas().includes(categoria.codigo)"
+            [clases]="menuContraido()
+              ? 'app-fieldset--menu app-fieldset--menu-compacto'
+              : 'app-fieldset--menu'"
+            (collapsedChange)="alternarCategoria(categoria.codigo)">
 
-      @case ('permisos') {
-        <app-gestion-permisos />
-      }
+            <div class="accesos-categoria__opciones">
 
-      @case ('contrasenas') {
-        <app-gestion-contrasenas />
-      }
+              @for (opcion of categoria.opciones; track opcion.codigo) {
 
-    }
+                <app-card
+                  variant="navegacion-vertical"
+                  [imageSrc]="opcion.imagen"
+                  [title]="opcion.titulo"
+                  [descripcion]="opcion.descripcion"
+                  [compacto]="menuContraido()"
+                  [useClick]="true"
+                  [elevacion]="true"
+                  [seleccionado]="opcionSeleccionada() === opcion.codigo"
+                  altText=""
+                  (clickEvent)="seleccionarOpcion(opcion.codigo)"
+                />
+
+              }
+
+            </div>
+
+          </app-fieldset>
+
+        }
+
+      </nav>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <div class="accesos-contenido">
+
+        @switch (opcionSeleccionada()) {
+
+          @case ('usuarios') {
+            <app-gestion-usuarios />
+          }
+
+          @case ('roles') {
+            <app-gestion-roles />
+          }
+
+          @case ('permisos') {
+            <app-gestion-permisos />
+          }
+
+          @case ('contrasenas') {
+            <app-gestion-contrasenas />
+          }
+
+          @case ('asignacion-medicos') {
+            <app-asignacion-medicos />
+          }
+
+          @case ('asignacion-enfermeria') {
+            <app-asignacion-enfermeria />
+          }
+
+          @case ('vistas-menus') {
+            <app-gestion-vistas-menus />
+          }
+
+          @case ('operaciones') {
+            <app-gestion-operaciones />
+          }
+
+          @case ('auditoria') {
+            <app-gestion-auditoria />
+          }
+
+        }
+
+    </div>
 
   </div>
 

@@ -27,8 +27,11 @@ export class CardComponent {
     'modalidad' |
     'especialidad' |
     'navegacion' |
+    'navegacion-vertical' |
     'dashboard'
   >('default');
+
+  readonly compacto = input(false);
 
   readonly mostrarSeleccionar = input(false);
   readonly elevacion = input(false);

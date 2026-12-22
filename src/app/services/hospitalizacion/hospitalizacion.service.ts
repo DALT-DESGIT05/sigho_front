@@ -178,4 +178,34 @@ export class HospitalizacionService {
       })
       .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
   }
+
+  descargar_brazalete_pdf(hospitalizacion_id: number, mostrar_loading = true): Observable<Blob> {
+    return this.httpClient
+      .get(`${this.baseUrl}v1/hospitalizacion/brazalete`, {
+        params: { hospitalizacion_id },
+        responseType: 'blob',
+        context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+      })
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  descargar_consentimiento_pdf(hospitalizacion_id: number, tipo = 'HOSPITALIZACION', otorgante = 'El propio paciente', mostrar_loading = true): Observable<Blob> {
+    return this.httpClient
+      .get(`${this.baseUrl}v1/hospitalizacion/consentimiento`, {
+        params: { hospitalizacion_id, tipo, otorgante },
+        responseType: 'blob',
+        context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading),
+      })
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
+
+  recepcionar_enfermeria(hospitalizacion_id: number, mostrar_loading = true): Observable<unknown> {
+    return this.httpClient
+      .post(
+        `${this.baseUrl}v1/hospitalizacion/recepcionar`,
+        { hospitalizacion_id },
+        { context: new HttpContext().set(MOSTRAR_LOADING, mostrar_loading) },
+      )
+      .pipe(catchError((error: HttpErrorResponse) => procesar_error(error)));
+  }
 }

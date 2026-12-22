@@ -13,14 +13,16 @@ import { SelectComponent, SelectOption } from '../../../../components/select/sel
 import { TableActionEvent, TableColumn, TableRowAction } from '../../../../interfaces/util.interface';
 import { ModalComponent } from '../../../../components/modal/modal.component';
 import { UtilService } from '../../../../services/util.service';
-import { DetalleAtencionPaciente } from '../../../../interfaces/emergencia/triaje.interface';
+import { DetalleAtencionPaciente, DetalleAtencionResponse } from '../../../../interfaces/emergencia/triaje.interface';
+import { EmergencyPatientCardComponent } from '../../../emergencia/pages/atencion-medica-detalle/emergency-patient-card/emergency-patient-card.component';
+import { TriajeService } from '../../../../services/emergencia/triaje.service';
 import { SummaryCardGroup1Component, SummaryCardGroup1Item } from '../../../../components/summary-card-group-1/summary-card-group-1.component';
 import { PacienteService } from '../../../../services/pacientes/paciente.service';
 import { PacienteBusqueda } from '../../../../interfaces/pacientes/paciente.interface';
 
 @Component({
   selector: 'app-bandeja-hospitalizacion',
-  imports: [CardGeneralComponent, ButtonComponent, AlertDialogComponent, SummaryCardGroup1Component, TableComponent, ModalComponent, SelectComponent],
+  imports: [CardGeneralComponent, ButtonComponent, AlertDialogComponent, EmergencyPatientCardComponent, SummaryCardGroup1Component, TableComponent, ModalComponent, SelectComponent],
   templateUrl: './bandeja-hospitalizacion.component.html',
   styleUrl: './bandeja-hospitalizacion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +30,8 @@ import { PacienteBusqueda } from '../../../../interfaces/pacientes/paciente.inte
 export class BandejaHospitalizacionComponent {
   private readonly hospitalizacionService = inject(HospitalizacionService);
   private readonly pacienteService = inject(PacienteService);
+  private readonly triajeService = inject(TriajeService);
+  readonly detalleAtencionReal = signal<DetalleAtencionResponse | null>(null);
   private readonly utilService = inject(UtilService);
   readonly modalAsignacion = viewChild.required<ModalComponent>('modalAsignacion');
   readonly alertaDialog = viewChild.required<AlertDialogComponent>('alertaDialog');
@@ -197,7 +201,11 @@ export class BandejaHospitalizacionComponent {
           || Number(item.atencion_id) === Number(orden.atencion_id),
         );
         if (!admision) {
-          this.utilService.mostrar_alerta('La orden fue emitida, pero no se pudo recuperar su admisión de piso.', 'warning');
+          void this.alertaDialog().open({
+            tipo: 'warning',
+            titulo: 'Atención',
+            mensaje: 'La orden fue emitida, pero no se pudo recuperar su admisión de piso.',
+          });
           return;
         }
 
@@ -207,13 +215,8 @@ export class BandejaHospitalizacionComponent {
   }
 
   cargarDatos(): void {
-    this.cargandoAdmisiones.set(true);
-    this.hospitalizacionService.listar_admisiones_piso().subscribe({
-      next: (response) => this.admisiones.set(response.data.admisiones),
-      complete: () => this.cargandoAdmisiones.set(false),
-      error: () => this.cargandoAdmisiones.set(false),
-    });
-
+    this.admisiones.set([]);
+    this.cargandoAdmisiones.set(false);
     this.cargandoCamas.set(true);
   }
 
@@ -248,18 +251,21 @@ export class BandejaHospitalizacionComponent {
   }
 
   private cargarDetallePaciente(admision: HospitalizacionAdmisionPiso): void {
-    if (!admision.paciente_documento) {
-      return;
-    }
-
-    this.pacienteService.buscar_por_termino(admision.paciente_documento).subscribe({
-      next: (response) => {
-        const paciente = response.data.find((item) => item.paciente_id === admision.paciente_id)
-          ?? response.data[0]
-          ?? null;
-        this.pacienteDetalle.set(paciente);
-      },
+    this.detalleAtencionReal.set(null);
+    this.triajeService.obtener_datos_atencion_medica(admision.atencion_id, false).subscribe({
+      next: (res) => this.detalleAtencionReal.set(res.data),
     });
+    this.pacienteDetalle.set({
+      paciente_id: admision.paciente_id,
+      numero_documento: admision.paciente_documento ?? '',
+      nombres: admision.paciente_nombres ?? '',
+      apellido_paterno: admision.paciente_apellido_paterno ?? '',
+      apellido_materno: admision.paciente_apellido_materno ?? '',
+      edad: admision.paciente_edad ?? null,
+      sexo: admision.paciente_sexo ?? null,
+      grado: null,
+      grado_codigo: null,
+    } as any);
   }
 
   private async anularAdmision(admision: HospitalizacionAdmisionPiso): Promise<void> {
@@ -278,7 +284,11 @@ export class BandejaHospitalizacionComponent {
 
     this.hospitalizacionService.anular_admision(admision.admision_piso_id).subscribe({
       next: () => {
-        this.utilService.mostrar_alerta('Admisión anulada correctamente.', 'success');
+        void this.alertaDialog().open({
+          tipo: 'success',
+          titulo: 'Admisión anulada',
+          mensaje: 'Admisión anulada correctamente.',
+        });
         this.cargarDatos();
       },
     });
@@ -302,7 +312,11 @@ export class BandejaHospitalizacionComponent {
       cama_id: cama.cama_id,
     }).subscribe({
       next: () => {
-        this.utilService.mostrar_alerta('La cama fue asignada correctamente.', 'success');
+        void this.alertaDialog().open({
+          tipo: 'success',
+          titulo: 'Cama asignada',
+          mensaje: 'La cama fue asignada correctamente.',
+        });
         this.asignacionCompletada.emit();
         this.marcarCamaOcupada(cama.cama_id);
         this.admisiones.update((admisiones) => admisiones.filter(

@@ -30,12 +30,8 @@
 >
   @if (admisionSeleccionada(); as admision) {
     <div class="d-flex flex-column gap-3">
-      @if (pacienteSeleccionado()) {
-        <app-summary-card-group-1
-          [mostrarFoto]="true"
-          [itemCabecera]="pacienteResumenCabecera()"
-          [itemsIzquierda]="pacienteResumenIzquierda()"
-        />
+      @if (detalleAtencionReal(); as detalle) {
+        <app-emergency-patient-card [paciente]="detalle.paciente" [detalle]="detalle" />
       }
 
       <app-card-general title="Cama disponible">
@@ -83,7 +79,7 @@
           <p class="hospitalization-empty">No hay camas disponibles para la IPRESS autenticada.</p>
         } @else {
           <div class="beds-grid">
-            @for (cama of camasVisibles(); track cama.cama_id) {
+            @for (cama of camasVisibles(); track $index) {
               <button
                 type="button"
                 class="bed-card"

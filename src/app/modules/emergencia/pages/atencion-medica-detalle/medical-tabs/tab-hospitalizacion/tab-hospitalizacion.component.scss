@@ -60,3 +60,31 @@
   background: var(--palette-primary-100);
   color: var(--palette-primary-fap-text);
 }
+
+.hospitalization-section legend { margin-bottom: 0.2rem !important; }
+.hospitalization-section { padding-top: 0.2rem !important; gap: 0.2rem !important; }
+.hospitalization-section legend { margin-bottom: 0 !important; line-height: 1.1 !important; }
+
+label.interconsultation-choice.interconsultation-choice--danger,
+label.interconsultation-choice.interconsultation-choice--orange,
+label.interconsultation-choice.interconsultation-choice--primary,
+label.interconsultation-choice.interconsultation-choice--success {
+  background: var(--choice-bg);
+  border-color: var(--choice-border);
+  border-radius: 999px;
+  color: var(--choice-text);
+  font-weight: 600;
+  &.interconsultation-choice--selected {
+    background: var(--choice-bg-active);
+    border-color: var(--choice-border-active);
+    color: var(--choice-text) !important;
+  }
+  &.interconsultation-choice--selected > i {
+    color: var(--choice-text);
+  }
+}
+.interconsultation-choice--danger { --choice-bg: var(--palette-danger-20); --choice-border: var(--palette-danger-100); --choice-text: var(--palette-danger-text); --choice-bg-active: var(--palette-danger-50); --choice-border-active: var(--palette-danger-150); }
+.interconsultation-choice--orange { --choice-bg: var(--palette-orange-20); --choice-border: var(--palette-orange-100); --choice-text: var(--palette-orange-text); --choice-bg-active: var(--palette-orange-50); --choice-border-active: var(--palette-orange-150); }
+.interconsultation-choice--primary { --choice-bg: var(--palette-primary-20); --choice-border: var(--palette-primary-100); --choice-text: var(--palette-primary-text); --choice-bg-active: var(--palette-primary-50); --choice-border-active: var(--palette-primary-150); }
+.interconsultation-choice--success { --choice-bg: var(--palette-success-20); --choice-border: var(--palette-success-100); --choice-text: var(--palette-success-text); --choice-bg-active: var(--palette-success-50); --choice-border-active: var(--palette-success-150); }
+.interconsultation-choices--single-row { gap: 0.35rem; }

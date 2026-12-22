@@ -2,19 +2,19 @@
   <section class="clinical-section-card">
     <div class="clinical-list-header">
       <div class="clinical-title-actions d-flex align-items-center justify-content-between w-100">
-        <h3>Orden de Hospitalización</h3>
+        <h3>Solicitud de Hospitalización</h3>
         @if (orden_hospitalizacion_actual()) {
-          @if (orden_hospitalizacion_actual()?.orden_estado_codigo === 'FIR') {
-            <span class="badge bg-success-subtle text-success border border-success-subtle">
-              <i class="fa-solid fa-paper-plane me-1"></i>
-              Emitida en bandeja
+          <div class="d-flex align-items-center gap-2">
+            <span class="fw-semibold" style="font-size: 0.78rem; color: #0f3460;">N° Solicitud</span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold" style="font-size: 0.75rem; padding: 0.4em 0.75em;">
+              HOS-{{ (orden_hospitalizacion_actual()!.orden_hospitalizacion_id + '').padStart(6, '0') }}
             </span>
-          } @else {
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-              <i class="fa-solid fa-circle-check me-1"></i>
-              Registrada
-            </span>
-          }
+            <app-badge
+              [clases]="color_estado_actual()"
+              [texto]="orden_hospitalizacion_actual()?.orden_estado_nombre || 'Pendiente'"
+              size="sm"
+            />
+          </div>
         }
       </div>
     </div>
@@ -64,8 +64,10 @@
       </div>
     </div>
 
-    <fieldset class="hospitalization-section">
-      <legend>Motivo de Hospitalización <span class="text-danger">*</span></legend>
+    <div class="row g-3">
+      <div class="col-12 col-lg-auto">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Motivo de Hospitalización <span class="text-danger">*</span></legend>
       <div class="hospitalization-choices hospitalization-choices--inline">
         @for (motivo of motivos_hospitalizacion(); track motivo.motivo_id) {
           <label
@@ -86,7 +88,25 @@
           </label>
         }
       </div>
-    </fieldset>
+        </fieldset>
+      </div>
+      <div class="col-12 col-lg">
+        <fieldset class="hospitalization-section h-100">
+          <legend>Descripción Motivo Hospitalización</legend>
+          <app-input-text
+            id="hospitalizacion-descripcion-motivo"
+            label="Descripción Motivo Hospitalización"
+            [showLabel]="false"
+            size="sm"
+            [maxlength]="250"
+            placeholder="Ingrese descripción del motivo..."
+            [value]="descripcion_motivo()"
+            [disabled]="formulario_bloqueado()"
+            (valueChange)="descripcion_motivo.set(($event ?? '') + '')"
+          />
+        </fieldset>
+      </div>
+    </div>
 
     <fieldset class="hospitalization-section">
       <legend>Diagnóstico de Hospitalización <span class="text-danger">*</span></legend>
@@ -117,13 +137,13 @@
       />
     </fieldset>
 
-    <div class="row g-3">
-      <div class="col-12 col-md-6 col-lg-3">
+    <div class="row g-2 align-items-start w-100 mx-0">
+      <div class="col-12 col-md-4 col-xl-auto ps-0" style="width: 13.5%; min-width: 145px;">
         <fieldset class="hospitalization-section h-100">
-          <legend>Estado General <span class="text-danger">*</span></legend>
+          <legend style="white-space: nowrap;">Estado General <span class="text-danger">*</span></legend>
           <app-auto-complete
             size="sm"
-            placeholder="Buscar estado..."
+            placeholder="--Seleccione--"
             [required]="true"
             [disabled]="formulario_bloqueado()"
             [dataSource]="buscar_estados_datasource"
@@ -138,12 +158,12 @@
           />
         </fieldset>
       </div>
-      <div class="col-12 col-md-6 col-lg-3">
+      <div class="col-12 col-md-4 col-xl-auto" style="width: 13.5%; min-width: 145px;">
         <fieldset class="hospitalization-section h-100">
           <legend>Reposo</legend>
           <app-auto-complete
             size="sm"
-            placeholder="Buscar reposo..."
+            placeholder="--Seleccione--"
             [disabled]="formulario_bloqueado()"
             [dataSource]="buscar_reposos_datasource"
             [obtenerItem]="obtener_reposo"
@@ -157,26 +177,37 @@
           />
         </fieldset>
       </div>
-      <div class="col-12 col-md-6 col-lg-3">
+      <div class="col-12 col-xl" style="min-width: 0;">
         <fieldset class="hospitalization-section h-100">
           <legend>Prioridad <span class="text-danger">*</span></legend>
-          <app-select
-            id="hospitalizacion-prioridad"
-            [requerido]="true"
-            placeholder="-- Seleccione prioridad --"
-            [options]="prioridades_hospitalizacion()"
-            [showEmptyOption]="true"
-            emptyOptionLabel="-- Seleccione prioridad --"
-            size="sm"
-            [disabled]="formulario_bloqueado()"
-            [selectedValue]="prioridad_id()"
-            (selectedValueChange)="actualizar_prioridad($event)"
-          />
+          <div class="interconsultation-choices interconsultation-choices--single-row flex-wrap flex-xl-nowrap">
+            @for (prioridad of prioridades_hospitalizacion(); track prioridad.value) {
+              <label
+                class="interconsultation-choice"
+                style="height: 30px; min-height: 30px; padding: 0 0.45rem; font-size: 0.75rem; flex: 1 1 auto; justify-content: center; display: inline-flex; align-items: center;"
+                [class.interconsultation-choice--selected]="prioridad_id() === prioridad.value"
+                [class.interconsultation-choice--danger]="prioridad.label.toLowerCase().includes('muy urgente')"
+                [class.interconsultation-choice--orange]="prioridad.label.toLowerCase().includes('urgente') && !prioridad.label.toLowerCase().includes('muy')"
+                [class.interconsultation-choice--primary]="prioridad.label.toLowerCase().includes('prioritaria')"
+                [class.interconsultation-choice--success]="prioridad.label.toLowerCase().includes('programada')"
+              >
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  [checked]="prioridad_id() === prioridad.value"
+                  [disabled]="formulario_bloqueado()"
+                  (change)="actualizar_prioridad(prioridad.value)"
+                />
+                <span style="white-space: nowrap;">{{ prioridad.label }}</span>
+                <i class="fa fa-check" aria-hidden="true"></i>
+              </label>
+            }
+          </div>
         </fieldset>
       </div>
-      <div class="col-12 col-md-6 col-lg-3">
+      <div class="col-12 col-md-4 col-xl-1">
         <fieldset class="hospitalization-section h-100">
-          <legend>Días Aprox. de Hospitalización</legend>
+          <legend style="white-space: nowrap;">Días Aprox.</legend>
           <app-input-text
             type="number"
             size="sm"
@@ -189,13 +220,14 @@
           />
         </fieldset>
       </div>
-      <div class="col-md-6">
+      <div class="col-12 col-md-4 col-xl-2 pe-0">
         <fieldset class="hospitalization-section h-100">
           <legend>Aislamiento <span class="text-danger">*</span></legend>
-          <div class="hospitalization-choices">
+          <div class="hospitalization-choices hospitalization-choices--inline">
             @for (opcion of aislamientos_hospitalizacion; track opcion.value) {
               <label
                 class="hospitalization-choice"
+                style="height: 30px; min-height: 30px; padding: 0 0.5rem; font-size: 0.75rem; flex: 1 1 0; justify-content: center; display: inline-flex; align-items: center;"
                 [class.hospitalization-choice--selected]="
                   aislamiento_hospitalizacion() === opcion.value
                 "
@@ -231,6 +263,16 @@
       }
       @if (orden_hospitalizacion_actual()) {
         <app-button
+          action="delete"
+          size="sm"
+          text="Anular"
+          title="Anular solicitud de hospitalización"
+          ariaLabel="Anular solicitud de hospitalización"
+          [disabled]="guardando_hospitalizacion()"
+          [loading]="accion_en_curso() === 'anular'"
+          (clicked)="anular()"
+        />
+        <app-button
           action="print"
           size="sm"
           text="Imprimir"
@@ -240,7 +282,7 @@
           (clicked)="imprimir_orden_hospitalizacion()"
         />
       }
-      @if (!orden_emitida()) {
+      @if (!orden_hospitalizacion_actual()) {
         <app-button
           texto="Guardar"
           icon="fa-solid fa-floppy-disk"
@@ -262,97 +304,82 @@
 
   <app-modal
     #modal_confirmacion_emision
-     titulo="Confirmar orden de hospitalización"
+     titulo="Confirmar solicitud de hospitalización"
     icon="fa-solid fa-file-medical"
-    size="lg"
+    size="xl"
     [centered]="true"
     [scrollable]="true"
     [keyboard]="false"
     [ignoreBackdropClick]="true"
   >
-    <div class="hospitalization-confirmation d-flex flex-column gap-2">
-      <div class="d-flex flex-column gap-1 pb-2 border-bottom">
-        <div class="d-flex flex-wrap align-items-center gap-2">
-          <span class="hospitalization-confirmation__patient fw-bold">
-            {{ nombre_paciente_modal() }}
-          </span>
-          <span class="hospitalization-confirmation__badge hospitalization-confirmation__badge--history badge rounded-pill">
-            HC: {{ detalle().paciente.numero_historia || '-' }}
-          </span>
-          @if (detalle().paciente.parentesco) {
-            <span class="hospitalization-confirmation__badge hospitalization-confirmation__badge--relationship badge rounded-pill">
-              {{ detalle().paciente.parentesco }}
-            </span>
-          }
-          @if (detalle().paciente.situacion) {
-            <span class="hospitalization-confirmation__badge hospitalization-confirmation__badge--status badge rounded-pill">
-              {{ detalle().paciente.situacion }}
-            </span>
-          }
-        </div>
-        <div class="hospitalization-confirmation__patient-details d-flex flex-wrap align-items-center gap-3">
-          <span>
-            <i class="fa-solid fa-user-clock text-primary me-1" aria-hidden="true"></i>
-            <strong>Edad:</strong> {{ detalle().paciente.edad ?? '-' }} años - {{ detalle().paciente.sexo || '-' }}
-          </span>
-          <span>
-            <strong>Doc:</strong> {{ detalle().paciente.numero_documento || '-' }}
-          </span>
-        </div>
-      </div>
+    <div class="hospitalization-confirmation d-flex flex-column gap-3">
+      <app-emergency-patient-card [paciente]="detalle().paciente" [detalle]="detalle()" />
 
-      <div class="row g-2">
-        <div class="col-md-6">
-          <div class="hospitalization-confirmation__label">Prioridad</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ nombre_prioridad_actual() }}</div>
-        </div>
-        <div class="col-md-6">
-          <div class="hospitalization-confirmation__label">Tipo de hospitalización</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ nombre_tipo_estancia_actual() }}</div>
-        </div>
-        <div class="col-md-6">
-          <div class="hospitalization-confirmation__label">Servicio de destino</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ nombre_servicio_destino_actual() }}</div>
-        </div>
-        <div class="col-md-6">
-          <div class="hospitalization-confirmation__label">Motivo de hospitalización</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ nombre_motivo_actual() }}</div>
-        </div>
-        <div class="col-md-6">
-          <div class="hospitalization-confirmation__label">Estado general</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ estado_clinico_hospitalizacion() || '-' }}</div>
-        </div>
-        <div class="col-md-4">
-          <div class="hospitalization-confirmation__label">Reposo</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ reposo_hospitalizacion() || '-' }}</div>
-        </div>
-        <div class="col-md-4">
-          <div class="hospitalization-confirmation__label">Aislamiento</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ nombre_aislamiento_actual() }}</div>
-        </div>
-        <div class="col-12">
-          <div class="hospitalization-confirmation__label">Diagnósticos</div>
-          <ul class="hospitalization-confirmation__diagnoses mb-0 ps-3">
-            @for (dx of diagnosticosSeleccionados(); track dx.diagnostico_id) {
-              <li>
-                <strong>{{ dx.codigo }}</strong> — {{ dx.descripcion }}
-                @if (dx.clasificacion_nombre || dx.clasificacion_codigo) {
-                  <span
-                    class="hospitalization-confirmation__diagnosis-badge badge ms-1"
-                    [class.hospitalization-confirmation__diagnosis-badge--principal]="es_diagnostico_principal(dx)"
-                  >
-                    {{ dx.clasificacion_nombre || (es_diagnostico_principal(dx) ? 'Principal' : 'Secundario') }}
+      <app-card-general titulo="Detalle Hospitalización">
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered mb-0 align-middle">
+            <tbody>
+              <tr>
+                <th class="text-dark fw-bold" style="width: 13%; background-color: #f1f5f9 !important;">N° Solicitud</th>
+                <td class="fw-bold text-primary" style="width: 17%;">
+                  {{ orden_hospitalizacion_actual()?.orden_hospitalizacion_id ? ('HOS-' + (orden_hospitalizacion_actual()!.orden_hospitalizacion_id + '').padStart(6, '0')) : 'Por generar' }}
+                </td>
+                <th class="text-dark fw-bold" style="width: 11%; background-color: #f1f5f9 !important;">Prioridad</th>
+                <td style="width: 17%;">
+                  <span class="badge rounded-pill" style="font-size: 0.75rem; padding: 0.35em 0.75em;" [ngClass]="nombre_prioridad_actual().toLowerCase().includes('muy urgente') || nombre_prioridad_actual().toLowerCase().includes('emergencia') ? 'bg-danger-subtle text-danger' : (nombre_prioridad_actual().toLowerCase().includes('urgente') ? 'bg-warning-subtle text-warning-emphasis' : 'bg-info-subtle text-info-emphasis')">
+                    {{ nombre_prioridad_actual() }}
                   </span>
-                }
-              </li>
-            }
-          </ul>
+                </td>
+                <th class="text-dark fw-bold" style="width: 15%; background-color: #f1f5f9 !important;">Servicio Destino</th>
+                <td style="width: 27%;">{{ nombre_tipo_estancia_actual() }} -&gt; {{ nombre_servicio_destino_actual() }}</td>
+              </tr>
+              <tr>
+                <th class="text-dark fw-bold" style="background-color: #f1f5f9 !important;">Diagnósticos</th>
+                <td colspan="5">
+                  <ul class="list-unstyled mb-0 ps-0">
+                    @for (dx of diagnosticosSeleccionados(); track dx.diagnostico_id) {
+                      <li>
+                        @if (dx.clasificacion_nombre || dx.clasificacion_codigo) {
+                          {{ dx.clasificacion_nombre || (es_diagnostico_principal(dx) ? 'Principal' : 'Secundario') }} -
+                        }
+                        {{ dx.codigo }} - {{ dx.descripcion }}
+                      </li>
+                    }
+                  </ul>
+                </td>
+              </tr>
+              <tr>
+                <th class="text-dark fw-bold" style="background-color: #f1f5f9 !important;">Motivo Hospitalización</th>
+                <td colspan="5">
+                  <div>{{ nombre_motivo_actual() }}</div>
+                  @if (descripcion_motivo().trim()) {
+                    <div>{{ descripcion_motivo().trim() }}</div>
+                  }
+                </td>
+              </tr>
+              <tr>
+                <th class="text-dark fw-bold" style="background-color: #f1f5f9 !important;">Días Aprox. Hosp.</th>
+                <td>{{ dias_aprox_hos().trim() || '-' }}</td>
+                <th class="text-dark fw-bold" style="background-color: #f1f5f9 !important;">Reposo</th>
+                <td>{{ reposo_hospitalizacion() || '-' }}</td>
+                <th class="text-dark fw-bold" style="background-color: #f1f5f9 !important;">Estado General</th>
+                <td>
+                  <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span>{{ estado_clinico_hospitalizacion() || '-' }}</span>
+                    @if (aislamiento_hospitalizacion() === 1) {
+                      <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis" style="font-size: 0.75rem; padding: 0.35em 0.75em;">Aislamiento</span>
+                    }
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th class="text-dark fw-bold" style="background-color: #f1f5f9 !important;">Información Clínica</th>
+                <td colspan="5">{{ observacion_hospitalizacion().trim() || '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div class="col-12">
-          <div class="hospitalization-confirmation__label">Información clínica</div>
-          <div class="hospitalization-confirmation__value fw-semibold">{{ observacion_hospitalizacion().trim() || '-' }}</div>
-        </div>
-      </div>
+      </app-card-general>
     </div>
     <div modal-footer class="d-flex justify-content-between align-items-center w-100">
       <app-button
@@ -394,7 +421,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (orden of ordenes_hospitalizacion(); track orden.orden_hospitalizacion_id) {
+          @for (orden of ordenes_hospitalizacion(); track orden.orden_hospitalizacion_id + '-' + orden.diagnostico_id) {
             <tr>
               <td>{{ orden.diagnostico_codigo }} - {{ orden.diagnostico_nombre }}</td>
               <td>{{ orden.motivo_nombre }}</td>

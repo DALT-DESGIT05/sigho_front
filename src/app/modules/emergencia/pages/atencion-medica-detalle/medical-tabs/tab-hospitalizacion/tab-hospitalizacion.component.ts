@@ -1,4 +1,8 @@
 import { CommonModule } from '@angular/common';
+import { BadgeComponent } from '../../../../../../components/badge/badge.component';
+import { CardGeneralComponent } from '../../../../../../components/card-general/card-general.component';
+import { PaletteColor } from '../../../../../../interfaces/util.interface';
+import { EmergencyPatientCardComponent } from '../../emergency-patient-card/emergency-patient-card.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +38,7 @@ import {
 } from '../../../../../../interfaces/emergencia/triaje.interface';
 import { PrioridadOrdenMedica } from '../../../../../../interfaces/emergencia/interconsulta.interface';
 import {
+  colorEstadoHospitalizacion,
   MotivoHospitalizacion,
   OrdenHospitalizacion,
   ServicioDestinoHospitalizacion,
@@ -56,6 +61,7 @@ export interface GuardarHospitalizacionPayload {
   tipo_reposo: string | null;
   ind_aislamiento: number | null;
   dias_aprox_hos?: number | null;
+  descripcion_motivo?: string | null;
   observacion: string;
   emitir_despues_de_guardar?: boolean;
 }
@@ -74,6 +80,9 @@ function normalizar_texto(valor: string): string {
     AutoCompleteComponent,
     ButtonComponent,
     DiagnosticoSelectorComponent,
+    BadgeComponent,
+    CardGeneralComponent,
+    EmergencyPatientCardComponent,
     SelectComponent,
     InputTextComponent,
     ModalComponent,
@@ -126,7 +135,11 @@ export class TabHospitalizacionComponent {
   readonly accion_en_curso = signal<'guardar' | 'emitir' | 'anular' | null>(null);
 
   readonly formulario_bloqueado = computed<boolean>(
-    () => this.solo_lectura() || !this.detalle().fecha_hora_llamada_med || this.orden_emitida(),
+    () => this.solo_lectura() || !this.detalle().fecha_hora_llamada_med || !!this.orden_hospitalizacion_actual(),
+  );
+
+  readonly color_estado_actual = computed<PaletteColor>(() =>
+    colorEstadoHospitalizacion(this.orden_hospitalizacion_actual()?.orden_estado_codigo),
   );
 
   readonly tiene_cambios_sin_guardar = computed<boolean>(() => {
@@ -244,6 +257,7 @@ export class TabHospitalizacionComponent {
   readonly diagnostico_selector_id = signal<number | null>(null);
   readonly motivo_hospitalizacion_id = signal<number | null>(null);
   readonly observacion_hospitalizacion = signal('');
+  readonly descripcion_motivo = signal('');
 
   seleccionar_tipo_hosp(valor: string): void {
     if (this.formulario_bloqueado()) {
@@ -438,6 +452,7 @@ export class TabHospitalizacionComponent {
         : null;
       untracked(() => {
         if (orden) {
+          this.tipo_hosp.set((orden.tipo_hosp as 'Sala Observación' | 'Hospitalización Piso' | null) ?? null);
           this.tipo_estancia_id.set(
             orden.tipo_estancia_id ??
               tipo_estancia_solicitado ??
@@ -464,6 +479,12 @@ export class TabHospitalizacionComponent {
           this.dieta_hospitalizacion.set(orden.tipo_dieta_id ?? null);
           this.reposo_hospitalizacion.set(orden.tipo_reposo ?? null);
           this.aislamiento_hospitalizacion.set(orden.ind_aislamiento ?? null);
+          this.descripcion_motivo.set(orden.descripcion_motivo ?? '');
+          this.dias_aprox_hos.set(
+            orden.dias_aprox_hos !== null && orden.dias_aprox_hos !== undefined
+              ? String(orden.dias_aprox_hos)
+              : '',
+          );
           this.observacion_hospitalizacion.set(orden.observacion ?? '');
         } else {
           this.tipo_estancia_id.set(
@@ -572,6 +593,7 @@ export class TabHospitalizacionComponent {
       tipo_reposo: this.reposo_hospitalizacion(),
       ind_aislamiento,
       dias_aprox_hos: this.dias_aprox_hos().trim() ? Number(this.dias_aprox_hos()) : null,
+      descripcion_motivo: this.descripcion_motivo().trim() || null,
       observacion,
       emitir_despues_de_guardar,
     });
@@ -613,26 +635,15 @@ export class TabHospitalizacionComponent {
       && !!this.observacion_hospitalizacion().trim();
   }
 
-  async anular(): Promise<void> {
+  anular(): void {
     const orden = this.orden_hospitalizacion_actual();
     if (!orden || this.guardando_hospitalizacion()) {
       return;
     }
 
-    const confirmado = await this.alertaDialog().open({
-      tipo: 'warning',
-      titulo: '¿Anular orden de hospitalización?',
-      mensaje: '¿Está seguro de anular la orden de hospitalización registrada?',
-      texto_confirmar: 'Sí, anular',
-      texto_cancelar: 'Cancelar',
-      mostrar_cancelar: true,
-    });
-
-    if (confirmado) {
-      this.accion_en_curso.set('anular');
-      this.servicio_destino_id.set(null);
-      this.eliminarHospitalizacion.emit(orden.orden_hospitalizacion_id);
-    }
+    this.accion_en_curso.set('anular');
+    this.servicio_destino_id.set(null);
+    this.eliminarHospitalizacion.emit(orden.orden_hospitalizacion_id);
   }
 
   limpiar(): void {

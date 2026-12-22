@@ -1156,13 +1156,17 @@ export class AtencionMedicaDetalleComponent {
     diagnostico_id: number;
     especialidad_id: number;
     area_id: number;
-    programacion_personal_id: number;
+    programacion_personal_id: number | null;
     que_solicita: string;
     observaciones: string;
+    modalidad_atencion?: string;
+    lugar_evaluacion?: string;
+    solicita_examen?: string;
   }): void {
     if (this.guardandoInterconsulta()) return;
 
     this.guardandoInterconsulta.set(true);
+    this.loadingService.iniciar();
     this.interconsultaService
       .guardar_interconsulta(
         {
@@ -1174,14 +1178,29 @@ export class AtencionMedicaDetalleComponent {
           programacion_personal_id: evento.programacion_personal_id,
           que_solicita: evento.que_solicita,
           observaciones: evento.observaciones,
+          modalidad_atencion: evento.modalidad_atencion,
+          lugar_evaluacion: evento.lugar_evaluacion,
+          solicita_examen: evento.solicita_examen,
         },
         true,
       )
-      .pipe(finalize(() => this.guardandoInterconsulta.set(false)), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => {
+          this.guardandoInterconsulta.set(false);
+          this.loadingService.finalizar();
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: ({ data }) => {
           this.actualizar_interconsultas(data);
-          this.mostrar_alerta('Interconsulta registrada correctamente.', 'success');
+          void this.alertaDialog().open({
+            tipo: 'success',
+            titulo: 'Interconsulta registrada',
+            mensaje: 'La interconsulta fue registrada correctamente.',
+            mostrar_cancelar: false,
+            texto_confirmar: 'Aceptar',
+          });
         },
         error: (error: { message?: string }) =>
           this.mostrar_error(error.message ?? 'No se pudo registrar la interconsulta.'),
@@ -1368,14 +1387,17 @@ export class AtencionMedicaDetalleComponent {
     prioridad_id: number;
     diagnostico_ids: number[];
     motivo_id: number;
+    tipo_hosp?: string | null;
     tipo_estancia_id?: number | null;
     servicio_destino_id?: number | null;
     estado_clinico?: string | null;
     tipo_dieta_id?: number | null;
     tipo_reposo?: string | null;
-     ind_aislamiento?: number | null;
-     observacion: string;
-     emitir_despues_de_guardar?: boolean;
+    ind_aislamiento?: number | null;
+    dias_aprox_hos?: number | null;
+    descripcion_motivo?: string | null;
+    observacion: string;
+    emitir_despues_de_guardar?: boolean;
   }): void {
     if (this.guardandoHospitalizacion()) return;
 
@@ -1388,12 +1410,15 @@ export class AtencionMedicaDetalleComponent {
           diagnostico_ids: evento.diagnostico_ids,
           motivo_id: evento.motivo_id,
           observacion: evento.observacion,
+          tipo_hosp: evento.tipo_hosp ?? null,
           tipo_estancia_id: evento.tipo_estancia_id ?? null,
           servicio_destino_id: evento.servicio_destino_id ?? null,
           estado_clinico: evento.estado_clinico ?? null,
           tipo_dieta_id: evento.tipo_dieta_id ?? null,
           tipo_reposo: evento.tipo_reposo ?? null,
           ind_aislamiento: evento.ind_aislamiento ?? null,
+          dias_aprox_hos: evento.dias_aprox_hos ?? null,
+          descripcion_motivo: evento.descripcion_motivo ?? null,
         },
         true,
       )

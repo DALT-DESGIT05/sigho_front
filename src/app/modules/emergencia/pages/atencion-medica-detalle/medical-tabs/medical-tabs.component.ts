@@ -229,9 +229,12 @@ export class MedicalTabsComponent {
     diagnostico_id: number;
     especialidad_id: number;
     area_id: number;
-    programacion_personal_id: number;
+    programacion_personal_id: number | null;
     que_solicita: string;
     observaciones: string;
+    modalidad_atencion: string;
+    lugar_evaluacion: string;
+    solicita_examen: string;
   }>();
 
   seleccionar_estado(

@@ -1363,6 +1363,15 @@ $clinical-text: var(--palette-gray-800);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.interconsultation-choices--three-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.interconsultation-choices--single-row {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
 .interconsultation-field .form-label {
   margin-bottom: 0.5rem;
 }
